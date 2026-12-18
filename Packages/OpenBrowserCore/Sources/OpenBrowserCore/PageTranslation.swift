@@ -7,7 +7,7 @@ import Foundation
 ///
 /// The state arrives as JSON: pushed as "OpenBrowser.translate" whenever it changes (with `step` when
 /// Chromium would have shown its bubble), and as the reply to every OpenBrowser.*Translate* method
-/// (Cra.getTranslateState adds `languages`).
+/// (OpenBrowser.getTranslateState adds `languages`).
 public struct PageTranslation: Equatable, Sendable {
     /// The step Chromium's bubble would have shown (translate::TranslateStep).
     public enum Step: String, Equatable, Sendable {
@@ -39,7 +39,7 @@ public struct PageTranslation: Equatable, Sendable {
     public var error = 0
     /// The step comes from something the user did (OpenBrowser's popover, the page's context menu).
     public var userGesture = false
-    /// The languages Chromium can translate to; only Cra.getTranslateState sends them.
+    /// The languages Chromium can translate to; only OpenBrowser.getTranslateState sends them.
     public var languages: [String] = []
 
     public init(url: String = "", source: String = "", current: String = "", target: String = "",

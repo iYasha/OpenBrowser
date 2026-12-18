@@ -5,7 +5,7 @@ import Testing
 struct DeveloperAddressEditTests {
     private static let tab = UUID()
     private static let other = UUID()
-    private static let url = "https://github.com/VictorKildahl/cra"
+    private static let url = "https://github.com/iYasha/openbrowser"
 
     /// Arc (giladgd's captures on #942): the click that focuses the developer bar's address lists nothing; the first
     /// change to the text opens the suggestions.

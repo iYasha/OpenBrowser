@@ -62,7 +62,7 @@ enum WebKitStores {
     /// page starts with nothing.
     static func endIncognitoSession() { incognito = nil }
 
-    /// A OpenBrowser profile was deleted with its Chromium folder (`name` "Profile <id>"): its WebKit data goes too.
+    /// An OpenBrowser profile was deleted with its Chromium folder (`name` "Profile <id>"): its WebKit data goes too.
     static func removeProfile(folderName name: String, done: (@MainActor () -> Void)? = nil) {
         let key = profileKey(AppPaths.chromiumCache.appendingPathComponent(name, isDirectory: true).path)
         persistent[key] = nil

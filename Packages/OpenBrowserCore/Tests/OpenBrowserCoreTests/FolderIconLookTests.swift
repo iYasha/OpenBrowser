@@ -38,7 +38,7 @@ struct FolderIconLookTests {
         #expect(folder.folderEmoji == nil && folder.folderSymbol == nil && folder.folderSystemSymbol == nil)
     }
 
-    /// Only a OpenBrowser with the switch writes the emoji, and it clears the symbols as it does: a folder with both was edited by
+    /// Only an OpenBrowser with the switch writes the emoji, and it clears the symbols as it does: a folder with both was edited by
     /// hand or merged, and the emoji is the newest pick.
     @Test func anEmojiWinsOverASymbol() {
         var folder = SidebarItem.folder("Both", parent: nil)
@@ -48,7 +48,7 @@ struct FolderIconLookTests {
         #expect(folder.folderIconPick == .emoji("🌿"))
     }
 
-    /// Keys of their own, written only when set, so a OpenBrowser from before them reads the folder as one with no icon.
+    /// Keys of their own, written only when set, so an OpenBrowser from before them reads the folder as one with no icon.
     @Test func theEmojiAndReplaceAreSavedUnderKeysOfTheirOwn() throws {
         var folder = SidebarItem.folder("Food", parent: nil)
         folder.folderIconPick = .emoji("🍕")

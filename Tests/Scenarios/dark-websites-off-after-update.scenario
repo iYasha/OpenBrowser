@@ -1,4 +1,4 @@
-# Dark websites off after an update from a OpenBrowser that wrote Chromium's force-dark pref (0.1.70, engine -28): from engine -30 the
+# Dark websites off after an update from an OpenBrowser that wrote Chromium's force-dark pref (0.1.70, engine -28): from engine -30 the
 # engine decides per page (#1529) only once OpenBrowser hands it a plan, and a copy whose plan is all off never did, so the true
 # that 0.1.70 saved in the profile darkened every page with the switch off. The pref is cleared and a light page stays white.
 budget rss=700 stalls50=10

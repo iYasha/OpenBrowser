@@ -31,7 +31,7 @@ brand_helper() {
 copy_app_notices() {
   local destination="$1/Contents/Resources/licenses"
   mkdir -p "$destination" &&
-    cp LICENSE "$destination/Cra.txt" &&
+    cp LICENSE "$destination/Upstream-MIT.txt" &&
     cp brand/arc-icons/LICENSE "$destination/arc-icons.txt" &&
     cp engine/chromium/patches/ungoogled/LICENSE "$destination/ungoogled-chromium.txt"
 }

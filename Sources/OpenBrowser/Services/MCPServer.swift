@@ -73,13 +73,13 @@ final class MCPServer {
         (UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)["mcpSessionGrace"] as? String).flatMap(TimeInterval.init)
         ?? MCPSessionKeeper.grace
 
-    /// A OpenBrowser an agent's bridge opened quits once agents are done with it, unless the user has come to it (MCPAutoQuit).
+    /// An OpenBrowser an agent's bridge opened quits once agents are done with it, unless the user has come to it (MCPAutoQuit).
     @ObservationIgnored private var autoQuit = MCPAutoQuit(
         launchedByAgent: ProcessInfo.processInfo.environment[MCPAgentLaunch.environmentKey] == "1")
 
     @ObservationIgnored private var pendingQuit: ScheduledWork?
 
-    /// The local monitor that watches for the user's first click or keypress in a OpenBrowser an agent opened.
+    /// The local monitor that watches for the user's first click or keypress in an OpenBrowser an agent opened.
     @ObservationIgnored private var userInput: Any?
 
     // MARK: The pill
@@ -359,7 +359,7 @@ extension MCPServer {
         DispatchQueue.global(qos: .utility).async { MCPCommandLineSetup.refresh(testCopy: testCopy) }
         if autoQuit.launchedByAgent {
             OpenBrowserLog.note("mcp: opened by an agent's bridge")
-            // A click or keypress in a OpenBrowser window is the user's: agents drive pages through DevTools, not AppKit events.
+            // A click or keypress in an OpenBrowser window is the user's: agents drive pages through DevTools, not AppKit events.
             // A ⌘ key a page has goes from Chrome's application straight to its window, past this monitor; the one that
             // matters, ⌘. (Take Over), counts in stopFromPill.
             userInput = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown]) { [weak self] event in
@@ -370,7 +370,7 @@ extension MCPServer {
         considerQuitting()
     }
 
-    /// The user clicked or typed in a OpenBrowser window, or took over from an agent: a OpenBrowser an agent opened is the user's from now
+    /// The user clicked or typed in an OpenBrowser window, or took over from an agent: an OpenBrowser an agent opened is the user's from now
     /// on and stays (MCPAutoQuit). Coming to the front alone doesn't count: macOS can hand the front to a hidden app.
     func userActed(_ how: String) {
         guard autoQuit.launchedByAgent, !autoQuit.userTookOver else { return }
@@ -380,7 +380,7 @@ extension MCPServer {
         OpenBrowserLog.note("mcp: opened by an agent, now the user's (\(how))")
     }
 
-    /// Plans the quit of a OpenBrowser an agent opened, when no agent is connected (MCPAutoQuit.plan).
+    /// Plans the quit of an OpenBrowser an agent opened, when no agent is connected (MCPAutoQuit.plan).
     private func considerQuitting() {
         pendingQuit?.cancel(); pendingQuit = nil
         guard case .quit(let delay) = autoQuit.plan(clients: clients.count + (keeper.isHolding ? 1 : 0)), let app else { return }

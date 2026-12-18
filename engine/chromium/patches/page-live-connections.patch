@@ -98,7 +98,7 @@ new file mode 100644
 +CONTENT_EXPORT bool OpenBrowserPageHasOpenedLiveConnection(WebContents* contents);
 +
 +// The WebContents user-data key on a page OpenBrowser keeps ready for the next tab that
-+// needs one (a spare page, Cra.setSpare). Extensions don't see its window.
++// needs one (a spare page, OpenBrowser.setSpare). Extensions don't see its window.
 +CONTENT_EXPORT const void* OpenBrowserSparePageKey();
 +
 +}  // namespace content

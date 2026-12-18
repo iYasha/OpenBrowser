@@ -159,7 +159,7 @@ So do `pip-window-covered` and `pip-window-minimised`: a background copy reports
 visible, so automatic Picture in Picture of a window out of sight only runs on screen. They cover
 the window with `openbrowser://debug?coverWindow=` and play `sound-video.html`, the fixture that makes sound
 (#117, #533). So does `member-card-pointer`: its pointer tool (`click member-card <x>,<y> move`,
-scripts/hid-click) moves the real pointer only onto a OpenBrowser window in front, so it brings Settings
+scripts/hid-click) moves the real pointer only onto an OpenBrowser window in front, so it brings Settings
 forward. It moves the pointer onto the member card, into the band that only the grown card covers,
 and off it. `member-card-tilt` checks the same card in the background, through
 `openbrowser://debug?memberCardHover=`, which does not pass through the card's hover handler.

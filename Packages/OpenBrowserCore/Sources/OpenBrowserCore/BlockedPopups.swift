@@ -126,7 +126,7 @@ public struct BlockedPopups: Equatable, Sendable {
         return text.count > limit ? String(text.prefix(limit - 1)) + "…" : text
     }
 
-    /// The host Chrome's setting is for: http and https pages only (a file or a OpenBrowser page has none).
+    /// The host Chrome's setting is for: http and https pages only (a file or an OpenBrowser page has none).
     public static func site(of pageURL: String) -> String? {
         guard let url = URL(string: pageURL), let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",
               var host = url.host, !host.isEmpty else { return nil }

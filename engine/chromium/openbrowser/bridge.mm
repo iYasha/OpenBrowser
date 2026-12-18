@@ -266,7 +266,7 @@ extern "C" int OpenBrowserEngineMain(int argc, const char** argv);
 @property(nonatomic, weak) OpenBrowserPage* page;
 @end
 
-// A page's view: counted once for openbrowser://debug?pageWindows= when it first shows in a window (a OpenBrowser window, the only
+// A page's view: counted once for openbrowser://debug?pageWindows= when it first shows in a window (an OpenBrowser window, the only
 // kind it goes in, so never away).
 @interface OpenBrowserPageContainerView : NSView
 @end
@@ -705,7 +705,7 @@ class PageObserver : public content::WebContentsObserver,
 NSHashTable<NSWindow*>* g_host_windows = nil;
 
 // Where and how pages and Chrome's windows for them came on screen: openbrowser://debug?pageWindows= (#354), as the CEF
-// bridge counts them. On the engine a page is a view in a OpenBrowser window, and Chrome's only windows for pages are a
+// bridge counts them. On the engine a page is a view in an OpenBrowser window, and Chrome's only windows for pages are a
 // profile's hidden window and a page's DevTools window: a window shown on a display brings that display to a
 // desktop, so they start on the OpenBrowser window in use (g_page_window_start), without macOS's animation.
 NSInteger g_page_windows_shown = 0;
@@ -1025,7 +1025,7 @@ class DevToolsFrontendObserver : public content::WebContentsObserver {
 };
 
 // The hidden Browser that holds a profile's pages, and what arrives in it that OpenBrowser didn't put there: a
-// page's popup or link opened in a new tab, which becomes a OpenBrowser tab through the opener's delegate.
+// page's popup or link opened in a new tab, which becomes an OpenBrowser tab through the opener's delegate.
 class PageHost : public TabStripModelObserver {
  public:
   // `own_window`: a window an extension opened with windows.create on a page (StrayWindows::TakePages), which hosts
@@ -1124,7 +1124,7 @@ class PageHost : public TabStripModelObserver {
 
   void OnTabStripModelDestroyed(TabStripModel* model) override;
 
-  // A page that was in the window before it became a host: a OpenBrowser tab, as an extension's tabs.create page is.
+  // A page that was in the window before it became a host: an OpenBrowser tab, as an extension's tabs.create page is.
   void AdoptOwnPage(content::WebContents* page, bool background) {
     Adopt(page->GetWeakPtr(), base::WeakPtr<content::WebContents>(), base::WeakPtr<content::WebContents>(), background);
   }
@@ -1852,7 +1852,7 @@ bool IsHost(BrowserWindowInterface* browser) {
 }
 
 // Chrome windows OpenBrowser didn't make (the CEF bridge's stray page handling): a normal one, which Chrome opens for an
-// extension's windows.create or a welcome page after an extension loads, is never shown. Its page becomes a OpenBrowser tab
+// extension's windows.create or a welcome page after an extension loads, is never shown. Its page becomes an OpenBrowser tab
 // and the window stays, unseen, as that page's host, so the extension's window id names the window its tab is in;
 // the window closes with its last page (GitHub #1269). One with only a blank page (an extension's
 // windows.create({url: "about:blank"}), to fill later) has nothing to adopt and stays, unseen, so the extension's
@@ -2011,7 +2011,7 @@ class StrayWindows : public BrowserCollectionObserver, public TabStripModelObser
       browser->GetWindow()->Close();
       return;
     }
-    // A page: the window stays and hosts it where it is, unseen, and the page becomes a OpenBrowser tab, as an extension's
+    // A page: the window stays and hosts it where it is, unseen, and the page becomes an OpenBrowser tab, as an extension's
     // tabs.create page does (GitHub #292). It isn't loaded again, and the window id windows.create gave back lists
     // the tab the page runs in: tabs.query({windowId}), windows.get and tabs.create({windowId}) work on it, as in
     // Chrome. OpenBrowser made the page a new tab of its own and closed the window, so an extension that looks its tab up
@@ -2519,7 +2519,7 @@ bool HandleDebugMethod(content::WebContents* contents,
                        base::DictValue* result,
                        std::string* error) {
   Profile* profile = Profile::FromBrowserContext(contents->GetBrowserContext());
-  if (method == "Cra.debugCloseHost") {
+  if (method == "OpenBrowser.debugCloseHost") {
     // Chrome closes the hidden Browser that holds the profile's pages, as it does its other windows. With
     // addPage, a page goes to the profile's host the moment Chrome has closed that Browser and scheduled its
     // deletion, as the bridge's next page would.
@@ -2558,7 +2558,7 @@ bool HandleDebugMethod(content::WebContents* contents,
     result->Set("closing", true);
     return true;
   }
-  if (method == "Cra.debugSystemPermission") {
+  if (method == "OpenBrowser.debugSystemPermission") {
     // macOS's answer for camera, microphone or location, as Chrome reads it (denied: true or false; no denied:
     // macOS's own again). A page's <geolocation> or <usermedia> element then takes Chrome's System Settings step.
     const std::string* type = params ? params->FindString("type") : nullptr;
@@ -2590,7 +2590,7 @@ bool HandleDebugMethod(content::WebContents* contents,
     result->Set("denied", denied ? base::Value(*denied) : base::Value());
     return true;
   }
-  if (method == "Cra.debugConnectClosedTabGroup") {
+  if (method == "OpenBrowser.debugConnectClosedTabGroup") {
     // Session restore asks to connect a restored window's tab group (ProcessSavedGroup), and the window is
     // gone by then: OpenBrowser closes the Chrome windows it didn't make.
     tab_groups::TabGroupSyncService* service = tab_groups::TabGroupSyncServiceFactory::GetForProfile(profile);

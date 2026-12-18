@@ -2,7 +2,7 @@ import AppKit
 import Observation
 
 /// Keeps live folders current on Dia's schedule (its LiveFolderRefreshTrigger: periodicRefresh,
-/// windowFocus, manualRefresh, configChanged, externalTrigger): every two minutes while a OpenBrowser window
+/// windowFocus, manualRefresh, configChanged, externalTrigger): every two minutes while an OpenBrowser window
 /// is active, when a window takes focus, when the user asks, and when a folder's plugin asks after a
 /// page moved (GitHub: a pull request created or reviewed in a tab). The requests and their reading
 /// are the plugins' (resources/live-folder-plugins, docs/live-folder-plugins.md); tabs, timing and

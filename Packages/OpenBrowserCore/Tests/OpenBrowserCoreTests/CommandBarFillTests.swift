@@ -6,7 +6,7 @@ struct CommandBarFillTests {
     /// http:// dropped, as measured on Arc 1.175 (#1074).
     @Test(Upstream.issue(1074))
     func httpsStaysAndHttpGoes() {
-        #expect(CommandBarFill.address("https://github.com/VictorKildahl/cra") == "https://github.com/VictorKildahl/cra")
+        #expect(CommandBarFill.address("https://github.com/iYasha/openbrowser") == "https://github.com/iYasha/openbrowser")
         #expect(CommandBarFill.address("https://www.example.com/a/") == "https://www.example.com/a/", "a path keeps its slash")
         #expect(CommandBarFill.address("https://github.com/") == "https://github.com", "a bare host loses its slash")
         #expect(CommandBarFill.address("http://127.0.0.1:18960/3.html") == "127.0.0.1:18960/3.html")

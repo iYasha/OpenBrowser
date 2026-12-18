@@ -44,7 +44,7 @@ enum CrestImporter {
               let spaces = root["spaces"] as? [[String: Any]] else { throw ImportError.unreadable("Crest's spaces") }
         var plan = ImportPlan(source: "Crest")
         let folders = profileFolders(userData: userData)
-        // The first Space signs in on OpenBrowser's Default profile; each other Chromium profile gets a OpenBrowser profile.
+        // The first Space signs in on OpenBrowser's Default profile; each other Chromium profile gets an OpenBrowser profile.
         let firstProfile = spaces.first.flatMap(profileID)
 
         for s in spaces {

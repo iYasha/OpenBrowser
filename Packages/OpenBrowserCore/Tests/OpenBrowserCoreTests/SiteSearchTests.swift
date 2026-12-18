@@ -186,19 +186,19 @@ struct SiteSearchTests {
 }
 
 /// A site search whose address takes the words in its path (XQ-Gang, #1777): Chromium escapes the terms there as a path,
-/// so a slash stays a slash and "github.com/%s" with "VictorKildahl/cra" opens the repository, as in Arc. OpenBrowser escaped them
-/// as a query value everywhere, and GitHub answered VictorKildahl%2Fcra with a 404.
+/// so a slash stays a slash and "github.com/%s" with "iYasha/openbrowser" opens the repository, as in Arc. OpenBrowser escaped them
+/// as a query value everywhere, and GitHub answered iYasha%2Fopenbrowser with a 404.
 struct SiteSearchPathTests {
     @Test(Upstream.issue(1777))
     func wordsInThePathKeepTheirSlashes() {
         let github = ChromiumSearchEngine(name: "GitHub path", keyword: "ghp", url: "https://github.com/{searchTerms}")
-        #expect(github.searchURL("VictorKildahl/cra") == "https://github.com/VictorKildahl/cra")
+        #expect(github.searchURL("iYasha/openbrowser") == "https://github.com/iYasha/openbrowser")
         // What Chromium's path escaping still escapes: spaces, ?, #, %, : and the rest of its set.
         #expect(github.searchURL("a b?c#d%e:f") == "https://github.com/a%20b%3Fc%23d%25e%3Af")
         #expect(github.searchURL("æ") == "https://github.com/%C3%A6")
         // In the query, a slash is escaped as before.
         let search = ChromiumSearchEngine(name: "GitHub", keyword: "gh", url: "https://github.com/search?q={searchTerms}")
-        #expect(search.searchURL("VictorKildahl/cra") == "https://github.com/search?q=VictorKildahl%2Fcra")
+        #expect(search.searchURL("iYasha/openbrowser") == "https://github.com/search?q=iYasha%2Fopenbrowser")
         let fragment = ChromiumSearchEngine(name: "Docs", keyword: "d", url: "https://docs.example/#{searchTerms}")
         #expect(fragment.searchURL("a/b") == "https://docs.example/#a%2Fb")
     }
@@ -209,36 +209,36 @@ struct SiteSearchPathTests {
 /// on Tab, and with words after it, it's no shortcut and the words are searched. OpenBrowser scoped the bar to it, where Return
 /// on nothing typed did nothing (XQ-Gang, #1777).
 @Suite struct KeywordShortcutTests {
-    static let repo = ChromiumSearchEngine(id: 50, name: "OpenBrowser repo", keyword: "ghcra", url: "https://github.com/VictorKildahl/cra")
+    static let repo = ChromiumSearchEngine(id: 50, name: "OpenBrowser repo", keyword: "ghopenbrowser", url: "https://github.com/iYasha/openbrowser")
     static let search = ChromiumSearchEngine(id: 51, name: "GitHub", keyword: "gh", url: "https://github.com/search?q={searchTerms}")
 
     @Test(Upstream.issue(1785))
     func aKeywordWithoutSearchTermsOpensItsAddress() {
         let keywords = [SiteSearchTests.google, Self.repo, Self.search]
         #expect(!Self.repo.supportsReplacement && Self.search.supportsReplacement)
-        #expect(ChromiumSearchEngine.shortcut(for: "ghcra", among: keywords) == Self.repo)
-        #expect(ChromiumSearchEngine.shortcut(for: "GHCRA", among: keywords) == Self.repo)
-        #expect(ChromiumSearchEngine.shortcut(for: "www.ghcra", among: keywords) == Self.repo)
+        #expect(ChromiumSearchEngine.shortcut(for: "ghopenbrowser", among: keywords) == Self.repo)
+        #expect(ChromiumSearchEngine.shortcut(for: "GHOPENBROWSER", among: keywords) == Self.repo)
+        #expect(ChromiumSearchEngine.shortcut(for: "www.ghopenbrowser", among: keywords) == Self.repo)
         // Started, with words after it, or a keyword that takes search terms: no shortcut.
         #expect(ChromiumSearchEngine.shortcut(for: "ghcr", among: keywords) == nil)
-        #expect(ChromiumSearchEngine.shortcut(for: "ghcra issues", among: keywords) == nil)
+        #expect(ChromiumSearchEngine.shortcut(for: "ghopenbrowser issues", among: keywords) == nil)
         #expect(ChromiumSearchEngine.shortcut(for: "gh", among: keywords) == nil)
         // Deactivated on the settings page, or one Chromium added by itself and nobody activated: no shortcut.
         var off = Self.repo
         off.isActive = 2
-        #expect(ChromiumSearchEngine.shortcut(for: "ghcra", among: [off]) == nil)
+        #expect(ChromiumSearchEngine.shortcut(for: "ghopenbrowser", among: [off]) == nil)
         var auto = Self.repo
         auto.isActive = 0
         auto.safeForAutoreplace = true
-        #expect(ChromiumSearchEngine.shortcut(for: "ghcra", among: [auto]) == nil)
+        #expect(ChromiumSearchEngine.shortcut(for: "ghopenbrowser", among: [auto]) == nil)
     }
 
     @Test(Upstream.issue(1785))
     func aKeywordWithoutSearchTermsTakesNoTab() {
         let keywords = [SiteSearchTests.google, Self.repo, Self.search]
         #expect(!Self.repo.takesTab)
-        #expect(SiteSearch.match("ghcra", completion: nil, keywords: keywords) == nil)
-        #expect(SiteSearch.spaceMatch(before: "ghcra", after: "ghcra ", typed: true, keywords: keywords, spaceTriggers: true) == nil)
+        #expect(SiteSearch.match("ghopenbrowser", completion: nil, keywords: keywords) == nil)
+        #expect(SiteSearch.spaceMatch(before: "ghopenbrowser", after: "ghopenbrowser ", typed: true, keywords: keywords, spaceTriggers: true) == nil)
         // A keyword that takes search terms still does.
         #expect(SiteSearch.match("gh", completion: nil, keywords: keywords)?.name == "GitHub")
     }

@@ -3,11 +3,11 @@
 # hasn't given OpenBrowser location access: Allow on OpenBrowser's card runs Chrome's next step for the element, which showed
 # the same, already answered request again. OpenBrowser put up a second card, and answering it ran a spent callback and
 # stopped OpenBrowser (#111 on CEF, three 0.1.45 crash reports on the engine). One card, one answer, and OpenBrowser goes on.
-# Cra.debugSystemPermission makes macOS's answer "denied" as Chrome reads it, whatever this Mac says.
+# OpenBrowser.debugSystemPermission makes macOS's answer "denied" as Chrome reads it, whatever this Mac says.
 budget rss=900 stalls50=40
 openbrowser://open?url=${PAGE}?n=element
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
-openbrowser://debug?cdp=Cra.debugSystemPermission&params={"type":"geolocation","denied":true}
+openbrowser://debug?cdp=OpenBrowser.debugSystemPermission&params={"type":"geolocation","denied":true}
 expect-log OpenBrowser cdp OpenBrowser\.debugSystemPermission .*"denied":true
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"document.body.insertAdjacentHTML('beforeend','<geolocation id=g style=\"position:fixed;left:20px;top:20px\"></geolocation>');'armed'"}
 expect-log OpenBrowser cdp Runtime.evaluate .*"value":"armed"
@@ -24,6 +24,6 @@ openbrowser://debug?permissionCard=1
 expect-log permission card: none
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'still '+document.title.length"}
 expect-log "value":"still [0-9]+"
-openbrowser://debug?cdp=Cra.debugSystemPermission&params={"type":"geolocation"}
+openbrowser://debug?cdp=OpenBrowser.debugSystemPermission&params={"type":"geolocation"}
 openbrowser://open?url=${PAGE}?n=after
 expect-log GET /page\.html\?n=after

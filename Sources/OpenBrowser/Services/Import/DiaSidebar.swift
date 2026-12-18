@@ -111,7 +111,7 @@ enum DiaSidebar {
                 return []
             }
             var found = spaces(in: snapshot)
-            // The first profile's spaces land on Default, another profile's on a OpenBrowser profile of its own (#1913);
+            // The first profile's spaces land on Default, another profile's on an OpenBrowser profile of its own (#1913);
             // what was typed in this Dia profile comes with them (#809).
             let profile = db.profile == main ? nil : ImportedProfile(folder: db.profile, name: names[db.profile] ?? db.profile)
             for i in found.indices {

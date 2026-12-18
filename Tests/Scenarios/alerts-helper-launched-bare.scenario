@@ -1,5 +1,5 @@
 # promise: crash-alerts-helper-bare-launch
-# Someone clicks a OpenBrowser notification after its Alerts helper quit: macOS launches the helper app with no arguments.
+# Someone clicks an OpenBrowser notification after its Alerts helper quit: macOS launches the helper app with no arguments.
 # Chrome's helper sees that and exits quietly (chrome_main_mac.mm); OpenBrowser's notifications come from the Aperitif
 # Alerts helper (AperitifHelpers), which Chrome's check missed, so it stopped on "Helper application requires
 # --type" (a 0.1.46 crash report). openbrowser-alerts-helper-launch.patch counts it as the Alerts helper too.

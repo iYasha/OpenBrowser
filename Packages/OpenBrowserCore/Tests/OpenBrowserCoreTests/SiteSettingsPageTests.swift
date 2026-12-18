@@ -7,7 +7,7 @@ struct SiteSettingsPageTests {
     @Test(Upstream.issue(1815))
     func theSitesSettingsOpenInAPeekForItsOrigin() {
         #expect(SiteSettingsPage.opensInPeek)
-        #expect(SiteSettingsPage.url(for: "https://github.com/VictorKildahl/cra/issues?q=1")
+        #expect(SiteSettingsPage.url(for: "https://github.com/iYasha/openbrowser/issues?q=1")
                 == "chrome://settings/content/siteDetails?site=https%3A%2F%2Fgithub%2Ecom")
         #expect(SiteSettingsPage.url(for: "http://127.0.0.1:8080/page.html")
                 == "chrome://settings/content/siteDetails?site=http%3A%2F%2F127%2E0%2E0%2E1")

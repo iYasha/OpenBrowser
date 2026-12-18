@@ -1,5 +1,5 @@
 # promise: #1332
-# A link dragged from another app onto a OpenBrowser window brings OpenBrowser forward as Arc decides it (neoswallow on GitHub #1296): let
+# A link dragged from another app onto an OpenBrowser window brings OpenBrowser forward as Arc decides it (neoswallow on GitHub #1296): let
 # go on a window with no page it opens in a new tab and the window comes to the front; let go on a page, the page takes it
 # and OpenBrowser stays behind the other app. 0.1.67 had both the other way round: the new tab stayed behind, and Chromium's focus
 # on the page that took a drop brought the whole app forward. Real drags from a small window of another process.

@@ -2280,12 +2280,12 @@ enum BrowserManagerLifecycleTests {
     @MainActor
     private static func finishSleep(_ browser: OpenBrowserPage, reasons: String = #"{"reasons":[]}"#,
                                     discard: String? = discardedReply, discardError: String? = nil) async {
-        if browser.replies.contains(where: { $0.method == "Cra.getFreezingState" }) {
-            browser.reply(to: "Cra.getFreezingState", with: reasons)
+        if browser.replies.contains(where: { $0.method == "OpenBrowser.getFreezingState" }) {
+            browser.reply(to: "OpenBrowser.getFreezingState", with: reasons)
             await drainMainQueue()
         }
-        if browser.replies.contains(where: { $0.method == "Cra.discard" }) {
-            if let discardError { browser.fail("Cra.discard", with: discardError) } else { browser.reply(to: "Cra.discard", with: discard) }
+        if browser.replies.contains(where: { $0.method == "OpenBrowser.discard" }) {
+            if let discardError { browser.fail("OpenBrowser.discard", with: discardError) } else { browser.reply(to: "OpenBrowser.discard", with: discard) }
             await drainMainQueue()
         }
     }
@@ -2370,7 +2370,7 @@ enum BrowserManagerLifecycleTests {
         for page in pages { page.hiddenAt = .distantPast }
         manager.freezeIdleTabs(hiddenLongerThan: 60)
         let replies = pages.compactMap { page in
-            page.browser.replies.first { $0.method == "Cra.setFreezingVote" }?.completion
+            page.browser.replies.first { $0.method == "OpenBrowser.setFreezingVote" }?.completion
         }
         expect(replies.count == 2, "both hidden pages got a freezing vote")
 
@@ -2404,7 +2404,7 @@ enum BrowserManagerLifecycleTests {
         let runtimes = ids.map { manager.ensureRuntime(for: $0)! }
         manager.show(ids[11], focus: false)
         for (n, rt) in runtimes.dropLast().enumerated() { rt.hiddenAt = Date(timeIntervalSince1970: Double(n)) }
-        let votes = { runtimes.map { rt in rt.browser.replies.filter { $0.method == "Cra.setFreezingVote" }.count } }
+        let votes = { runtimes.map { rt in rt.browser.replies.filter { $0.method == "OpenBrowser.setFreezingVote" }.count } }
         manager.freezeIdleTabs(hiddenLongerThan: 60)
         expect(votes() == [1, 1] + Array(repeating: 0, count: 10) && runtimes[0].freezeVoted && !runtimes[2].freezeVoted,
                "only pages beyond the 10 tabs used last are voted to freeze")
@@ -2594,7 +2594,7 @@ enum BrowserManagerLifecycleTests {
     /// Sleeping discards the page in place (#153): the runtime stays with Chromium's history and
     /// scroll position, showing the tab loads it now, and it holds none of the 10 recent places.
     /// A call with camera and microphone off, or a device, keeps the page awake; a CEF without
-    /// Cra.discard closes the page as before.
+    /// OpenBrowser.discard closes the page as before.
     @MainActor
     private static func discardCase() async {
         let store = SidebarStore()
@@ -2619,7 +2619,7 @@ enum BrowserManagerLifecycleTests {
         manager.sleepIdleTabs(TabSleepPolicy(hiddenFor: 60))
         expect(!rt.browser.replies.contains { $0.method == isolatedProbe }, "a discarded page isn't asked again")
         manager.show(id, focus: false)
-        expect(!rt.discarded && !manager.sleptTabs.contains(id) && rt.browser.replies.contains { $0.method == "Cra.load" },
+        expect(!rt.discarded && !manager.sleptTabs.contains(id) && rt.browser.replies.contains { $0.method == "OpenBrowser.load" },
                "showing a discarded tab loads its page at once")
 
         let (call, callRT) = await sleepOne(#"{"reasons":["has an active WebRTC connection"],"connectedReasons":[]}"#)
@@ -2628,8 +2628,8 @@ enum BrowserManagerLifecycleTests {
         let (popup, popupRT) = await sleepOne(#"{"reasons":[],"connectedReasons":["connected to HID device"]}"#)
         expect(!popupRT.discarded && manager.runtime(for: popup) === popupRT && popupRT.sleepRefusal == "device",
                "a page whose connected page uses a device stays awake")
-        let (old, _) = await sleepOne(error: "'Cra.discard' wasn't found")
-        expect(manager.runtime(for: old) == nil && manager.sleptTabs.contains(old), "a CEF without Cra.discard closes the page as before")
+        let (old, _) = await sleepOne(error: "'OpenBrowser.discard' wasn't found")
+        expect(manager.runtime(for: old) == nil && manager.sleptTabs.contains(old), "a CEF without OpenBrowser.discard closes the page as before")
         let (busy, busyRT) = await sleepOne(discard: #"{"discarded":false}"#)
         expect(!busyRT.discarded && manager.runtime(for: busy) === busyRT && busyRT.sleepRefusal == "navigating",
                "a page Chromium wouldn't discard is asked again later")
@@ -3115,7 +3115,7 @@ enum BrowserManagerLifecycleTests {
 
     /// #310: Chromium's translate state reaches the page's runtime (Arc's button and popover read
     /// it there), Arc's toasts go to the window, and Show Original says where the page went back to.
-    /// Cra.getTranslateState's languages survive the pushed states, which don't carry them.
+    /// OpenBrowser.getTranslateState's languages survive the pushed states, which don't carry them.
     // promise: #310
     @MainActor
     private static func translationCase() async {
@@ -3130,17 +3130,17 @@ enum BrowserManagerLifecycleTests {
         expect(rt.translation?.offersTranslation == true && observer.translationToasts.isEmpty,
                "Chromium's offer gives the page its translate button, with no toast")
         manager.refreshTranslation(id)
-        rt.browser.reply(to: "Cra.getTranslateState", with: #"{"url":"https://lenta.test/","source":"ru","current":"ru","target":"en","available":true,"languages":["de","en","ru"]}"#)
+        rt.browser.reply(to: "OpenBrowser.getTranslateState", with: #"{"url":"https://lenta.test/","source":"ru","current":"ru","target":"en","available":true,"languages":["de","en","ru"]}"#)
         await drainMainQueue()
         manager.translatePage(id, to: "de")
         expect(rt.browser.lastParams == #"{"target":"de"}"#, "Choose Another Language translates to the one picked")
-        rt.browser.reply(to: "Cra.translatePage", with: #"{"url":"https://lenta.test/","source":"ru","current":"ru","target":"en","available":true,"pending":true}"#)
+        rt.browser.reply(to: "OpenBrowser.translatePage", with: #"{"url":"https://lenta.test/","source":"ru","current":"ru","target":"en","available":true,"pending":true}"#)
         await drainMainQueue()
         manager.browser(rt.browser, didChangeTranslateState: #"{"url":"https://lenta.test/","source":"ru","current":"de","target":"en","available":true,"translated":true,"step":"translated"}"#)
         expect(observer.translationToasts == ["Translated to German"], "a finished translation gets Arc's toast")
         expect(rt.translation?.languages == ["de", "en", "ru"], "the languages outlive the pushed state")
         manager.revertTranslation(id)
-        rt.browser.reply(to: "Cra.revertTranslation", with: #"{"url":"https://lenta.test/","source":"ru","current":"ru","target":"en","available":true}"#)
+        rt.browser.reply(to: "OpenBrowser.revertTranslation", with: #"{"url":"https://lenta.test/","source":"ru","current":"ru","target":"en","available":true}"#)
         await drainMainQueue()
         expect(observer.translationToasts.last == "Translated back to Russian" && rt.translation?.translated == false,
                "Show Original goes back to the page's language, with Arc's toast")
@@ -3469,13 +3469,13 @@ enum BrowserManagerLifecycleTests {
         ra.browser.isAudible = true
         manager.browser(ra.browser, didChangeSoundPlaying: true)
         manager.browser(ra.browser, didChangeAudible: true)
-        ra.browser.reply(to: "Cra.mediaSession", with: #"{"actions":["play","pause"],"pictureInPicture":false}"#)
+        ra.browser.reply(to: "OpenBrowser.mediaSession", with: #"{"actions":["play","pause"],"pictureInPicture":false}"#)
         await drainMainQueue()
         ra.browser.replies.removeAll()
         manager.performNowPlaying(a, .togglePlayback)
         ra.browser.reply(to: "openbrowser:Runtime.evaluate", with: #"{"result":{"type":"string","value":"playing"}}"#)
         await drainMainQueue()
-        ra.browser.reply(to: "Cra.mediaSession", with: #"{"handled":true,"pictureInPicture":false}"#)
+        ra.browser.reply(to: "OpenBrowser.mediaSession", with: #"{"handled":true,"pictureInPicture":false}"#)
         await drainMainQueue()
         expect(np.entries.first?.playing == false, "paused from the card, the card shows paused")
         manager.browser(ra.browser, didChangeSoundPlaying: false)
@@ -3787,7 +3787,7 @@ enum BrowserManagerLifecycleTests {
                                           (nil, 1, "a page whose answer was lost")] as [(String?, Int, String)] {
             let before = ra.browser.automaticPictureInPictureRequests
             manager.show(b, focus: false)
-            expect(!ra.browser.replies.contains { $0.method == "Cra.autoPictureInPicture" }, "a page that isn't capturing goes straight to the video request")
+            expect(!ra.browser.replies.contains { $0.method == "OpenBrowser.autoPictureInPicture" }, "a page that isn't capturing goes straight to the video request")
             expect(ra.browser.lastParams.contains(#""userGesture":false"#), "leaving a tab looks for a video with no user gesture")
             expect(ra.browser.lastParams.contains("})(true, false)"), "leaving a video tab takes only an audible, playing video")
             if answer == "ok" {
@@ -3923,7 +3923,7 @@ enum BrowserManagerLifecycleTests {
         expect(!rp.browser.replies.contains { $0.method == "Runtime.evaluate" }, "the pinned tab's video doesn't open in Picture in Picture")
         expect(manager.runtime(for: copy.id)?.browser === rp.browser, "the split's copy shows the pinned tab's own page, not a new one")
         expect(manager.runtime(for: pinned) == nil, "the pinned tab is left without a page")
-        expect(!rp.browser.replies.contains { $0.method == "Cra.discard" }, "the page the copy took isn't put to sleep")
+        expect(!rp.browser.replies.contains { $0.method == "OpenBrowser.discard" }, "the page the copy took isn't put to sleep")
         await drainMainQueue()
         expect(manager.sleptTabs.contains(pinned), "the pinned tab is asleep, its page loads again when selected")
 
@@ -3933,7 +3933,7 @@ enum BrowserManagerLifecycleTests {
         manager.show(video, focus: false)
         manager.show(copy.id, focus: false)
         expect(rv.browser.replies.contains { $0.method.hasSuffix("Runtime.evaluate") }, "leaving another video tab still asks for Picture in Picture")
-        expect(!rv.browser.replies.contains { $0.method == "Cra.discard" }, "and doesn't put it to sleep")
+        expect(!rv.browser.replies.contains { $0.method == "OpenBrowser.discard" }, "and doesn't put it to sleep")
         manager.closeAll()
     }
 
@@ -3947,7 +3947,7 @@ enum BrowserManagerLifecycleTests {
         let other = store.createTab(url: "https://example.test/other").id
         manager.show(call, focus: false)
         let page = manager.runtime(for: call)!.browser
-        let focus = "Emulation.setFocusEmulationEnabled", automatic = "Cra.autoPictureInPicture"
+        let focus = "Emulation.setFocusEmulationEnabled", automatic = "OpenBrowser.autoPictureInPicture"
         let off = #"{"enabled":false}"#, on = #"{"enabled":true}"#
         let focusCommands = { page.replies.filter { $0.method == focus }.map(\.params) }
         page.agentFocus.attached = true
@@ -4023,7 +4023,7 @@ enum BrowserManagerLifecycleTests {
     }
 
     /// Meet opens its automatic Picture in Picture window only from a hidden page: a call left by a tab or space switch is
-    /// asked (Chrome's `enterpictureinpicture`, through `Cra.autoPictureInPicture`) only once its page is out of sight.
+    /// asked (Chrome's `enterpictureinpicture`, through `OpenBrowser.autoPictureInPicture`) only once its page is out of sight.
     /// Asked before, it heard the ask while it still said visible, and a switch to a space with another profile's page on
     /// screen opened no window (Brady Sewall's exports, 0.1.66 and 0.1.67).
     // promise: #1044
@@ -4048,7 +4048,7 @@ enum BrowserManagerLifecycleTests {
     /// A call (Google Meet with "Automatic picture-in-picture" on) registers its own
     /// `enterpictureinpicture` media session handler, which opens a Document Picture in Picture
     /// window of the call. Leaving its tab while it uses the camera or microphone, or its window
-    /// going out of sight, drives Chrome's automatic Picture in Picture (`Cra.autoPictureInPicture`),
+    /// going out of sight, drives Chrome's automatic Picture in Picture (`OpenBrowser.autoPictureInPicture`),
     /// as Chrome's tab strip and Arc do; coming back has Chrome close the window (GitHub #198).
     /// A page Chrome doesn't ask gets the video request.
     // promise: #198
@@ -4065,13 +4065,13 @@ enum BrowserManagerLifecycleTests {
         let asked = #"{"asked":true,"pictureInPicture":false}"#, notAsked = #"{"asked":false,"pictureInPicture":false}"#
         let hidden = #"{"tab":"hidden"}"#, shown = #"{"tab":"shown"}"#
         let evaluations = { ra.browser.replies.filter { $0.method == "Runtime.evaluate" }.count }
-        let calls = { ra.browser.replies.filter { $0.method == "Cra.autoPictureInPicture" }.count }
-        let settle = { while ra.browser.replies.contains(where: { $0.method == "Cra.autoPictureInPicture" }) {
-            ra.browser.reply(to: "Cra.autoPictureInPicture", with: "{}") } }
+        let calls = { ra.browser.replies.filter { $0.method == "OpenBrowser.autoPictureInPicture" }.count }
+        let settle = { while ra.browser.replies.contains(where: { $0.method == "OpenBrowser.autoPictureInPicture" }) {
+            ra.browser.reply(to: "OpenBrowser.autoPictureInPicture", with: "{}") } }
 
         manager.show(b, focus: false)
         expect(calls() == 1 && ra.browser.lastParams == hidden, "leaving a call's tab drives Chrome's automatic Picture in Picture")
-        ra.browser.reply(to: "Cra.autoPictureInPicture", with: asked)
+        ra.browser.reply(to: "OpenBrowser.autoPictureInPicture", with: asked)
         await drainMainQueue()
         expect(evaluations() == 0 && ra.browser.automaticPictureInPictureRequests == 0, "the page was asked: no video request too")
         clock.advance(by: 30)
@@ -4083,7 +4083,7 @@ enum BrowserManagerLifecycleTests {
         manager.show(b, focus: false)
         manager.show(a, focus: false)
         expect(calls() == 1 && ra.browser.lastParams == hidden, "coming back again closes nothing: the window it opened is gone")
-        ra.browser.reply(to: "Cra.autoPictureInPicture", with: asked)
+        ra.browser.reply(to: "OpenBrowser.autoPictureInPicture", with: asked)
         await drainMainQueue()
         expect(calls() == 1 && ra.browser.lastParams == shown, "back before Chromium answered: the window is closed")
         settle()
@@ -4093,7 +4093,7 @@ enum BrowserManagerLifecycleTests {
 
         // A Picture in Picture window this page already has stays when the user comes back.
         manager.show(b, focus: false)
-        ra.browser.reply(to: "Cra.autoPictureInPicture", with: #"{"asked":false,"pictureInPicture":true}"#)
+        ra.browser.reply(to: "OpenBrowser.autoPictureInPicture", with: #"{"asked":false,"pictureInPicture":true}"#)
         await drainMainQueue()
         manager.show(a, focus: false)
         expect(calls() == 0 && evaluations() == 0 && ra.browser.automaticPictureInPictureRequests == 0, "a Picture in Picture already open is left alone")
@@ -4102,7 +4102,7 @@ enum BrowserManagerLifecycleTests {
         // gets the video request.
         for reply in [notAsked, nil] {
             manager.show(b, focus: false)
-            if let reply { ra.browser.reply(to: "Cra.autoPictureInPicture", with: reply) } else { ra.browser.fail("Cra.autoPictureInPicture", with: "not found") }
+            if let reply { ra.browser.reply(to: "OpenBrowser.autoPictureInPicture", with: reply) } else { ra.browser.fail("OpenBrowser.autoPictureInPicture", with: "not found") }
             await drainMainQueue()
             expect(evaluations() == 1 && ra.browser.lastParams.contains("})(true, false)"), "leaving its tab falls back to the video request")
             ra.browser.reply(to: "Runtime.evaluate", with: #"{"result":{"type":"string","value":"none"}}"#)
@@ -4113,12 +4113,12 @@ enum BrowserManagerLifecycleTests {
         // The window going out of sight: a silent call is asked through Chrome, and never gets the
         // video request, which would send the page the activation key.
         manager.windowVisibilityChanged(covered: true)
-        ra.browser.reply(to: "Cra.autoPictureInPicture", with: notAsked)
+        ra.browser.reply(to: "OpenBrowser.autoPictureInPicture", with: notAsked)
         await drainMainQueue()
         expect(evaluations() == 0, "a silent call Chrome didn't ask gets no video request on an app switch")
         manager.windowVisibilityChanged(covered: false)
         manager.windowVisibilityChanged(covered: true)
-        ra.browser.reply(to: "Cra.autoPictureInPicture", with: asked)
+        ra.browser.reply(to: "OpenBrowser.autoPictureInPicture", with: asked)
         await drainMainQueue()
         clock.advance(by: 30)
         manager.windowVisibilityChanged(covered: false)
@@ -4133,7 +4133,7 @@ enum BrowserManagerLifecycleTests {
 
     // promise: #33
     /// The sidebar player in a Chromium tab: Chromium runs the page's media session handlers
-    /// (`Cra.mediaSession`, like Arc's media actions) and reports which it has, however early the
+    /// (`OpenBrowser.mediaSession`, like Arc's media actions) and reports which it has, however early the
     /// page registered them; a page without a play/pause handler has its media elements played or
     /// paused.
     @MainActor
@@ -4147,16 +4147,16 @@ enum BrowserManagerLifecycleTests {
         manager.show(b, focus: false)
         ra.browser.isAudible = true
         manager.browser(ra.browser, didChangeAudible: true)
-        expect(ra.browser.replies.contains { $0.method == "Cra.mediaSession" } && ra.browser.lastParams == "{}",
+        expect(ra.browser.replies.contains { $0.method == "OpenBrowser.mediaSession" } && ra.browser.lastParams == "{}",
                "a page that starts playing is asked which media session actions it has")
-        ra.browser.reply(to: "Cra.mediaSession", with: #"{"actions":["play","pause","nexttrack"],"pictureInPicture":false}"#)
+        ra.browser.reply(to: "OpenBrowser.mediaSession", with: #"{"actions":["play","pause","nexttrack"],"pictureInPicture":false}"#)
         await drainMainQueue()
         expect(np.entries.first?.hasNext == true && np.entries.first?.hasPrevious == false, "the card offers the track buttons the page answers")
         ra.browser.replies.removeAll()
 
         manager.performNowPlaying(a, .next)
         expect(ra.browser.lastParams == #"{"action":"nexttrack"}"#, "next track runs the page's handler")
-        ra.browser.reply(to: "Cra.mediaSession", with: #"{"handled":true,"pictureInPicture":false}"#)
+        ra.browser.reply(to: "OpenBrowser.mediaSession", with: #"{"handled":true,"pictureInPicture":false}"#)
         await drainMainQueue()
         expect(!ra.browser.replies.contains { $0.method == "openbrowser:Runtime.evaluate" }, "and nothing else")
 
@@ -4165,14 +4165,14 @@ enum BrowserManagerLifecycleTests {
         ra.browser.reply(to: "openbrowser:Runtime.evaluate", with: #"{"result":{"type":"string","value":"playing"}}"#)
         await drainMainQueue()
         expect(ra.browser.lastParams == #"{"action":"pause"}"#, "a playing page is paused through its handler")
-        ra.browser.reply(to: "Cra.mediaSession", with: #"{"handled":true,"pictureInPicture":false}"#)
+        ra.browser.reply(to: "OpenBrowser.mediaSession", with: #"{"handled":true,"pictureInPicture":false}"#)
         await drainMainQueue()
         expect(np.entries.first?.playing == false && ra.browser.replies.isEmpty, "the card shows it paused")
 
         manager.performNowPlaying(a, .togglePlayback)
         ra.browser.reply(to: "openbrowser:Runtime.evaluate", with: #"{"result":{"type":"string","value":"paused"}}"#)
         await drainMainQueue()
-        ra.browser.reply(to: "Cra.mediaSession", with: #"{"handled":false,"pictureInPicture":false}"#)
+        ra.browser.reply(to: "OpenBrowser.mediaSession", with: #"{"handled":false,"pictureInPicture":false}"#)
         await drainMainQueue()
         expect(ra.browser.lastIsolatedParams.contains(#"(\"play\")"#), "without a handler the page's media elements play")
         ra.browser.reply(to: "openbrowser:Runtime.evaluate", with: #"{"result":{"type":"string","value":"playing"}}"#)
@@ -4184,7 +4184,7 @@ enum BrowserManagerLifecycleTests {
     // promise: #1054
     /// A tab in a call (Google Meet) gets a card in the sidebar player with the call's microphone and camera,
     /// as Arc's (#1054): the capture makes it, though a call's sound makes no music card; it reads the call from
-    /// Chromium's media session (`Cra.mediaSession`), again when the engine says the call changed; its buttons
+    /// Chromium's media session (`OpenBrowser.mediaSession`), again when the engine says the call changed; its buttons
     /// run the page's own handlers, and the card goes when the call ends.
     @MainActor
     private static func playerCallCase() async {
@@ -4205,17 +4205,17 @@ enum BrowserManagerLifecycleTests {
         ra.browser.isCapturingMedia = true
         manager.browser(ra.browser, didChangeMediaCapture: true)
         expect(np.entries.map(\.id) == [a], "the capture makes the call's card")
-        ra.browser.reply(to: "Cra.mediaSession", with: call)
+        ra.browser.reply(to: "OpenBrowser.mediaSession", with: call)
         await drainMainQueue()
         expect(np.entries.first?.call == both, "with the call's microphone and camera, both on")
         ra.browser.replies.removeAll()
 
         manager.performNowPlaying(a, .call(.microphone))
         expect(ra.browser.lastParams == #"{"action":"togglemicrophone"}"#, "the microphone button runs the page's own handler")
-        ra.browser.reply(to: "Cra.mediaSession", with: #"{"handled":true,"pictureInPicture":false}"#)
+        ra.browser.reply(to: "OpenBrowser.mediaSession", with: #"{"handled":true,"pictureInPicture":false}"#)
         await drainMainQueue()
         expect(ra.browser.lastParams == "{}", "and the card reads the call again")
-        ra.browser.reply(to: "Cra.mediaSession", with: call.replacingOccurrences(of: #""microphone":"on""#, with: #""microphone":"off""#))
+        ra.browser.reply(to: "OpenBrowser.mediaSession", with: call.replacingOccurrences(of: #""microphone":"on""#, with: #""microphone":"off""#))
         await drainMainQueue()
         expect(np.entries.first?.call?.microphoneOn == false, "the card shows the microphone muted, as the page says")
         ra.browser.replies.removeAll()
@@ -4223,7 +4223,7 @@ enum BrowserManagerLifecycleTests {
         // Turned off in the page itself (Meet's own button): the engine says the call changed.
         manager.browserDidChangeMediaSessionCall(ra.browser)
         expect(ra.browser.lastParams == "{}", "a change of the call reads it again")
-        ra.browser.reply(to: "Cra.mediaSession", with: call.replacingOccurrences(of: #""camera":"on""#, with: #""camera":"off""#))
+        ra.browser.reply(to: "OpenBrowser.mediaSession", with: call.replacingOccurrences(of: #""camera":"on""#, with: #""camera":"off""#))
         await drainMainQueue()
         expect(np.entries.first?.call == PlayerCall(microphoneOn: true, cameraOn: false, canToggleMicrophone: true, canToggleCamera: true),
                "the card follows the page")
@@ -4231,7 +4231,7 @@ enum BrowserManagerLifecycleTests {
 
         manager.performNowPlaying(a, .call(.camera))
         expect(ra.browser.lastParams == #"{"action":"togglecamera"}"#, "the camera button runs the page's handler")
-        ra.browser.reply(to: "Cra.mediaSession", with: #"{"handled":true,"pictureInPicture":false}"#)
+        ra.browser.reply(to: "OpenBrowser.mediaSession", with: #"{"handled":true,"pictureInPicture":false}"#)
         await drainMainQueue()
         ra.browser.replies.removeAll()
 
@@ -4246,11 +4246,11 @@ enum BrowserManagerLifecycleTests {
 
         // Music that played before the call keeps its card after it, as a music card.
         manager.browser(ra.browser, didChangeMediaSessionState: .active, controllable: true)
-        ra.browser.reply(to: "Cra.mediaSession", with: #"{"actions":["play","pause"],"pictureInPicture":false}"#)
+        ra.browser.reply(to: "OpenBrowser.mediaSession", with: #"{"actions":["play","pause"],"pictureInPicture":false}"#)
         await drainMainQueue()
         ra.browser.isCapturingMedia = true
         manager.browser(ra.browser, didChangeMediaCapture: true)
-        ra.browser.reply(to: "Cra.mediaSession", with: #"{"actions":["play","pause"],"pictureInPicture":false}"#)
+        ra.browser.reply(to: "OpenBrowser.mediaSession", with: #"{"actions":["play","pause"],"pictureInPicture":false}"#)
         await drainMainQueue()
         expect(np.entries.first?.call == PlayerCall(canToggleMicrophone: false, canToggleCamera: false),
                "a capture without call handlers shows both buttons, dimmed")
@@ -4264,7 +4264,7 @@ enum BrowserManagerLifecycleTests {
         let rc = manager.ensureRuntime(for: c)!
         manager.show(b, focus: false)
         manager.browserDidChangeMediaSessionCall(rc.browser)
-        expect(!rc.browser.replies.contains { $0.method == "Cra.mediaSession" }, "no card, nothing read")
+        expect(!rc.browser.replies.contains { $0.method == "OpenBrowser.mediaSession" }, "no card, nothing read")
         manager.closeAll()
     }
 
@@ -4291,8 +4291,8 @@ enum BrowserManagerLifecycleTests {
             rt.browser.isAudible = true
             manager.browser(rt.browser, didChangeSoundPlaying: true)
             manager.browser(rt.browser, didChangeAudible: true)
-            while rt.browser.hasPending("Cra.mediaSession") {
-                rt.browser.reply(to: "Cra.mediaSession", with: #"{"actions":["play","pause","nexttrack"],"pictureInPicture":false}"#)
+            while rt.browser.hasPending("OpenBrowser.mediaSession") {
+                rt.browser.reply(to: "OpenBrowser.mediaSession", with: #"{"actions":["play","pause","nexttrack"],"pictureInPicture":false}"#)
             }
             while rt.browser.hasPending(world) { rt.browser.reply(to: world, with: nil) }
         }
@@ -4322,7 +4322,7 @@ enum BrowserManagerLifecycleTests {
         rc.browser.reply(to: world, with: answer("none none"))
         await drainMainQueue()
         expect(rc.browser.lastParams == #"{"action":"pause"}"#, "a page with no element at all is paused through its handler")
-        rc.browser.reply(to: "Cra.mediaSession", with: #"{"handled":true,"pictureInPicture":false}"#)
+        rc.browser.reply(to: "OpenBrowser.mediaSession", with: #"{"handled":true,"pictureInPicture":false}"#)
         await drainMainQueue()
         expect(np.entries.first { $0.id == cloud }?.playing == false, "the SoundCloud card shows paused")
 
@@ -4331,7 +4331,7 @@ enum BrowserManagerLifecycleTests {
         rc.browser.reply(to: world, with: answer("paused none"))
         await drainMainQueue()
         expect(rc.browser.lastParams == #"{"action":"play"}"#, "a page whose session says paused is played, though the card shows playing")
-        rc.browser.reply(to: "Cra.mediaSession", with: #"{"handled":true,"pictureInPicture":false}"#)
+        rc.browser.reply(to: "OpenBrowser.mediaSession", with: #"{"handled":true,"pictureInPicture":false}"#)
         await drainMainQueue()
         manager.closeAll()
     }
@@ -4359,7 +4359,7 @@ enum BrowserManagerLifecycleTests {
             let media = #"{"title":"Say So","artist":"Doja Cat","album":"","artwork":[],"position":\#(position),"duration":7,"rate":1,"paused":\#(paused)}"#
             let answer = String(data: try! JSONSerialization.data(withJSONObject: ["result": ["value": media]]), encoding: .utf8)!
             manager.performNowPlaying(a, .refreshMedia)
-            while ra.browser.hasPending("Cra.mediaSession") { ra.browser.reply(to: "Cra.mediaSession", with: #"{"actions":[],"pictureInPicture":false}"#) }
+            while ra.browser.hasPending("OpenBrowser.mediaSession") { ra.browser.reply(to: "OpenBrowser.mediaSession", with: #"{"actions":[],"pictureInPicture":false}"#) }
             while ra.browser.hasPending(world) { ra.browser.reply(to: world, with: answer) }
             await drainMainQueue()
         }
@@ -5366,9 +5366,9 @@ enum BrowserManagerLifecycleTests {
         first.setLoading(true)
         first.setLoading(false)
         clock.advance(by: 1)
-        expect(first.replies.contains { $0.method == "Cra.getHistory" }, "a second after the page settles, OpenBrowser asks for its list")
+        expect(first.replies.contains { $0.method == "OpenBrowser.getHistory" }, "a second after the page settles, OpenBrowser asks for its list")
         let list = Data([9, 8, 7]).base64EncodedString()
-        first.reply(to: "Cra.getHistory", with: #"{"history":"\#(list)","index":1,"url":"https://example.test/b"}"#)
+        first.reply(to: "OpenBrowser.getHistory", with: #"{"history":"\#(list)","index":1,"url":"https://example.test/b"}"#)
 
         manager.unload(id)
         manager.show(id, focus: false)
@@ -5388,7 +5388,7 @@ enum BrowserManagerLifecycleTests {
         page.setLoading(false)
         clock.advance(by: 1)
         manager.show(id, focus: false)
-        expect(!page.replies.contains { $0.method == "Cra.getHistory" }, "an incognito page's history is never asked for")
+        expect(!page.replies.contains { $0.method == "OpenBrowser.getHistory" }, "an incognito page's history is never asked for")
         manager.closeAll()
     }
 

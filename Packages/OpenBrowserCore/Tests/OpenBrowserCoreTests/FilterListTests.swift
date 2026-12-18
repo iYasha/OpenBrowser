@@ -9,7 +9,7 @@ import WebKit
 /// blocked by domain only, and the pop-up ads on manga sites come from a loader whose path stays
 /// while its domain changes every few days.
 struct FilterListTests {
-    static let issue = "https://github.com/VictorKildahl/cra/issues/570"
+    static let issue = "https://github.com/iYasha/openbrowser/issues/570"
 
     static func repoFile(_ path: String) throws -> String {
         let root = URL(fileURLWithPath: #filePath)

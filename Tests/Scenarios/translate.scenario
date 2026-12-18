@@ -14,8 +14,8 @@ expect-log translate: offer ru→en
 wait 1
 openbrowser://debug?translate=line
 expect-log translate line: Translation Available
-openbrowser://debug?cdp=Cra.getTranslateState&params={}
-expect-log OpenBrowser cdp Cra.getTranslateState .*"available":true
+openbrowser://debug?cdp=OpenBrowser.getTranslateState&params={}
+expect-log OpenBrowser cdp OpenBrowser.getTranslateState .*"available":true
 openbrowser://debug?translate=open
 expect-log translate popover: Translate this page to English\? \| Options, Translate
 openbrowser://debug?translate=menu

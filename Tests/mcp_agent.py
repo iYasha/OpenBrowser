@@ -517,7 +517,7 @@ try:
     # A new agent gets nothing until the user allows it; OpenBrowser asks once and remembers.
     asked = client.tool("tabs_list")
     check("a new agent waits for the user's answer", "asking the user to allow openbrowser-agent" in failure(asked))
-    check("OpenBrowser asks the user", eventually(lambda: "Let \u201ccra-agent\u201d use OpenBrowser?" in window_titles(), timeout=20))
+    check("OpenBrowser asks the user", eventually(lambda: "Let \u201copenbrowser-agent\u201d use OpenBrowser?" in window_titles(), timeout=20))
     command("openbrowser://debug?mcpAnswer=allow")
     eventually(lambda: not client.tool("tabs_list")["result"]["isError"])
     check("approving an agent persists launcher path without '-' signingID",

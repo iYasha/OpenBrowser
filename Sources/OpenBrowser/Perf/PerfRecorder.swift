@@ -345,7 +345,7 @@ final class PerfRecorder: @unchecked Sendable {
     /// Whether the Mac had no keyboard or mouse input for a minute: the next samples count as idle.
     @MainActor func userIdle(_ idle: Bool) { lock.withLock { state.userIdle = idle } }
 
-    /// The sites with a frame in each renderer, by pid (Cra.getProcessInfo), for the history's
+    /// The sites with a frame in each renderer, by pid (OpenBrowser.getProcessInfo), for the history's
     /// largest and busiest process.
     @MainActor func processSites(_ sites: [Int32: [String]]) { lock.withLock { state.processSites = sites } }
 

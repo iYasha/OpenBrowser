@@ -28,9 +28,14 @@ Both macOS builds use a random secret in the login Keychain. The personal build 
 
 On first launch, older OpenBrowser test profiles are migrated in place. Close other copies first. The installer does not migrate a separate upstream browser’s Keychain. Signed local builds still require manual engine updates. **Safe Browsing requires configuration.** On a fresh profile without a working Google API key, list updates failed and Google's harmless phishing example loaded without a warning. [Configure and verify Safe Browsing](docs/release.md#safe-browsing) before using this build for everyday browsing.
 
-OpenBrowser keeps its profile in `~/Library/Application Support/OpenBrowser`. The dev script uses `build/dev-data` and a Finder launch of the development bundle uses `~/Library/Application Support/OpenBrowserDev`. Neither imports Cra's profile automatically.
+OpenBrowser keeps its profile in `~/Library/Application Support/OpenBrowser`. The dev script uses `build/dev-data` and a Finder launch of the development bundle uses `~/Library/Application Support/OpenBrowserDev`. Neither imports an upstream profile automatically.
 
 The [privacy notes](docs/sharing.md) explain local sharing and network services. OpenBrowser has no daily check-in, usage uploader or automatic crash uploads.
+
+The bundled Chromium engine still uses upstream framework and helper filenames,
+Objective-C class names and private commands. The build updates icons and translated
+product names on a staged copy, preserving the vendor cache and copyright notices.
+A Chromium source build uses OpenBrowser’s names directly.
 
 ## Using OpenBrowser
 

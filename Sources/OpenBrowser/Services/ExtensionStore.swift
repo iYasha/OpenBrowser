@@ -396,7 +396,7 @@ extension ExtensionStore {
     }
 
     /// A page in `profile` has loaded, so the profile's extensions are up: its Web Store copies
-    /// are installed from the store there (Cra.installFromWebStore, the store's own install).
+    /// are installed from the store there (OpenBrowser.installFromWebStore, the store's own install).
     /// The store's version may not ask for more permissions than the copy the person picked.
     func installFromWebStore(using browser: OpenBrowserPage, profile: String) {
         let scopes = Self.loadProfiles()
@@ -414,7 +414,7 @@ extension ExtensionStore {
                   let params = try? JSONSerialization.data(withJSONObject: ["id": copy.folder, "manifest": copy.manifest]) else { continue }
             webStoreAsked.insert("\(profile)/\(copy.folder)")
             OpenBrowserLog.note("extension \(copy.folder): installing from the Web Store in \(profile)")
-            browser.sendDevToolsMethod("Cra.installFromWebStore", params: String(decoding: params, as: UTF8.self)) { [weak self] _, error in
+            browser.sendDevToolsMethod("OpenBrowser.installFromWebStore", params: String(decoding: params, as: UTF8.self)) { [weak self] _, error in
                 DispatchQueue.main.async {
                     if let error {
                         OpenBrowserLog.note("extension \(copy.folder): Web Store install in \(profile) failed (\(error)); it keeps loading from its folder")
@@ -574,7 +574,7 @@ extension ExtensionStore {
         } else if let browser, let params = try? JSONSerialization.data(withJSONObject: ["id": id, "manifest": manifest]) {
             sharedAsked.insert("\(profile)/\(id)")
             OpenBrowserLog.note("shared extension \(id): installing from the Web Store in \(profile)")
-            browser.sendDevToolsMethod("Cra.installFromWebStore", params: String(decoding: params, as: UTF8.self)) { _, error in
+            browser.sendDevToolsMethod("OpenBrowser.installFromWebStore", params: String(decoding: params, as: UTF8.self)) { _, error in
                 DispatchQueue.main.async { finish(error) }
             }
         }

@@ -1,5 +1,5 @@
 # promise: #1570
-# A OpenBrowser an agent's bridge opened (OPENBROWSER_LAUNCHED_BY_AGENT, opened with `open -g -j`) stays in the background: it used to
+# An OpenBrowser an agent's bridge opened (OPENBROWSER_LAUNCHED_BY_AGENT, opened with `open -g -j`) stays in the background: it used to
 # activate itself at the end of its launch like any OpenBrowser, and activating the hidden app unhid it, so its window was in
 # plain view while no agent had used it yet. Run in the foreground (OPENBROWSER_TEST_BACKGROUND=0), as a real launch is: on a build
 # without the fix OpenBrowser makes itself the active app.

@@ -13,7 +13,7 @@ import Foundation
 ///   live in the page's world, so a small wrapper there (`mediaSessionWrapper`) keeps them in a
 ///   closure and answers an event whose name is random per launch: nothing in the page's world
 ///   names OpenBrowser. Chromium pages don't get it: Chromium routes their handlers itself
-///   (`Cra.mediaSession`, like Arc), which also finds a handler the page registered before a
+///   (`OpenBrowser.mediaSession`, like Arc), which also finds a handler the page registered before a
 ///   wrapper could be in place (the first page of a new tab).
 /// - `outside()` / `seekOutside(i, by, to)`: in a WebKit page, the clocks of the media the page played from
 ///   elements it never added to the document (Spotify's track), from the same wrapper, so the sidebar player

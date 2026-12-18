@@ -1,7 +1,7 @@
 # promise: #1777
 # A site search added on chrome://settings/searchEngines that takes the words in its path ("https://github.com/%s"):
-# a slash in the words stays a slash, so "VictorKildahl/cra" goes to the repository, as in Arc and Chromium. OpenBrowser sent
-# VictorKildahl%2Fcra and GitHub answered 404 (XQ-Gang). The escaping is OpenBrowserCore's ChromiumSearchEngine.expand
+# a slash in the words stays a slash, so "iYasha/openbrowser" goes to the repository, as in Arc and Chromium. OpenBrowser sent
+# iYasha%2Fopenbrowser and GitHub answered 404 (XQ-Gang). The escaping is OpenBrowserCore's ChromiumSearchEngine.expand
 # (SiteSearchPathTests); this is the wiring: Tab on the shortcut, then the search the bar would open.
 budget rss=650 stalls50=12
 openbrowser://open?url=chrome%3A%2F%2Fsettings%2FsearchEngines
@@ -16,10 +16,10 @@ wait 1
 openbrowser://debug?commandBarScope=enter
 wait 1
 expect-log command bar scope enter: GitHub path
-openbrowser://commandbar?query=VictorKildahl%2Fcra
+openbrowser://commandbar?query=iYasha%2Fopenbrowser
 wait 1
 openbrowser://debug?commandBarRows=path
-expect-log OpenBrowser command bar rows path: open=1 .*https://github\.com/VictorKildahl/cra( |$)
-reject-log OpenBrowser command bar rows path: .*VictorKildahl%2Fcra
+expect-log OpenBrowser command bar rows path: open=1 .*https://github\.com/iYasha/openbrowser( |$)
+reject-log OpenBrowser command bar rows path: .*iYasha%2Fopenbrowser
 openbrowser://dismiss
 reject-log fault:

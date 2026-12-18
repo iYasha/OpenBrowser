@@ -6,8 +6,8 @@ import Foundation
 /// and Sparkle never installs an older version, so Stable would hold a Mac on what it has.
 ///
 /// Every release carries three feeds per CPU (docs/release.md, "Channels"):
-/// - `appcast.xml`: what every OpenBrowser reads, and New. The Stable release, then the newest one, which only a OpenBrowser on
-///   Chrome's engine (0.1.44 and later) may install (`AppcastRelease.firstEngineBuild`), so a OpenBrowser on CEF
+/// - `appcast.xml`: what every OpenBrowser reads, and New. The Stable release, then the newest one, which only an OpenBrowser on
+///   Chrome's engine (0.1.44 and later) may install (`AppcastRelease.firstEngineBuild`), so an OpenBrowser on CEF
 ///   (0.1.43 and before) takes Stable. OpenBrowser up to 0.1.45 has no channel switch and reads only this feed.
 /// - `appcast-stable.xml`: only the Stable release.
 public enum UpdateChannel: String, CaseIterable, Sendable {

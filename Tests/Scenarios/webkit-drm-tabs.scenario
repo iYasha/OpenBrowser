@@ -28,8 +28,8 @@ openbrowser://debug?cdp=Page.captureScreenshot&params={"format":"jpeg","quality"
 expect-log OpenBrowser cdp Page.captureScreenshot → \{"data":"/9j/
 openbrowser://debug?cdp=Page.getLayoutMetrics
 expect-log OpenBrowser cdp Page.getLayoutMetrics → .*cssContentSize
-openbrowser://debug?cdp=Cra.discard
-expect-log OpenBrowser cdp Cra.discard → error: Cra.discard is not available in a WebKit page
+openbrowser://debug?cdp=OpenBrowser.discard
+expect-log OpenBrowser cdp OpenBrowser.discard → error: OpenBrowser.discard is not available in a WebKit page
 
 # Arc's Clear Cookies and Refresh empties the WebKit page's own cookies.
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"document.cookie='openbrowser=1; max-age=3600',document.cookie"}

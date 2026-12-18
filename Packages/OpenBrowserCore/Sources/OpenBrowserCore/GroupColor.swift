@@ -3,7 +3,7 @@ import Foundation
 /// A group's color on Open folders on cards (`TabGroupCards`), after Dia: one of Dia's 8, picked from the swatches at the
 /// top of the group's menu, or a color of the person's own from the ring after them (`custom`). It tints the group's
 /// card, its name and its chevron; tab titles and favicons keep their own colors. Saved on the group
-/// (`SidebarItem.groupColor`) only when set, so a OpenBrowser that predates it reads the group as a plain folder. A group with no
+/// (`SidebarItem.groupColor`) only when set, so an OpenBrowser that predates it reads the group as a plain folder. A group with no
 /// color saved inherits the nearest group around it that has one (`drawn`); with none around it either, it is neutral,
 /// which draws the card and the header as they are without one.
 public enum GroupColor: Hashable, Sendable {

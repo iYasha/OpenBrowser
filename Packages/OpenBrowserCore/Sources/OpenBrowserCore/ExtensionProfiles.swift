@@ -49,7 +49,7 @@ public struct ExtensionProfiles: Codable, Equatable, Sendable {
 
 /// Where an import from a browser with profiles lands in OpenBrowser's profiles (GitHub #131). Arc binds
 /// each space to a Chromium profile in its `User Data` folder; the import gives each of those but
-/// Default a OpenBrowser profile, and what came from a source profile (sign-ins, pins, extensions) goes
+/// Default an OpenBrowser profile, and what came from a source profile (sign-ins, pins, extensions) goes
 /// to that OpenBrowser profile. Source profiles no imported space uses go to Default, where everything
 /// went before.
 public struct ImportProfileMap: Equatable, Sendable {

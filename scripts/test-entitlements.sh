@@ -11,7 +11,7 @@ trap 'rm -rf "$T"' EXIT
 PB=/usr/libexec/PlistBuddy
 fail() { echo "check-entitlements: $*" >&2; exit 1; }
 
-APP_ID=673A7J2J54.io.github.iyasha.openbrowser
+APP_ID=ABCDE12345.io.github.iyasha.openbrowser
 # profile <file> <expires> [pkc] [services] [aps]: a stand-in profile (plain plist) for io.github.iyasha.openbrowser; `services`: the
 # icloud-services value as plist XML, `aps`: grants aps-environment.
 profile() {
@@ -22,7 +22,7 @@ profile() {
   <key>ExpirationDate</key><date>$2</date>
   <key>Entitlements</key><dict>
     <key>com.apple.application-identifier</key><string>$APP_ID</string>
-    <key>keychain-access-groups</key><array><string>673A7J2J54.*</string></array>
+    <key>keychain-access-groups</key><array><string>ABCDE12345.*</string></array>
     <key>com.apple.developer.ubiquity-container-identifiers</key><array><string>iCloud.io.github.iyasha.openbrowser</string></array>
     ${3:+<key>com.apple.developer.web-browser.public-key-credential</key><true/>}
     ${4:+<key>com.apple.developer.icloud-services</key>$4}

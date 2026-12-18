@@ -617,11 +617,16 @@ app_args=(-ApplePersistenceIgnoreState YES)
 while read -r _ a; do app_args+=("$(expand "$a")"); done < <(grep '^arg ' "$FILE")
 while read -r _ f; do mkdir -p "$DATA/Extensions" && cp -R "$(expand "$f")" "$DATA/Extensions/"; done < <(grep '^extension ' "$FILE")
 while read -r _ f; do cp -R "$(expand "$f")/." "$DATA/"; done < <(grep '^profile ' "$FILE")
+# The pinned binary reads the previous name of the list refresh marker.
+if [ -f "$DATA/Chromium/Safe Browsing/OpenBrowserListsUpdated" ] && [ -d "$APP/Contents/Frameworks/Cra Framework.framework" ]; then
+  cp -p "$DATA/Chromium/Safe Browsing/OpenBrowserListsUpdated" "$DATA/Chromium/Safe Browsing/CraListsUpdated"
+fi
+
 while read -r _ f; do mkdir -p "$DATA/home/Library/Logs/DiagnosticReports" && cp "$(expand "$f")" "$DATA/home/Library/Logs/DiagnosticReports/"; done < <(grep '^crash-report ' "$FILE")
 while read -r _ f to; do mkdir -p "$(dirname "$DATA/home/$to")" && cp -p "$(expand "$f")" "$DATA/home/$to"; done < <(grep '^home-file ' "$FILE")
 for i in "${!app_env[@]}"; do app_env[i]="$(expand "${app_env[i]}")"; done
 
-# web-features runs several scenarios at once, and a OpenBrowser starting beside too many others stalls its main thread past the
+# web-features runs several scenarios at once, and an OpenBrowser starting beside too many others stalls its main thread past the
 # start-up budget (six at once on a release build: 1180 ms of 1000; three at once stay inside it). With
 # OPENBROWSER_LAUNCH_DIR set, at most OPENBROWSER_LAUNCH_SLOTS (default 3) start at a time: a slot is held from here until this one reads
 # commands and has settled. One held for over a minute (a killed run's) is waited for no longer.
@@ -706,7 +711,7 @@ ready() {
   for _ in $(seq 1 600); do grep -q "pid $1 reads commands" "$DATA"/openbrowser*.log 2>/dev/null && return 0; sleep 0.05; done
   return 1
 }
-# Where a OpenBrowser that doesn't start or quit is stuck (on 10 Dec 2026 one hung and none started after it), for the logs.
+# Where an OpenBrowser that doesn't start or quit is stuck (on 10 Dec 2026 one hung and none started after it), for the logs.
 where_stuck() {
   sample "$PID" 2 -file "$OUT/$1" > /dev/null 2>&1 || return 0
   echo "  where it was: $OUT/$1"
@@ -1113,7 +1118,7 @@ if cpu > budget: print(f"PROBLEM the performance recorder costs {cpu:.3f} % of a
 # What the app does, so never a budget: no scenario crashes a page, and a renderer OpenBrowser let go
 # (tab sleep's discard) is no crash either (0.1.44 counted each one).
 ended = r["counters"].get("rendererTerminated", {})
-# A OpenBrowser.app replaced by one on another Chrome (replace-app chrome) has no helpers for this copy: that is the case.
+# An OpenBrowser.app replaced by one on another Chrome (replace-app chrome) has no helpers for this copy: that is the case.
 if sys.argv[3] != "0": ended.pop("launch failed", None)
 # A page the scenario ended itself (ends-a-page: Task Manager's End task) was killed, not crashed.
 if sys.argv[4] != "0": ended.pop("killed", None)

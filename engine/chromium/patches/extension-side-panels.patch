@@ -14,7 +14,7 @@ diff --git a/chrome/browser/extensions/api/messaging/chrome_messaging_delegate.c
  std::optional<base::DictValue> ChromeMessagingDelegate::MaybeGetTabInfo(
      content::WebContents* web_contents) {
 +  // OpenBrowser: a side panel page that OpenBrowser hosts in a tab of its own (marked by
-+  // Cra.extensionSidePanel) sends without a tab, as Chrome's side panel does.
++  // OpenBrowser.extensionSidePanel) sends without a tab, as Chrome's side panel does.
 +  if (web_contents &&
 +      GetViewType(web_contents) == mojom::ViewType::kExtensionSidePanel) {
 +    return std::nullopt;
@@ -30,7 +30,7 @@ diff --git a/chrome/browser/extensions/api/tabs/tabs_api.cc b/chrome/browser/ext
  #include "extensions/common/manifest_handlers/incognito_info.h"
  #include "extensions/common/mojom/api_permission_id.mojom-shared.h"
 +#include "extensions/common/mojom/view_type.mojom.h"
-+// OpenBrowser: GetViewType, for side panels OpenBrowser hosts (Cra.extensionSidePanel).
++// OpenBrowser: GetViewType, for side panels OpenBrowser hosts (OpenBrowser.extensionSidePanel).
 +#include "extensions/browser/view_type_utils.h"
  #include "extensions/common/permissions/permissions_data.h"
  #include "services/metrics/public/cpp/ukm_builders.h"
@@ -40,7 +40,7 @@ diff --git a/chrome/browser/extensions/api/tabs/tabs_api.cc b/chrome/browser/ext
    // extension), rather than an error.
    content::WebContents* caller_contents = GetSenderWebContents();
 +  // OpenBrowser: a side panel page that OpenBrowser hosts in a tab of its own (marked by
-+  // Cra.extensionSidePanel) is not a tab, as in Chrome.
++  // OpenBrowser.extensionSidePanel) is not a tab, as in Chrome.
 +  if (caller_contents && GetViewType(caller_contents) ==
 +                             mojom::ViewType::kExtensionSidePanel) {
 +    return RespondNow(NoArguments());
@@ -171,7 +171,7 @@ diff --git a/extensions/browser/api/runtime/runtime_api.cc b/extensions/browser/
  
 -  if (view_type == extensions::mojom::ViewType::kDeveloperTools) {
 +  // OpenBrowser: also a side panel page that OpenBrowser hosts in a tab of its own (marked by
-+  // Cra.extensionSidePanel): Chrome's side panel has no tab.
++  // OpenBrowser.extensionSidePanel): Chrome's side panel has no tab.
 +  if (view_type == extensions::mojom::ViewType::kDeveloperTools ||
 +      view_type == extensions::mojom::ViewType::kExtensionSidePanel) {
      return -1;

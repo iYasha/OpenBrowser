@@ -265,9 +265,9 @@ It also answers the DevTools Protocol methods OpenBrowser calls from WebKit's ow
 | `Page.captureScreenshot` | `takeSnapshot` (tab switcher, Capture); the full page goes through `createPDF` |
 | `Page.getLayoutMetrics` | the document's scroll size and the visual viewport |
 | `Storage.clearDataForOrigin`, `Network.clearBrowserCache` | the profile's `WKWebsiteDataStore` |
-| `Cra.setFreezingVote`, `Cra.load` | accepted; WebKit throttles hidden pages itself |
-| `Cra.discard`, `Cra.getFreezingState`, `Target.*` | an error. Tab sleeping then closes the page, and it loads again when shown; extension actions don't apply. |
-| `Cra.mediaSession`, `Cra.autoPictureInPicture` | never sent: a WebKit page's media session handlers go through PageScript's wrapper, and leaving its tab asks its video for Picture in Picture |
+| `OpenBrowser.setFreezingVote`, `OpenBrowser.load` | accepted; WebKit throttles hidden pages itself |
+| `OpenBrowser.discard`, `OpenBrowser.getFreezingState`, `Target.*` | an error. Tab sleeping then closes the page, and it loads again when shown; extension actions don't apply. |
+| `OpenBrowser.mediaSession`, `OpenBrowser.autoPictureInPicture` | never sent: a WebKit page's media session handlers go through PageScript's wrapper, and leaving its tab asks its video for Picture in Picture |
 
 PageScript's scripts run in WebKit as user scripts, in the page world and in a `openbrowser` content
 world. With them come OpenBrowser's typed-text and long-task tracking, the sidebar player's media session

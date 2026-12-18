@@ -337,7 +337,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             OpenBrowserCEFRuntime.importHistory(from: file.path, query: query, profilePath: profilePath) { added in done(added) }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in self?.store.takeWholeHistory(atLaunch: true) }
-        // A restart into an update while the user was away leaves the front app alone, and a OpenBrowser an agent's bridge
+        // A restart into an update while the user was away leaves the front app alone, and an OpenBrowser an agent's bridge
         // opened stays hidden (MCPAgentLaunch.activatesAtLaunch, #1570).
         if MCPAgentLaunch.activatesAtLaunch(environment: ProcessInfo.processInfo.environment, measured: HitchMonitor.background,
                                             autoUpdate: SoftwareUpdater.shared.launchedByAutoUpdate) {
@@ -1151,7 +1151,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
                 }
             }
         }
-        // The page in the app's own window: a OpenBrowser tab can show the same URL (the one it was installed from), so of the
+        // The page in the app's own window: an OpenBrowser tab can show the same URL (the one it was installed from), so of the
         // pages in an app's scope, the one whose display mode is standalone.
         func click(in candidates: [[String: Any]]) {
             guard let target = candidates.first, let id = target["targetId"] as? String else { OpenBrowserLog.note("app click: no app page"); return }
@@ -1305,7 +1305,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     /// ⌘Q put OpenBrowser in the menu bar, and no browser window has been opened since.
     private(set) var inMenuBar = false
 
-    /// A OpenBrowser an agent's bridge opened, quitting once no agent is connected (MCPAutoQuit): it is hidden, so it doesn't ask.
+    /// An OpenBrowser an agent's bridge opened, quitting once no agent is connected (MCPAutoQuit): it is hidden, so it doesn't ask.
     func quitForAgents() {
         quittingForAgents = true
         defer { quittingForAgents = false }
@@ -2475,7 +2475,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     /// still lets OpenBrowser quit, hide and minimize (#480). Arc does the same with ⌘Q and ⌘M (measured
     /// 17 Nov 2026, Arc 1.172.2). Full Screen's keys go first only to leave full screen: Arc lets a
     /// page keep ⌃⌘F to enter it, and Chrome reserves it only in full screen
-    /// (BrowserCommandController::IsReservedCommandOrKey). Keys the user gave a OpenBrowser shortcut are
+    /// (BrowserCommandController::IsReservedCommandOrKey). Keys the user gave an OpenBrowser shortcut are
     /// that shortcut's, with its own priority (Settings ▸ Shortcuts, #374).
     private func performNativePageShortcut(_ event: NSEvent) -> Bool {
         guard event.type == .keyDown, bindings.action(for: event) == nil else { return false }

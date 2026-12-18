@@ -1,4 +1,4 @@
-# OpenBrowser opened again while it runs (its Dock icon, Raycast, `open -a OpenBrowser`) with a Little Window the one in use: the
+# OpenBrowser opened again while it runs (its Dock icon, Raycast, `open -an OpenBrowser`) with a Little Window the one in use: the
 # Little Window stays in front with the keyboard. OpenBrowser raised the browser window over it every time, and getting back
 # to the Little Window took a window switch. Another app (`cover`, as Raycast) brings OpenBrowser forward, then OpenBrowser gets the
 # reopen event. OpenBrowser has to come forward for real and take the keyboard, so it runs only with OPENBROWSER_SCENARIO_SCREEN=1.

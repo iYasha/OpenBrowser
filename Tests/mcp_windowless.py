@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Real-app MCP checks for windowless pages at a chosen size (tab_open width/height, page_viewport), in an empty
-profile (clean=true), and for a OpenBrowser the bridge opens itself when none is running and that quits when agents are done.
+profile (clean=true), and for an OpenBrowser the bridge opens itself when none is running and that quits when agents are done.
 Temporary data folder and localhost pages, behind other apps. Needs no OpenBrowser (of this build's bundle) running: it refuses
-to start otherwise, and it only ever stops a OpenBrowser it started."""
+to start otherwise, and it only ever stops an OpenBrowser it started."""
 import argparse
 import base64
 import http.server
@@ -201,7 +201,7 @@ def running_copies():
 
 if openbrowser_pids() or running_copies():
     server.shutdown()
-    raise SystemExit("quit every copy of " + app.name + " first: this test won't stop a OpenBrowser it didn't start")
+    raise SystemExit("quit every copy of " + app.name + " first: this test won't stop an OpenBrowser it didn't start")
 saved_enabled = None
 saved_scripting = None
 try:

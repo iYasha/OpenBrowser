@@ -108,8 +108,8 @@ struct HomeExtrasTests {
         #expect(figma == FrequentSites.Site(host: "figma.com", url: "https://figma.com/", title: "Figma"))
         // The page as typed, and the name given (11 Dec 2026: a card can open a page, not only a front page).
         #expect(HomePage.site(typed: "http://www.example.org/page?x=1") == FrequentSites.Site(host: "example.org", url: "http://www.example.org/page?x=1", title: "Example"))
-        #expect(HomePage.site(typed: "GitHub.com/VictorKildahl/cra", name: " OpenBrowser repo ")
-            == FrequentSites.Site(host: "github.com", url: "https://github.com/VictorKildahl/cra", title: "OpenBrowser repo"))
+        #expect(HomePage.site(typed: "GitHub.com/iYasha/openbrowser", name: " OpenBrowser repo ")
+            == FrequentSites.Site(host: "github.com", url: "https://github.com/iYasha/openbrowser", title: "OpenBrowser repo"))
         #expect(HomePage.site(typed: "") == nil)
         #expect(HomePage.site(typed: "not a site") == nil)
         #expect(HomePage.site(typed: "word") == nil)

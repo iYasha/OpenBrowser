@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Post a OpenBrowser release to the Discord server's #announcements, as the OpenBrowser bot.
+"""Post an OpenBrowser release to the Discord server's #announcements, as the OpenBrowser bot.
 
     scripts/discord-release.py 0.1.65              wait for the release notes page, then post
     scripts/discord-release.py v0.1.65 --dry-run   print what it would post, post nothing
@@ -47,7 +47,7 @@ IOS_LINE_CHARS = 280
 
 
 def tag_for(version):
-    """v0.1.65 for "0.1.65" or "v0.1.65"; None for anything that isn't a OpenBrowser release tag."""
+    """v0.1.65 for "0.1.65" or "v0.1.65"; None for anything that isn't an OpenBrowser release tag."""
     version = version.strip()
     if re.fullmatch(r"\d+\.\d+\.\d+", version):
         version = "v" + version
@@ -225,7 +225,7 @@ def run(argv, sleep=time.sleep, clock=time.monotonic):
         return run_ios(dry)
     tag = tag_for(args[0])
     if tag is None:
-        print(f"discord-release: {args[0]} isn't a OpenBrowser release tag, nothing to post")
+        print(f"discord-release: {args[0]} isn't an OpenBrowser release tag, nothing to post")
         return None
     release = gh_release(tag)
     if release.get("prerelease") or release.get("draft"):

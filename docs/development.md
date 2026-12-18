@@ -168,7 +168,7 @@ what a change reaches (store-tests after a SidebarStore.swift edit: about 2 s wh
 on one core). One compile holds a folder at a time; another beside it compiles whole. `OPENBROWSER_HARNESS_INCREMENTAL=0`
 compiles misses whole.
 
-Debug builds (`scripts/build.sh debug`, `scripts/dev.sh`) write a OpenBrowser module without its internal declarations or
+Debug builds (`scripts/build.sh debug`, `scripts/dev.sh`) write an OpenBrowser module without its internal declarations or
 function bodies (`scripts/slim-app-module.sh`). Its emit-module job type-checked every declaration in `Sources/OpenBrowser` on
 every build, about 10 s on an idle M2 Max and longer than the compile job of almost any one changed file, yet nothing
 imports the executable's module. The binary is the same: only that one job changes, through the swift-frontend of

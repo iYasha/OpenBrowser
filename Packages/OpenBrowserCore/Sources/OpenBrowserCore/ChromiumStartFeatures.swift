@@ -50,7 +50,7 @@ public enum ChromiumStartFeatures {
 
     /// Whether this process can ask for UNUserNotificationCenter. macOS raises an NSInternalInconsistencyException,
     /// which ends the app, unless the main bundle is an app with an identifier it can read: OpenBrowser's Info.plist unreadable
-    /// (an app copied in by another account, without read access for this one), or a OpenBrowser binary run outside its app.
+    /// (an app copied in by another account, without read access for this one), or an OpenBrowser binary run outside its app.
     public static func notificationCenterUsable(bundleIdentifier: String?, bundlePath: String) -> Bool {
         guard let bundleIdentifier, !bundleIdentifier.isEmpty else { return false }
         return (bundlePath as NSString).pathExtension == "app"

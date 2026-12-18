@@ -45,7 +45,7 @@ enum ChromiumDialogs {
     }
 
     /// A readout for scenarios: every window-modal Chromium dialog showing, framed or not, with
-    /// whether it is on its screen, over a OpenBrowser window and clear of the title bar.
+    /// whether it is on its screen, over an OpenBrowser window and clear of the title bar.
     static func readout() -> String {
         let dialogs = NSApp.windows.filter {
             $0.isVisible && NSStringFromClass(type(of: $0)) == ChromiumDialog.windowClass

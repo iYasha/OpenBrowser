@@ -5,7 +5,7 @@ import Testing
 /// Filter lists' scriptlets and procedural hiding (#845): the YouTube, X and Instagram rules uBlock filters,
 /// AdGuard Base and EasyList ship, read the way OpenBrowser's page scripts run them.
 @Suite struct ScriptletsTests {
-    private let issue = "https://github.com/VictorKildahl/cra/issues/845"
+    private let issue = "https://github.com/iYasha/openbrowser/issues/845"
 
     @Test(Upstream.issue(845))
     func youTubeRulesParseIntoTheCallsScriptletsJSRuns() throws {

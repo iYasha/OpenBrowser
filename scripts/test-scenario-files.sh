@@ -54,14 +54,14 @@ for report in ExcUserFault_OpenBrowser-apple.ips ExcUserFault_OpenBrowser-own.ip
   cmp "$work/reports/$report" "$work/out/$report"
 done
 # "requires real-mac <why>": skipped on GitHub's virtual Mac (OPENBROWSER_SCENARIO_VM=1, the Nightly), run everywhere else.
-printf 'requires real-mac counts animation frames, which the virtual GPU drops\ncra://open\n' > "$work/vm.scenario"
-printf 'requires screen\ncra://open\n' > "$work/screen.scenario"
+printf 'requires real-mac counts animation frames, which the virtual GPU drops\nopenbrowser://open\n' > "$work/vm.scenario"
+printf 'requires screen\nopenbrowser://open\n' > "$work/screen.scenario"
 why=$(OPENBROWSER_SCENARIO_VM=1 real_mac_reason "$work/vm.scenario") || { echo 'Expected a reason on the virtual Mac' >&2; exit 1; }
 [ "$why" = "counts animation frames, which the virtual GPU drops" ] || { echo "Wrong reason: $why" >&2; exit 1; }
 ! real_mac_reason "$work/vm.scenario" > /dev/null || { echo 'Expected it to run off the virtual Mac' >&2; exit 1; }
 ! OPENBROWSER_SCENARIO_VM=1 real_mac_reason "$work/screen.scenario" > /dev/null || { echo 'Expected other scenarios to run on the virtual Mac' >&2; exit 1; }
 # "requires layer-backdrop <why>": skipped on the NSVisualEffectView path (OPENBROWSER_FLAGS=backdrop=material), run on the layer one.
-printf 'requires layer-backdrop reads the glass capture\ncra://open\n' > "$work/layer.scenario"
+printf 'requires layer-backdrop reads the glass capture\nopenbrowser://open\n' > "$work/layer.scenario"
 why=$(OPENBROWSER_FLAGS='backdrop=material' layer_backdrop_reason "$work/layer.scenario") || { echo 'Expected a reason on the material backdrop' >&2; exit 1; }
 [ "$why" = "reads the glass capture" ] || { echo "Wrong reason: $why" >&2; exit 1; }
 why=$(OPENBROWSER_FLAGS='x=1&backdrop=material' layer_backdrop_reason "$work/layer.scenario") || { echo 'Expected the flag found among others' >&2; exit 1; }
@@ -69,7 +69,7 @@ why=$(OPENBROWSER_FLAGS='x=1&backdrop=material' layer_backdrop_reason "$work/lay
 ! OPENBROWSER_FLAGS= layer_backdrop_reason "$work/layer.scenario" > /dev/null || { echo 'Expected it to run with no flags' >&2; exit 1; }
 ! OPENBROWSER_FLAGS='backdrop=material' layer_backdrop_reason "$work/screen.scenario" > /dev/null || { echo 'Expected other scenarios to run on the material backdrop' >&2; exit 1; }
 # "requires macos <major> <why>": skipped on an older macOS, run on that one and later (#1318: what only macOS 27 does).
-printf 'requires macos 27 types while the new window slides in, which only macOS 27 lets the bar take\ncra://open\n' > "$work/macos.scenario"
+printf 'requires macos 27 types while the new window slides in, which only macOS 27 lets the bar take\nopenbrowser://open\n' > "$work/macos.scenario"
 why=$(OPENBROWSER_SCENARIO_MACOS=26 older_macos_reason "$work/macos.scenario") || { echo 'Expected a reason on macOS 26' >&2; exit 1; }
 [ "$why" = "needs macOS 27: types while the new window slides in, which only macOS 27 lets the bar take" ] || { echo "Wrong reason: $why" >&2; exit 1; }
 ! OPENBROWSER_SCENARIO_MACOS=27 older_macos_reason "$work/macos.scenario" > /dev/null || { echo 'Expected it to run on macOS 27' >&2; exit 1; }
@@ -78,8 +78,8 @@ why=$(OPENBROWSER_SCENARIO_MACOS=26 older_macos_reason "$work/macos.scenario") |
 older_macos_reason "$work/screen.scenario" > /dev/null && { echo 'Expected this Mac to run scenarios without the line' >&2; exit 1; }
 # Lanes (scenario.sh all, OPENBROWSER_LANES): what may run beside other scenarios.
 printf 'openbrowser://open\n' > "$work/plain.scenario"
-printf 'requires alone counts helpers reaped, slower beside two other OpenBrowsers\ncra://open\n' > "$work/alone.scenario"
-printf 'port 8123\ncra://open\n' > "$work/port.scenario"
+printf 'requires alone counts helpers reaped, slower beside two other OpenBrowsers\nopenbrowser://open\n' > "$work/alone.scenario"
+printf 'port 8123\nopenbrowser://open\n' > "$work/port.scenario"
 printf 'openbrowser://open\nsnapshot SidebarView row\n' > "$work/snap.scenario"
 runs_in_lane "$work/plain.scenario" || { echo 'Expected a plain scenario in a lane' >&2; exit 1; }
 runs_in_lane "$work/vm.scenario" || { echo 'Expected a real-mac scenario in a lane where it runs' >&2; exit 1; }

@@ -16,7 +16,7 @@ expect-log GET /page\.html\?n=random
 wait 2
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'at:'+location.search"}
 expect-log OpenBrowser cdp Runtime\.evaluate .*at:\?n=random
-openbrowser://debug?cdp=Cra.debugCloseHost
+openbrowser://debug?cdp=OpenBrowser.debugCloseHost
 expect-log OpenBrowser cdp OpenBrowser\.debugCloseHost → .*closing
 wait 6
 openbrowser://open?url=${PAGE}?n=random-again&space=A0000000-0000-0000-0000-000000000002

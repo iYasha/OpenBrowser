@@ -25,7 +25,7 @@ public struct PlayerCall: Equatable, Sendable {
         self.canToggleCamera = canToggleCamera
     }
 
-    /// The call of a tab that captures (`capturing`), from what `Cra.mediaSession` says: the actions the
+    /// The call of a tab that captures (`capturing`), from what `OpenBrowser.mediaSession` says: the actions the
     /// page's handlers take and the microphone and camera it set ("on" / "off", nil when never set).
     /// nil when the tab captures nothing: its card, if any, is a music card.
     public static func read(capturing: Bool, actions: [String], microphone: String?, camera: String?) -> PlayerCall? {

@@ -7,24 +7,24 @@ budget rss=650 stalls50=12
 openbrowser://open?url=chrome%3A%2F%2Fsettings%2FsearchEngines
 expect-log loaded settings \(HTTP 200\)
 wait 2
-openbrowser://debug?cdp=Runtime.evaluate&params=%7B%22expression%22%3A%22chrome.send%28%27searchEngineEditStarted%27%2C%5Bnull%5D%29%3Bchrome.send%28%27searchEngineEditCompleted%27%2C%5B%27OpenBrowser%20repo%27%2C%27sdghcra%27%2C%27https%3A%2F%2Fgithub.com%2FVictorKildahl%2Fcra%27%5D%29%3B%20%27saved-1785%27%22%2C%22returnByValue%22%3Atrue%7D
+openbrowser://debug?cdp=Runtime.evaluate&params=%7B%22expression%22%3A%22chrome.send%28%27searchEngineEditStarted%27%2C%5Bnull%5D%29%3Bchrome.send%28%27searchEngineEditCompleted%27%2C%5B%27OpenBrowser%20repo%27%2C%27sdghopenbrowser%27%2C%27https%3A%2F%2Fgithub.com%2FiYasha%2Fopenbrowser%27%5D%29%3B%20%27saved-1785%27%22%2C%22returnByValue%22%3Atrue%7D
 expect-log OpenBrowser cdp Runtime.evaluate.*saved-1785
 # Chromium batches keyword database writes for five seconds.
 wait 6
-openbrowser://commandbar?query=sdghcra
+openbrowser://commandbar?query=sdghopenbrowser
 wait 1
 openbrowser://debug?commandBarRows=shortcut
-expect-log OpenBrowser command bar rows shortcut: open=1 mode=newTab selected=0 other:https://github\.com/VictorKildahl/cra \| other:\S*sdghcra
+expect-log OpenBrowser command bar rows shortcut: open=1 mode=newTab selected=0 other:https://github\.com/iYasha/openbrowser \| other:\S*sdghopenbrowser
 openbrowser://debug?commandBarTarget=shortcut
-expect-log command bar target shortcut: typed sdghcra preview=-$
+expect-log command bar target shortcut: typed sdghopenbrowser preview=-$
 openbrowser://debug?commandBarScope=enter
 wait 1
 expect-log command bar scope enter: none
 # Words after the keyword: no shortcut, the words are searched.
-openbrowser://commandbar?query=sdghcra%20issues
+openbrowser://commandbar?query=sdghopenbrowser%20issues
 wait 1
 openbrowser://debug?commandBarRows=words
-expect-log OpenBrowser command bar rows words: open=1 .*selected=0 other:\S*sdghcra(\+|%20)issues
-reject-log OpenBrowser command bar rows words: open=1 .*selected=0 other:https://github\.com/VictorKildahl/cra( |$)
+expect-log OpenBrowser command bar rows words: open=1 .*selected=0 other:\S*sdghopenbrowser(\+|%20)issues
+reject-log OpenBrowser command bar rows words: open=1 .*selected=0 other:https://github\.com/iYasha/openbrowser( |$)
 openbrowser://dismiss
 reject-log fault:

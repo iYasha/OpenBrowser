@@ -171,7 +171,7 @@ enum WindowContentGrabberTests {
         NSApp.sendEvent(f.mouse(.leftMouseDragged, dx: 12))
         NSApp.sendEvent(f.mouse(.leftMouseUp, dx: 12))
         expect(f.owner.drags.count == drags && f.source.delivered.count == 3,
-               "a press on a OpenBrowser that was already active goes by its cursor, to the end of the gesture")
+               "a press on an OpenBrowser that was already active goes by its cursor, to the end of the gesture")
     }
 
     @MainActor

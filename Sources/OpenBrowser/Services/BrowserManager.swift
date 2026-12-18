@@ -120,7 +120,7 @@ final class TabRuntime {
     var playerCardRemoval: ScheduledWork?
     /// The tab's sidebar card was made by its call (a capture, #1054), not by music: it leaves when the call does.
     var callCard = false
-    /// Tab sleeping discarded the page in place (Cra.discard): Chromium keeps its history and
+    /// Tab sleeping discarded the page in place (OpenBrowser.discard): Chromium keeps its history and
     /// scroll position and loads it again when the tab is shown.
     var discarded = false {
         didSet {
@@ -849,7 +849,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
             completion?()
             return
         }
-        rt.browser.sendDevToolsMethod("Cra.getHistory", params: "{}") { [weak self, weak rt] result, _ in
+        rt.browser.sendDevToolsMethod("OpenBrowser.getHistory", params: "{}") { [weak self, weak rt] result, _ in
             MainActor.assumeIsolated {
                 defer { completion?() }
                 guard let self, let rt, self.runtimes[id] === rt, let result,
@@ -1021,7 +1021,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
                 return
             }
             guard let carrier = self.runtimes.values.first(where: { $0.browser.isCreated && !$0.browser.isClosed })?.browser else { return }
-            carrier.sendDevToolsMethod("Cra.reclaimMemory", params: "{}") { _, error in
+            carrier.sendDevToolsMethod("OpenBrowser.reclaimMemory", params: "{}") { _, error in
                 if let error { OpenBrowserLog.note("memory reclaim: \(error)") }
             }
         }
@@ -1078,7 +1078,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
                     guard refusal.isEmpty else { return self.keepAwake(rt, url, refusal, pass) }
                     // Chromium knows about calls, devices and capture that the page's own
                     // world can't show; an older CEF without OpenBrowser's methods doesn't say.
-                    rt.browser.sendDevToolsMethod("Cra.getFreezingState", params: "{}", completion: Self.replyOnMain { [weak self, weak rt] result, _ in
+                    rt.browser.sendDevToolsMethod("OpenBrowser.getFreezingState", params: "{}", completion: Self.replyOnMain { [weak self, weak rt] result, _ in
                         guard let self, let rt, self.stillSleepable(id, rt, url, navigationRevision, cutoff) else { return }
                         let refusal = TabSleepPolicy.refusal(freezingReasons: Self.freezingReasons(result))
                         guard refusal.isEmpty else { return self.keepAwake(rt, url, refusal, pass) }
@@ -1110,10 +1110,10 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
     /// Where a finished pass's lines go: openbrowser.log (a test reads them here).
     var sleepPassLogged: (TabSleepPolicy.PassLog) -> Void = { for line in $0.lines { OpenBrowserLog.note(line) } }
 
-    /// Chrome's in-place discard (Cra.discard, which needs WebContentsDiscard). A CEF without it
+    /// Chrome's in-place discard (OpenBrowser.discard, which needs WebContentsDiscard). A CEF without it
     /// answers an error: the page closes instead, and its tab loads the URL again when shown.
     private func discard(_ id: UUID, _ rt: TabRuntime, _ url: String, _ policy: TabSleepPolicy, _ pass: SleepPass) {
-        rt.browser.sendDevToolsMethod("Cra.discard", params: "{}", completion: Self.replyOnMain { [weak self, weak rt] result, error in
+        rt.browser.sendDevToolsMethod("OpenBrowser.discard", params: "{}", completion: Self.replyOnMain { [weak self, weak rt] result, error in
             guard let self, let rt, self.runtimes[id] === rt, !self.visibleTabIDs.contains(id) else { return }
             let reply = error == nil ? Self.jsonObject(result) : nil
             let discarded = reply?["discarded"] as? Bool == true
@@ -1162,7 +1162,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
         wake(id, rt)
     }
 
-    /// Shown again: Chromium loads a discarded page when it becomes visible; Cra.load starts it
+    /// Shown again: Chromium loads a discarded page when it becomes visible; OpenBrowser.load starts it
     /// now, as Chrome does on selecting the tab, so a covered window doesn't wait. Either load asks
     /// the server whether the page changed while it slept (#1533, openbrowser-returning-page-loads-fresh.patch).
     private func wake(_ id: UUID, _ rt: TabRuntime) {
@@ -1170,14 +1170,14 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
         rt.discarded = false
         if sleptTabs.remove(id) != nil { Perf.begin(.tabWake, id.uuidString) }
         log(id, "loads its discarded page again")
-        rt.browser.sendDevToolsMethod("Cra.load", params: "{}") { _, _ in }
+        rt.browser.sendDevToolsMethod("OpenBrowser.load", params: "{}") { _, _ in }
     }
 
     private static func jsonObject(_ s: String?) -> [String: Any]? {
         s?.data(using: .utf8).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
     }
 
-    /// Cra.getFreezingState's reasons for the page and the pages connected to it.
+    /// OpenBrowser.getFreezingState's reasons for the page and the pages connected to it.
     private static func freezingReasons(_ result: String?) -> [String] {
         guard let json = jsonObject(result) else { return [] }
         return (json["reasons"] as? [String] ?? []) + (json["connectedReasons"] as? [String] ?? [])
@@ -1214,7 +1214,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
     /// voting for it in Chromium's freezing policy (its freeze token). The policy freezes it only
     /// while nothing it knows forbids that: sound now or lately, capture, a Web Lock or IndexedDB
     /// lock, a device, a WebRTC connection, notification permission. Showing the tab drops the
-    /// vote. Needs "Cra.setFreezingVote" (engine/chromium/openbrowser/page_protocol.mm); an engine without it
+    /// vote. Needs "OpenBrowser.setFreezingVote" (engine/chromium/openbrowser/page_protocol.mm); an engine without it
     /// answers that the method doesn't exist and nothing freezes (GitHub #136).
     func freezeIdleTabs(hiddenLongerThan seconds: TimeInterval) {
         let cutoff = clock.now.addingTimeInterval(-seconds)
@@ -1232,7 +1232,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
     private func setFreezingVote(_ rt: TabRuntime, _ vote: Bool) {
         rt.freezeVoted = vote
         log(rt.tabID, vote ? "votes to freeze its page" : "drops its freezing vote")
-        rt.browser.sendDevToolsMethod("Cra.setFreezingVote", params: vote ? #"{"vote":true}"# : #"{"vote":false}"#) { _, error in
+        rt.browser.sendDevToolsMethod("OpenBrowser.setFreezingVote", params: vote ? #"{"vote":true}"# : #"{"vote":false}"#) { _, error in
             guard let error, vote else { return }
             DispatchQueue.main.async {
                 guard !Self.loggedFreezingError else { return }
@@ -1249,7 +1249,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
     func logFreezingStates() {
         for rt in runtimes.values where rt.browser.isCreated && !rt.browser.isClosed {
             let title = rt.browser.currentTitle, url = rt.browser.currentURL
-            rt.browser.sendDevToolsMethod("Cra.getFreezingState", params: "{}") { result, error in
+            rt.browser.sendDevToolsMethod("OpenBrowser.getFreezingState", params: "{}") { result, error in
                 let r = (result?.data(using: .utf8)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
                 let line = "freezing state \(url) title=\(title): frozen=\(r["frozen"] as? Bool ?? false)"
                     + " liveConnection=\(r["liveConnection"] as? Bool ?? false)"
@@ -1454,7 +1454,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
     ///
     /// A call goes first through Chrome's own automatic Picture in Picture
     /// (AutoPictureInPictureTabHelper, which Arc uses for Google Meet), driven by OpenBrowser's tab switch
-    /// since CEF has no tab strip for it to watch (`Cra.autoPictureInPicture`). A page that uses
+    /// since CEF has no tab strip for it to watch (`OpenBrowser.autoPictureInPicture`). A page that uses
     /// the camera or microphone and registered an `enterpictureinpicture` media session handler
     /// has it run, and Chromium lets it open its Picture in Picture window without a gesture:
     /// Meet's "Automatic picture-in-picture" opens a Document Picture in Picture window of the
@@ -1475,7 +1475,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
         browser.agentFocus.latestCallRequest = request
         if switchingTabs { browser.setCallLeftForPictureInPicture(true) }
         let asked = clock.now
-        browser.sendDevToolsMethod("Cra.autoPictureInPicture", params: #"{"tab":"hidden"}"#, completion: Self.replyOnMain { [weak self, weak rt, weak browser] result, _ in
+        browser.sendDevToolsMethod("OpenBrowser.autoPictureInPicture", params: #"{"tab":"hidden"}"#, completion: Self.replyOnMain { [weak self, weak rt, weak browser] result, _ in
             guard let browser else { return }
             let isLatestRequest = browser.agentFocus.latestCallRequest == request
             let answer = Self.jsonObject(result) ?? [:]
@@ -1730,11 +1730,11 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
 
     /// is up, a second later, if the tab is still in front.
     private func closeAutomaticPictureInPicture(_ rt: TabRuntime, again: Bool) {
-        rt.browser.sendDevToolsMethod("Cra.autoPictureInPicture", params: #"{"tab":"shown"}"#) { _, _ in }
+        rt.browser.sendDevToolsMethod("OpenBrowser.autoPictureInPicture", params: #"{"tab":"shown"}"#) { _, _ in }
         guard again else { return }
         clock.after(1) { [weak self, weak rt] in
             guard let self, let rt, self.visibleTabIDs.contains(rt.tabID), !self.windowCovered else { return }
-            rt.browser.sendDevToolsMethod("Cra.autoPictureInPicture", params: #"{"tab":"shown"}"#) { _, _ in }
+            rt.browser.sendDevToolsMethod("OpenBrowser.autoPictureInPicture", params: #"{"tab":"shown"}"#) { _, _ in }
         }
     }
 
@@ -1982,7 +1982,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
             // The page's own handler (Meet's mute and camera), as Arc's call buttons run it; the card
             // follows what the page then tells its media session (browserDidChangeMediaSessionCall).
             guard let rt = runtimes[id], !(rt.browser is WebKitBrowser) else { return }
-            rt.browser.sendDevToolsMethod("Cra.mediaSession", params: Self.jsonObjectString(["action": button.rawValue])) { [weak self] _, _ in
+            rt.browser.sendDevToolsMethod("OpenBrowser.mediaSession", params: Self.jsonObjectString(["action": button.rawValue])) { [weak self] _, _ in
                 DispatchQueue.main.async { self?.refreshMediaControls(id) }
             }
             return
@@ -2009,9 +2009,9 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
     /// Play, pause, previous or next on a Chromium page.
     private func performChromiumNowPlaying(_ id: UUID, _ rt: TabRuntime, _ op: String) {
         // Chromium routes the page's own media session handlers (YouTube, Spotify and SoundCloud
-        // skip tracks that way), as Arc does: `Cra.mediaSession` runs the handler the way
+        // skip tracks that way), as Arc does: `OpenBrowser.mediaSession` runs the handler the way
         // Chrome's media keys do, and a page without one has its media elements played or paused.
-        rt.browser.sendDevToolsMethod("Cra.mediaSession", params: Self.jsonObjectString(["action": op])) { [weak self, weak rt] result, _ in
+        rt.browser.sendDevToolsMethod("OpenBrowser.mediaSession", params: Self.jsonObjectString(["action": op])) { [weak self, weak rt] result, _ in
             DispatchQueue.main.async {
                 guard let self, let rt else { return }
                 if Self.jsonObject(result)?["handled"] as? Bool == true {
@@ -2141,7 +2141,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
             }
         }
         guard !webKit else { return }
-        browser.sendDevToolsMethod("Cra.mediaSession", params: "{}") { [weak self] result, _ in
+        browser.sendDevToolsMethod("OpenBrowser.mediaSession", params: "{}") { [weak self] result, _ in
             DispatchQueue.main.async {
                 guard let session = Self.jsonObject(result), let actions = session["actions"] as? [String] else { return }
                 let capturing = self?.runtimes[id]?.browser.isCapturingMedia ?? false
@@ -2228,7 +2228,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
                 guard let self else { return }
                 if Self.stringResult(result) == "none", delta != 0, let rt, !(rt.browser is WebKitBrowser) {
                     let action = delta < 0 ? "seekbackward" : "seekforward"
-                    rt.browser.sendDevToolsMethod("Cra.mediaSession", params: Self.jsonObjectString(["action": action])) { [weak self] _, _ in
+                    rt.browser.sendDevToolsMethod("OpenBrowser.mediaSession", params: Self.jsonObjectString(["action": action])) { [weak self] _, _ in
                         DispatchQueue.main.async { self?.refreshMediaInfo(id) }
                     }
                     return
@@ -3475,7 +3475,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
         return last
     }
 
-    /// The last key a OpenBrowser window saw go down, before the page had it (OpenBrowserWindow.sendEvent, #1955).
+    /// The last key an OpenBrowser window saw go down, before the page had it (OpenBrowserWindow.sendEvent, #1955).
     static var lastKeyDown: NSEvent?
 
     func browser(_ browser: OpenBrowserPage, didUpdateDownload download: OpenBrowserDownloadInfo) {

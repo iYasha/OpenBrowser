@@ -2,7 +2,7 @@ import OpenBrowserCore
 import Testing
 
 struct MCPAgentLaunchActivationTests {
-    /// A OpenBrowser an agent's bridge opened hidden doesn't come to the front, which unhid its window (#1570).
+    /// An OpenBrowser an agent's bridge opened hidden doesn't come to the front, which unhid its window (#1570).
     @Test(Upstream.issue(1570)) func agentLaunchStaysHidden() {
         #expect(!MCPAgentLaunch.activatesAtLaunch(environment: [MCPAgentLaunch.environmentKey: "1"], measured: false, autoUpdate: false))
         #expect(MCPAgentLaunch.activatesAtLaunch(environment: [:], measured: false, autoUpdate: false))

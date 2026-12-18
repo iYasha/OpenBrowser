@@ -8,7 +8,7 @@ struct PerfFiles {
 
     init(folder: URL) { self.folder = folder }
 
-    /// Only a OpenBrowser that writes makes the folder: a second launch or a recording that is off leaves
+    /// Only an OpenBrowser that writes makes the folder: a second launch or a recording that is off leaves
     /// the data folder as it was.
     func prepare() { try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
 

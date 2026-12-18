@@ -91,7 +91,7 @@ struct TabHoverCardTests {
     @Test func siteLineIsTheHostUnderTheName() {
         #expect(TabHoverCard.site(url: "https://en.wikipedia.org/wiki/Arc_(web_browser)") == "en.wikipedia.org")
         #expect(TabHoverCard.site(url: "http://127.0.0.1:52011/page.html?n=one") == "127.0.0.1", "the host, without its port")
-        #expect(TabHoverCard.site(url: "https://www.github.com/VictorKildahl/cra") == "github.com",
+        #expect(TabHoverCard.site(url: "https://www.github.com/iYasha/openbrowser") == "github.com",
                 "as the URL pill shows it, without www.")
         for url in ["", "about:blank", "file:///Users/someone/page.html", "chrome://settings"] {
             #expect(TabHoverCard.site(url: url) == nil, "no host, no line: \(url)")

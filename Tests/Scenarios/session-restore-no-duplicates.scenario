@@ -2,7 +2,7 @@
 # Tabs a space had open come back once after a relaunch, not twice. OpenBrowser on CEF wrote Chrome's "Continue where you
 # left off" into every profile, and Chrome restores its last session when a profile's first tabbed window opens:
 # OpenBrowser's page host, at launch or the first switch to a space on another profile. Every page OpenBrowser had open came back
-# from Chrome's session and became a OpenBrowser tab again, in the background (GitHub #683: three tabs became six). The
+# from Chrome's session and became an OpenBrowser tab again, in the background (GitHub #683: three tabs became six). The
 # engine now sets On startup to Chrome's default (the New Tab page) as each profile loads (profile_prefs.mm).
 # Work is on its own profile (Tests/Fixtures/TwoProfiles); its On startup is set through chrome://settings, as a
 # CEF-era profile had it, since Chrome resets that pref when it's written into the file by hand.

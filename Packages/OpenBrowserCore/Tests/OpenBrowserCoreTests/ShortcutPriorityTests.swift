@@ -149,7 +149,7 @@ struct ShortcutPriorityTests {
         #expect(o.priorities["share"] == nil && o.shortcuts["share"] == nil)
     }
 
-    /// The priority rides on every chord of its action, and the file a OpenBrowser without the choice reads
+    /// The priority rides on every chord of its action, and the file an OpenBrowser without the choice reads
     /// (`[String: [KeyChord]]`) still loads the same shortcuts from it.
     @Test(Upstream.issue(374))
     func priorityRidesOnTheChords() throws {

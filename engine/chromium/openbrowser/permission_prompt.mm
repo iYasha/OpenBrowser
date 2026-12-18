@@ -28,7 +28,7 @@ namespace {
 
 using permissions::RequestType;
 
-// The requests a OpenBrowser prompt is answering, while its Accept or Deny runs.
+// The requests an OpenBrowser prompt is answering, while its Accept or Deny runs.
 const permissions::PermissionPrompt::Delegate* g_answering = nullptr;
 
 // Chrome's request types as OpenBrowserCEF.h's `kinds` bits, the CEF bridge's kPermissionKinds: 1 camera, 2 microphone,

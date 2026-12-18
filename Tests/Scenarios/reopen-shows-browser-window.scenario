@@ -1,4 +1,4 @@
-# OpenBrowser opened again while it runs (its Dock icon, Raycast, `open -a OpenBrowser`) with nothing of OpenBrowser's on screen: the browser
+# OpenBrowser opened again while it runs (its Dock icon, Raycast, `open -an OpenBrowser`) with nothing of OpenBrowser's on screen: the browser
 # window comes back, as before #1639. macOS has nothing to bring forward by itself when the last browser window was
 # closed (OpenBrowser only hides it) or every window is minimized. With the browser window on screen, the reopen leaves it as is.
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}

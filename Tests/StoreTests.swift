@@ -934,7 +934,7 @@ enum StoreTests {
         let spaces = result.spaceIDs.compactMap { store.space($0) }
         let sideSpace = spaces.first { $0.title == "Side" }, home = spaces.first { $0.title == "Home" }
         expect(sideSpace?.profileID != nil && store.profile(sideSpace?.profileID)?.name == "Side Project" && home?.profileID == nil,
-               "the import makes a OpenBrowser profile for Dia's second profile and puts its space on it, Home stays on Default")
+               "the import makes an OpenBrowser profile for Dia's second profile and puts its space on it, Home stays on Default")
         expect(result.profiles.openbrowserFolder(forSource: "Profile 3") != "Default", "Side's sign-ins go to that profile")
         expect(store.integrityProblems().isEmpty, "the imported sidebar is sound")
         for id in result.spaceIDs { store.deleteSpace(id) }
@@ -1528,7 +1528,7 @@ enum StoreTests {
     /// Top Apps become favorites, pinned rows and pinned groups the pinned section with nested
     /// folders, the rest Today; pins mirrored into a second window come over once, and a profile
     /// with no window brings the pins Ardia parked for it. Spaces on their own Chromium profile
-    /// land on a OpenBrowser profile, so their sign-ins follow.
+    /// land on an OpenBrowser profile, so their sign-ins follow.
     @MainActor
     private static func ardiaImport() throws {
         expect(ArdiaImporter.isAvailable, "a session.json counts as Ardia data")
@@ -1578,7 +1578,7 @@ enum StoreTests {
     /// spaces; a space's bookmark tree is its pinned section, folders nested and split bookmarks
     /// a page each; pinned tabs are favorites, read in the store's Pinned Tab Scope (a space's own,
     /// a profile's shared by its spaces, or one set for every space). A space on another Chromium
-    /// profile lands on a OpenBrowser profile, so its sign-ins follow.
+    /// profile lands on an OpenBrowser profile, so its sign-ins follow.
     @MainActor
     private static func phiImport() throws {
         expect(PhiImporter.isAvailable, "a LocalStore.sqlite under Phi/users counts as Phi data")
@@ -1627,7 +1627,7 @@ enum StoreTests {
         expect(result.spaces == 3 && result.folders == 2, "applying adds the three spaces and the two folders")
         let spaces = result.spaceIDs.compactMap { store.space($0) }
         expect(spaces[0].profileID == nil && spaces[1].profileID != nil && spaces[2].profileID == nil,
-               "Work goes on a OpenBrowser profile of its own, Home and Reading stay on Default")
+               "Work goes on an OpenBrowser profile of its own, Home and Reading stay on Default")
         expect(store.integrityProblems().isEmpty, "the imported sidebar is sound")
         for id in result.spaceIDs { store.deleteSpace(id) }
     }
@@ -1638,7 +1638,7 @@ enum StoreTests {
     /// favorites and saved tabs the pinned section, both at the page they were saved with, saved
     /// folders nested; current tabs are Today, a current folder's tabs on their own. Crest's own
     /// pages and blank tabs stay behind, openbrowser: addresses are listed, and archived tabs come over
-    /// newest first. The first Space stays on Default; the others land on a OpenBrowser profile for their
+    /// newest first. The first Space stays on Default; the others land on an OpenBrowser profile for their
     /// "Crest-<id>" Chromium folder, Spaces sharing one on the same OpenBrowser profile.
     @MainActor
     private static func crestImport() throws {
@@ -3629,7 +3629,7 @@ enum StoreTests {
 
     // promise: #215
     /// Arc's GitHub live folder (a `list` with `automaticLiveFolderData`, Arc 1.170's shape) imports
-    /// as a OpenBrowser live folder with its filter, hidden repositories and closed pull requests, so it
+    /// as an OpenBrowser live folder with its filter, hidden repositories and closed pull requests, so it
     /// refreshes and has the live folder's menu. It used to arrive as a plain folder holding the
     /// pull requests of import day, which never changed again (#215).
     @MainActor
@@ -7612,7 +7612,7 @@ enum StoreTests {
         let bundle = folder.appendingPathComponent(SettingsSync.folderName)
         expect(FileManager.default.fileExists(atPath: bundle.appendingPathComponent(SettingsSync.manifestName).path)
                && FileManager.default.fileExists(atPath: bundle.appendingPathComponent(SettingsSync.sidebarName).path),
-               "the bundle sits in a OpenBrowser folder inside the chosen one")
+               "the bundle sits in an OpenBrowser folder inside the chosen one")
         expect(syncA.isEnabled && syncA.lastSync == clockA.now, "sync is on and dated by the app's clock")
         let relaunched = SettingsSyncService(store: a, clock: clockA, device: "Studio", deviceID: "studio")
         expect(relaunched.folder?.standardizedFileURL == bundle.standardizedFileURL,
@@ -7620,7 +7620,7 @@ enum StoreTests {
         try? FileManager.default.removeItem(at: bundle)
         syncA.poll()
         expect(FileManager.default.fileExists(atPath: bundle.appendingPathComponent(SettingsSync.manifestName).path),
-               "a OpenBrowser folder deleted from the provider is written again on the next look")
+               "an OpenBrowser folder deleted from the provider is written again on the next look")
 
         // The second Mac starts with no sidebar of its own. Both stores share this process's data folder, and the first
         // one's save lands 0.4 s after its change: on a slow CI runner that was before this store read the folder.
@@ -7878,7 +7878,7 @@ enum StoreTests {
     }
 
     // promise: #1723
-    /// A OpenBrowser from before Liquid Glass reads an enabled setting, then writes back a bundle without those keys.
+    /// An OpenBrowser from before Liquid Glass reads an enabled setting, then writes back a bundle without those keys.
     @MainActor
     private static func syncKeepsGlassWhenAnOlderMacOmitsIt() {
         let pair = EaselMacs()
@@ -8595,7 +8595,7 @@ enum StoreTests {
         let syncA: SettingsSyncService, syncB: SettingsSyncService
 
         /// Both Macs synced: the first turns sync on with `easels` saved, the second uses its sidebar.
-        /// `olderSecond`: the second took that bundle on a OpenBrowser without easel sync, then updated.
+        /// `olderSecond`: the second took that bundle on an OpenBrowser without easel sync, then updated.
         init(_ easels: [(Easel, [String: Data])] = [], olderSecond: Bool = false) {
             root = dir.appendingPathComponent("sync", isDirectory: true)
             bundle = root.appendingPathComponent(SettingsSync.folderName, isDirectory: true)
@@ -9835,7 +9835,7 @@ enum StoreTests {
         expect(bak == older, "and keeps the copy it replaced as .bak, as a save does")
     }
 
-    /// The Mac that updated OpenBrowser second took the first Mac's bundle on a OpenBrowser without easel sync. Its first look
+    /// The Mac that updated OpenBrowser second took the first Mac's bundle on an OpenBrowser without easel sync. Its first look
     /// wrote a bundle without them, and the first Mac read that as every easel deleted.
     @MainActor
     private static func syncKeepsTheEaselsOfTheMacThatUpdatedFirst() {
@@ -10252,7 +10252,7 @@ enum StoreTests {
     }
 
     // promise: #921
-    /// A split with no panes, or one, as a OpenBrowser before the fix synced to every Mac: it goes when the
+    /// A split with no panes, or one, as an OpenBrowser before the fix synced to every Mac: it goes when the
     /// sidebar loads or a bundle is applied, its pane in its place, so the row that could not be closed
     /// is gone.
     @MainActor

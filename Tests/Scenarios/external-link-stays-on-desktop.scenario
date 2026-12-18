@@ -1,5 +1,5 @@
 # promise: #1930
-# A OpenBrowser window on each of two macOS desktops, the one used last on a desktop the user has left (a test copy can't
+# An OpenBrowser window on each of two macOS desktops, the one used last on a desktop the user has left (a test copy can't
 # switch desktops: mainOtherSpace marks it). A link from another app opens in the window on the desktop the user is
 # on, so macOS stays there, as in Chrome and Safari. Then, with the window in use showing, the link stays in it.
 budget rss=900 stalls50=30

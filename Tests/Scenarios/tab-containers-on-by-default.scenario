@@ -1,5 +1,5 @@
 # promise: #1535
-# Tab containers are on from the start (Victor, 14 Dec 2026): a OpenBrowser that never touched them has Firefox's four, Personal,
+# Tab containers are on from the start (Victor, 14 Dec 2026): an OpenBrowser that never touched them has Firefox's four, Personal,
 # Work, Banking and Shopping, in Move to Container ▸ and in Settings ▸ Tabs & Links ▸ Containers, a page of their own as
 # Firefox keeps them with its tab settings (not inside each profile's card). Untouched, the sidebar file keeps no list and
 # none has a folder yet; once one is used, the list is saved, and removing them all leaves it empty after a relaunch.

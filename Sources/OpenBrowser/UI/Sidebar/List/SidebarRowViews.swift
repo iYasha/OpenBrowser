@@ -1175,7 +1175,7 @@ class SidebarRowView: NSView {
         let spring = CASpringAnimation(keyPath: "sublayerTransform")
         spring.fromValue = NSValue(caTransform3D: t)
         spring.toValue = NSValue(caTransform3D: CATransform3DIdentity)
-        // Critically damped; tuned against a OpenBrowser recording to Arc's curve (half way at ~0.12 s).
+        // Critically damped; tuned against an OpenBrowser recording to Arc's curve (half way at ~0.12 s).
         spring.mass = 1
         spring.stiffness = 119
         spring.damping = 21.8

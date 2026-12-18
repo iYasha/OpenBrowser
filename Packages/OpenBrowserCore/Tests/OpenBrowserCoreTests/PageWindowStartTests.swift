@@ -2,7 +2,7 @@ import CoreGraphics
 import OpenBrowserCore
 import Testing
 
-/// A new page's Chromium window is first shown on a OpenBrowser window, not in the primary display's
+/// A new page's Chromium window is first shown on an OpenBrowser window, not in the primary display's
 /// corner (#354).
 struct PageWindowStartTests {
     typealias Window = PageWindowStart.Window

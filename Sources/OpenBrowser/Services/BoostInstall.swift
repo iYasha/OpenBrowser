@@ -52,7 +52,7 @@ enum BoostInstall {
         }
     }
 
-    /// Share Boost…: the boost's look in a OpenBrowser link, copied. A boost's JavaScript stays
+    /// Share Boost…: the boost's look in an OpenBrowser link, copied. A boost's JavaScript stays
     /// on this Mac, and the toast says so.
     static func share(_ boost: Boost, toast: (String) -> Void) {
         let shared = SharedBoost(boost)

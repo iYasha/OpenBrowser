@@ -157,7 +157,7 @@ public struct SpaceTheme: Codable, Equatable {
 
     /// Whether a one-colour sidebar is drawn over Arc's light material rather than its dark one. Arc's
     /// follows its own appearance (View ▸ Appearance, which the theme editor's sun and moon set) and
-    /// never changes the colour for it (offline Arc 1.172, 17 Nov 2026); a OpenBrowser space's Light or Dark
+    /// never changes the colour for it (offline Arc 1.172, 17 Nov 2026); an OpenBrowser space's Light or Dark
     /// stands in for that appearance, and Auto follows macOS, as Arc on Automatic does (#455).
     /// `forcedDark`: View ▸ Appearance set to Dark (true) or Light (false), nil on Automatic.
     public func usesLightMaterial(systemDark: Bool, forcedDark: Bool? = nil) -> Bool {

@@ -11,7 +11,7 @@
       <sparkle:minimumUpdateVersion>202611161309</sparkle:minimumUpdateVersion>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
       <sparkle:fullReleaseNotesLink>https://github.com/iYasha/openbrowser/releases</sparkle:fullReleaseNotesLink>
-      <enclosure url="https://github.com/VictorKildahl/cra/releases/download/v0.1.46/OpenBrowser.zip" type="application/octet-stream" sparkle:edSignature="INVbLDagKUefjLzqv4B5KJVohp3Es+cXSqq8nZ44xqUrZCY/H9hUGNOnlBUZ9qMHFh7KXLBBrWtFBslA8IC9CQ==" length="176748007"/>
+      <enclosure url="https://github.com/iYasha/openbrowser/releases/download/v0.1.46/OpenBrowser.zip" type="application/octet-stream" sparkle:edSignature="INVbLDagKUefjLzqv4B5KJVohp3Es+cXSqq8nZ44xqUrZCY/H9hUGNOnlBUZ9qMHFh7KXLBBrWtFBslA8IC9CQ==" length="176748007"/>
     </item>
     <item>
       <title>OpenBrowser 0.1.43</title>
@@ -20,7 +20,7 @@
       <sparkle:shortVersionString>0.1.43</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
       <sparkle:fullReleaseNotesLink>https://github.com/iYasha/openbrowser/releases</sparkle:fullReleaseNotesLink>
-      <enclosure url="https://github.com/VictorKildahl/cra/releases/download/v0.1.43/OpenBrowser.zip" type="application/octet-stream" sparkle:edSignature="CAPiJf9+i8urDfX6u11t17Kkp/vtVZPobcb+J8KTorpNomZRGz6ay07cxFWtJ2mWnYKzfdvwe4ROFdDffOIsDg==" length="160210643"/>
+      <enclosure url="https://github.com/iYasha/openbrowser/releases/download/v0.1.43/OpenBrowser.zip" type="application/octet-stream" sparkle:edSignature="CAPiJf9+i8urDfX6u11t17Kkp/vtVZPobcb+J8KTorpNomZRGz6ay07cxFWtJ2mWnYKzfdvwe4ROFdDffOIsDg==" length="160210643"/>
     </item>
   </channel>
 </rss>

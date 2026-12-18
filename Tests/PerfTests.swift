@@ -212,7 +212,7 @@ enum PerfTests {
         let c = config("second")
         start(c, owner: false)
         spin(0.8)
-        expect(PerfRecorder.shared?.writesFiles == false, "a OpenBrowser that doesn't own the data folder records in memory only")
+        expect(PerfRecorder.shared?.writesFiles == false, "an OpenBrowser that doesn't own the data folder records in memory only")
         expect(!FileManager.default.fileExists(atPath: c.folder.path), "and makes no folder, no marker, no files")
         PerfRecorder.quit()
         expect(!FileManager.default.fileExists(atPath: c.folder.path), "not even when it quits")

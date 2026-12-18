@@ -1116,7 +1116,7 @@ final class WebKitBrowser: OpenBrowserPage, WKNavigationDelegate, WKUIDelegate, 
                 }
                 web.go(to: item)
                 reply(completion, "{}", nil)
-            case "Cra.pauseMedia":
+            case "OpenBrowser.pauseMedia":
                 // Pause All Media (#438), answered as Chromium's engine does: WebKit pauses every
                 // player in the page, its frames included (pauseAllMediaPlayback, harmless on a quiet
                 // page). Not gated on requestMediaPlaybackState, which answered both ways wrongly for
@@ -1138,11 +1138,11 @@ final class WebKitBrowser: OpenBrowserPage, WKNavigationDelegate, WKUIDelegate, 
                 // ⌘0 sets 1 (OpenBrowserPage.resetZoom, #825): a trackpad pinch is WebKit's magnification.
                 web.magnification = (Self.object(params)["pageScaleFactor"] as? Double).map { CGFloat($0) } ?? 1
                 reply(completion, "{}", nil)
-            case "Cra.setFreezingVote", "Cra.load":
+            case "OpenBrowser.setFreezingVote", "OpenBrowser.load":
                 // WebKit decides when a hidden page sleeps; tab sleeping closes the page instead.
                 reply(completion, "{}", nil)
             default:
-                // Cra.discard, Cra.getFreezingState, Target.*: Chromium only. Each caller has a path for this.
+                // OpenBrowser.discard, OpenBrowser.getFreezingState, Target.*: Chromium only. Each caller has a path for this.
                 reply(completion, nil, "\(method) is not available in a WebKit page")
             }
         }

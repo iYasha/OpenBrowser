@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes a release's two Sparkle feeds for one CPU (docs/release.md, "Channels"; GitHub #476):
 
-  appcast<suffix>.xml         what every OpenBrowser reads, and the New channel: the newest release, which only a OpenBrowser on
+  appcast<suffix>.xml         what every OpenBrowser reads, and the New channel: the newest release, which only an OpenBrowser on
                               Chrome's engine may install (sparkle:minimumUpdateVersion), then the Stable one
   appcast-stable<suffix>.xml  the Stable channel: the Stable release alone
 

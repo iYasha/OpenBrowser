@@ -74,7 +74,7 @@ struct ExtensionCommandsTests {
 
     /// A ⌘ key typed in a page reaches OpenBrowser before the page only through the engine's key hook: there an extension's
     /// shortcut comes first, as in Chrome and Arc. ⌘⇧Y, which OpenBrowser has no command for, and the clipper's ⌘⇧O, whose OpenBrowser
-    /// row is dimmed in a browser window, are the extension's; a OpenBrowser row that runs, or a hidden one whose key still
+    /// row is dimmed in a browser window, are the extension's; an OpenBrowser row that runs, or a hidden one whose key still
     /// acts, keeps its key.
     @Test(Upstream.issue(744))
     func anExtensionsKeyComesBeforeThePage() {

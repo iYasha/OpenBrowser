@@ -15,7 +15,7 @@ struct SidebarJumpButtonTests {
         // Arc's 0.2 s scroll, not OpenBrowser's 0.45 s.
         #expect(SidebarJumpButton.scrollDuration == 0.2)
         // The tip is the tab's title.
-        #expect(SidebarJumpButton.tip(tabTitle: "VictorKildahl/cra: The open-source Arc") == "VictorKildahl/cra: The open-source Arc")
+        #expect(SidebarJumpButton.tip(tabTitle: "iYasha/openbrowser: The open-source Arc") == "iYasha/openbrowser: The open-source Arc")
         #expect(SidebarJumpButton.tip(tabTitle: "  ") == nil)
         #expect(SidebarJumpButton.tip(tabTitle: nil) == nil)
         let c = SidebarJumpButton.components(0xEDEDF0)

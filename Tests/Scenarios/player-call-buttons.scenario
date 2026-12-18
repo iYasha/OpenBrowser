@@ -2,7 +2,7 @@
 # A tab in a call (as Google Meet runs one: camera and microphone captured, the call actions handled through
 # navigator.mediaSession) gets a card in the sidebar player with the call's microphone and camera, as Arc 1.176.1's
 # mini player does, though a call's sound (WebRTC) makes no music card. The engine reports the microphone and camera
-# the page set (Cra.mediaSession) and says when they change; the card's buttons run the page's own handlers, a mute in
+# the page set (OpenBrowser.mediaSession) and says when they change; the card's buttons run the page's own handlers, a mute in
 # the page itself shows on the card too, and the card leaves when the call ends.
 budget rss=1200 stalls50=60
 pace 0.5

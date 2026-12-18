@@ -1,0 +1,63 @@
+"""Keep Chromium translations, credits and resource aliases intact when renaming."""
+import importlib.util
+from pathlib import Path
+import struct
+import tempfile
+import unittest
+
+script = Path(__file__).resolve().parents[1] / "scripts/brand-engine.py"
+spec = importlib.util.spec_from_file_location("brand_engine", script)
+brand = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(brand)
+
+
+def pack(strings, aliases=()):
+    data = bytearray(struct.pack("<IB3xHH", 5, 1, len(strings), len(aliases)))
+    offset = 12 + 6 * (len(strings) + 1) + 4 * len(aliases)
+    for key, value in enumerate(strings, 1):
+        data.extend(struct.pack("<HI", key, offset))
+        offset += len(value)
+    data.extend(struct.pack("<HI", 0, offset))
+    for pair in aliases:
+        data.extend(struct.pack("<HH", *pair))
+    return bytes(data) + b"".join(strings)
+
+
+class BrandingTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name) / "locale.pak"
+
+    def test_localized_suffixes_aliases_and_credits(self):
+        self.path.write_bytes(pack([b"About Cra", b"Crash", b"Copyright The Cra Authors"], [(4, 0)]))
+        keys = brand.product_strings(self.path)
+        self.assertEqual(keys, {1, 4})
+        original = [b"Tietoja Craista", b"Crash", b"Copyright The Cra Authors"]
+        self.path.write_bytes(pack(original, [(4, 0)]))
+        self.assertEqual(brand.update(self.path, keys), 1)
+        expected = pack([b"Tietoja OpenBrowserista", *original[1:]], [(4, 0)])
+        self.assertEqual(self.path.read_bytes(), expected)
+        self.assertEqual(brand.update(self.path, keys), 0)
+        self.assertEqual(self.path.read_bytes(), expected)
+
+    def test_hebrew_dock_label_names_the_app_only_in_translation(self):
+        self.path.write_bytes(pack([b"Keep in Dock", b"Pencil"]))
+        keys = brand.product_strings(self.path)
+        label = "אני רוצה להשאיר את Cra ב-Dock".encode()
+        self.path.write_bytes(pack([label, b"Crayon"]))
+        self.assertEqual(brand.update(self.path, keys), 1)
+        self.assertEqual(self.path.read_bytes(), pack([label.replace(b"Cra", b"OpenBrowser"), b"Crayon"]))
+
+    def test_unrelated_alias_keeps_shared_text(self):
+        original = pack([b"Cra"], [(2, 0)])
+        self.path.write_bytes(original)
+        self.assertEqual(brand.update(self.path, {1}), 0)
+        self.assertEqual(self.path.read_bytes(), original)
+
+    def test_corrupt_pack_rejected_without_writing(self):
+        for original in [pack([b"text"])[:-1], pack([b"text"], [(2, 1)])]:
+            self.path.write_bytes(original)
+            with self.assertRaises(ValueError):
+                brand.update(self.path, {1})
+            self.assertEqual(self.path.read_bytes(), original)

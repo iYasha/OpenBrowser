@@ -845,7 +845,7 @@ extension AppDelegate {
             return true
         }
         // windowButtons=<label>: the pitch AppKit gave each main window's traffic lights (close to minimize, before
-        // OpenBrowser moves them) and whether that's this macOS's own look. A OpenBrowser that records an older SDK than it was
+        // OpenBrowser moves them) and whether that's this macOS's own look. An OpenBrowser that records an older SDK than it was
         // built with gets that macOS's buttons: 0.1.59 got macOS 14's on macOS 26 (#876). Then whether the buttons
         // draw in colour, as AppKit's glass buttons ask the window (#1107), and AppKit's own active look for the window,
         // which the sidebar's material follows (#156). Then the floating sidebar's buttons (#1321).

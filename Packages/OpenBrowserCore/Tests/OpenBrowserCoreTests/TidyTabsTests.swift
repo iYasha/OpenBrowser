@@ -268,7 +268,7 @@ struct TidyTabsTests {
     }
 }
 
-/// A tab group is a folder with a mark, so a OpenBrowser from before groups still reads the file.
+/// A tab group is a folder with a mark, so an OpenBrowser from before groups still reads the file.
 struct TabGroupItemTests {
     @Test func groupRoundTripsAndPlainFoldersWriteNoMark() throws {
         let group = SidebarItem.tabGroup("Planets", parent: nil)

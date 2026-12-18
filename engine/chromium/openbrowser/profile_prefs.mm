@@ -132,7 +132,7 @@ void ApplySettings(Profile* profile) {
   // (SessionService::WindowOpened) if On startup is "Continue where you left off", which OpenBrowser on CEF wrote into
   // every profile (patches/settings-no-on-startup.patch). That window is OpenBrowser's page host, so at launch or the
   // first switch to a space on another profile every page OpenBrowser had open came back from Chrome's session, and
-  // StrayWindows made each one a OpenBrowser tab again: the duplicates of GitHub #683. Chrome's default (the New Tab
+  // StrayWindows made each one an OpenBrowser tab again: the duplicates of GitHub #683. Chrome's default (the New Tab
   // page) restores nothing; session cookies are kept regardless (patches/openbrowser-session-cookies.patch).
   if (!profile->IsOffTheRecord() && SessionStartupPref::GetStartupPref(prefs).ShouldRestoreLastSession()) {
     SessionStartupPref::SetStartupPref(prefs, SessionStartupPref(SessionStartupPref::DEFAULT));

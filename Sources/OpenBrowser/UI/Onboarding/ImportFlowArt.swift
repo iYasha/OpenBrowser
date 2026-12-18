@@ -42,7 +42,7 @@ struct ImportArtPanel: View {
                 // Cover and privacy show only the painted backdrop.
                 EmptyView()
             case .personalization:
-                // A live preview of a OpenBrowser window in the picked theme colour and layout.
+                // A live preview of an OpenBrowser window in the picked theme colour and layout.
                 WindowMock(theme: theme, colors: colors, origin: CGPoint(x: 90, y: 80), sidebarWidth: 210,
                            headerControls: !model.classicLayout) {
                     VStack(alignment: .leading, spacing: 8) {

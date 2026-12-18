@@ -93,7 +93,7 @@ MainActor.assumeIsolated {
 
     // Passwords and cookies staged by the import go into the profile while no
     // Chromium has it open: before initializing, and only when no other OpenBrowser runs.
-    // The run loop has not started, so the list can still hold a OpenBrowser that just quit.
+    // The run loop has not started, so the list can still hold an OpenBrowser that just quit.
     let me = ProcessInfo.processInfo.processIdentifier
     // No other OpenBrowser runs at all: OpenBrowser's Keychain item and the performance recorder are the Mac's, not a folder's.
     let noOtherOpenBrowser = !NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "").contains(where: { $0.processIdentifier != me && kill($0.processIdentifier, 0) == 0 })

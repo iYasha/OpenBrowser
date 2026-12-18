@@ -91,11 +91,10 @@ Fixes that need a signal CEF doesn't give OpenBrowser. Each is part of switching
 
 What the scenarios can't reach, checked by hand on a release build (`scripts/release.sh`, signed and notarized):
 
-1. **An existing profile on a signed build.** Install the engine build over a CEF OpenBrowser with saved passwords and
-   signed-in sites: the "Cra Safe Storage" Keychain item opens the same cookies and passwords (no sign-outs, no
-   Keychain prompt). `scripts/engine-migration.sh` covers cookies and history on unsigned test copies only.
-   Done 15 Nov on a copy of a real profile (signed engine build, no Keychain prompt): 3063 cookies on 1043 sites
-   decrypt, the 2 saved passwords stay. The first try found every cookie deleted (below, 15 Nov).
+1. **An existing profile.** OpenBrowser uses “OpenBrowser Safe” for personal builds
+   and “OpenBrowser Test” for development. macOS can ask for Keychain permission after
+   an ad hoc rebuild. Run `node Tests/check-storage.mjs` with the development bundle
+   to test passwords and cookies across a rebuild using a disposable profile.
 2. **The update itself.** Sparkle from the last CEF release to the engine release: the app relaunches on the
    engine, and the CEF framework is gone from the bundle.
    Done 15 Nov with two Developer ID builds under a test bundle identifier (CEF 0.1.90, engine 0.1.91; LSEnvironment
@@ -204,7 +203,7 @@ on 17 Dec 2026 (#1793); the history below names them as they were.
     library-width, solid-spaces, dev-mode, developer-bar, find-selection, app-shortcuts, devtools-close-tab,
     permission-card, download-actions, app-icon-download. Not yet: start-on-new-tab (background command bar),
     blocked-popups (fix in, not rerun). The whole suite runs whenever the Mac is idle.
-  - Still to do: Cra.mediaSession and Cra.installFromWebStore, agent pages and agent downloads, extension
+  - Still to do: OpenBrowser.mediaSession and OpenBrowser.installFromWebStore, agent pages and agent downloads, extension
     popups (Chrome's hidden window still shows for one), runChromeCommand, ungoogled-chromium's service patches,
     the Intel build, then step 4.
 - 13–14 Nov 2026, night: **Chrome 158.0.8127.37**, the Mac stable `scripts/check-engine-update.sh` reported. The
@@ -213,7 +212,7 @@ on 17 Dec 2026 (#1793); the history below names them as they were.
   extension-popup-no-popout-wait, openbrowser-permissions, fingerprinting-protection's OfflineAudioContext part, and
   ungoogled's avatar and intranet-redirect patches); the layer needed one change (Document Picture in Picture is
   `TYPE_FLOATING`). The sidebar player follows the media session (#411's follow-up, above), and
-  `scripts/engine-migration.sh` checks that a OpenBrowser on CEF's data folder opens on the engine (its CEF half
+  `scripts/engine-migration.sh` checks that an OpenBrowser on CEF's data folder opens on the engine (its CEF half
   passes; the folder layout is the same, `Chromium/Default`, and so are the Keychain item's names).
   - On 158: the app builds and `scripts/engine-migration.sh` passes both halves (a CEF build's cookie and back
     and forward list open on the engine).
@@ -248,7 +247,7 @@ on 17 Dec 2026 (#1793); the history below names them as they were.
   - Chrome's bars over a page ("<extension> started debugging this browser", #241) show in its hidden window on
     the engine: the bridge reports Chrome's yes/no bars (`infoBars`, `browser:didChangeInfoBars:`) and the card
     draws them (`InfoBarStrip`, `PageInfoBar` in OpenBrowserCore) above the page.
-  - A page's own pop-up (window.open with features) is a OpenBrowser tab, as on CEF (openbrowser-links.patch), not a pop-up
+  - A page's own pop-up (window.open with features) is an OpenBrowser tab, as on CEF (openbrowser-links.patch), not a pop-up
     window of Chrome's.
   - DevTools report the panel they show (`devToolsShowsPanel`, for ⌥⌘J and Network, #138) from the same frontend
     script as on CEF. `devToolsPageBounds` stays CEF's: the engine's frontend is a window of its own, never docked
@@ -265,7 +264,7 @@ on 17 Dec 2026 (#1793); the history below names them as they were.
     local test copy while the installed OpenBrowser ran: owning the data folder now means no live process holds its
     Chromium `SingletonLock` (DataFolderOwner), not "no other OpenBrowser runs"; the Keychain migration and the perf
     recorder keep "no other OpenBrowser runs".
-  - `page-windows-open-on-openbrowser` (#354) on the engine: pages count as they first show in a OpenBrowser window, and Chrome's
+  - `page-windows-open-on-openbrowser` (#354) on the engine: pages count as they first show in an OpenBrowser window, and Chrome's
     windows for them (a profile's hidden window, a page's DevTools window) start on the OpenBrowser window in use without
     macOS's animation (`setPageWindowStartHandler`), as CEF's page windows do. It passes.
   - 14 Nov, end of day: every scenario (170, the six that take over the screen included) passes on the engine,
@@ -512,8 +511,8 @@ on 17 Dec 2026 (#1793); the history below names them as they were.
   UNUserNotificationCenter, behind the OpenBrowserModernNotifications feature, off unless OpenBrowser enables it.
 - 11 Dec 2026: **engine-159.0.8154.74-29**, a tab whose page went loads its page from the server when it's shown
   again, as Arc's tabs show the current page (#1533). A tab's saved back and forward list given back after a relaunch,
-  a reopen or an unload (`Cra.restoreHistory`, `RestoreType::kRestored`) loaded as a `RESTORE` navigation, and a page
-  kept through a discard (`Cra.load`) as `HISTORY_DIFFERENT_DOCUMENT`: both with `LOAD_SKIP_CACHE_VALIDATION`, so a
+  a reopen or an unload (`OpenBrowser.restoreHistory`, `RestoreType::kRestored`) loaded as a `RESTORE` navigation, and a page
+  kept through a discard (`OpenBrowser.load`) as `HISTORY_DIFFERENT_DOCUMENT`: both with `LOAD_SKIP_CACHE_VALIDATION`, so a
   sidebar tab showed what its page had when it went until ⌘R. `openbrowser-returning-page-loads-fresh.patch` marks the entry
   that `NavigationController::LoadIfNecessary` loads (the controller's `needs_reload_`), and its main-frame request
   validates the cache instead, keeping the entry's page state (a reload would drop the scroll position, #273). Back and
@@ -537,7 +536,7 @@ on 17 Dec 2026 (#1793); the history below names them as they were.
     before and after. On Chrome's files 692 of chromium_strings' 1036 messages and 20 of components' 23 change id; in
     da, de, ja, fi, sv, ru and zh-CN all 945 and 23 translated messages still find their translation. The name is
     replaced inside translated words too (Danish "Chromiums" → "OpenBrowsers", Finnish "Tietoja Chromiumista" → "Tietoja
-    Craista"), since leaving them kept the old name on Finnish's About page. Scenario `chromium-about-openbrowser-danish`.
+    OpenBrowserista"), since leaving them kept the old name on Finnish's About page. Scenario `chromium-about-openbrowser-danish`.
   - The product logo (chrome://theme/current-channel-logo, IDR_PRODUCT_LOGO_16/32 and the unscaled 16–256) is OpenBrowser's
     icon from resources/AppIcon.icns (`branding/theme`, copied by apply.sh), without the eXIf chunk sips writes, which
     grit drops, so what chrome://theme serves is the committed file byte for byte.

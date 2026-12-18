@@ -3,7 +3,7 @@ import CoreGraphics
 /// The window a screenshot app takes when it captures "the window under the pointer" (#346).
 ///
 /// Apps like iShot list the screen's windows front to back (`CGWindowListCopyWindowInfo`), take
-/// the first ordinary one under the pointer, and capture that window on its own. Over a OpenBrowser page
+/// the first ordinary one under the pointer, and capture that window on its own. Over an OpenBrowser page
 /// the first one used to be a clear window, the status bubble's page-sized panel or the empty
 /// Chromium window whose page moved into the card, so the shot came out blank white. Pages
 /// draw in the main window's card, and that is the window a pick over a page has to find.

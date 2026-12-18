@@ -69,8 +69,8 @@ public struct ChromiumSearchEngine: Equatable, Sendable {
     /// Its address takes the typed words (TemplateURLRef::SupportsReplacement): it has `{searchTerms}`.
     public var supportsReplacement: Bool { url.contains("{searchTerms}") }
 
-    /// The keyword `query` types out in full when its address takes no search terms ("ghcra" for
-    /// https://github.com/VictorKildahl/cra): Chromium's omnibox puts it above the default search (relevance 1500) and
+    /// The keyword `query` types out in full when its address takes no search terms ("ghopenbrowser" for
+    /// https://github.com/iYasha/openbrowser): Chromium's omnibox puts it above the default search (relevance 1500) and
     /// Return opens the address (KeywordProvider::FillInUrlAndContents, "a shorthand for a URL"). Words after the keyword
     /// make it no shortcut, and the default engine searches them, as there. Case and a leading `www.` don't count
     /// (AutocompleteInput::CleanUserInputKeyword). #1785, from XQ-Gang on #1777.

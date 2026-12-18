@@ -79,7 +79,7 @@ struct TabContainerTests {
 
     @Test(Upstream.issue(1535))
     func containersAreOnFromTheStart() {
-        // Victor, 14 Dec 2026: containers are on by default. A OpenBrowser that never touched them lists Firefox's four, the
+        // Victor, 14 Dec 2026: containers are on by default. An OpenBrowser that never touched them lists Firefox's four, the
         // same four every time (Settings and Move to Container ▸ name the same containers), with no folder until used.
         let starters = TabContainer.starters()
         #expect(starters.map(\.name) == ["Personal", "Work", "Banking", "Shopping"])

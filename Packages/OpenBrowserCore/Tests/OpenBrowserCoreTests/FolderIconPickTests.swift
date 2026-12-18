@@ -4,7 +4,7 @@ import Testing
 
 /// A folder's Change Icon… finds any SF Symbol, as a space's Icon tab does since PR #1185 (asked for on #1185 by
 /// brady-sewall, 4 Dec 2026). Arc's 24 folder glyphs stay first in the picker, and an SF Symbol is saved under a key of
-/// its own, so a OpenBrowser that knows only Arc's glyphs still reads the sidebar.
+/// its own, so an OpenBrowser that knows only Arc's glyphs still reads the sidebar.
 struct FolderIconPickTests {
     @Test func pickerIDsRoundTrip() {
         for symbol in FolderSymbol.allCases {

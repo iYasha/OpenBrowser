@@ -109,11 +109,11 @@ bool FreezingAvailable(content::WebContents* contents) {
 }
 
 // A tab's back and forward list across a relaunch, as Chrome's session service keeps it (GitHub #273):
-// Cra.getHistory gives the last committed entry and up to gMaxPersistNavigationCount on each side, each with
-// its page state, pickled as a session command holds them; Cra.restoreHistory puts such a list into a page
+// OpenBrowser.getHistory gives the last committed entry and up to gMaxPersistNavigationCount on each side, each with
+// its page state, pickled as a session command holds them; OpenBrowser.restoreHistory puts such a list into a page
 // that hasn't navigated yet and loads entry `index`. That load asks the server whether the page changed, keeping the
 // entry's scroll position and form contents (GitHub #1533, patches/openbrowser-returning-page-loads-fresh.patch), as does
-// Cra.load's of a discarded page; back and forward still take the cache.
+// OpenBrowser.load's of a discarded page; back and forward still take the cache.
 constexpr size_t kMaxHistoryEntrySize = std::numeric_limits<uint16_t>::max() - 1024;
 
 void GetHistory(content::WebContents* contents, base::DictValue* result) {
@@ -191,9 +191,9 @@ void RestoreHistory(content::WebContents* contents,
 }
 
 // Arc's translate UI, which OpenBrowser draws (GitHub #310). Every method replies with the page's state
-// (ChromeTranslateClient::OpenBrowserTranslateState, patches/translate-ui.patch); Cra.getTranslateState adds the
-// languages Chrome can translate to. Cra.translatePage translates to params.target, or to the language Chrome
-// would pick. Cra.neverTranslateSite puts the page's host on Chrome's never-translate list, or takes it off
+// (ChromeTranslateClient::OpenBrowserTranslateState, patches/translate-ui.patch); OpenBrowser.getTranslateState adds the
+// languages Chrome can translate to. OpenBrowser.translatePage translates to params.target, or to the language Chrome
+// would pick. OpenBrowser.neverTranslateSite puts the page's host on Chrome's never-translate list, or takes it off
 // with params.never false.
 void Translate(content::WebContents* contents,
                const std::string& method,
@@ -206,18 +206,18 @@ void Translate(content::WebContents* contents,
     *error = "the page has no translate client";
     return;
   }
-  if (method == "Cra.translatePage") {
+  if (method == "OpenBrowser.translatePage") {
     const std::string* target = params ? params->FindString("target") : nullptr;
     std::optional<std::string> target_code;
     if (target && !target->empty()) {
       target_code = *target;
     }
     manager->ShowTranslateUI(std::nullopt, target_code, /*auto_translate=*/true, /*triggered_from_menu=*/true);
-  } else if (method == "Cra.revertTranslation") {
+  } else if (method == "OpenBrowser.revertTranslation") {
     if (client->GetLanguageState().IsPageTranslated()) {
       manager->RevertTranslation();
     }
-  } else if (method == "Cra.neverTranslateSite") {
+  } else if (method == "OpenBrowser.neverTranslateSite") {
     const GURL& url = contents->GetLastCommittedURL();
     if (!url.has_host()) {
       *error = "the page has no site";
@@ -232,7 +232,7 @@ void Translate(content::WebContents* contents,
     }
   }
   *result = client->OpenBrowserTranslateState();
-  if (method == "Cra.getTranslateState") {
+  if (method == "OpenBrowser.getTranslateState") {
     std::vector<std::string> codes;
     translate::TranslateDownloadManager::GetSupportedLanguages(/*translate_allowed=*/true, &codes);
     base::ListValue languages;
@@ -402,7 +402,7 @@ constexpr MediaActionName kMediaActions[] = {
     {media_session::mojom::MediaSessionAction::kNextSlide, "nextslide"},
 };
 
-// Cra.mediaSession: {"actions":[names],"pictureInPicture":bool,"microphone":"on"|"off","camera":"on"|"off"} (the
+// OpenBrowser.mediaSession: {"actions":[names],"pictureInPicture":bool,"microphone":"on"|"off","camera":"on"|"off"} (the
 // last two only when the page said them, #1054); with params.action, runs the page's handler for it, as media keys
 // do ({"handled":false} when the page has none).
 void MediaSessionMethod(content::WebContents* contents,
@@ -445,7 +445,7 @@ void MediaSessionMethod(content::WebContents* contents,
   result->Set("handled", routed);
 }
 
-// What each frame runs for Cra.pauseMedia, in Chrome's internal isolated world, so the page's own versions of
+// What each frame runs for OpenBrowser.pauseMedia, in Chrome's internal isolated world, so the page's own versions of
 // pause() and paused don't count: pause every media element that plays, open shadow roots included, and say how
 // many paused and how many played on regardless.
 constexpr char16_t kPauseMediaScript[] = uR"JS((() => {
@@ -465,7 +465,7 @@ constexpr char16_t kPauseMediaScript[] = uR"JS((() => {
 
 using MediaPauseDone = base::OnceCallback<void(base::DictValue result)>;
 
-// One Cra.pauseMedia: answers once, when every frame has answered or after kPauseMediaWait, whichever is first.
+// One OpenBrowser.pauseMedia: answers once, when every frame has answered or after kPauseMediaWait, whichever is first.
 class MediaPauseRun : public base::RefCounted<MediaPauseRun> {
  public:
   explicit MediaPauseRun(MediaPauseDone done) : done_(std::move(done)) {}
@@ -508,12 +508,12 @@ class MediaPauseRun : public base::RefCounted<MediaPauseRun> {
   int resisted_ = 0;
 };
 
-// How long Cra.pauseMedia waits for frames (a hung renderer never answers), and how long a page's own pause
+// How long OpenBrowser.pauseMedia waits for frames (a hung renderer never answers), and how long a page's own pause
 // handler gets before the frames pause what still plays.
 constexpr base::TimeDelta kPauseMediaWait = base::Milliseconds(1500);
 constexpr base::TimeDelta kPauseHandlerTime = base::Milliseconds(300);
 
-// Cra.pauseMedia (GitHub #438, Pause All Media): pauses what plays in the page, in every frame, and never plays
+// OpenBrowser.pauseMedia (GitHub #438, Pause All Media): pauses what plays in the page, in every frame, and never plays
 // anything. First the media session, as Chrome's media controls pause it: MediaSession::Suspend(kUI) runs the
 // page's own pause handler when it has one, which keeps YouTube's or Spotify's buttons in step, and pauses the
 // session's players itself otherwise, cross-site frames included. Then, once a handler has had its moment, every
@@ -588,7 +588,7 @@ struct WebStoreInstallPage : public base::RefCountedThreadSafe<WebStoreInstallPa
 
 using WebStoreDone = base::OnceCallback<void(base::DictValue result, std::string error)>;
 
-// Cra.installFromWebStore {"id","manifest"} (GitHub #203): installs a Chrome Web Store item in this page's profile
+// OpenBrowser.installFromWebStore {"id","manifest"} (GitHub #203): installs a Chrome Web Store item in this page's profile
 // as the store's "Add to Chrome" does: WebstoreInstaller fetches the signed CRX, CrxInstaller checks the store's
 // signature, and it lands as INTERNAL and from the Web Store. No prompt: OpenBrowser asks only for extensions the person
 // chose to bring over. The CEF patch's code (freezing-vote.patch).
@@ -646,14 +646,14 @@ void HandleOpenBrowserMethod(content::WebContents* contents,
                      const base::DictValue* params,
                      base::DictValue* result,
                      std::string* error) {
-  if (method == "Cra.getHistory") {
+  if (method == "OpenBrowser.getHistory") {
     GetHistory(contents, result);
-  } else if (method == "Cra.restoreHistory") {
+  } else if (method == "OpenBrowser.restoreHistory") {
     RestoreHistory(contents, params, result, error);
-  } else if (method == "Cra.load") {
+  } else if (method == "OpenBrowser.load") {
     // Does nothing unless the page was discarded and hasn't loaded since.
     contents->GetController().LoadIfNecessary();
-  } else if (method == "Cra.discard") {
+  } else if (method == "OpenBrowser.discard") {
     // Like Chrome's tab discarding with WebContentsDiscard: the renderer goes, the page keeps its back and
     // forward list and each entry's state, and showing it loads it again.
     if (!base::FeatureList::IsEnabled(features::kWebContentsDiscard)) {
@@ -670,7 +670,7 @@ void HandleOpenBrowserMethod(content::WebContents* contents,
     }
     // False when a navigation was about to commit: Chromium keeps the page.
     result->Set("discarded", contents->WasDiscarded());
-  } else if (method == "Cra.getFreezingState") {
+  } else if (method == "OpenBrowser.getFreezingState") {
     result->Set("vote", !!contents->GetUserData(kFreezingVoteKey));
     result->Set("liveConnection", content::OpenBrowserPageHasOpenedLiveConnection(contents));
     const performance_manager::PageNode* page =
@@ -681,7 +681,7 @@ void HandleOpenBrowserMethod(content::WebContents* contents,
       result->Set("reasons", ReasonList(details.cannot_freeze_reasons));
       result->Set("connectedReasons", ReasonList(details.cannot_freeze_reasons_connected_pages));
     }
-  } else if (method == "Cra.setFreezingVote") {
+  } else if (method == "OpenBrowser.setFreezingVote") {
     if (!(params && params->FindBool("vote").value_or(false))) {
       contents->RemoveUserData(kFreezingVoteKey);
     } else if (!contents->GetUserData(kFreezingVoteKey)) {
@@ -691,20 +691,20 @@ void HandleOpenBrowserMethod(content::WebContents* contents,
       }
       contents->SetUserData(kFreezingVoteKey, std::make_unique<FreezingVoteData>(contents));
     }
-  } else if (method == "Cra.reclaimMemory") {
+  } else if (method == "OpenBrowser.reclaimMemory") {
     // Closing tabs leaves the browser process's allocator holding the pages they freed. Off the UI thread:
     // it walks every partition.
     base::ThreadPool::PostTask(FROM_HERE, {base::TaskPriority::BEST_EFFORT}, base::BindOnce([] {
                                  ::partition_alloc::MemoryReclaimer::Instance()->ReclaimAll();
                                }));
-  } else if (method == "Cra.getTranslateState" || method == "Cra.translatePage" ||
-             method == "Cra.revertTranslation" || method == "Cra.neverTranslateSite") {
+  } else if (method == "OpenBrowser.getTranslateState" || method == "OpenBrowser.translatePage" ||
+             method == "OpenBrowser.revertTranslation" || method == "OpenBrowser.neverTranslateSite") {
     Translate(contents, method, params, result, error);
-  } else if (method == "Cra.mediaSession") {
+  } else if (method == "OpenBrowser.mediaSession") {
     MediaSessionMethod(contents, params, result, error);
-  } else if (method == "Cra.autoPictureInPicture") {
+  } else if (method == "OpenBrowser.autoPictureInPicture") {
     AutoPictureInPicture(contents, params, result, error);
-  } else if (method == "Cra.setSpare") {
+  } else if (method == "OpenBrowser.setSpare") {
     // A page made ahead for the next tab that needs one, hidden from extensions' tabs and windows until OpenBrowser
     // gives it a tab.
     if (params && params->FindBool("spare").value_or(false)) {
@@ -712,7 +712,7 @@ void HandleOpenBrowserMethod(content::WebContents* contents,
     } else {
       contents->RemoveUserData(content::OpenBrowserSparePageKey());
     }
-  } else if (method == "Cra.getProcessInfo") {
+  } else if (method == "OpenBrowser.getProcessInfo") {
     // The processes the page's frames run in and each frame's site, for the performance recorder:
     // which page and which of its frames a process that grew to gigabytes or kept cores busy holds
     // (a 0.1.44 report had 14-17 GB with four tabs and nothing to say whose it was).
@@ -737,11 +737,11 @@ void HandleOpenBrowserMethod(content::WebContents* contents,
       frames.Append(std::move(f));
     });
     result->Set("frames", std::move(frames));
-  } else if (method == "Cra.extensionSidePanel") {
+  } else if (method == "OpenBrowser.extensionSidePanel") {
     // An extension's side panel page: like Chrome's, it has no tab (GitHub #265).
     extensions::SetViewType(contents, extensions::mojom::ViewType::kExtensionSidePanel);
   } else if (!HandleDebugMethod(contents, method, params, result, error)) {
-    // Cra.installFromWebStore and Cra.pauseMedia are asynchronous (PageSession::Send).
+    // OpenBrowser.installFromWebStore and OpenBrowser.pauseMedia are asynchronous (PageSession::Send).
     // need OpenBrowser's Chromium patches (scripts/cef-patches).
     *error = "not yet on Chrome's framework: " + method;
   }
@@ -809,7 +809,7 @@ void PageSession::Send(const std::string& method, const std::string& params_json
   }
   const int id = ++next_id_;
   pending_[@(id)] = [reply copy];
-  if (method == "Cra.installFromWebStore") {
+  if (method == "OpenBrowser.installFromWebStore") {
     std::optional<base::DictValue> params =
         base::JSONReader::ReadDict(params_json.empty() ? "{}" : params_json, base::JSON_PARSE_RFC);
     // Only the weak pointer: the install can end after this page closed, and Chrome checks every raw pointer
@@ -825,7 +825,7 @@ void PageSession::Send(const std::string& method, const std::string& params_json
                             weak_factory_.GetWeakPtr(), id));
     return;
   }
-  if (method == "Cra.pauseMedia") {
+  if (method == "OpenBrowser.pauseMedia") {
     PauseMedia(contents_, base::BindOnce(
                               [](base::WeakPtr<PageSession> alive, int id, base::DictValue result) {
                                 if (alive) {

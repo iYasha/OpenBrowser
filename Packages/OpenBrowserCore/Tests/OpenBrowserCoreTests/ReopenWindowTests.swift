@@ -1,7 +1,7 @@
 import OpenBrowserCore
 import Testing
 
-/// OpenBrowser opened again while it runs (its Dock icon, Raycast, `open -a OpenBrowser`).
+/// OpenBrowser opened again while it runs (its Dock icon, Raycast, `open -an OpenBrowser`).
 struct ReopenWindowTests {
     /// A Little Window was in front before switching away: macOS puts it back in front with the keyboard as OpenBrowser comes
     /// forward, and the reopen event keeps it in front instead of raising the browser window over it.

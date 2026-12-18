@@ -66,7 +66,7 @@ struct MobileDuoLayoutTests {
         #expect(MobileSideRail.rail(size: CGSize(width: 1032, height: 1376), safeLeft: 0, safeRight: 0, layout: .barWhenClosed) == nil)
     }
 
-    /// The pick is kept in settings.json. A OpenBrowser from before it reads the unknown value as the side column, its default.
+    /// The pick is kept in settings.json. An OpenBrowser from before it reads the unknown value as the side column, its default.
     @Test(Upstream.issue(1916)) func barWhenClosedIsSaved() throws {
         var settings = MobileSettings()
         settings.duoLayout = .barWhenClosed

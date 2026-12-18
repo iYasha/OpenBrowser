@@ -86,12 +86,12 @@ built release app with a test profile. Note anything that fails in the release's
   sits inside the window's thin border on both sides and the bottom, and its bottom corners follow the window's
   rounded ones (no square corner past the border). The scenario checks the geometry and the mask; the pixels need an eye.
 - **#701, Inspect:** right-click inside an extension's popup (Bitwarden, 1Password) and choose Inspect: Chromium's
-  DevTools window opens on the popup and the popup stays open while you click around DevTools; a click in a OpenBrowser
+  DevTools window opens on the popup and the popup stays open while you click around DevTools; a click in an OpenBrowser
   window then closes it. The harness covers the focus rule with a stand-in window; the real Inspect needs a hand.
 - **#400 (macOS 27 only):** a white page with DevTools docked right and set to dark, toolbar shown,
   Edge to edge on and off: no white shows at any corner of the page or DevTools. This Mac runs
   macOS 26, where the test stands in for 27 with AppKit's own window radius; ask the reporter to confirm.
-- **#1819 (macOS 27, PROLED MacBook Pro only):** push a OpenBrowser window into the screen's bottom-right corner, then the
+- **#1819 (macOS 27, PROLED MacBook Pro only):** push an OpenBrowser window into the screen's bottom-right corner, then the
   bottom-left, at Arc's margin, a 3 pt margin and Edge to edge (with and without Rounded corners): the page's corner
   there rounds with the window's, concentric with it, and the other three keep their round; nothing shows past the
   window's corner, also in a split and with the sidebar docked (its card corner beside the sidebar stays as it was).
@@ -110,7 +110,7 @@ built release app with a test profile. Note anything that fails in the release's
   shadow is a soft dark fade, as under the other apps' windows, never a light box with hard edges. On 27 the window keeps
   the system's shadow (WindowShadow.drawsShadow); the `window-shadow-macos27` scenario checks which shadow it picks with
   the macOS 27 way forced, this is how it looks. Ask the reporter.
-- **#1693 (macOS 26 and 27):** a OpenBrowser window with a see-through theme and another app's window, then Mission Control: hovered,
+- **#1693 (macOS 26 and 27):** an OpenBrowser window with a see-through theme and another app's window, then Mission Control: hovered,
   the blue outline hugs the OpenBrowser window as it does the other one, and no separate shadow thumbnail shows. Then drag the
   window (the shadow moves with it, no trail), swipe to another desktop and back (the shadow goes and comes with the
   window), minimize and bring it back. The outline is the Dock's, so `window-outline-macos26` and `window-outline-macos27`
@@ -643,10 +643,8 @@ built release app with a test profile. Note anything that fails in the release's
   allstate.com show their pages. They stayed white while a blocked request was cancelled instead of
   failed: Adobe Target hides the page until its request ends. (The scenario checks the failure and
   that the blocked host is never asked; this needs the real sites.)
-- **Install count:** within an hour of the release going live, Phantom's "OpenBrowser installs" site
-  (phantom.kildahl.dk) shows check-ins from the new version under Version, and from Intel too under
-  Chip once Intel Macs have updated. None means released copies aren't checking in (docs/sharing.md,
-  "Install count"); the `install-checkin` scenario only proves a test copy does.
+- **Privacy.** On a fresh profile, inspect startup requests for unexpected install
+  identifiers, usage reports or crash uploads. See [network services](sharing.md).
 
 ### Notify Me
 

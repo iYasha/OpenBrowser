@@ -74,7 +74,7 @@ public enum MediaPause {
 
     public static func isTarget(_ page: Page, in scope: Scope) -> Bool { page.loaded && scope.includes(page) }
 
-    /// What Chromium's engine did in one page (Cra.pauseMedia's answer).
+    /// What Chromium's engine did in one page (OpenBrowser.pauseMedia's answer).
     public struct EngineAnswer: Equatable, Sendable {
         /// The page's media session was playing; the engine paused it.
         public var session: Bool
@@ -97,12 +97,12 @@ public enum MediaPause {
     }
 
     /// How long after the pause a page is checked for sound: past the page's own pause handler
-    /// (Cra.pauseMedia gives it 0.3 s) and the frames' answers, short of the speaker's 2 s hold.
+    /// (OpenBrowser.pauseMedia gives it 0.3 s) and the frames' answers, short of the speaker's 2 s hold.
     public static let checkDelay: TimeInterval = 1
 
     /// One page's outcome.
     /// - Parameters:
-    ///   - answer: what the engine paused (nil: a WebKit page, an engine without Cra.pauseMedia, or
+    ///   - answer: what the engine paused (nil: a WebKit page, an engine without OpenBrowser.pauseMedia, or
     ///     no answer).
     ///   - playingBefore: the page made sound, or (WebKit) played media, as the pause started.
     ///   - playingAfter: it still did `checkDelay` later.

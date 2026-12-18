@@ -31,7 +31,7 @@ import Testing
         }
     }
 
-    /// A OpenBrowser whose bundle identifier macOS can't read (its Info.plist unreadable for this account) ended at every launch:
+    /// An OpenBrowser whose bundle identifier macOS can't read (its Info.plist unreadable for this account) ended at every launch:
     /// the engine asked for UNUserNotificationCenter for page banners, and macOS raised "could not determine
     /// bundleIdentifier of the application". There the engine isn't told to; page banners stay on the older center.
     @Test(.bug(id: "crash-notifications-no-bundle-id"))

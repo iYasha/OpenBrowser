@@ -4,12 +4,12 @@ import OpenBrowserCEF
 /// One Chromium page per profile made ahead, which the next tab that needs a page takes (SparePage
 /// in OpenBrowserCore): the ~34 ms CEF spends making a page's window then falls between clicks, not on one.
 /// Shared by every window's BrowserManager. A spare has no delegate and no tab; its window stays
-/// hidden and extensions don't see it (Cra.setSpare) until a tab takes it.
+/// hidden and extensions don't see it (OpenBrowser.setSpare) until a tab takes it.
 @MainActor
 final class SparePages {
     static let shared = SparePages()
 
-    /// OPENBROWSER_SPARE_PAGES=0 turns spares off (for measuring and for a CEF without Cra.setSpare).
+    /// OPENBROWSER_SPARE_PAGES=0 turns spares off (for measuring and for a CEF without OpenBrowser.setSpare).
     static let isEnabled = ProcessInfo.processInfo.environment["OPENBROWSER_SPARE_PAGES"] != "0"
 
     private var spares: [String: OpenBrowserPage] = [:]

@@ -10,7 +10,7 @@ struct TabTearOffTests {
     @Test(Upstream.issue(219))
     func onlyATabLetGoOutsideEveryWindowTearsOff() {
         #expect(TabTearOff.tearsOff(isTab: true, incognito: false, dropAccepted: false, overAppWindow: false))
-        // Dropped on a sidebar, or let go over a OpenBrowser window (its page, its toolbar): no new window.
+        // Dropped on a sidebar, or let go over an OpenBrowser window (its page, its toolbar): no new window.
         #expect(!TabTearOff.tearsOff(isTab: true, incognito: false, dropAccepted: true, overAppWindow: false))
         #expect(!TabTearOff.tearsOff(isTab: true, incognito: false, dropAccepted: false, overAppWindow: true))
         // Folders and splits stay; incognito pages can't load in a Blank Window.
@@ -62,7 +62,7 @@ struct TabTearOffTests {
 
     /// A Favorite dragged out of every window and let go tears off as a tab's row does, and like a pinned tab it stays
     /// where it is while the new window opens its page (#1005; SidebarStore.isPinned counts the favorites). A drop that
-    /// something took, or one over a OpenBrowser window, leaves it alone.
+    /// something took, or one over an OpenBrowser window, leaves it alone.
     @Test(Upstream.issue(1005))
     func aFavoriteDraggedOutStaysAndOpensACopy() {
         #expect(TabTearOff.tearsOff(isTab: true, incognito: false, dropAccepted: false, overAppWindow: false))

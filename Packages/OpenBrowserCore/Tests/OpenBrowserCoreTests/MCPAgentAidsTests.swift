@@ -153,8 +153,8 @@ struct MCPAgentAidsTests {
 
     @Test func historyNewestFirstWithAllWords() {
         let now = Date(timeIntervalSince1970: 2_000_000_000)
-        let entries = [HistoryEntry(url: "https://github.com/VictorKildahl/cra/issues", title: "Issues · openbrowser", lastVisit: now.addingTimeInterval(-60), visitCount: 3),
-                       HistoryEntry(url: "https://github.com/VictorKildahl/cra", title: "openbrowser", lastVisit: now.addingTimeInterval(-10), visitCount: 9),
+        let entries = [HistoryEntry(url: "https://github.com/iYasha/openbrowser/issues", title: "Issues · openbrowser", lastVisit: now.addingTimeInterval(-60), visitCount: 3),
+                       HistoryEntry(url: "https://github.com/iYasha/openbrowser", title: "openbrowser", lastVisit: now.addingTimeInterval(-10), visitCount: 9),
                        HistoryEntry(url: "https://old.example/openbrowser", title: "Old", lastVisit: now.addingTimeInterval(-90 * 86400), visitCount: 1),
                        HistoryEntry(url: "file:///Users/x/openbrowser.txt", title: "openbrowser", lastVisit: now, visitCount: 1)]
         let since = now.addingTimeInterval(-7 * 86400)

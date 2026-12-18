@@ -1,7 +1,7 @@
 # promise: #511
 # A page's password field turns macOS Secure Input on while OpenBrowser is in front with the field focused, and
 # OpenBrowser lets go of it whenever another app is in front. Secure Input stops every other app's global
-# shortcuts (Hammerspoon, Raycast, a terminal's hotkey window), so a OpenBrowser left holding it behind another
+# shortcuts (Hammerspoon, Raycast, a terminal's hotkey window), so an OpenBrowser left holding it behind another
 # app broke them until it quit. Secure Input is one switch for the whole Mac: nothing else may hold it
 # during the run (the baseline line), or the run can't tell.
 requires screen

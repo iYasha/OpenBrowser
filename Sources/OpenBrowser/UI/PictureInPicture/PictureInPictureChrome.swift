@@ -352,7 +352,7 @@ final class PictureInPictureChrome {
     }
 
     /// Chromium's window became key anyway: its controls are fading in. Say how, so a report can
-    /// tell, and give the key to a OpenBrowser window (or to the app before OpenBrowser) so they go again.
+    /// tell, and give the key to an OpenBrowser window (or to the app before OpenBrowser) so they go again.
     private func tookKey(_ window: NSWindow) {
         let prevented = Self.preventsKey(window)
         Self.keepFromKey(window)

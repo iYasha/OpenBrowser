@@ -15,7 +15,7 @@ struct SiteEnginesTests {
 
     @Test(Upstream.issue(1203)) func everyWebPageHasTheSwitch() {
         // A page that never asked for Widevine gets it too, http or https.
-        #expect(row("https://github.com/VictorKildahl/cra", .chromium) == .off)
+        #expect(row("https://github.com/iYasha/openbrowser", .chromium) == .off)
         #expect(row("http://127.0.0.1:8123/page.html", .chromium) == .off)
         #expect(row("https://github.com/", .webKit) == .on)
         // Not where no website is, and not with protected media in WebKit turned off (every page Chromium's).
@@ -52,7 +52,7 @@ struct SiteEnginesTests {
     }
 
     @Test(Upstream.issue(1203)) func anySiteMovesToSafarisEngineAndBack() {
-        let github = "https://github.com/VictorKildahl/cra/issues"
+        let github = "https://github.com/iYasha/openbrowser/issues"
         var choices = none.choosing(.webKit, for: github)
         #expect(choices.added == ["github.com"])
         var sites = ProtectedMediaSites(extraHosts: choices.added, removedHosts: choices.removed)

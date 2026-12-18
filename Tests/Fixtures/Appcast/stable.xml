@@ -10,7 +10,7 @@
       <sparkle:shortVersionString>0.1.43</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
       <sparkle:fullReleaseNotesLink>https://github.com/iYasha/openbrowser/releases</sparkle:fullReleaseNotesLink>
-      <enclosure url="https://github.com/VictorKildahl/cra/releases/download/v0.1.43/OpenBrowser.zip" type="application/octet-stream" sparkle:edSignature="CAPiJf9+i8urDfX6u11t17Kkp/vtVZPobcb+J8KTorpNomZRGz6ay07cxFWtJ2mWnYKzfdvwe4ROFdDffOIsDg==" length="160210643"/>
+      <enclosure url="https://github.com/iYasha/openbrowser/releases/download/v0.1.43/OpenBrowser.zip" type="application/octet-stream" sparkle:edSignature="CAPiJf9+i8urDfX6u11t17Kkp/vtVZPobcb+J8KTorpNomZRGz6ay07cxFWtJ2mWnYKzfdvwe4ROFdDffOIsDg==" length="160210643"/>
     </item>
   </channel>
 </rss>

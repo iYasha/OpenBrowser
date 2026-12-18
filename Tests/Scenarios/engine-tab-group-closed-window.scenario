@@ -3,11 +3,11 @@
 # loaded. OpenBrowser closes the Chrome windows it didn't make, so by then no window held the group, and Chrome's CHECK in
 # GetTabStripModelForLocalGroup stopped OpenBrowser, at every launch on one Mac (four 0.1.44 crash reports). The saved
 # group now lets go of a window that is gone (engine/chromium/patches/tab-group-sync-closed-window.patch).
-# Cra.debugConnectClosedTabGroup makes that call for a group no window holds.
+# OpenBrowser.debugConnectClosedTabGroup makes that call for a group no window holds.
 budget rss=700
 openbrowser://open?url=${PAGE}?n=group
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
-openbrowser://debug?cdp=Cra.debugConnectClosedTabGroup
+openbrowser://debug?cdp=OpenBrowser.debugConnectClosedTabGroup
 expect-log OpenBrowser cdp OpenBrowser\.debugConnectClosedTabGroup → .*connected
 openbrowser://open?url=${PAGE}?n=after-group
 expect-log GET /page\.html\?n=after-group

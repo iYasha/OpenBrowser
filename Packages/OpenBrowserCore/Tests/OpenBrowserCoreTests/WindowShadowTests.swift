@@ -135,7 +135,7 @@ struct DrawnShadowLookTests {
         #expect(look.frame(around: window.offsetBy(dx: 0, dy: 20), under: 1084).maxY == window.maxY + 20)
     }
 
-    /// #1696: with a OpenBrowser window a little under the menu bar, the menu bar turned more opaque, with a faint bar along its
+    /// #1696: with an OpenBrowser window a little under the menu bar, the menu bar turned more opaque, with a faint bar along its
     /// bottom, while OpenBrowser was the active app (0.1.71). The active window's shadow reaches 38 pt above it and the inactive
     /// one's 26 pt; both now stop at the menu bar's bottom, whichever app is in front.
     @Test(Upstream.issue(1696))

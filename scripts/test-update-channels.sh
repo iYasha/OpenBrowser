@@ -57,7 +57,7 @@ PLIST
   fi
 }
 
-expect 0.1.42 202611121000 appcast.xml "FOUND 0.1.43 202611131845" "a OpenBrowser on CEF updates to Stable, not to the engine"
+expect 0.1.42 202611121000 appcast.xml "FOUND 0.1.43 202611131845" "an OpenBrowser on CEF updates to Stable, not to the engine"
 expect 0.1.43 202611131845 appcast.xml "NONE" "OpenBrowser 0.1.43 (Stable) stays where it is"
 expect 0.1.44 202611161309 appcast.xml "FOUND 0.1.46 202611180000" "OpenBrowser 0.1.44, the first on the engine, takes the newest"
 expect 0.1.45 202611161908 appcast.xml "FOUND 0.1.46 202611180000" "OpenBrowser 0.1.45 (no channel switch) takes the newest"

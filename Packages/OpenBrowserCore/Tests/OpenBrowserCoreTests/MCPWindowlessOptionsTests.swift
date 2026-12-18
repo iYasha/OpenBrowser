@@ -210,7 +210,7 @@ struct MCPAutoQuitTests {
                                           environment: ["OPENBROWSER_DATA_DIR": ""]) == copy.path)
     }
 
-    /// A OpenBrowser the user opened never quits by itself, agents or not.
+    /// An OpenBrowser the user opened never quits by itself, agents or not.
     @Test func aOpenBrowserTheUserOpenedStays() {
         var quit = MCPAutoQuit(launchedByAgent: false)
         #expect(quit.plan(clients: 0) == .stay)

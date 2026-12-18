@@ -6,8 +6,8 @@ import Testing
 struct HandoffPageTests {
     @Test(Upstream.issue(745))
     func aWebPageIsOfferedToOtherDevices() {
-        #expect(HandoffPage.url(for: "https://github.com/VictorKildahl/cra/issues/745", offTheRecord: false)?.absoluteString
-            == "https://github.com/VictorKildahl/cra/issues/745")
+        #expect(HandoffPage.url(for: "https://github.com/iYasha/openbrowser/issues/745", offTheRecord: false)?.absoluteString
+            == "https://github.com/iYasha/openbrowser/issues/745")
         #expect(HandoffPage.url(for: "http://127.0.0.1:8080/page.html?n=1", offTheRecord: false)?.host == "127.0.0.1")
         #expect(HandoffPage.url(for: "HTTPS://Example.com/", offTheRecord: false) != nil)
     }

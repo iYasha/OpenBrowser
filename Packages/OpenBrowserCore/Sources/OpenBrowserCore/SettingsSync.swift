@@ -150,7 +150,7 @@ public enum SettingsSync {
         }
     }
 
-    /// Whether a manifest read from the folder is applied: written by another Mac, by a OpenBrowser
+    /// Whether a manifest read from the folder is applied: written by another Mac, by an OpenBrowser
     /// that writes a format this one reads, and later than the one applied last.
     public static func shouldApply(remote: SyncManifest, lastApplied: SyncManifest?, deviceID: String) -> Bool {
         if remote.deviceID == deviceID { return false }
@@ -165,7 +165,7 @@ public enum SettingsSync {
     /// kept both as "settings 2.json" and "sidebar 2.json".
     public static func deviceSeed(hardwareUUID: String, user: UInt32) -> String { "openbrowser-sync:\(hardwareUUID):user-\(user)" }
 
-    /// What a OpenBrowser before `deviceSeed` hashed, the hardware alone: what its bundles in the folder name.
+    /// What an OpenBrowser before `deviceSeed` hashed, the hardware alone: what its bundles in the folder name.
     public static func legacyDeviceSeed(hardwareUUID: String) -> String { "openbrowser-sync:\(hardwareUUID)" }
 
     /// Whether a manifest in the folder is this Mac's own write, which is never applied here: under its ID, or under the

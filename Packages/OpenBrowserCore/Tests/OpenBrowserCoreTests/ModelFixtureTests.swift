@@ -96,7 +96,7 @@ struct ModelFixtureTests {
         var items: [Item]
     }
 
-    /// A folder's SF Symbol (Change Icon…'s search, PR #1185) saves under `folderSystemSymbol`, so a OpenBrowser from before
+    /// A folder's SF Symbol (Change Icon…'s search, PR #1185) saves under `folderSystemSymbol`, so an OpenBrowser from before
     /// the search still opens the sidebar: that folder shows no icon there, Arc's glyphs stay as they were.
     @Test func folderSystemSymbolsStayReadableByOlderOpenBrowser() throws {
         let (loaded, _) = try Self.load("sidebar-folder-system-symbol.json", as: SidebarDocument.self)
@@ -110,7 +110,7 @@ struct ModelFixtureTests {
         #expect(symbol(2) == .code)
     }
 
-    /// sidebar.json as a OpenBrowser from before More folder icons reads a folder's icon: Arc's glyph and the SF Symbol, and
+    /// sidebar.json as an OpenBrowser from before More folder icons reads a folder's icon: Arc's glyph and the SF Symbol, and
     /// nothing of `folderEmoji` or `folderIconReplaces`.
     private struct SidebarBeforeMoreFolderIcons: Decodable {
         struct Item: Decodable {
@@ -144,7 +144,7 @@ struct ModelFixtureTests {
         #expect(item(3)?.folderSymbol == .star)
     }
 
-    /// sidebar.json as a OpenBrowser without group colors or icons reads an item: the keys it names, and nothing of `groupColor`
+    /// sidebar.json as an OpenBrowser without group colors or icons reads an item: the keys it names, and nothing of `groupColor`
     /// or `groupIconKey`.
     private struct SidebarBeforeGroupColors: Decodable {
         struct Item: Decodable {
@@ -157,7 +157,7 @@ struct ModelFixtureTests {
     }
 
     /// A group's color (Open folders on cards, `GroupColor`) loads, and saves under a key of its own only when set, so
-    /// a OpenBrowser without colors reads the group as a plain folder with its name and tabs. A sidebar.json from before colors
+    /// an OpenBrowser without colors reads the group as a plain folder with its name and tabs. A sidebar.json from before colors
     /// loads with none, and a color a newer OpenBrowser adds loads as none, not as a file that can't be read.
     @Test func groupColorsStayReadableByOlderOpenBrowser() throws {
         let (loaded, _) = try Self.load("sidebar.json", as: SidebarDocument.self)
@@ -180,7 +180,7 @@ struct ModelFixtureTests {
     }
 
     /// The icon picked for a group in Today on cards (`GroupIcon`) loads, and saves under a key of its own only when set,
-    /// so a OpenBrowser without it reads the group as a plain folder with its name and tabs. A sidebar.json from before loads
+    /// so an OpenBrowser without it reads the group as a plain folder with its name and tabs. A sidebar.json from before loads
     /// with none.
     @Test func groupIconsStayReadableByOlderOpenBrowser() throws {
         let (loaded, _) = try Self.load("sidebar.json", as: SidebarDocument.self)
@@ -200,7 +200,7 @@ struct ModelFixtureTests {
     }
 
     /// A custom color from the ring's picker saves under the same key, as its Display P3 hex, and reads back as the same
-    /// color; a OpenBrowser without colors reads the group as a plain folder. The picker's recent colors save in settings.json
+    /// color; an OpenBrowser without colors reads the group as a plain folder. The picker's recent colors save in settings.json
     /// in the same form, newest first, and a settings.json without them, or with one this OpenBrowser can't read, still loads.
     @Test func aCustomGroupColorAndTheRecentOnesSaveAsTheirDisplayP3Hex() throws {
         let json = ##"{"id": "D0000000-0000-0000-0000-000000000002", "title": "Trip", "children": [], "isUnread": false, "createdAt": "2026-10-03T08:00:00Z", "data": {"folder": {}}, "groupColor": "#12A5A8"}"##

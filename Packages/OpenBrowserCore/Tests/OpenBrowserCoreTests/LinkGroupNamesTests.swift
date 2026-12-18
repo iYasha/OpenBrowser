@@ -89,7 +89,7 @@ struct LinkGroupNamesTests {
         #expect(LinkGroupNames.siteName(url: "https://m.youtube.com/") == "YouTube")
         #expect(LinkGroupNames.siteName(url: "https://www.amazon.com/s?k=PIAA+94045") == "Amazon")
         #expect(LinkGroupNames.siteName(url: "https://mail.google.com/mail/u/0/#inbox") == "Gmail", "the most specific of Arc's names")
-        #expect(LinkGroupNames.siteName(url: "https://github.com/VictorKildahl/cra") == "GitHub")
+        #expect(LinkGroupNames.siteName(url: "https://github.com/iYasha/openbrowser") == "GitHub")
         #expect(LinkGroupNames.siteName(url: "https://www.nytimes.com/wirecutter/toasters") == "nytimes.com")
         #expect(LinkGroupNames.siteName(url: "https://news.bbc.co.uk/sport") == "bbc.co.uk", "a country's second level kept")
         #expect(LinkGroupNames.siteName(url: "https://WWW.Example-Shop.DE./x") == "example-shop.de")

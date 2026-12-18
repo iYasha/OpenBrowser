@@ -1,7 +1,7 @@
 import AppKit
 
 /// A tiny tiled grain texture, like Arc's "grain" overlay modifier: 96 pt, one random grey a point, drawn at 2x
-/// whatever screen is main. Made with lockFocus it took the main screen's scale, so a OpenBrowser started on a 1x monitor
+/// whatever screen is main. Made with lockFocus it took the main screen's scale, so an OpenBrowser started on a 1x monitor
 /// tiled a 1x grain, scaled up and blurred, on a Retina screen; at 2x a 1x screen averages each 2 × 2 block back
 /// to its one grey.
 enum NoiseTexture {

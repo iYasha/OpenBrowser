@@ -65,7 +65,7 @@ Google services as well as its newer engine and no CEF.
   so before this a chat tab out of sight 30 minutes lost its connection.
 - **Hidden tabs keep five frames, not ten** (ScalableFrameEviction off, `HiddenFrameRelease`): −75 MB
   of GPU memory at 20 tabs.
-- **Closed tabs' memory goes back** (`Cra.reclaimMemory`, `MemoryReclaim`): the browser process's
+- **Closed tabs' memory goes back** (`OpenBrowser.reclaimMemory`, `MemoryReclaim`): the browser process's
   allocator returns freed pages 5 s after the last close.
 - **No Touch ID check per new page** (AutofillAiWalletPrivatePasses off): a synchronous
   LocalAuthentication call before every page's first navigation. Not measurable in the bench.
@@ -300,7 +300,7 @@ instead of waiting for CEF's branches.
   without a CEF browser, audible state, OpenBrowser.* DevTools methods) and become the layer's own code.
 - **Acceptance**: `scripts/test.sh`, every scenario and `Tests/promises.lock` on the new build.
 - **First step**: a one- to two-day spike, a bare host app on the Chrome framework that loads a page
-  in two profiles, takes a popup as a OpenBrowser tab, shows an extension popup and quits cleanly. Go or no-go
+  in two profiles, takes a popup as an OpenBrowser tab, shows an extension popup and quits cleanly. Go or no-go
   from that, before any migration.
 - **Before starting**: a second Chromium checkout and build needs ~80 GB beside the CEF checkout,
   which has to stay until the switch (30 GB were free on 12 Nov). Free the space or use an external

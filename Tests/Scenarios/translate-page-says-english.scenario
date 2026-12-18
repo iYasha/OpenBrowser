@@ -10,8 +10,8 @@ env OPENBROWSER_TEST_FAKE_TRANSLATE=1
 openbrowser://open?url=${PAGE}/../translate-says-english.html
 expect-log loaded 127.0.0.1
 wait 3
-openbrowser://debug?cdp=Cra.getTranslateState&params={}
-expect-log OpenBrowser cdp Cra.getTranslateState .*"available":false
+openbrowser://debug?cdp=OpenBrowser.getTranslateState&params={}
+expect-log OpenBrowser cdp OpenBrowser.getTranslateState .*"available":false
 openbrowser://debug?translate=line
 expect-log translate line: none
 openbrowser://debug?nextPageMenuCommand=IDC_CONTENT_CONTEXT_TRANSLATE
@@ -20,12 +20,12 @@ openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mousePressed","
 openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mouseReleased","x":300,"y":300,"button":"right","buttons":0,"clickCount":1}
 expect-log translate: translating en→en
 expect-log translate: translated und→en
-until-log openbrowser://debug?cdp=Cra.getTranslateState&params={} OpenBrowser cdp Cra.getTranslateState .*"translated":true
+until-log openbrowser://debug?cdp=OpenBrowser.getTranslateState&params={} OpenBrowser cdp OpenBrowser.getTranslateState .*"translated":true
 openbrowser://debug?translate=line
 expect-log translate line: Translated
 openbrowser://debug?translate=open
 expect-log translate popover: Translated from .* \| Options, Use Original
 openbrowser://debug?translate=press:Use Original
-until-log openbrowser://debug?cdp=Cra.getTranslateState&params={} OpenBrowser cdp Cra.getTranslateState .*"translated":false
+until-log openbrowser://debug?cdp=OpenBrowser.getTranslateState&params={} OpenBrowser cdp OpenBrowser.getTranslateState .*"translated":false
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"document.querySelector('h1').textContent","returnByValue":true}
 expect-log OpenBrowser cdp Runtime.evaluate .*Tender e'lonlari

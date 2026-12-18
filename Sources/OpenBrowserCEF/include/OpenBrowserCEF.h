@@ -231,7 +231,7 @@ __attribute__((objc_runtime_name("CraBrowserDelegate")))
     NS_SWIFT_NAME(browser(_:didChangeMediaSessionState:controllable:));
 /// The page's call changed (#1054): the microphone or camera state its media session gave
 /// (setMicrophoneActive, setCameraActive), or which call actions it handles (togglemicrophone,
-/// togglecamera, hangup). `Cra.mediaSession` says what they are now. Chrome's framework sends it.
+/// togglecamera, hangup). `OpenBrowser.mediaSession` says what they are now. Chrome's framework sends it.
 - (void)browserDidChangeMediaSessionCall:(OpenBrowserPage *)browser;
 /// The page's sound started or stopped as it happened, before the 2 s that `isAudible` and
 /// `browser:didChangeAudible:` hold a quiet page audible.
@@ -355,7 +355,7 @@ OPENBROWSER_EXPORT @interface OpenBrowserPage : NSObject
 - (instancetype)initWithFrame:(NSRect)frame url:(nullable NSString *)url delegate:(nullable id<OpenBrowserPageDelegate>)delegate
                     incognito:(BOOL)incognito profilePath:(nullable NSString *)profilePath;
 /// An extension's side panel page (`url`). Chromium counts every page OpenBrowser hosts as a tab; this
-/// one is marked as a side panel (Cra.extensionSidePanel, engine/chromium/openbrowser/page_protocol.mm) before it loads,
+/// one is marked as a side panel (OpenBrowser.extensionSidePanel, engine/chromium/openbrowser/page_protocol.mm) before it loads,
 /// so that, as in Chrome, it has no tab: no `sender.tab` on its messages, `tabs.getCurrent()`
 /// gives undefined, and `runtime.getContexts()` lists it as SIDE_PANEL (GitHub #265).
 - (instancetype)initWithFrame:(NSRect)frame extensionSidePanelURL:(NSString *)url
@@ -365,7 +365,7 @@ OPENBROWSER_EXPORT @interface OpenBrowserPage : NSObject
                     incognito:(BOOL)incognito profilePath:(nullable NSString *)profilePath
                   duplicating:(OpenBrowserPage *)source;
 /// A page that opens with a saved back and forward list (GitHub #273): `history` is what
-/// Cra.getHistory returned ({"history": base64, "index": n}). The page is made without an
+/// OpenBrowser.getHistory returned ({"history": base64, "index": n}). The page is made without an
 /// address, the list goes in before anything loads, and the current entry loads; if the list
 /// can't go in (an older engine, a damaged file) `url` loads instead.
 - (instancetype)initWithFrame:(NSRect)frame url:(NSString *)url delegate:(nullable id<OpenBrowserPageDelegate>)delegate
@@ -373,7 +373,7 @@ OPENBROWSER_EXPORT @interface OpenBrowserPage : NSObject
                       history:(nullable NSDictionary<NSString *, id> *)history;
 /// A page made ahead for the next tab that needs one (SparePages): Chromium makes the page and its
 /// window now, when nothing waits on it, with no address and no delegate; the window stays hidden and
-/// extensions don't see it as a tab (Cra.setSpare, spare-pages.patch). -takeSpareWithURL:history:
+/// extensions don't see it as a tab (OpenBrowser.setSpare, spare-pages.patch). -takeSpareWithURL:history:
 /// gives it its address, after the caller has set the delegate.
 - (instancetype)initSpareWithFrame:(NSRect)frame profilePath:(nullable NSString *)profilePath;
 @property (nonatomic, readonly) BOOL isSpare;
@@ -529,7 +529,8 @@ OPENBROWSER_EXPORT @interface OpenBrowserPage : NSObject
 /// Chrome DevTools Protocol call on this browser's own session (no DevTools window).
 /// `params` is a JSON object string; the completion gets the result JSON or an error.
 - (void)sendDevToolsMethod:(NSString *)method params:(NSString *)params
-                completion:(void (^)(NSString * _Nullable result, NSString * _Nullable error))completion;
+                completion:(void (^)(NSString * _Nullable result, NSString * _Nullable error))completion
+                NS_SWIFT_NAME(sendFrameworkDevToolsMethod(_:params:completion:));
 /// Scenarios: the page's DevTools host loses the page, as when Chrome shows a prerendered page in the tab, and a client
 /// new to it enables the Page domain there; the completion gets the answer.
 - (void)disconnectDevToolsHost:(void (^)(NSString *answer))completion;
@@ -666,7 +667,7 @@ OPENBROWSER_EXPORT @interface OpenBrowserCEFRuntime : NSObject
                                                           OpenBrowserPage * _Nullable opener))handler;
 /// Pages Chromium opens on its own (an extension's chrome.tabs.create when the extension tab
 /// handler declines, windows.create, welcome pages after an extension loads). The handler gets
-/// the URL to open as a OpenBrowser tab and the Chromium profile folder it came from
+/// the URL to open as an OpenBrowser tab and the Chromium profile folder it came from
 /// ("Default", "Profile <id>"; nil off the record); Chrome's own window for it is closed.
 /// Popup-type windows (windows.create({type: "popup"})) stay Chrome's windows.
 + (void)setStrayPageHandler:(void (^)(NSString *url, NSString * _Nullable profile))handler;
@@ -778,7 +779,7 @@ OPENBROWSER_EXPORT @interface OpenBrowserCEFRuntime : NSObject
 /// and the Web Store's "Remove from Chrome" are refused) and chrome://extensions says "Managed by OpenBrowser". Replaces the
 /// whole map; a profile that loads later takes its list as it loads.
 + (void)setManagedExtensionIDs:(NSDictionary<NSString *, NSArray<NSString *> *> *)idsByProfile;
-/// Installs a Chrome Web Store extension in a loaded profile (nil profilePath is Default), as Cra.installFromWebStore
+/// Installs a Chrome Web Store extension in a loaded profile (nil profilePath is Default), as OpenBrowser.installFromWebStore
 /// does in a page's: the store's signed CRX, no prompt, and the store's version may not ask for more than
 /// `manifestJSON` (the copy the person has). The completion gets nil once it is installed (or already was), else why
 /// not, on the main queue. This doesn't load the profile.
@@ -904,5 +905,13 @@ FOUNDATION_EXTERN void OpenBrowserRecordFatalException(NSException *exception) N
 
 /// The text kept for the termination reason (NULL before any exception was recorded).
 FOUNDATION_EXTERN const char *_Nullable OpenBrowserRecordedFatalException(void) NS_SWIFT_NAME(openbrowserRecordedFatalException());
+
+/// The Swift app and test doubles speak OpenBrowser commands. The wrapper
+/// converts only the private domain when using an upstream binary.
+@interface OpenBrowserPage (OpenBrowserCommands)
+- (void)sendOpenBrowserMethod:(NSString *)method params:(NSString *)params
+                   completion:(void (^)(NSString * _Nullable result, NSString * _Nullable error))completion
+                   NS_SWIFT_NAME(sendDevToolsMethod(_:params:completion:));
+@end
 
 NS_ASSUME_NONNULL_END

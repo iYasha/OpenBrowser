@@ -302,7 +302,7 @@ struct PhonePinsTests {
     }
 
     /// The file with Today requests: they read and save as the phone wrote them, and a kind this OpenBrowser doesn't know is
-    /// left out (as a OpenBrowser before Today tabs leaves these out, keeping the file's pins).
+    /// left out (as an OpenBrowser before Today tabs leaves these out, keeping the file's pins).
     @Test func todayRequestsReadAndSave() throws {
         let (loaded, recorded) = try ModelFixtureTests.load("phone-pins-today.json", as: PhonePins.self)
         #expect(loaded == recorded)

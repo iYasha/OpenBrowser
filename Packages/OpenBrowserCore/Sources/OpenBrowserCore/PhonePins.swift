@@ -27,7 +27,7 @@ public struct PhonePins: Codable, Equatable {
     /// One change the phone asks for.
     public struct Request: Codable, Equatable, Identifiable {
         /// `today` and `update` (Reddit, u/VonkOne 14 Dec 2026, not in Arc Search): a tab left on the phone goes to a
-        /// Space's Today on the Mac, then follows the page the phone left it on. A OpenBrowser before them skips both.
+        /// Space's Today on the Mac, then follows the page the phone left it on. An OpenBrowser before them skips both.
         public enum Action: String, Codable { case pin, unpin, today, update }
 
         /// A pin's id is the id of the tab it makes.

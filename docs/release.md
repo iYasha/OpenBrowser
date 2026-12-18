@@ -9,19 +9,17 @@ Everything is scripted; the only manual part is obtaining the certificate once.
 ## One-time setup
 
 1. **Apple Developer Program** membership for the account that will sign.
-1. **Xcode 27**, on the Mac that builds a release and on the runners (`runs-on: xcode-27`). OpenBrowser's icon
-   (`resources/AppIcon.icon`, Gilad's Icon Composer icon) uses macOS 27 features only Xcode 27's actool and
-   ictool read; `scripts/compile-app-icon.sh` stops a release (`OPENBROWSER_RELEASE=1`) on an older Xcode. Day-to-day
-   builds on Xcode 26 still work, with the icon flattened and a warning.
+   The release runners use Xcode 27. Local builds also work with Xcode 26.
+   The Beyond artwork lives in `brand/beyond` and `resources/AppIcon.icon`.
 2. **Developer ID Application certificate.** In Xcode → Settings → Accounts → Manage
    Certificates, add "Developer ID Application". Export it from Keychain Access as a
    `.p12` with a password. Note the identity string, for example
-   `Developer ID Application: Victor Kildahl (ABCDE12345)`:
+   `Developer ID Application: Your Name (ABCDE12345)`:
    `security find-identity -v -p codesigning`.
 3. **Notarization credentials.** Create an app-specific password at appleid.apple.com.
    Locally you can store it once: `xcrun notarytool store-credentials openbrowser --apple-id
    you@example.com --team-id ABCDE12345` and then set `NOTARY_KEYCHAIN_PROFILE=openbrowser`.
-4. **GitHub secrets** on `VictorKildahl/cra` (Settings → Secrets and variables → Actions):
+4. **GitHub secrets** on `iYasha/openbrowser` (Settings → Secrets and variables → Actions):
 
    | Secret | Value |
    |---|---|
@@ -44,7 +42,7 @@ Gatekeeper only checks files carrying the quarantine flag, which browsers set an
 does not. So the friction-free path for an ad-hoc build is `scripts/install.sh`, run as
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/VictorKildahl/cra/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/iYasha/openbrowser/main/scripts/install.sh | bash
 ```
 
 It downloads `releases/latest/download/OpenBrowser.zip`, replaces the app in `/Applications`
@@ -66,8 +64,7 @@ git tag v0.1.0
 git push origin v0.1.0
 # 2. While it runs (Apple's notary queue is the slow part): record the clips and write the
 #    release's entry in the website's src/content/releases.ts.
-# 3. Once the release is live: push the website, set the GitHub notes, close the issues, and check
-#    that check-ins from it reach Phantom's "OpenBrowser installs" site (release-checklist.md, "Install count").
+# 3. Once the release is live, verify the release assets and publish the notes.
 ```
 
 While Apple notarizes, `release.sh` runs the web features (`scripts/scenario.sh web-features`: file pickers,
@@ -189,7 +186,7 @@ plus one `SHA256SUMS.txt` for all four archives. The names carry no version so
 
 ```sh
 OPENBROWSER_VERSION=0.1.0 \
-OPENBROWSER_SIGN_IDENTITY="Developer ID Application: Victor Kildahl (ABCDE12345)" \
+OPENBROWSER_SIGN_IDENTITY="Developer ID Application: Your Name (ABCDE12345)" \
 NOTARY_KEYCHAIN_PROFILE=openbrowser \
 scripts/release.sh
 ```
@@ -387,7 +384,7 @@ default `updateChannel`, OpenBrowserCore `UpdateChannel`); a Mac starts on New. 
   both; `scripts/release.sh` fetches the Stable release's own appcast so its signed item is copied unchanged.
 - **CEF and the engine.** The newest release in `appcast.xml` carries
   `<sparkle:minimumUpdateVersion>202611161309</…>` (OpenBrowser 0.1.44, the first on Chrome's engine). Every OpenBrowser since 0.1.2
-  ships Sparkle 2.10, which skips such an item below that build, so a OpenBrowser on CEF updates only to Stable, and 0.1.44
+  ships Sparkle 2.10, which skips such an item below that build, so an OpenBrowser on CEF updates only to Stable, and 0.1.44
   and 0.1.45, which have no channel switch, still update to the newest.
 - **Promote** with `scripts/promote.sh <version>` (`--dry-run` first): it rewrites both feeds on the latest release
   from the two releases' own appcasts, sets `scripts/stable-version` and commits it with `scripts/feed-counts.tsv`

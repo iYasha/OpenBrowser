@@ -18,7 +18,7 @@ struct ChromiumDialogTests {
         ("NativeWidgetMacNSWindow", titled | closable | miniaturizable | resizable, false, false),
         // A bubble or an extension's popup: borderless.
         ("NativeWidgetMacNSWindow", 0, false, false),
-        // Shown as a sheet, as in Chrome, or already over a OpenBrowser window.
+        // Shown as a sheet, as in Chrome, or already over an OpenBrowser window.
         ("NativeWidgetMacNSWindow", titled | fullSizeContentView, true, false),
         ("NativeWidgetMacNSWindow", titled | fullSizeContentView, false, true),
         // OpenBrowser's own windows are never Chromium's.

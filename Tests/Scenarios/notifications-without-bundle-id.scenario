@@ -1,5 +1,5 @@
 # promise: crash-notifications-no-bundle-id
-# A OpenBrowser that macOS can't name (its Info.plist unreadable for this account, as for an app copied in by another account)
+# An OpenBrowser that macOS can't name (its Info.plist unreadable for this account, as for an app copied in by another account)
 # starts and keeps running, and a page can still post a notification. Since page banners moved to
 # UNUserNotificationCenter (#1310), the engine asked for that center as OpenBrowser started, and macOS raised "could not
 # determine bundleIdentifier of the application", which ended OpenBrowser five seconds into every launch. There OpenBrowser doesn't

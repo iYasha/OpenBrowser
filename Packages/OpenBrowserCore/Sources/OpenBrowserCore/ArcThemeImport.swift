@@ -1,6 +1,6 @@
 import Foundation
 
-/// An Arc space's `customInfo.windowTheme` (StorableSidebar.json) as a OpenBrowser theme.
+/// An Arc space's `customInfo.windowTheme` (StorableSidebar.json) as an OpenBrowser theme.
 public enum ArcThemeImport {
     /// Arc's blendedGradient → SpaceTheme. An Auto theme (appearanceBased) keeps both halves and
     /// follows macOS; Light and Dark ones (single) keep their one look.

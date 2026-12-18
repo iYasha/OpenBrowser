@@ -10,7 +10,7 @@ import WebKit
 /// and element-hiding rules now go through FilterList. The #507 file stays as it was, so an older
 /// OpenBrowser still reads it; the list's text is kept in a file of its own beside it.
 struct AddedListRulesTests {
-    static let issue = "https://github.com/VictorKildahl/cra/issues/570"
+    static let issue = "https://github.com/iYasha/openbrowser/issues/570"
 
     static let mixed = """
     [Adblock Plus 2.0]

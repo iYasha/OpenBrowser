@@ -102,7 +102,7 @@ Summarize) used a cloud service that ends on 23 November 2026.
 
 ## TestFlight
 
-`scripts/ios-testflight.sh` archives a Release build signed for team 673A7J2J54 and uploads it
+`scripts/ios-testflight.sh` archives a Release build signed for your team (set `APPLE_TEAM_ID`) and uploads it
 to App Store Connect; the build number is the commit count. It signs with the Apple ID in
 Xcode ▸ Settings ▸ Accounts, or with an App Store Connect API key given as `ASC_KEY_PATH`,
 `ASC_KEY_ID` and `ASC_ISSUER_ID` (the .p8 stays in `~/.appstoreconnect/private_keys`, never in
@@ -236,7 +236,7 @@ Expected failures on the **open and half-open** Duo:
 | `SearchFieldTests/testTheIncognitoMaskIsHollowUntilItIsOn` | XCTest inner-screen capture is rotated against the window, so the pixel check samples the wrong spot |
 
 These lists record the research expectations, not exemptions in the harness. Other failures
-need hierarchy or `simctl` screenshot evidence to distinguish a harness miss from a OpenBrowser bug.
+need hierarchy or `simctl` screenshot evidence to distinguish a harness miss from an OpenBrowser bug.
 Locked test bodies and `Tests/promises.lock` stay unchanged.
 
 ## App Store

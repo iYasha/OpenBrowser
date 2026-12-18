@@ -15,7 +15,7 @@ public enum MenuBarMode {
         case appleEvent
         /// Restarting into an update or another page engine.
         case relaunch
-        /// A OpenBrowser an agent's bridge opened, quitting once no agent is connected (MCPAutoQuit). It is hidden, so it never
+        /// An OpenBrowser an agent's bridge opened, quitting once no agent is connected (MCPAutoQuit). It is hidden, so it never
         /// asks: it doesn't quit while a download runs or a dialog is open.
         case agentsDone
     }

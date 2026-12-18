@@ -29,11 +29,12 @@ function listStatus(log) {
 
 await profile(async ({run, root, chromium}) => {
     const log = join(root, 'net.json')
-    const updated = join(chromium, 'Safe Browsing', 'CraListsUpdated')
+    const updated = () => ['OpenBrowserListsUpdated', 'CraListsUpdated'].some(file =>
+        fs.existsSync(join(chromium, 'Safe Browsing', file)))
     let warning = false
     await run(async ({tab, evaluate}) => {
         const deadline = Date.now() + 330000
-        while (Date.now() < deadline && !fs.existsSync(updated)) {
+        while (Date.now() < deadline && !updated()) {
             await wait(4000)
             if (fs.existsSync(log) && listStatus(log) >= 400) break
         }
@@ -53,8 +54,8 @@ await profile(async ({run, root, chromium}) => {
         }
     }, {netLog: true})
     const status = listStatus(log)
-    console.log('List update HTTP', status ?? 'unknown', '| update marker', fs.existsSync(updated),
+    console.log('List update HTTP', status ?? 'unknown', '| update marker', updated(),
                 '| phishing warning', warning)
-    assert(status === 200 && fs.existsSync(updated) && warning,
+    assert(status === 200 && updated() && warning,
         'Safe Browsing unverified. Check the Google API key, API access and network.')
 })

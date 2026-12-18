@@ -1,5 +1,5 @@
 #!/bin/bash
-# Measures one session of a OpenBrowser build on a local bench page (docs/speed.md), in a background copy
+# Measures one session of an OpenBrowser build on a local bench page (docs/speed.md), in a background copy
 # with its own data folder, from outside the app. Two launches:
 #   idle:    memory (phys_footprint over the process tree) at 1, 10 and 20 tabs, 3 minutes after the
 #            20th ("settled"), and 30 s after closing back to 1; idle CPU and wakeups at 1 and 20 tabs.

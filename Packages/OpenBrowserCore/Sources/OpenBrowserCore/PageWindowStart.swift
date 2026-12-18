@@ -7,7 +7,7 @@ import CoreGraphics
 /// the primary one, every new tab, Peek, popup and DevTools pulled the primary display off its
 /// full-screen Space.
 ///
-/// A new page window starts on the middle of a OpenBrowser window instead, so on that window's display
+/// A new page window starts on the middle of an OpenBrowser window instead, so on that window's display
 /// and Space: the one in use (the user just clicked a link or a tab in it), else the frontmost
 /// one on screen (a page opened behind, a Calendar favorite read in the background).
 public enum PageWindowStart {

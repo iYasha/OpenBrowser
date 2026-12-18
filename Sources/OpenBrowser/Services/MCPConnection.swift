@@ -165,13 +165,13 @@ enum MCPConnection {
         let command = invocation.command
         var sent = false
         do {
-            // As the bridge: a OpenBrowser that isn't running is opened hidden, and quits again once agents are done with it.
+            // As the bridge: an OpenBrowser that isn't running is opened hidden, and quits again once agents are done with it.
             let fd = try connectOrOpenOpenBrowser(path)
             defer { close(fd) }
             var uid: uid_t = 0
             var gid: gid_t = 0
             guard getpeereid(fd, &uid, &gid) == 0, uid == getuid() else { throw POSIXError(.EACCES) }
-            // A OpenBrowser that stops answering (hung, or a call longer than --timeout) doesn't hold the command forever.
+            // An OpenBrowser that stops answering (hung, or a call longer than --timeout) doesn't hold the command forever.
             var wait = timeval(tv_sec: Int(invocation.timeout), tv_usec: Int32((invocation.timeout.truncatingRemainder(dividingBy: 1)) * 1_000_000))
             setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &wait, socklen_t(MemoryLayout<timeval>.size))
             for line in MCPCommandLine.requests(for: command, session: invocation.session, keep: invocation.keep) {
@@ -410,7 +410,7 @@ enum MCPConnection {
     }
 
     /// The socket of the OpenBrowser listening at `path`, or nil when none does and the bridge would open one: then the bridge
-    /// answers the agent's handshake itself and opens OpenBrowser on its first tool call (MCPOnDemand, #1570). A OpenBrowser that is
+    /// answers the agent's handshake itself and opens OpenBrowser on its first tool call (MCPOnDemand, #1570). An OpenBrowser that is
     /// starting is waited for, and agents turned off fail at once, as connectOrOpenOpenBrowser does.
     static func connectUnlessOnDemand(_ path: String) throws -> Int32? {
         do {

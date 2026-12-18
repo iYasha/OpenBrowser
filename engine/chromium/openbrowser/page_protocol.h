@@ -24,7 +24,7 @@ class Profile;
 
 namespace openbrowser {
 
-// Installs a Chrome Web Store item in `profile` as the store's "Add to Chrome" does, as Cra.installFromWebStore
+// Installs a Chrome Web Store item in `profile` as the store's "Add to Chrome" does, as OpenBrowser.installFromWebStore
 // does for a page's profile (GitHub #203): `manifest` is the copy the person has, whose permissions the store's may
 // not exceed. `done` gets an empty error once it is installed, or was already.
 void InstallFromWebStore(Profile* profile,
@@ -41,11 +41,11 @@ using ProtocolEvent = void (^)(NSString* method, NSString* params);
 // 2 ducking, 3 suspended) and whether Chrome's global media controls offer it (MediaSessionImpl::IsControllable).
 using MediaSessionChanged = void (^)(NSInteger state, bool controllable);
 // The page's call changed (#1054): its microphone or camera state (navigator.mediaSession.setMicrophoneActive and
-// setCameraActive), or the call actions its handlers take (togglemicrophone, togglecamera, hangup). Cra.mediaSession
+// setCameraActive), or the call actions its handlers take (togglemicrophone, togglecamera, hangup). OpenBrowser.mediaSession
 // says what they are now.
 using MediaSessionCallChanged = void (^)();
 
-// Starts following the page's media session (the actions its handlers take and its call, for Cra.mediaSession, and
+// Starts following the page's media session (the actions its handlers take and its call, for OpenBrowser.mediaSession, and
 // its state, for `changed`). Once per page, as it is made.
 void WatchMediaSession(content::WebContents* contents, MediaSessionChanged changed, MediaSessionCallChanged call);
 
@@ -53,8 +53,8 @@ void WatchMediaSession(content::WebContents* contents, MediaSessionChanged chang
 // controls' scrubber). False when the session has no position.
 bool MediaPositionNow(content::WebContents* contents, double* position, double* duration);
 
-// Puts a saved back and forward list (Cra.getHistory's "history", base64) into a page that hasn't navigated yet
-// and loads entry `index`, as Cra.restoreHistory does. The number of entries, or 0 with `error` set.
+// Puts a saved back and forward list (OpenBrowser.getHistory's "history", base64) into a page that hasn't navigated yet
+// and loads entry `index`, as OpenBrowser.restoreHistory does. The number of entries, or 0 with `error` set.
 int RestorePageHistory(content::WebContents* contents, const std::string& history, int index, std::string* error);
 
 // Scenarios: the page's DevTools host loses the page as Chrome does when it shows a prerendered page in the tab, and a

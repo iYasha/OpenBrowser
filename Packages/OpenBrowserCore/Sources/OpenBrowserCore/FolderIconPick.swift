@@ -42,9 +42,9 @@ public enum FolderIconPick: Hashable {
 }
 
 extension SidebarItem {
-    /// The folder's icon, any kind. Setting one clears the others. Only a OpenBrowser with the search writes
+    /// The folder's icon, any kind. Setting one clears the others. Only an OpenBrowser with the search writes
     /// `folderSystemSymbol`, and it clears `folderSymbol` as it does, so a folder with both was edited by hand or
-    /// merged from two Macs: the SF Symbol is the newer pick. An emoji, which only a OpenBrowser with More folder icons writes,
+    /// merged from two Macs: the SF Symbol is the newer pick. An emoji, which only an OpenBrowser with More folder icons writes,
     /// is newer still.
     public var folderIconPick: FolderIconPick? {
         get {

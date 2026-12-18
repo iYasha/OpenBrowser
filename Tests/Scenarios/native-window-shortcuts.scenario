@@ -1,7 +1,7 @@
 # promise: #480
 # A page can cancel Find and other web shortcuts, but not Quit, Hide or Minimize: those run before the page
 # sees them (Arc measured: ⌘Q and ⌘M). Full Screen's ⌃⌘F still reaches the page outside full screen, as in Arc.
-# Keys the user gave a OpenBrowser shortcut (here New Tab on ⌘H, Prefer Websites) are that shortcut's: the page keeps
+# Keys the user gave an OpenBrowser shortcut (here New Tab on ⌘H, Prefer Websites) are that shortcut's: the page keeps
 # them and OpenBrowser stays on screen.
 # Keep OpenBrowser in the menu bar so we can observe the quit command without ending the scenario.
 budget rss=700 stalls50=15

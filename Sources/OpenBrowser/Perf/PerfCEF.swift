@@ -15,7 +15,7 @@ enum PerfCEF {
                 Perf.count(.rendererTerminated, detail, site: site)
                 OpenBrowserLog.note("page process ended (\(detail))")
                 // A page process that can't start ("launch failed", or a crash in its first moments, ICU's data
-                // gone) is how a OpenBrowser.app replaced under this copy shows first; the check is one Info.plist read.
+                // gone) is how an OpenBrowser.app replaced under this copy shows first; the check is one Info.plist read.
                 SoftwareUpdater.shared.checkInstalledBundle()
             case "unresponsive": Perf.count(.rendererUnresponsive, site: site)
             case "responsive": Perf.count(.rendererResponsive, site: site)
@@ -57,13 +57,13 @@ enum PerfCEF {
         }
     }
 
-    /// The engine's Cra.getProcessInfo: each frame's process and site (`frames: [{pid, site, main}]`).
+    /// The engine's OpenBrowser.getProcessInfo: each frame's process and site (`frames: [{pid, site, main}]`).
     /// An engine without it says so once and isn't asked again.
     private static var processInfoMissing = false
 
     private static func processInfo(_ browser: OpenBrowserPage, _ done: @escaping @MainActor ([(pid: Int32, site: String, main: Bool)]?) -> Void) {
         guard !processInfoMissing else { done(nil); return }
-        browser.sendDevToolsMethod("Cra.getProcessInfo", params: "{}") { result, error in
+        browser.sendDevToolsMethod("OpenBrowser.getProcessInfo", params: "{}") { result, error in
             let frames = ((result?.data(using: .utf8)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }?["frames"]
                 as? [[String: Any]])?.compactMap { f -> (pid: Int32, site: String, main: Bool)? in
                     guard let pid = f["pid"] as? Int else { return nil }
@@ -96,7 +96,7 @@ enum PerfCEF {
     }
 
     /// A process that grew past 2, 4, 8… GB or kept two cores busy for 30 s, and every live page:
-    /// where it is, the process of each of its frames (with the engine's Cra.getProcessInfo), its
+    /// where it is, the process of each of its frames (with the engine's OpenBrowser.getProcessInfo), its
     /// JavaScript heap, and whether it answered at all within 3 s (a renderer pinned at 100 % of
     /// its main thread doesn't). A 0.1.44 report had 14-17 GB with four tabs and no way to tell whose.
     private static func logRunaways(_ found: [PerfRunaway], _ app: AppDelegate) {
@@ -164,7 +164,7 @@ enum PerfCEF {
         for r in found where PerfRunawaySleep.applies(r, bytes: runawaySleepBytes) {
             let size = String(format: "%.1f GB", Double(r.usage.footprintBytes) / Double(1 << 30))
             guard !processInfoMissing else {
-                OpenBrowserLog.note("perf: can't tell which pages pid \(r.usage.pid) holds (an engine without Cra.getProcessInfo), none sleep")
+                OpenBrowserLog.note("perf: can't tell which pages pid \(r.usage.pid) holds (an engine without OpenBrowser.getProcessInfo), none sleep")
                 continue
             }
             let candidates = pages.indices.map { (id: $0, pids: pids[$0], shown: pages[$0].shown) }

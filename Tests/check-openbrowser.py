@@ -53,8 +53,11 @@ def check(app):
             pixels = size * percent // 100
             logo = ROOT / f"brand/beyond/png/app-icon-dark/openbrowser-{pixels}.png"
             assert logo.read_bytes() in pack, (percent, pixels)
+    for locale, title in [("en", b"About OpenBrowser"), ("da", b"Om OpenBrowser")]:
+        data = (helpers.parent / "Resources" / (locale + ".lproj") / "locale.pak").read_bytes()
+        assert title in data, locale
     notices = contents / "Resources/licenses"
-    assert (notices / "Cra.txt").read_bytes() == (ROOT / "LICENSE").read_bytes()
+    assert (notices / "Upstream-MIT.txt").read_bytes() == (ROOT / "LICENSE").read_bytes()
     print(f"{name} verified with {len(bundles)} helpers")
 
 

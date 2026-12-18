@@ -3,7 +3,7 @@ import Testing
 
 /// A tab brought to the front by an extension or by its page (GitHub #38, #239).
 struct TabActivationRaiseTests {
-    /// #239: a OpenBrowser window on each monitor, on the same space, someone else's app over the left
+    /// #239: an OpenBrowser window on each monitor, on the same space, someone else's app over the left
     /// one. Switching tabs in the right window brought the left one up over that app. Pages move to
     /// the window in use, so the left window holds the space's other pages, and an extension that
     /// activates one of them (tab managers react to every switch) reached the left window, which

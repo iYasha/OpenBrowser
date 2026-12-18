@@ -8,6 +8,11 @@ enum EngineFramework {
         return "Cra Framework"
     }
 
+    /// Chromium chooses its installed web app directory at compile time.
+    static var webAppsDirectory: String {
+        name == "OpenBrowser Framework" ? "OpenBrowser Apps.localized" : "Cra Apps.localized"
+    }
+
     /// The framework bundle.
     static var bundleURL: URL? {
         guard let url = Bundle.main.privateFrameworksURL?.appendingPathComponent("\(name).framework"),

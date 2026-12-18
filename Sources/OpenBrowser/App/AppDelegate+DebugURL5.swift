@@ -327,7 +327,7 @@ extension AppDelegate {
         }
         if let v = dict["bannerReady"] { SoftwareUpdater.shared.debugReady(v == "none" ? nil : v); return true }
         // updateNotice=<label>: what the update banner says ("update notice <label>: …"); =click clicks it, as
-        // for a OpenBrowser.app replaced while it runs (app-replaced-while-running).
+        // for an OpenBrowser.app replaced while it runs (app-replaced-while-running).
         if let v = dict["updateNotice"] {
             let u = SoftwareUpdater.shared
             if v == "click" { if let n = u.notice { u.act(on: n) } else { OpenBrowserLog.note("update notice click: none") }; return true }

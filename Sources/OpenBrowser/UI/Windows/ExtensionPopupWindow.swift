@@ -195,7 +195,7 @@ final class ExtensionPopupWindow: NSWindow {
                 w.dismiss(closingBubble: true)
             }
         })
-        // A click in a OpenBrowser window that doesn't take focus for it (the floating sidebar's panel becomes key
+        // A click in an OpenBrowser window that doesn't take focus for it (the floating sidebar's panel becomes key
         // only when a click needs it) never reached the observer above: the popup stayed up (#531).
         w.clickMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]) { [weak w] event in
             MainActor.assumeIsolated { w?.mouseDown(elsewhere: event) }
@@ -1261,7 +1261,7 @@ final class ExtensionPageWindow: NSWindow, NSWindowDelegate, @preconcurrency Ope
         app.useNormalWindow()
         app.store.createTab(url: url, select: !background)
     }
-    /// Links the popup opens (Chrome opens them as tabs): a OpenBrowser tab.
+    /// Links the popup opens (Chrome opens them as tabs): an OpenBrowser tab.
     func browser(_ browser: OpenBrowserPage, popupHostForURL url: String, inBackground background: Bool) -> OpenBrowserPage? {
         app.useNormalWindow()
         app.store.createTab(url: url, select: !background)

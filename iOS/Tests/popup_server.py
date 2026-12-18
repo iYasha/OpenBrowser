@@ -291,7 +291,7 @@ function ask() {
             # A block list in Adblock Plus syntax (BlockingTests, #570): a path rule for a script on
             # a host no list has, a hiding rule, and a scriptlet OpenBrowser can't run.
             self.text('[Adblock Plus 2.0]\n! Title: OpenBrowser test list 570\n'
-                      '/openbrowser-570-ads/loader.js$script\n##.openbrowser-570-banner\ncra.localhost##+js(nowoif)\n')
+                      '/openbrowser-570-ads/loader.js$script\n##.openbrowser-570-banner\nopenbrowser.localhost##+js(nowoif)\n')
         elif url.path == '/openbrowser-570/page':
             # A page asking for that script from openbrowser.localhost (the loopback by another name); its
             # title says whether the script loaded or was stopped.

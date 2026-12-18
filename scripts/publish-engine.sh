@@ -21,7 +21,7 @@ WORK="$(mktemp -d)"
 ASSET="$WORK/openbrowser_framework_${CPU}.tar.xz"
 # Symlinks kept (the framework's Versions/Current), extended attributes left out.
 COPYFILE_DISABLE=1 tar -C "$(dirname "$FW")" -cJf "$ASSET" "OpenBrowser Framework.framework"
-NOTES="OpenBrowser's engine for macOS, one asset per CPU (arm64, x64): Chrome ${ENGINE_VERSION}'s framework with OpenBrowser's layer, OpenBrowser's patches and ungoogled-chromium's (engine/chromium), built by scripts/build-chromium.sh. Downloaded by scripts/fetch-engine.sh; not a OpenBrowser release."
+NOTES="OpenBrowser's engine for macOS, one asset per CPU (arm64, x64): Chrome ${ENGINE_VERSION}'s framework with OpenBrowser's layer, OpenBrowser's patches and ungoogled-chromium's (engine/chromium), built by scripts/build-chromium.sh. Downloaded by scripts/fetch-engine.sh; not an OpenBrowser release."
 if gh release view "$ENGINE_RELEASE" >/dev/null 2>&1; then
   gh release upload "$ENGINE_RELEASE" "$ASSET" --clobber
 else

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Fails when one of OpenBrowser's own binaries records an older macOS SDK than the one it was built with.
-# AppKit picks its behaviour by the SDK a binary was linked against, so a OpenBrowser that says it was
+# AppKit picks its behaviour by the SDK a binary was linked against, so an OpenBrowser that says it was
 # linked on SDK 14.0 gets macOS 14's window: 0.1.59 showed small, flat traffic lights on macOS 26
 # instead of the glass ones (GitHub #876). Xcode 27.2's Swift driver links with --sysroot, and clang
 # reads the SDK's version only from -isysroot (or SDKROOT, which Swift Build doesn't pass on), so

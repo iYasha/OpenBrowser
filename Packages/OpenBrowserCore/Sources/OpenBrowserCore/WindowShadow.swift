@@ -54,7 +54,7 @@ public struct WindowRim: Equatable, Sendable {
 }
 
 /// The system window shadow of macOS 26, drawn once: a CoreGraphics shadow of the window's shape and a thin dark ring at
-/// its edge, outside the shape only. Fitted to the system's shadow of a OpenBrowser window and of a plain titled window
+/// its edge, outside the shape only. Fitted to the system's shadow of an OpenBrowser window and of a plain titled window
 /// (screencapture -l, alpha 2 px from the edge outward at the middle of each side): within 1.2 % alpha, 0.4 % on
 /// average, for the active window and 0.8 % for the inactive one. All lengths in points.
 public struct DrawnShadowLook: Equatable, Sendable {
@@ -134,7 +134,7 @@ public struct DrawnShadowLook: Equatable, Sendable {
 
 /// Settings ▸ Advanced ▸ Power saving mode (#1068, not in Arc): Off, At 20% battery, On battery or Always. Kept in
 /// settings.json as 0.1.62's switch (`powerSavingMode`) plus `powerSavingOnBatteryOnly` and `powerSavingLowBatteryOnly`,
-/// so a OpenBrowser that knows only the switch reads On battery as Always, never as Off, and one that knows two switches reads
+/// so an OpenBrowser that knows only the switch reads On battery as Always, never as Off, and one that knows two switches reads
 /// At 20% battery as On battery.
 public enum PowerSaving: String, CaseIterable, Sendable {
     case off, lowBattery, onBattery, always

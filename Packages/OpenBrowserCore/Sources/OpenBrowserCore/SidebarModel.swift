@@ -203,14 +203,14 @@ public struct SidebarItem: Identifiable, Codable, Equatable {
     /// A folder's glyph colour; nil is Auto (it follows the theme).
     public var folderIcon: FolderIconStyle? = nil
     /// The symbol picked with Change Icon… (Arc's folder icon picker). A key of its own, beside
-    /// `folderIcon`, so a OpenBrowser that predates symbols still reads the file.
+    /// `folderIcon`, so an OpenBrowser that predates symbols still reads the file.
     public var folderSymbol: FolderSymbol? = nil
-    /// Any SF Symbol picked with Change Icon…'s search (OpenBrowser's own, `FolderIconPick`). A key of its own: a OpenBrowser that
+    /// Any SF Symbol picked with Change Icon…'s search (OpenBrowser's own, `FolderIconPick`). A key of its own: an OpenBrowser that
     /// knows only Arc's 24 glyphs fails the whole file on a `folderSymbol` it can't read, and skips this one (the
     /// folder then has no icon there, and saving drops it).
     public var folderSystemSymbol: String? = nil
     /// An emoji picked with Change Icon… under Settings ▸ Tabs ▸ "More folder icons" (`FolderIconLook`). A key of its own,
-    /// as `folderSystemSymbol` is: a OpenBrowser from before it reads the folder with no icon, and drops the emoji when it saves.
+    /// as `folderSystemSymbol` is: an OpenBrowser from before it reads the folder with no icon, and drops the emoji when it saves.
     public var folderEmoji: String? = nil
     /// Under "More folder icons", the folder's icon in the glyph's place (Replace Folder), not inside it (Inside Folder,
     /// Arc's). Saved only when set.
@@ -218,7 +218,7 @@ public struct SidebarItem: Identifiable, Codable, Equatable {
     /// Set on a folder that fills itself (Arc: list.automaticLiveFolderData).
     public var liveFolder: LiveFolderData? = nil
     /// A Today folder shown as a group header, as Tidy Tabs makes them (Arc: SidebarItemData.tabGroup,
-    /// its title in `title`). Kept on a folder so a OpenBrowser that predates groups still reads the file.
+    /// its title in `title`). Kept on a folder so an OpenBrowser that predates groups still reads the file.
     public var tabGroup: Bool? = nil
     /// A folder ⌘-clicked links made (Settings ▸ Links ▸ "Group links you ⌘-click", after Dia, `LinkGroupFolder`): it
     /// goes away by itself when one tab is left in it, and renaming it keeps it for good. Saved only when set, so a
@@ -228,15 +228,15 @@ public struct SidebarItem: Identifiable, Codable, Equatable {
     /// links find their group by this. nil for a group a Today tab started (that tab is in it). Saved only when set.
     public var linkGroupSource: UUID? = nil
     /// A group's color on Open folders on cards (`GroupColor`), picked at the top of its menu: one of Dia's 8 by name, or
-    /// a custom color as its Display P3 hex. Saved only when set, so a OpenBrowser that predates it reads the folder as a plain
+    /// a custom color as its Display P3 hex. Saved only when set, so an OpenBrowser that predates it reads the folder as a plain
     /// one; none inherits the nearest group around it that has one, or is neutral (`GroupColor.drawn`).
     public var groupColor: GroupColor? = nil
     /// The icon picked in a group's Change Icon… on Open folders on cards (`GroupIcon`): a favicon cache
-    /// key, as a tab's `customIconKey` is. Saved only when set, so a OpenBrowser that predates it reads the folder as a plain one.
+    /// key, as a tab's `customIconKey` is. Saved only when set, so an OpenBrowser that predates it reads the folder as a plain one.
     public var groupIconKey: String? = nil
     /// Arc's folder glyph picked in a group's Change Icon… on Open folders on cards (#1426): the logo `GroupIcon` gives a
     /// group is only where it starts, and this takes it back to the folder that opens and closes. Saved only when true,
-    /// so a OpenBrowser that predates it reads the folder as one that shows its first tab's logo.
+    /// so an OpenBrowser that predates it reads the folder as one that shows its first tab's logo.
     public var groupShowsFolder: Bool? = nil
     /// The title of the engine's error page, the failed page's host, while a tab shows it (ErrorPageTitle). The row
     /// shows it, as Arc's does. Never saved: sidebar.json keeps the title of the last page that loaded.

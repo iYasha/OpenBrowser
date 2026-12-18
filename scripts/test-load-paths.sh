@@ -26,12 +26,12 @@ scripts/check-load-paths.sh --strip "$APP/MacOS/Test" "$APP/Frameworks/Helper (G
 scripts/check-load-paths.sh "$T/Test.app" || fail "stripped, the app still fails the check"
 # A library loaded by an absolute path outside the app and the system (a Homebrew prefix) fails the check too.
 echo 'int lib_value(void) { return 0; }' > "$T/lib.c"
-cc -dynamiclib "$T/lib.c" -install_name /opt/homebrew/lib/libcratest.dylib -o "$T/libcratest.dylib"
+cc -dynamiclib "$T/lib.c" -install_name /opt/homebrew/lib/libopenbrowsertest.dylib -o "$T/libopenbrowsertest.dylib"
 echo 'int lib_value(void); int main(void) { return lib_value(); }' > "$T/uses.c"
 mkdir -p "$APP/Frameworks/Uses.app/Contents/MacOS"
-cc "$T/uses.c" "$T/libcratest.dylib" -o "$APP/Frameworks/Uses.app/Contents/MacOS/Uses"
+cc "$T/uses.c" "$T/libopenbrowsertest.dylib" -o "$APP/Frameworks/Uses.app/Contents/MacOS/Uses"
 out="$(scripts/check-load-paths.sh "$T/Test.app" 2>&1)" && fail "a library loaded from /opt/homebrew passed the check"
-grep -q 'Uses points outside the app: /opt/homebrew/lib/libcratest.dylib' <<<"$out" || fail "the library's path wasn't named: $out"
+grep -q 'Uses points outside the app: /opt/homebrew/lib/libopenbrowsertest.dylib' <<<"$out" || fail "the library's path wasn't named: $out"
 rm -rf "$APP/Frameworks/Uses.app"
 # A universal binary lists its toolchain rpath once for each architecture: stripped all the same.
 mkdir -p "$APP/Frameworks/Both.app/Contents/MacOS"

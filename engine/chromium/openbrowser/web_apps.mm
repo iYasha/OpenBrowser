@@ -78,7 +78,7 @@ void Decline(PendingInstall* pending) {
 
 WebAppLinkHandler g_link_handler = nil;
 
-// The app `contents` is a page of, when it is in an app's window (not a OpenBrowser tab, not a pop-up).
+// The app `contents` is a page of, when it is in an app's window (not an OpenBrowser tab, not a pop-up).
 const web_app::AppBrowserController* AppWindowOf(content::WebContents* contents) {
   tabs::TabInterface* tab = tabs::TabInterface::MaybeGetFromContents(contents);
   BrowserWindowInterface* window = tab ? tab->GetBrowserWindowInterface() : nullptr;

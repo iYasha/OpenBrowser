@@ -28,8 +28,8 @@ enum PageHostWindows {
         for w in NSApp.windows where OpenBrowserCEFRuntime.isPageWindow(w) { fit(w) }
     }
 
-    /// The window moved or resized: a page host itself (the bridge just laid it over a OpenBrowser window),
-    /// or a OpenBrowser window with one riding on it.
+    /// The window moved or resized: a page host itself (the bridge just laid it over an OpenBrowser window),
+    /// or an OpenBrowser window with one riding on it.
     private static func changed(_ window: NSWindow) {
         if OpenBrowserCEFRuntime.isPageWindow(window) {
             fit(window)
@@ -58,7 +58,7 @@ enum PageHostWindows {
         method_setImplementation(method, imp_implementationWithBlock(block))
     }
 
-    /// `openbrowser://debug?pageHostEdges=<label>` (#1711): each page host strip riding on a OpenBrowser window, how far its top, left
+    /// `openbrowser://debug?pageHostEdges=<label>` (#1711): each page host strip riding on an OpenBrowser window, how far its top, left
     /// and right lie inside that window's, and whether it leaves the window's resize edges free:
     /// "page host edges <label>: top=8 left=8 right=8 free=1" (one such part per strip, joined by "; "), or "none".
     static func edgesReadout(_ label: String) -> String {

@@ -81,7 +81,7 @@ open class OpenBrowserPage {
     /// Whether the page was made hidden, or a spare it took was hidden before it loaded (browserStartsHidden, #552).
     public private(set) var startedHidden = false
 
-    /// The saved back and forward list the page was made with (Cra.restoreHistory's params).
+    /// The saved back and forward list the page was made with (OpenBrowser.restoreHistory's params).
     public private(set) var restoredHistory: [String: Any]?
     public convenience init(frame: NSRect, url: String, delegate: OpenBrowserPageDelegate?, incognito: Bool, profilePath: String?,
                             history: [String: Any]?) {
@@ -159,11 +159,11 @@ open class OpenBrowserPage {
     /// The page's own protocol events (PageCloseAsk listens for its dialog's).
     public var devToolsEventHandler: ((String, String) -> Void)?
     public private(set) var lastParams = ""
-    /// For each `Cra.autoPictureInPicture` "hidden" OpenBrowser sent: whether the page's view was hidden by then (#1044).
+    /// For each `OpenBrowser.autoPictureInPicture` "hidden" OpenBrowser sent: whether the page's view was hidden by then (#1044).
     public private(set) var hiddenWhenAskedForCall: [Bool] = []
     public func sendDevToolsMethod(_ method: String, params: String, completion: @escaping (String?, String?) -> Void) {
         lastParams = params
-        if method == "Cra.autoPictureInPicture", params.contains("hidden") { hiddenWhenAskedForCall.append(containerView.isHidden) }
+        if method == "OpenBrowser.autoPictureInPicture", params.contains("hidden") { hiddenWhenAskedForCall.append(containerView.isHidden) }
         replies.append((method, params, completion))
     }
     /// Scripts run in the page's own world (a Boost's JavaScript), in order.

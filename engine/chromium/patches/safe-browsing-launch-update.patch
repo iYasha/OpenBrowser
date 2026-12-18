@@ -3,13 +3,13 @@ day old (#1444). Chrome updates 1-5 minutes after every launch; every OpenBrowse
 shares one Google API key's daily quota of list updates, so a quit, a crash
 or a Sparkle update relaunch each cost one more update even when the lists
 updated an hour before. SBLocalDatabaseManager keeps the time of the last
-successful update as the modification time of "CraListsUpdated" in the Safe
+successful update as the modification time of "OpenBrowserListsUpdated" in the Safe
 Browsing folder, and the first update after a launch waits until a day after
 it (Sources/OpenBrowserCEF/OpenBrowserSafeBrowsingUpdate.h decides, copied to openbrowser/ by
 apply.sh). An unknown time, one in the future (the clock went back), a store
 just reset or never updated each mean Chrome's own 1-5 minutes. Updates while
 OpenBrowser runs stay a day apart (safe-browsing-update-interval.patch); errors back
-off as in Chrome. The engine logs "Cra: Safe Browsing lists updated ..., first
+off as in Chrome. The engine logs "OpenBrowser: Safe Browsing lists updated ..., first
 update in N min" (scenario safe-browsing-launch-update).
 
 diff --git a/components/safe_browsing/core/browser/db/sb_local_database_manager.cc b/components/safe_browsing/core/browser/db/sb_local_database_manager.cc
@@ -39,19 +39,19 @@ diff --git a/components/safe_browsing/core/browser/db/sb_local_database_manager.
 +// OpenBrowser: when the lists last updated, kept as this file's modification time in
 +// the Safe Browsing folder, so a launch soon after an update doesn't update
 +// again (#1444). Not a "*.store*" name, so the unused stores cleanup leaves it.
-+constexpr base::FilePath::CharType kCraListsUpdatedFile[] =
-+    FILE_PATH_LITERAL("CraListsUpdated");
++constexpr base::FilePath::CharType kOpenBrowserListsUpdatedFile[] =
++    FILE_PATH_LITERAL("OpenBrowserListsUpdated");
 +
 +std::optional<base::Time> OpenBrowserReadListsUpdated(const base::FilePath& dir) {
 +  base::File::Info info;
-+  if (!base::GetFileInfo(dir.Append(kCraListsUpdatedFile), &info)) {
++  if (!base::GetFileInfo(dir.Append(kOpenBrowserListsUpdatedFile), &info)) {
 +    return std::nullopt;
 +  }
 +  return info.last_modified;
 +}
 +
 +void OpenBrowserWriteListsUpdated(const base::FilePath& dir, base::Time when) {
-+  const base::FilePath path = dir.Append(kCraListsUpdatedFile);
++  const base::FilePath path = dir.Append(kOpenBrowserListsUpdatedFile);
 +  if (base::WriteFile(path, "")) {
 +    base::TouchFile(path, when, when);
 +  }
@@ -129,7 +129,7 @@ diff --git a/components/safe_browsing/core/browser/db/sb_update_protocol_manager
 +          now.InMillisecondsSinceUnixEpoch(),
 +          last_update ? last_update->InMillisecondsSinceUnixEpoch() : 0,
 +          list_missing ? 1 : 0));
-+  LOG(WARNING) << "Cra: Safe Browsing lists updated "
++  LOG(WARNING) << "OpenBrowser: Safe Browsing lists updated "
 +               << (last_update ? base::NumberToString(
 +                                     (now - *last_update).InMinutes()) +
 +                                     " min ago"

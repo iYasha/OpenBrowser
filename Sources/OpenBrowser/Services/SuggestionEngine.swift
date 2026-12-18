@@ -113,7 +113,7 @@ final class SuggestionEngine {
         }
 
         var items: [Suggestion] = []
-        // A site search with no %s typed out in full ("ghcra" for github.com/VictorKildahl/cra) goes to its address
+        // A site search with no %s typed out in full ("ghopenbrowser" for github.com/iYasha/openbrowser) goes to its address
         // on Return, above the search of the text, as in Chromium's omnibox (#1785).
         let shortcut = ChromiumSearchEngine.shortcut(for: query, among: engines.keywords)
         let typed = shortcut.map(shortcutRow) ?? typedRow(query: query)

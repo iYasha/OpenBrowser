@@ -2,7 +2,7 @@ import AppKit
 import OpenBrowserCEF
 
 /// Pause All Media (GitHub #438; OpenBrowserCore's MediaPause decides which pages and what to say): the
-/// command bar's command and AppleScript's `pause media`. Each page is asked with Cra.pauseMedia
+/// command bar's command and AppleScript's `pause media`. Each page is asked with OpenBrowser.pauseMedia
 /// (the engine pauses its media session and every frame's media elements; a WebKit page answers
 /// it with pauseAllMediaPlayback), then checked for sound a moment later.
 @MainActor
@@ -49,11 +49,11 @@ enum PauseAllMedia {
                 done(MediaPause.outcome(answer: answer, playingBefore: before, playingAfter: target.soundNow()))
             }
         }
-        browser.sendDevToolsMethod("Cra.pauseMedia", params: "{}") { result, error in
+        browser.sendDevToolsMethod("OpenBrowser.pauseMedia", params: "{}") { result, error in
             MainActor.assumeIsolated {
                 OpenBrowserLog.note("pause media \(target.title) (\(browser is WebKitBrowser ? "WebKit" : "Chromium"), sound \(before)): \(result ?? "error: \(error ?? "?")")")
                 guard let o = result.flatMap({ try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any] }) else {
-                    // CEF, or an engine from before Cra.pauseMedia.
+                    // CEF, or an engine from before OpenBrowser.pauseMedia.
                     pauseMainFrame(browser)
                     return finish(nil)
                 }
@@ -65,10 +65,10 @@ enum PauseAllMedia {
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { finish(nil) }
     }
 
-    /// Without Cra.pauseMedia: the page's media session pause handler, then its top frame's media
+    /// Without OpenBrowser.pauseMedia: the page's media session pause handler, then its top frame's media
     /// elements, as the sidebar player pauses.
     private static func pauseMainFrame(_ browser: OpenBrowserPage) {
-        browser.sendDevToolsMethod("Cra.mediaSession", params: #"{"action":"pause"}"#) { _, _ in }
+        browser.sendDevToolsMethod("OpenBrowser.mediaSession", params: #"{"action":"pause"}"#) { _, _ in }
         let js = "document.querySelectorAll('video,audio').forEach(m => m.pause())"
         guard let data = try? JSONSerialization.data(withJSONObject: ["expression": js, "returnByValue": true, "userGesture": false]),
               let params = String(data: data, encoding: .utf8) else { return }

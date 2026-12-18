@@ -1,6 +1,6 @@
 import Foundation
 
-/// Whether a link dragged from another app onto a OpenBrowser window brings OpenBrowser to the front, as Arc decides it (GitHub #1332,
+/// Whether a link dragged from another app onto an OpenBrowser window brings OpenBrowser to the front, as Arc decides it (GitHub #1332,
 /// neoswallow's comparison on #1296). OpenBrowser had it the other way round on both.
 public enum LinkDropActivation {
     /// Where the link was let go.

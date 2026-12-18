@@ -10,7 +10,7 @@ diff --git a/chrome/browser/web_applications/os_integration/mac/apps_folder_supp
  
  base::FilePath GetLocalizableAppShortcutsSubdirName() {
 -  static const char kChromiumAppDirName[] = "Chromium Apps.localized";
-+  static const char kOpenBrowserAppDirName[] = "Cra Apps.localized";
++  static const char kOpenBrowserAppDirName[] = "OpenBrowser Apps.localized";
    static const char kChromeAppDirName[] = "Chrome Apps.localized";
    static const char kChromeCanaryAppDirName[] = "Chrome Canary Apps.localized";
  

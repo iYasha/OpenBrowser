@@ -6,7 +6,7 @@ struct DeveloperBarAddressTests {
     /// "i" only for this Mac's own addresses.
     @Test(Upstream.issue(1731))
     func glyphByURL() {
-        #expect(DeveloperBarAddress.glyph(url: "https://github.com/VictorKildahl/cra") == .lock)
+        #expect(DeveloperBarAddress.glyph(url: "https://github.com/iYasha/openbrowser") == .lock)
         #expect(DeveloperBarAddress.glyph(url: "http://ee.eeee.ee/") == .insecure)
         #expect(DeveloperBarAddress.glyph(url: "http://watch.example:8080/page.html") == .insecure)
         for local in ["http://localhost:3000/", "http://127.0.0.1:8080/page.html", "http://127.4.5.6/", "http://[::1]:5173/",

@@ -74,12 +74,12 @@ OpenBrowser quits by itself 15 seconds after the last agent disconnects (90 seco
 connected, so you have time to allow a new one), without asking, unless you have clicked or typed
 in one of its windows or taken over from an agent, in which case it stays like any OpenBrowser you opened.
 Coming to the front alone doesn't count, since macOS can hand the front to a hidden app when
-another one quits. A download or an open dialog holds the quit back. A OpenBrowser that is already running
+another one quits. A download or an open dialog holds the quit back. An OpenBrowser that is already running
 on that data folder isn't opened again: an agent that starts while another agent's OpenBrowser is still
 starting waits for that one. A copy on another data folder (`OPENBROWSER_DATA_DIR`) doesn't count: the
 bridge opens its own beside it. **Allow local agents to control OpenBrowser** still decides: with it off, the bridge opens
 nothing and fails at once with "Agents are turned off in OpenBrowser ▸ Settings ▸ AI ▸ Agents"
-(`MCPAgentLaunch`, `MCPAutoQuit`). A OpenBrowser opened that way doesn't bring itself to the front when it has
+(`MCPAgentLaunch`, `MCPAutoQuit`). An OpenBrowser opened that way doesn't bring itself to the front when it has
 started (`MCPAgentLaunch.activatesAtLaunch`). After moving the app or changing profiles, the tiles
 say **Update**.
 OpenBrowserDev has its own profile and socket.
@@ -814,7 +814,7 @@ python3 Tests/mcp_extended.py --app build/OpenBrowser.app      # windowless page
 python3 Tests/mcp_agent.py --app build/OpenBrowser.app         # hidden tabs, editors, frames, dialogs, changes, notes, sidebar, a probe that pages can't detect agents
 python3 Tests/mcp_profiles.py --app build/OpenBrowser.app      # Profiles agents can access: tabs, spaces, history, notes, revoking, Claude in Chrome
 python3 Tests/mcp_cli.py --app build/OpenBrowser.app           # openbrowser: approval past the shell, kept sessions, --session, the agent on the pill, exit statuses
-python3 Tests/mcp_windowless.py --app build/OpenBrowser.app    # windowless sizes and colour scheme (page_viewport), clean profiles, a OpenBrowser the bridge opens and that quits
+python3 Tests/mcp_windowless.py --app build/OpenBrowser.app    # windowless sizes and colour scheme (page_viewport), clean profiles, an OpenBrowser the bridge opens and that quits
 python3 Tests/mcp_handoff.py --app build/OpenBrowser.app       # same-document tab_handoff, Little Window adoption, Return/Promote/Cancel/Take Over/disconnect cleanup
 ```
 

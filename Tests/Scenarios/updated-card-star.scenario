@@ -14,7 +14,7 @@ wait 1
 openbrowser://debug?selectedTab=star
 # The tab is on the site's counted redirect, or on GitHub once it went on (the tags are pinned in UpdatedCardRowsTests;
 # the site removes them from the address bar once it has counted the visit).
-expect-log selected tab star: https://(example\.org/go/star|github\.com/VictorKildahl/cra)\S*$
+expect-log selected tab star: https://(example\.org/go/star|github\.com/iYasha/openbrowser)\S*$
 openbrowser://debug?updatedCard=clicked
 expect-log updated card clicked: What’s new \| Sponsor OpenBrowser \| Star on GitHub
 openbrowser://debug?banner=none
@@ -28,4 +28,4 @@ expect-log menu rows Help: .*\|Report an Issue…\|Join the OpenBrowser Discord�
 openbrowser://debug?menuPress=Help/Star OpenBrowser on GitHub
 wait 1
 openbrowser://debug?selectedTab=menu
-expect-log selected tab menu: https://(example\.org/go/star|github\.com/VictorKildahl/cra)\S*$
+expect-log selected tab menu: https://(example\.org/go/star|github\.com/iYasha/openbrowser)\S*$

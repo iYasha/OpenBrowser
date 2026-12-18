@@ -84,7 +84,7 @@ class PromisesTests(unittest.TestCase):
         self.assertRegex(lock, r"(?m)^web-page-repost +Tests/Scenarios/page-repost\.scenario  [0-9a-f]{12}$")
         result = self.run_script()
         self.assertIn("5 tests pinned for 1 issues and 3 crash fixes and 1 web features, unchanged", result.stdout)
-        self.write("Tests/Scenarios/page-repost.scenario", "# promise: web-page-repost\ncra://open?url=${PAGE}\n")
+        self.write("Tests/Scenarios/page-repost.scenario", "# promise: web-page-repost\nopenbrowser://open?url=${PAGE}\n")
         result = self.run_script()
         self.assertEqual(result.returncode, 1)
         self.assertIn("web-page-repost Tests/Scenarios/page-repost.scenario changed", result.stdout)

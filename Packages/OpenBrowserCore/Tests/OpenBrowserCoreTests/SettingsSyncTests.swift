@@ -304,7 +304,7 @@ struct SettingsSyncTests {
     }
 
     /// Easels go under their own key, so an older OpenBrowser, which reads only the three names in `files`,
-    /// still finds its bundle whole; a manifest without the key comes from such a OpenBrowser.
+    /// still finds its bundle whole; a manifest without the key comes from such an OpenBrowser.
     @Test func aManifestCarriesItsEaselsBesideItsFiles() throws {
         let e = JSONEncoder(); e.dateEncodingStrategy = .iso8601
         let d = JSONDecoder(); d.dateDecodingStrategy = .iso8601

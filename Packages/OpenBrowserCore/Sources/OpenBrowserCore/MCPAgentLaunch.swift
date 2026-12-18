@@ -2,11 +2,11 @@ import Foundation
 
 /// An agent can use OpenBrowser without the user opening it first. The bridge an agent runs (`OpenBrowser --mcp <socket>`) finds no OpenBrowser
 /// listening, opens the app hidden (not in front, its windows hidden) with `environmentKey` set, and connects once the
-/// socket answers. A OpenBrowser opened that way quits again when no agent is connected, unless the user has started using it.
-/// Allow local agents to control OpenBrowser still decides: a OpenBrowser with it off opens no socket, so the bridge gives up and that
+/// socket answers. An OpenBrowser opened that way quits again when no agent is connected, unless the user has started using it.
+/// Allow local agents to control OpenBrowser still decides: an OpenBrowser with it off opens no socket, so the bridge gives up and that
 /// OpenBrowser quits again.
 public enum MCPAgentLaunch {
-    /// Set in the environment of a OpenBrowser the bridge opened.
+    /// Set in the environment of an OpenBrowser the bridge opened.
     public static let environmentKey = "OPENBROWSER_LAUNCHED_BY_AGENT"
     /// Set to 1 in a bridge's environment, it opens no OpenBrowser and gives up with the connection's error (afterConnectFailed),
     /// whatever Allow local agents to control OpenBrowser says: build.sh's sandbox check (scripts/check-mcp-bridge-launch.sh) runs a
@@ -31,7 +31,7 @@ public enum MCPAgentLaunch {
     }
 
     /// Whether a failed connection to the socket means no OpenBrowser is listening, so opening one may help: there is no socket
-    /// file (ENOENT), or nothing accepts on it (ECONNREFUSED, a OpenBrowser that quit). Anything else (a path too long, a
+    /// file (ENOENT), or nothing accepts on it (ECONNREFUSED, an OpenBrowser that quit). Anything else (a path too long, a
     /// socket of another user's) opening OpenBrowser wouldn't fix.
     public static func opensOpenBrowser(afterConnectError code: Int32) -> Bool {
         code == ENOENT || code == ECONNREFUSED
@@ -145,10 +145,10 @@ public enum MCPAgentLaunch {
     }
 }
 
-/// Whether a OpenBrowser the bridge opened (MCPAgentLaunch) quits, and when. It quits a while after the last agent disconnects,
+/// Whether an OpenBrowser the bridge opened (MCPAgentLaunch) quits, and when. It quits a while after the last agent disconnects,
 /// so an agent that reconnects at once (Claude Code restarting its MCP servers) finds it still there, and gives the
 /// first agent longer, since the user may have to allow it first. It stays once the user does something in it (a click
-/// or keypress in a OpenBrowser window, Take Over on an agent's pill): it is theirs then. Coming to the front isn't enough,
+/// or keypress in an OpenBrowser window, Take Over on an agent's pill): it is theirs then. Coming to the front isn't enough,
 /// since macOS can hand the front to a hidden app when another one quits, nor is a reopen, which activating a hidden
 /// OpenBrowser sends from the Dock just as a click on its icon does.
 public struct MCPAutoQuit: Equatable, Sendable {

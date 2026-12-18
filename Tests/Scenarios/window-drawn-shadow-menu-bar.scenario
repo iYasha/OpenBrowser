@@ -1,6 +1,6 @@
 # A window right under the menu bar keeps the menu bar as it was (#1068, window-drawn-shadow). Any window that reaches
 # into the menu bar gives it a solid backing from the desktop picture on macOS 26, and the drawn shadow's window reached
-# 38 pt above the browser window, more than the menu bar is tall: the menu bar turned solid as a OpenBrowser window came near it,
+# 38 pt above the browser window, more than the menu bar is tall: the menu bar turned solid as an OpenBrowser window came near it,
 # showing the desktop picture over what another app drew behind (Discord, 14 Dec 2026; #1696 on 0.1.71, a faint bar
 # along its bottom while OpenBrowser was the active app). The shadow's window now stops at
 # the menu bar's bottom, its picture still laid out round the whole window.

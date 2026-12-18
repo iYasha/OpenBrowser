@@ -4,9 +4,9 @@ import Foundation
 /// each sidebar tab to a Chromium session tab (StorableSessionRestorationData.json) and Chromium's
 /// session service saves that tab's navigations, page state included (scroll position, form
 /// contents): after a relaunch Back still goes where it went. OpenBrowser asks the page for the same
-/// serialized navigations (`Cra.getHistory`, Chromium's ContentSerializedNavigationBuilder, the
+/// serialized navigations (`OpenBrowser.getHistory`, Chromium's ContentSerializedNavigationBuilder, the
 /// current entry and up to six on each side like Chrome's session service) and puts them back
-/// into a new page before it loads (`Cra.restoreHistory`). WebKit pages save WKWebView's
+/// into a new page before it loads (`OpenBrowser.restoreHistory`). WebKit pages save WKWebView's
 /// interactionState instead. Saved in the data folder's PageHistory/<tab id>.json, one file a tab.
 public struct PageHistory: Codable, Equatable, Sendable {
     /// Which engine wrote `state`; the other can't read it.

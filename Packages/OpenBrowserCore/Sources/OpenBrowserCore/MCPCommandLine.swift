@@ -581,7 +581,7 @@ public enum MCPCommandLine {
                 if copies == .thisFolder {
                     return Report(
                         status: "preflight_passed", exit: .ok,
-                        summary: "Local MCP socket file is present and a OpenBrowser process is running on this data folder (passive file and process clues only; no socket connection was made).",
+                        summary: "Local MCP socket file is present and an OpenBrowser process is running on this data folder (passive file and process clues only; no socket connection was made).",
                         next: "Run `openbrowser tools` to verify live MCP connectivity and available tools.")
                 }
                 if copies != nil {

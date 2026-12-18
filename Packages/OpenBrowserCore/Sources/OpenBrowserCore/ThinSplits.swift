@@ -2,7 +2,7 @@ import Foundation
 
 /// A split holds two panes or more: SidebarStore collapses one that a close or a move leaves with
 /// one (collapseSplitIfNeeded). One with fewer can still come from outside the store: a sync merge
-/// (SidebarMerge), or a sidebar.json a OpenBrowser before the fix wrote. Drawn, an empty split is a row with
+/// (SidebarMerge), or a sidebar.json an OpenBrowser before the fix wrote. Drawn, an empty split is a row with
 /// no panes and only a close button, which has no pane to close, so nothing could remove it, and
 /// sync took it to every Mac (#921, reported on X).
 public enum ThinSplits {

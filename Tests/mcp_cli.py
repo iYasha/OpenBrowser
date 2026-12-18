@@ -239,7 +239,7 @@ finally:
     server.shutdown()
 
 # With no OpenBrowser running, openbrowser opens this one hidden on the same data folder (as the bridge does, MCPAgentLaunch), when
-# Allow local agents to control OpenBrowser is on in its saved settings, which a OpenBrowser it opens reads. Off: it says so and exits 3.
+# Allow local agents to control OpenBrowser is on in its saved settings, which an OpenBrowser it opens reads. Off: it says so and exits 3.
 def build_pids():
     return set(subprocess.run(["pgrep", "-f", exe], capture_output=True, text=True).stdout.split())
 before = build_pids()

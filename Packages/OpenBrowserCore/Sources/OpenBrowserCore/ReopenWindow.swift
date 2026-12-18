@@ -1,7 +1,7 @@
 import Foundation
 
 /// What OpenBrowser does when it is opened again while it runs: a click on its Dock icon, or a launcher (Raycast, Spotlight,
-/// `open -a OpenBrowser`) starting it, both of which send the reopen event after bringing OpenBrowser forward. Coming forward, macOS
+/// `open -an OpenBrowser`) starting it, both of which send the reopen event after bringing OpenBrowser forward. Coming forward, macOS
 /// usually has the window used last in front already, a Little Window too, and OpenBrowser leaves the order alone: it raised the
 /// browser window over a Little Window every time, and getting back to it took a window switch. But a launcher's hotkey
 /// can bring OpenBrowser forward with no window of its own in front (#1789: OpenBrowser's menu bar showed, its window stayed behind the

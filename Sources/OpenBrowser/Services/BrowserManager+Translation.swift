@@ -9,7 +9,7 @@ import OpenBrowserCEF
 extension BrowserManager {
     func browser(_ browser: OpenBrowserPage, didChangeTranslateState state: String) {
         guard let id = tabID(of: browser), let rt = runtimes[id], let t = PageTranslation(json: state) else { return }
-        // Cra.getTranslateState's languages stay: the pushed state doesn't carry them.
+        // OpenBrowser.getTranslateState's languages stay: the pushed state doesn't carry them.
         var next = t
         if next.languages.isEmpty { next.languages = rt.chromiumTranslation?.languages ?? [] }
         let old = rt.translation
@@ -25,7 +25,7 @@ extension BrowserManager {
 
     /// The page's state with the languages Chromium translates to, for the popover's menu.
     func refreshTranslation(_ id: UUID, then done: (() -> Void)? = nil) {
-        runTranslation(id, "Cra.getTranslateState", params: "{}", then: done)
+        runTranslation(id, "OpenBrowser.getTranslateState", params: "{}", then: done)
     }
 
     /// Translates the page to `target`, or to the language Chromium picks (the popover's Translate): on the
@@ -50,7 +50,7 @@ extension BrowserManager {
 
     private func translateWithChromium(_ id: UUID, to target: String?) {
         let params = target.map { #"{"target":"\#($0)"}"# } ?? "{}"
-        runTranslation(id, "Cra.translatePage", params: params)
+        runTranslation(id, "OpenBrowser.translatePage", params: params)
     }
 
     /// The page menu's "Translate to <language>" (#1201): the engine hands it over, so it translates as the
@@ -71,14 +71,14 @@ extension BrowserManager {
                 self?.delegate?.browserManagerTranslationToast(id, text: source.revertedToast)
             }
         }
-        runTranslation(id, "Cra.revertTranslation", params: "{}") { [weak self] in
+        runTranslation(id, "OpenBrowser.revertTranslation", params: "{}") { [weak self] in
             self?.delegate?.browserManagerTranslationToast(id, text: source.revertedToast)
         }
     }
 
     /// Arc's Never Translate This Site: the host goes on the profile's never-translate list.
     func neverTranslateSite(_ id: UUID, _ never: Bool = true) {
-        runTranslation(id, "Cra.neverTranslateSite", params: #"{"never":\#(never)}"#)
+        runTranslation(id, "OpenBrowser.neverTranslateSite", params: #"{"never":\#(never)}"#)
     }
 
     /// The page's text, translated on the Mac and written back in place (MobileTranslate's scripts, which keep

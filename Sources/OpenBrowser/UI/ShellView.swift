@@ -1337,7 +1337,7 @@ final class ShellView: NSView {
         toolbarPoll = nil
         guard on else { return }
         // Fired on the main run loop, so no hop to the main actor. It stops with the app's
-        // activation and with the setting, so a OpenBrowser in the background or with the toolbar above
+        // activation and with the setting, so an OpenBrowser in the background or with the toolbar above
         // the page wakes for none of this.
         toolbarPoll = Timer.scheduledTimer(withTimeInterval: 1.0 / 20, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.sampleToolbarPointer() }

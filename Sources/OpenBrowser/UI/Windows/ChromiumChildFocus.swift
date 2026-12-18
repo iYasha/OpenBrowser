@@ -14,7 +14,7 @@ enum ChromiumChildFocus {
     private static var patchedClasses = Set<ObjectIdentifier>()
     private typealias MainIMP = @convention(c) (NSWindow, Selector) -> Bool
 
-    /// Registers a page window hung on a OpenBrowser window; if it is main already, hands main back to
+    /// Registers a page window hung on an OpenBrowser window; if it is main already, hands main back to
     /// the nearest ancestor that can take it.
     static func attach(_ window: NSWindow) {
         pages.add(window)

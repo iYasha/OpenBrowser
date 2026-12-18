@@ -1,5 +1,5 @@
 #!/bin/bash
-# Archives the iPhone app (Release, signed for team 673A7J2J54) and uploads it to App Store
+# Archives the iPhone app (Release, signed for the team specified by APPLE_TEAM_ID) and uploads it to App Store
 # Connect, where it shows up in TestFlight after Apple's processing (10–30 minutes).
 #
 #   scripts/ios-testflight.sh            # archive and upload
@@ -14,7 +14,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-TEAM="673A7J2J54"
+TEAM="${APPLE_TEAM_ID:?Set APPLE_TEAM_ID to your Apple Developer team for TestFlight}"
 ARCHIVE="build/ios-archive/OpenBrowser.xcarchive"
 EXPORT="build/ios-export"
 BUILD_NUMBER="$(git rev-list --count HEAD)"
@@ -30,7 +30,7 @@ rm -rf "$ARCHIVE" "$EXPORT"
 echo "archiving build ${BUILD_NUMBER}…"
 xcodebuild -project iOS/OpenBrowser.xcodeproj -scheme OpenBrowser -configuration Release \
   -destination "generic/platform=iOS" -archivePath "$ARCHIVE" \
-  CURRENT_PROJECT_VERSION="$BUILD_NUMBER" "${auth[@]}" archive 2>&1 |
+  DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" "${auth[@]}" archive 2>&1 |
   grep -E "error|ARCHIVE (SUCCEEDED|FAILED)" || true
 [ -d "$ARCHIVE" ] || { echo "archive failed" >&2; exit 1; }
 # An SDK older than the newest iPhones' puts the app in compatibility mode on them (0.1.2 on the Duo).

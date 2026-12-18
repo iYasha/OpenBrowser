@@ -93,6 +93,7 @@ dev_app_running() {
 
 # The engine and the bundle need rebuilding: a missing piece, or another engine or Sparkle than the bundle has.
 needs_bootstrap() {
+  [ -f "$APP/Contents/Resources/licenses/Upstream-MIT.txt" ] || return 0
   [ "$(cat "$APP/Contents/Resources/.branding" 2>/dev/null)" = "$(brand_stamp)" ] || return 0
   [ "$(cat "$APP/Contents/Resources/.storage-service" 2>/dev/null)" = "$STORAGE_SERVICE" ] || return 0
   [ -f "$FW/$FW_NAME" ] && [ -d "$APP/Contents/Frameworks/Sparkle.framework" ] || return 0

@@ -42,7 +42,7 @@ public enum ArcThemeData {
         ]
     }
 
-    /// The palette of a OpenBrowser space theme in the scheme its pages see.
+    /// The palette of an OpenBrowser space theme in the scheme its pages see.
     public static func palette(theme: SpaceTheme, dark: Bool) -> [(String, Color)] {
         palette(shadedDark: theme.shadedDark, shaded: theme.shaded, midTone: theme.midTone, tintedLight: theme.tintedLight, dark: dark)
     }

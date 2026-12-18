@@ -384,7 +384,7 @@ final class ExtensionActions {
     }
 
     /// A cross-site Chromium iframe is a separate target. Its parent's document-start scripts do
-    /// not run there. Install the same small observer only under a page that belongs to a OpenBrowser tab.
+    /// not run there. Install the same small observer only under a page that belongs to an OpenBrowser tab.
     private var videoFrames: [String: (parent: String, observing: Bool)] = [:]
 
     /// An iframe discovered in a Little Window can already be playing when its page becomes a tab.

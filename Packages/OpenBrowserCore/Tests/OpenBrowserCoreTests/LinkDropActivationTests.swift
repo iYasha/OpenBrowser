@@ -1,7 +1,7 @@
 import OpenBrowserCore
 import Testing
 
-/// A link dragged from another app onto a OpenBrowser window brings OpenBrowser forward in the cases Arc does (#1332): a drop that opens
+/// A link dragged from another app onto an OpenBrowser window brings OpenBrowser forward in the cases Arc does (#1332): a drop that opens
 /// a new tab in a window with no page does, a drop a page takes doesn't. OpenBrowser 0.1.67 had both the other way round.
 struct LinkDropActivationTests {
     @Test(Upstream.issue(1332))
