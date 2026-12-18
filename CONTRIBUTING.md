@@ -11,7 +11,7 @@ you can send. Code is welcome too, within the few rules below.
   Arc's way is unintuitive or worse than it could be, open an issue that makes the case,
   and we'll decide it on its merits.
 - **New ideas go to Discussions.** A feature Arc never had goes in
-  [Ideas](https://github.com/VictorKildahl/cra/discussions/categories/ideas), where others
+  [Ideas](https://github.com/iYasha/openbrowser/discussions/categories/ideas), where others
   can upvote it. Issues are for bugs and for Arc features OpenBrowser is missing; an idea opened as
   an issue is labelled `not now` and closed, and may be moved there. An idea is closed
   when it ships, when it's declined, or when it's still under 5 upvotes after 60 days
@@ -26,17 +26,14 @@ you can send. Code is welcome too, within the few rules below.
   that can run Apple Intelligence and asking to turn it on when it's off.
 - **English only, for now.** Like Arc, the interface isn't translated: keeping every
   language in step with a UI that changes most days is more than one maintainer can carry.
-  Web pages and Chromium's own dialogs already follow the system language. If you'd like
-  OpenBrowser in your language, upvote the
-  [localization idea](https://github.com/VictorKildahl/cra/discussions/240) instead of
-  opening an issue or a PR.
-- **No account, and nothing shared without asking.** Everything stays on the user's Mac. The
-  one exception is opt-in: anonymous usage stats and crash reports, off until the user turns
-  them on ([docs/sharing.md](docs/sharing.md)). A feature doesn't add to what they send.
+  Web pages and Chromium's own dialogs already follow the system language. Suggest languages in
+  [Ideas](https://github.com/iYasha/openbrowser/discussions/categories/ideas).
+- **Privacy.** OpenBrowser has no usage reporting or automatic crash uploads.
+  Document network services in [the privacy notes](docs/sharing.md).
 - **Native first.** The app is AppKit and SwiftUI; web content is Chromium, Chrome's own framework with a thin layer of OpenBrowser's.
 
 For anything bigger than a bug fix, open an issue or a
-[discussion](https://github.com/VictorKildahl/cra/discussions) first, so we can agree on
+[discussion](https://github.com/iYasha/openbrowser/discussions) first, so we can agree on
 the shape before you spend the time.
 
 ### Features Arc never had
@@ -53,10 +50,8 @@ new feature fits when:
 - **It looks like Arc could have shipped it.** It's built from Arc's own parts: its rows,
   pills, menus, spacing and motion. If it needs its own visual language, it probably doesn't
   fit.
-- **Nothing leaves the Mac.** No account, server or cloud AI, and no new kind of data in the
-  opt-in usage stats or the daily check-in that counts users (docs/sharing.md). Its switch is
-  reported like every other one, so how many people use it shows. On-device Apple Intelligence is fine, and the feature stays hidden when it's
-  off, like Tidy Tabs.
+- **Local features.** Keep processing on the device. Features using Apple Intelligence
+  should stay hidden when it's off, like Tidy Tabs.
 - **It stays out of the way.** People who never use it don't see new settings, badges or
   prompts.
 - **One person can keep it working.** OpenBrowser has one maintainer and a UI that changes most
@@ -70,14 +65,12 @@ Where OpenBrowser already differs from Arc, it's one decision at a time with a r
 belong to each space, and a collapsed space header keeps the space's icon.
 
 To propose one, post it in
-[Ideas](https://github.com/VictorKildahl/cra/discussions/categories/ideas): the problem,
-which part of OpenBrowser it extends, and roughly how it would look. This list grows as original
-features ship and there are real examples to point at
-([#284](https://github.com/VictorKildahl/cra/discussions/284) is where it started).
+[Ideas](https://github.com/iYasha/openbrowser/discussions/categories/ideas): the problem,
+which part of OpenBrowser it extends, and roughly how it would look.
 
 ## Getting set up
 
-    git clone https://github.com/VictorKildahl/cra.git
+    git clone https://github.com/iYasha/openbrowser.git
     cd openbrowser
     scripts/build.sh          # fetches the engine on first run, builds build/OpenBrowser.app
     scripts/build.sh debug    # debug build
@@ -138,8 +131,6 @@ Please don't open public issues for vulnerabilities. See [SECURITY.md](SECURITY.
 
 ## Licence
 
-OpenBrowser is published under the [MIT licence](LICENSE). Before your first pull request lands, you
-sign the [Contributor License Agreement](CLA.md): a bot asks on the pull request, and you sign
-by commenting the sentence it gives. It transfers the copyright in your contribution to Cra's
-owner, so all of OpenBrowser has one owner, and licenses it back to you so you can keep using your own
-work however you like. You sign once, and it covers everything you've sent, before and after.
+OpenBrowser is published under the [MIT licence](LICENSE). Keep the copyright and
+licence notices with your changes. The [upstream agreement](CLA.md) is preserved
+for reference. The upstream signing workflow only runs in the original repository.

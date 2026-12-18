@@ -1,9 +1,11 @@
-# OpenBrowser Contributor License Agreement
+> This document is preserved from [upstream](https://github.com/VictorKildahl/cra). For OpenBrowser, see [Contributing](CONTRIBUTING.md#licence).
 
-Thank you for contributing to OpenBrowser. This agreement says what happens to the rights in the
+# Cra Contributor License Agreement
+
+Thank you for contributing to Cra. This agreement says what happens to the rights in the
 code, documentation and other material you send to the project. By signing it, you transfer
 the copyright in your contributions to Victor Kildahl, who owns and maintains Cra, so that the
-whole of OpenBrowser has one owner. In return you get a licence to keep using your own contributions
+whole of Cra has one owner. In return you get a licence to keep using your own contributions
 however you like. It is based on the Harmony Contributor Assignment Agreement and the Apache
 Software Foundation's Individual Contributor License Agreement (v2.2).
 
@@ -11,7 +13,7 @@ You sign it once, by commenting on your first pull request with:
 
 > I have read the CLA Document and I hereby sign the CLA
 
-It then covers every contribution you have sent to OpenBrowser, before and after signing.
+It then covers every contribution you have sent to Cra, before and after signing.
 
 ## 1. Definitions
 
@@ -25,10 +27,10 @@ fifty percent (50%) or more of the outstanding shares, or (iii) beneficial owner
 entity.
 
 **"Maintainer"** means Victor Kildahl, and any person or legal entity to which he transfers
-ownership of the OpenBrowser project, including a company he founds or controls, together with their
+ownership of the Cra project, including a company he founds or controls, together with their
 successors and assigns.
 
-**"Project"** means OpenBrowser, the software and other material hosted at
+**"Project"** means Cra, the software and other material hosted at
 https://github.com/VictorKildahl/cra and any repository or project that succeeds it.
 
 **"Contribution"** means any original work of authorship, including any modifications or
