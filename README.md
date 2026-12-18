@@ -1,0 +1,1 @@
+Images and videos embedded in pull request descriptions. Not code; never merged.
