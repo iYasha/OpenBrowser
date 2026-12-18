@@ -22,8 +22,8 @@ struct LinkGroupNamesTests {
         #expect(!LinkGroupNames.hasTitle(.init(title: "a.com", url: "https://a.com")), "or its site")
     }
 
-    /// Automatic names can refresh, whereas a manual rename clears the link-group flag.
-    @Test func asksForAnAutomaticGroupWithTwoTitledTabs() {
+    /// Asked once the switch is on, the model can run, and the group still has OpenBrowser's name and two titled tabs.
+    @Test func asksOnlyForALinkGroupStillCalledWhatOpenBrowserCalledIt() {
         func asks(enabled: Bool = true, available: Bool = true, linkGroup: Bool = true, title: String? = "Group 1",
                   tabs: [LinkGroupNames.Tab]? = nil) -> Bool {
             LinkGroupNames.asks(enabled: enabled, modelAvailable: available, isLinkGroup: linkGroup, title: title, tabs: tabs ?? [page, link])
@@ -32,8 +32,8 @@ struct LinkGroupNamesTests {
         #expect(!asks(enabled: false), "the Max switch off")
         #expect(!asks(available: false), "Apple Intelligence off or unavailable")
         #expect(!asks(linkGroup: false), "a plain folder: someone renamed it, or made it themselves")
-        #expect(asks(title: "Toaster Shopping"), "a previous suggestion can be refreshed")
-        #expect(!asks(linkGroup: false, title: "Toasters"), "a manual name stays")
+        #expect(!asks(title: "Toaster Shopping"), "a name Max gave stays")
+        #expect(!asks(title: "Toasters"), "and so does any other name")
         #expect(!asks(tabs: [page, loading]), "the link's title isn't in yet: asked again when it comes")
         #expect(!asks(tabs: [page]), "one tab is no group to name")
         #expect(asks(tabs: [page, loading, link]), "two titled tabs are enough")
@@ -157,15 +157,22 @@ struct LinkGroupNamesTests {
         }
     }
 
-    /// The initial site name and subsequent model names may change until the user names the group.
+    /// Max may still replace the site's name, as it replaces "Group N"; not a name someone else gave.
     @Test(Upstream.issue(999))
     func maxStillNamesAGroupCalledAfterItsSite() {
-        for name in ["nytimes.com", "Group 2", "Toaster Shopping"] {
-            #expect(LinkGroupNames.asks(enabled: true, modelAvailable: true, isLinkGroup: true, title: name, tabs: [page, link]))
-            #expect(LinkGroupNames.canApply(enabled: true, isLinkGroup: true, title: name, askedTitle: name))
-            #expect(!LinkGroupNames.asks(enabled: true, modelAvailable: true, isLinkGroup: false, title: name, tabs: [page, link]))
-        }
-        #expect(!LinkGroupNames.canApply(enabled: true, isLinkGroup: true, title: "Toasters", askedTitle: "nytimes.com"),
-                "renamed while the model thought")
+        let sites = LinkGroupNames.siteNames(urls: [page.url, link.url, nil, "http://127.0.0.1/"])
+        #expect(sites == ["nytimes.com", "breville.com"])
+        #expect(LinkGroupNames.isOpenBrowserName("nytimes.com", siteNames: sites))
+        #expect(LinkGroupNames.isOpenBrowserName("Group 2", siteNames: sites))
+        #expect(!LinkGroupNames.isOpenBrowserName("Toaster Shopping", siteNames: sites), "Max's own name stays")
+        #expect(!LinkGroupNames.isOpenBrowserName("YouTube", siteNames: sites), "another site's name isn't this group's")
+        #expect(LinkGroupNames.asks(enabled: true, modelAvailable: true, isLinkGroup: true, title: "nytimes.com",
+                                    tabs: [page, link], siteNames: sites))
+        #expect(!LinkGroupNames.asks(enabled: true, modelAvailable: true, isLinkGroup: true, title: "Toaster Shopping",
+                                     tabs: [page, link], siteNames: sites))
+        #expect(LinkGroupNames.canApply(enabled: true, isLinkGroup: true, title: "nytimes.com", askedTitle: "nytimes.com",
+                                        siteNames: sites))
+        #expect(!LinkGroupNames.canApply(enabled: true, isLinkGroup: true, title: "Toasters", askedTitle: "nytimes.com",
+                                         siteNames: sites), "renamed while the model thought")
     }
 }

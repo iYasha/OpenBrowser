@@ -55,23 +55,15 @@ public enum LinkGroupNames {
         siteName(url: sourceURL) ?? groupN
     }
 
-    /// Membership changes arrive on the parent, including a split's pane list. Skip title writes
-    /// on the group itself so applying a model result never starts another request.
-    public static func changedGroup(from old: SidebarItem?, to new: SidebarItem?,
-                                    item: (UUID) -> SidebarItem?) -> UUID? {
-        if old?.isLinkGroup == true || new?.isLinkGroup == true {
-            guard old?.isLinkGroup != new?.isLinkGroup || old?.children != new?.children else { return nil }
-            return new?.id ?? old?.id
-        }
-        guard let new else { return nil }
-        if new.isSplit {
-            guard old?.children != new.children else { return nil }
-        } else {
-            guard let before = old?.tab, let after = new.tab,
-                  before.savedTitle != after.savedTitle || before.url != after.url else { return nil }
-        }
-        return LinkGroupFolder.group(of: new.id, item: item)
+    /// Whether `title` is still a name OpenBrowser gave the group, not one the person or Max gave: "Group N", or the site name of
+    /// one of its pages (`siteNames`, the group's tabs' and its source's), so Max may still replace it.
+    public static func isOpenBrowserName(_ title: String?, siteNames: Set<String>) -> Bool {
+        isDefaultName(title) || title.map(siteNames.contains) == true
     }
+
+    /// The site names `isOpenBrowserName` accepts for a group whose pages (its tabs and the pinned tab or favorite it came from)
+    /// are at `urls`.
+    public static func siteNames(urls: [String?]) -> Set<String> { Set(urls.compactMap { siteName(url: $0) }) }
 
     /// Whether a tab's title has come in: a page still loading shows its address, or nothing.
     public static func hasTitle(_ tab: Tab) -> Bool {
@@ -80,13 +72,19 @@ public enum LinkGroupNames {
         return t != (URL(string: tab.url)?.host ?? tab.url)
     }
 
-    /// Newly created and previously named groups are both eligible until the user takes ownership.
-    public static func asks(enabled: Bool, modelAvailable: Bool, isLinkGroup: Bool, title: String?, tabs: [Tab]) -> Bool {
-        enabled && modelAvailable && isLinkGroup && title != nil && tabs.filter(hasTitle).count >= 2
+    /// Whether to ask the model for the group's name now: the switch on, the model able to run, the folder still a link
+    /// group under a name OpenBrowser gave it ("Group N" or its site's, `isOpenBrowserName`), and at least two of its tabs with their titles in (a group is made from a page
+    /// and a link that's still loading; it's asked again once the link's title comes).
+    public static func asks(enabled: Bool, modelAvailable: Bool, isLinkGroup: Bool, title: String?, tabs: [Tab],
+                            siteNames: Set<String> = []) -> Bool {
+        enabled && modelAvailable && isLinkGroup && isOpenBrowserName(title, siteNames: siteNames) && tabs.filter(hasTitle).count >= 2
     }
 
-    public static func canApply(enabled: Bool, isLinkGroup: Bool, title: String?, askedTitle: String) -> Bool {
-        enabled && isLinkGroup && title == askedTitle
+    /// The name, once the model answers, goes on the folder only if nothing changed it meanwhile: still a link group,
+    /// still called what it was when OpenBrowser asked.
+    public static func canApply(enabled: Bool, isLinkGroup: Bool, title: String?, askedTitle: String,
+                                siteNames: Set<String> = []) -> Bool {
+        enabled && isLinkGroup && title == askedTitle && isOpenBrowserName(title, siteNames: siteNames)
     }
 
     public static func instructions(language: String, pageText: Bool = false) -> String {

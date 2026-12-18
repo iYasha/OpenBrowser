@@ -3,7 +3,7 @@
 # when it first holds tabs from two or more sites (GroupEmoji). The fixture's tabs never load, so a logo is the globe. At
 # launch Old holds two sites already, so it is not new and keeps its first tab's logo. Trip holds one site; Beta, from
 # another site, is let go on it, and two seconds later Trip has the emoji. Gamma, from a third site, joins later and asks
-# nothing more. Group 1, a ⌘-click group, gets an emoji only while Delta from another site is in it. An emoji picked in Trip's
+# nothing more. Group 1, a restored ⌘-click group, gets no new decision when Delta from another site joins it. An emoji picked in Trip's
 # Change Icon… replaces Apple Intelligence's, and nothing asks again. Each address is a host of its own: 127.0.0.1,
 # localhost and 127.0.0.2.
 env OPENBROWSER_TIDY_FAKE_MODEL=1
@@ -32,19 +32,11 @@ reject-log Group emoji: a group with tabs from 3 sites
 openbrowser://debug?groupIcons=three-sites
 expect-log group icons three-sites: Old=globe, Trip=picked:emoji, Group 1=globe$
 
-# Delta adds a second site to the ⌘-click group.
+# Delta let go on the ⌘-click group: two sites, and still the tab clicked from.
 openbrowser://debug?reorder=delta&drag=E0000000-0000-0000-0000-000000000008&path=F0000000-0000-0000-0000-000000000003:0.5&hold=0&apply=1
 wait 3
 openbrowser://debug?groupIcons=command-click
-expect-log group icons command-click: Old=globe, Trip=picked:emoji, Group 1=picked:emoji$
-
-# Closing Delta returns the group to its original site and its logo.
-openbrowser://debug?selectTab=n=delta
-wait 1
-openbrowser://action/closeTab
-wait 1
-openbrowser://debug?groupIcons=one-site
-expect-log group icons one-site: Old=globe, Trip=picked:emoji, Group 1=globe$
+expect-log group icons command-click: Old=globe, Trip=picked:emoji, Group 1=globe$
 
 # A picked emoji replaces Apple Intelligence's, and nothing asks again.
 openbrowser://debug?groupIcon=Trip&pick=emoji:%F0%9F%8D%9D

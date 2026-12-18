@@ -1,15 +1,12 @@
 import AppKit
 import Foundation
 
-/// Settings ▸ Max ▸ "Add emoji to new tab groups" (GroupEmoji decides): after each change to the sidebar or the settings,
-/// and when a tab goes to another site, it looks for a group in Today that now first holds tabs from two or more sites,
-/// asks the Mac's Apple Intelligence model for one emoji from the group's tab titles, and saves it as the group's icon, as
-/// Change Icon… saves an emoji. Groups in an incognito window are left alone, as Tidy Tabs leaves them.
+/// Ask once for each new link group or newly mixed regular group. Skip incognito windows.
 @MainActor
 final class GroupEmojiService {
     static let shared = GroupEmojiService(model: TidyTabsService.fakeModel ? FakeGroupEmoji() : AppleIntelligenceGroupEmoji())
 
-    /// A page reports its title after its address: the titles are read this long after the group first holds two sites.
+    /// Give new pages time to report their titles.
     static let delay: TimeInterval = 2
 
     private let model: GroupEmojiModel
@@ -30,11 +27,11 @@ final class GroupEmojiService {
             $0.isFolder && !$0.isLiveFolder && (canAsk || $0.groupIconKey?.hasPrefix(GroupEmoji.linkEmojiPrefix) == true)
                 && !store.isIncognito(item: $0.id)
         }
-        for group in groups where GroupEmoji.restoreLogo(group, item: store.item, enabled: active) {
+        for group in groups where GroupEmoji.restoreLogo(group, enabled: active) {
             // Finish the current sidebar edit before changing its icon. Recheck in case a user picked one.
             Task { @MainActor [weak store, id = group.id] in
                 guard let store, let current = store.item(id),
-                      GroupEmoji.restoreLogo(current, item: store.item, enabled: store.settings.folderCards && store.settings.groupEmoji),
+                      GroupEmoji.restoreLogo(current, enabled: store.settings.folderCards && store.settings.groupEmoji),
                       let old = store.chooseGroupIcon(.logo, for: id) else { return }
                 favicons.removeCustomIcon(old)
             }
@@ -59,18 +56,24 @@ final class GroupEmojiService {
         let titles = GroupEmoji.titles(of: group, item: store.item)
         guard !titles.isEmpty else { return }
         let link = group.isLinkGroup
+        let site = GroupEmoji.faviconSite(of: group, item: store.item)
         let model = self.model
         asking[id] = Task { @MainActor [weak self, weak store] in
-            let emoji = await model.emoji(titles: titles)
+            let choice = await model.icon(titles: titles, faviconSite: site)
             guard let self, let store, !Task.isCancelled else { return }
             self.asking[id] = nil
             // Still wanted when the answer comes: no icon picked meanwhile, the switches and Apple Intelligence still on.
-            guard let emoji, self.wanted(id, store: store, available: TidyTabsService.shared.currentModelAvailable),
-                  store.item(id)?.isLinkGroup == link,
-                  let key = favicons.importCustomIcon(.emoji(emoji), automaticLinkEmoji: link) else { return }
+            guard let choice, self.wanted(id, store: store, available: TidyTabsService.shared.currentModelAvailable),
+                  store.item(id)?.isLinkGroup == link else { return }
+            guard case .emoji(let emoji) = choice else {
+                OpenBrowserLog.note("Group emoji: kept the site icon for a link group")
+                return
+            }
+            guard let key = favicons.importCustomIcon(.emoji(emoji), automaticLinkEmoji: link) else { return }
             store.setGroupIcon(key, for: id)
             let sites = store.item(id).map { GroupAutoColor.sites(of: $0, item: store.item).count } ?? 0
-            OpenBrowserLog.note("Group emoji: a group with tabs from \(sites) sites got its emoji (\(titles.count) titles)")
+            let source = sites == 1 ? "1 site" : "\(sites) sites"
+            OpenBrowserLog.note("Group emoji: a group with tabs from \(source) got its emoji (\(titles.count) titles)")
         }
     }
 

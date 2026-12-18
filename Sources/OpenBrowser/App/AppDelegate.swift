@@ -206,7 +206,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         }
         store.onChange.append(groupAutoColor)
         groupAutoColor()
-        // Check restored link groups too. Ordinary groups already here keep their icons.
+        // Seed the icon watch so restored groups keep their icons.
         let groupEmoji = { [unowned self] in GroupEmojiService.shared.sidebarChanged(store: self.store, favicons: self.favicons) }
         store.onChange.append(groupEmoji)
         groupEmoji()

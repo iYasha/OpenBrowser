@@ -25,9 +25,6 @@ public final class ItemTable {
     @ObservationIgnored public private(set) var changeCount = 0
     @ObservationIgnored private var tabs = 0
 
-    /// Actual writes only. A view invalidation (selection, expansion) does not change the item.
-    @ObservationIgnored public var didChange: ((SidebarItem?, SidebarItem?) -> Void)?
-
     public init() {}
 
     public subscript(id: UUID) -> SidebarItem? {
@@ -41,7 +38,6 @@ public final class ItemTable {
             storage[id] = newValue
             tabs += (newValue?.isTab == true ? 1 : 0) - (old?.isTab == true ? 1 : 0)
             notify(id)
-            didChange?(old, newValue)
         }
     }
 

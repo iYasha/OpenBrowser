@@ -113,7 +113,7 @@ struct MaxPane: View {
                 // OpenBrowser's own, after Dia, beside Tidy Group Names: a group in Today on Open folders on cards gets an emoji
                 // (GroupEmoji).
                 SettingsSwitchRow("Add emoji to new tab groups",
-                                  detail: "Apple Intelligence picks an emoji from tab titles when a group in Today spans multiple sites. Groups of ⌘-clicked links return to the site icon when only one site remains. Requires Open folders on cards.",
+                                  detail: "For ⌘-clicked links, Apple Intelligence uses titles and site names to choose between the site icon and an emoji. Other groups in Today get an emoji when they span multiple sites. Requires Open folders on cards.",
                                   isOn: $store.settings.groupEmoji, enabled: available) {
                     GroupEmojiPicture()
                 }

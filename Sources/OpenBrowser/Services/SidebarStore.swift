@@ -128,7 +128,7 @@ final class SidebarStore {
     /// may give it a shorter name (TidyTitlesService).
     @ObservationIgnored var tabPinned: (UUID) -> Void = { _ in }
 
-    /// A link group's membership or page data changed, or the group stopped being automatic.
+    /// Link formation, another link opening, or a new page title may make the group ready for naming.
     @ObservationIgnored var linkGroupChanged: (UUID) -> Void = { _ in }
     @ObservationIgnored var tidyGroupNamesDisabled: () -> Void = {}
 
@@ -227,7 +227,6 @@ final class SidebarStore {
         splitSharedFavorites(doc.favoritesContainerID)
         // Lists as the setting has them, also in a file an older OpenBrowser or a hand edit wrote.
         settings.sharedFavorites ? shareFavorites() : unshareFavorites()
-        items.didChange = { [weak self] old, new in self?.notifyLinkGroupChange(old, new) }
     }
 
     /// Whether asOneChange is running, and whether a touch() came while it ran.
@@ -310,10 +309,6 @@ final class SidebarStore {
 }
 
 extension SidebarStore {
-    private func notifyLinkGroupChange(_ old: SidebarItem?, _ new: SidebarItem?) {
-        if let id = LinkGroupNames.changedGroup(from: old, to: new, item: item) { linkGroupChanged(id) }
-    }
-
     func withPinningWindow(_ windowID: UUID, _ change: () -> Void) {
         let previous = pinningWindowID
         pinningWindowID = windowID
@@ -1164,9 +1159,11 @@ extension SidebarStore {
         // Pages report titles and addresses over and over while they load, and every write to
         // `items` re-renders the sidebar's lists: only real changes are written.
         guard it != was else { return }
+        let retitled = title != nil && it.tab?.savedTitle != was.tab?.savedTitle
         let otherSite = it.tab?.url != was.tab?.url
             && it.tab.flatMap { URL(string: $0.url)?.host } != was.tab.flatMap { URL(string: $0.url)?.host }
         items[id] = it
+        if retitled, let g = LinkGroupFolder.group(of: id, item: { self.items[$0] }) { linkGroupChanged(g) }
         // The window's layout (refresh) only depends on a tab becoming or ceasing to be an
         // empty pane; the rows and the toolbar observe the tab themselves.
         if it.isEmptyTab != was.isEmptyTab { revision &+= 1 }
@@ -1599,6 +1596,7 @@ extension SidebarStore {
         case .none:
             return nil
         case .append(let folder, let index):
+            linkGroupChanged(folder)
             return LinkTabPlacement.Slot(parent: folder, index: index)
         case .group(let parentID, let index, let name):
             // Named after the site the links come from (#999), "Group N" for a page that isn't one. A pane's whole split
@@ -1617,6 +1615,7 @@ extension SidebarStore {
             changeFoldersEverywhere { $0.expandedFolders.insert(group.id) }
             // Should the link's tab never come, the next change takes the group away again.
             linkGroupsToCheck.insert(group.id)
+            linkGroupChanged(group.id)
             return LinkTabPlacement.Slot(parent: group.id, index: 1)
         case .gather(let parentID, let index, let name, let first):
             // A pinned tab's or a favorite's second link (#999, Dia 1.58.2): its first link's tab and this one in a
@@ -1635,6 +1634,7 @@ extension SidebarStore {
             changeFoldersEverywhere { $0.expandedFolders.insert(group.id) }
             linkTabsWaitingForASecond[source] = nil
             linkGroupsToCheck.insert(group.id)
+            linkGroupChanged(group.id)
             return LinkTabPlacement.Slot(parent: group.id, index: 1)
         }
     }

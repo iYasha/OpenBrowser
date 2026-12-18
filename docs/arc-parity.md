@@ -157,8 +157,9 @@ in the first tab's place. Later ones go after the list of the newest tab it open
 reads 1, 1a, 1b, 2, 3 (`LinkTabPlacement.listEnd`). The group goes at one tab like the others, and the tab
 left over doesn't wait for a second link again (`LinkGroupFolder.gather`, `SidebarItem.linkGroupSource`, StoreTests
 `pinnedLinkGroupsGather`, scenario link-group-pinned-command-click). Which tab waits isn't saved, as nothing shows it.
-Settings ▸ AI ▸ Max ▸ Tidy Group Names starts on for new users. Once at least two tabs have titles, OpenBrowser waits
-one second after the last group change, then asks Apple Intelligence on the Mac for a shared topic in one to three
+Settings ▸ AI ▸ Max ▸ Tidy Group Names starts on for new users. Creating a link group, opening another link into
+it or receiving a page title (including a split pane's) schedules a check after one quiet second. If at least
+two tabs have titles and the group still has a site name or “Group N”, Apple Intelligence suggests a topic in one to three
 words in the user's preferred language. It passes up to 12 saved page titles in sidebar order, each limited to 80
 characters, and their hostnames. New users start with **Use page text** off. Manually enabling Tidy Group Names
 or turning on all Max features also enables page text. Expand Tidy Group Names to turn off **Use page text**
@@ -168,18 +169,18 @@ The excerpts share a 3,200-byte budget and stay in memory only for the on-device
 shared six-second deadline contribute only their titles and hostnames. If the model cannot name the group with
 excerpts, OpenBrowser retries with just the titles and hostnames (scenario link-group-page-text).
 
-OpenBrowser refreshes the name when tabs join, leave, move, navigate or change their titles, including panes in splits.
-It cancels pending requests and sends the updated set of titled tabs after they settle. Changes outside the first
-12 titled tabs leave the input unchanged. Without a usable answer the current name stays. A model name keeps the link group temporary.
+The topic name stays as tabs come and go. Closing or dragging tabs and URL changes alone do not trigger naming.
+An in-flight model call can finish when another link joins. If the model gives no usable answer, OpenBrowser
+waits for the group's tabs to change before trying again. A model name keeps the link group temporary.
 A manual rename makes it a regular folder and takes precedence over any pending answer
 (`LinkGroupNames`, `TidyGroupNamesService`, scripts/test-tidy-group-names.sh, scenario tidy-group-names).
 
-Settings ▸ AI ▸ Max ▸ Add emoji to new tab groups works with Open folders on cards. A ⌘-click group in Today
-shows the first tab's site icon when its tabs share a site. Site matching ignores case and a leading www.
-When the group spans multiple sites, OpenBrowser waits two seconds for titles and asks Apple Intelligence on
-the Mac for one emoji using up to 20 titles. It keeps that emoji while the group spans multiple sites and
-returns to the site icon when only one site remains. A manual icon takes precedence. Without a model answer
-the first tab's icon stays. Site icons on folders controls whether the fallback is a site icon or a folder.
+Settings ▸ AI ▸ Max ▸ Add emoji to new tab groups works with Open folders on cards. When a new ⌘-click group
+appears in Today, OpenBrowser waits two seconds for titles. Apple Intelligence on the Mac chooses once between
+the first tab's site icon and a topic emoji, whether the tabs span one site or several. It gets the current
+icon's hostname and up to 20 titles with hostnames. Page text is only used for names. A manual icon takes
+precedence. An unavailable model or unusable answer leaves the default icon in place. Site icons on folders
+controls whether the default is a site icon or a folder.
 
 Regular Today groups get a single suggestion when they first span two sites after launch. Groups already
 spanning multiple sites at launch or when the setting comes on keep their icons. Tidy Tabs groups, live

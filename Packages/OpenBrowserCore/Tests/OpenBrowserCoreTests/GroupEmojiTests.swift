@@ -2,9 +2,7 @@ import OpenBrowserCore
 import Foundation
 import Testing
 
-/// Settings ▸ Max ▸ "Add emoji to new tab groups": on Open folders on cards and with Apple
-/// Intelligence on the Mac, a group in Today that first holds tabs from two or more sites gets one emoji, once, picked
-/// from its tab titles and nothing else.
+/// New link groups can keep the favicon or get a topic emoji. Regular groups get one suggestion at two sites.
 struct GroupEmojiTests {
     /// A sidebar the tests change between the watch's looks: Pinned and Today, and the groups in them.
     struct Sidebar {
@@ -93,7 +91,7 @@ struct GroupEmojiTests {
         var link = group
         link.linkGroup = true
         #expect(asks(link), "mixed-site ⌘-click groups get an emoji")
-        #expect(!asks(link, sites: 1))
+        #expect(asks(link, sites: 1), "the model can pick an emoji even for one site")
         link.groupShowsFolder = true
         #expect(!asks(link), "a manually chosen folder wins")
         var picked = group
@@ -165,51 +163,48 @@ struct GroupEmojiTests {
         #expect(cut.first?.hasPrefix("Page 1 ") == true && cut.last?.hasPrefix("Page 20 ") == true)
     }
 
-    @Test func linkGroupsTrackTheirSitesAndRespectManualIcons() {
+    @Test func linkIconPromptProvidesTheFirstSiteAndBoundedTitlesWithoutURLs() {
         var s = Sidebar()
-        let id = s.group("Search", ["https://a.example/", "https://www.a.example/x"]) { $0.linkGroup = true }
+        let id = s.group("Group 1", []) { $0.linkGroup = true }
+        s.add("https://www.github.com/repo?token=secret", title: "Review\npull requests", to: id)
+        s.add("https://docs.example/secret", title: "Review checklist", to: id)
+        s.add("https://github.com/secret", title: "https://github.com/secret", to: id)
+        let group = s.items[id]!
+        let site = GroupEmoji.faviconSite(of: group, item: s.item)
+        let titles = GroupEmoji.titles(of: group, item: s.item)
+        let prompt = GroupEmoji.prompt(titles: titles, faviconSite: site)
+        #expect(site == "github.com")
+        #expect(prompt.contains("Current favicon: github.com"))
+        #expect(titles == ["Review pull requests (github.com)", "Review checklist (docs.example)"])
+        #expect(!prompt.contains("secret"))
+        #expect(GroupEmoji.linkChoice(keepFavicon: true, emoji: "🧭") == .favicon)
+        #expect(GroupEmoji.linkChoice(keepFavicon: false, emoji: "🧭") == .emoji("🧭"))
+        #expect(GroupEmoji.linkChoice(keepFavicon: false, emoji: "Compass") == .favicon)
+    }
+
+    @Test func linkGroupsGetOneIconDecisionRegardlessOfSiteCount() {
+        var s = Sidebar()
         var watch = GroupEmoji.Watch()
         func look() -> [UUID] {
             watch.groupsToAsk(s.groups, item: s.item, cards: true, enabled: true, available: true)
         }
-        func restore(enabled: Bool = true) -> Bool {
-            GroupEmoji.restoreLogo(s.items[id]!, item: s.item, enabled: enabled)
-        }
+        _ = s.group("Restored", ["https://a.example/", "https://b.example/"]) { $0.linkGroup = true }
+        #expect(look() == [], "do not ask again for a restored group")
+        let id = s.group("New", ["https://a.example/", "https://www.a.example/x"]) { $0.linkGroup = true }
+        #expect(look() == [id], "even a single site can use a topic emoji")
+        let next = s.add("https://result.example/", to: id)
+        #expect(look() == [], "a favicon decision survives a second site")
+        s.remove(next)
+        #expect(look() == [], "closing a tab does not trigger a new decision")
+        let mixed = s.group("Search", ["https://a.example/", "https://result.example/"]) { $0.linkGroup = true }
+        #expect(look() == [mixed])
+        s.items[mixed]!.groupIconKey = GroupEmoji.linkEmojiPrefix + "generated"
+        s.remove(s.items[mixed]!.children.last!)
         #expect(look() == [])
-        let result = s.add("https://result.example/", to: id)
-        #expect(look() == [id])
-        #expect(look() == [])
-        s.items[id]!.groupIconKey = GroupEmoji.linkEmojiPrefix + "generated"
-        #expect(!restore())
-        #expect(restore(enabled: false))
-        s.remove(result)
-        #expect(look() == [])
-        #expect(restore())
-        s.items[id]!.groupIconKey = nil
-        s.add("https://third.example/", to: id)
-        #expect(look() == [id])
-        s.items[id]!.groupIconKey = "custom-emoji-manual"
-        s.remove(s.items[id]!.children.last!)
-        #expect(!restore())
-        #expect(!restore(enabled: false))
-        #expect(look() == [])
-        s.add("https://result.example/", to: id)
-        #expect(look() == [])
-    }
-
-    @Test func restoredMixedLinkGroupsCanGetAnEmoji() {
-        var s = Sidebar()
-        let urls = ["https://a.example/", "https://result.example/"]
-        let link = s.group("Search", urls) { $0.linkGroup = true }
-        _ = s.group("Regular", urls)
-        var watch = GroupEmoji.Watch()
-        func look(enabled: Bool) -> [UUID] {
-            watch.groupsToAsk(s.groups, item: s.item, cards: true, enabled: enabled, available: true)
-        }
-        #expect(look(enabled: true) == [link])
-        #expect(look(enabled: true) == [])
-        #expect(look(enabled: false) == [])
-        #expect(look(enabled: true) == [link])
+        #expect(!GroupEmoji.restoreLogo(s.items[mixed]!, enabled: true), "a site change keeps the chosen emoji")
+        #expect(GroupEmoji.restoreLogo(s.items[mixed]!, enabled: false))
+        s.items[mixed]!.groupIconKey = "custom-emoji-manual"
+        #expect(!GroupEmoji.restoreLogo(s.items[mixed]!, enabled: false))
     }
 
     /// The watch asks about a regular group once, when it first holds tabs from two or more sites. Its first look only takes note:

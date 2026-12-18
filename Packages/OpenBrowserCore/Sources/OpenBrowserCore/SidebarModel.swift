@@ -1207,7 +1207,7 @@ public struct AppSettings: Codable, Equatable {
     /// more sites gets one of Dia's colors from its pages' colors, picked with its tab titles by the Mac's Apple
     /// Intelligence model (GroupAutoColor). Off by default, as Max's other features that change the sidebar are.
     public var groupAutoColor: Bool = false
-    /// New profiles use Apple Intelligence to pick an emoji from a mixed-site group's tab titles on cards.
+    /// New profiles let Apple Intelligence choose a site icon or emoji for link groups on cards.
     public var groupEmoji: Bool = true
     /// Arc Max's 5-Second Previews (hoverCardsEnabled, Arc's hover cards): hover or Shift-hover
     /// on a link generates a summary of the webpage using the Mac's Apple Intelligence model.

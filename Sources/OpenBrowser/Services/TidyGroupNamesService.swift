@@ -3,7 +3,7 @@ import Foundation
 import FoundationModels
 #endif
 
-/// Refresh automatic group names after the tabs settle. Manual names belong to regular folders.
+/// Give an automatic group its first topic name once the linked pages have titles.
 @MainActor
 final class TidyGroupNamesService {
     static let shared = TidyGroupNamesService()
@@ -32,12 +32,14 @@ final class TidyGroupNamesService {
 
     private var pending: [UUID: ScheduledWork] = [:]
     private var requests: [UUID: Request] = [:]
-    /// Only the effective input is compared. Excerpts never enter this snapshot.
+    /// Membership includes loading pages. Only titled tabs can supply model input or excerpts.
     private struct Input: Equatable {
+        let members: [UUID]
+        let siteNames: Set<String>
         let ids: [UUID]
         let tabs: [LinkGroupNames.Tab]
     }
-    private var lastInput: [UUID: Input] = [:]
+    private var gaveNothing: [UUID: [UUID]] = [:]
     private let generate: @MainActor ([LinkGroupNames.Tab], String) async -> String?
     private let modelAvailable: @MainActor () -> Bool
 
@@ -53,17 +55,15 @@ final class TidyGroupNamesService {
         pending.removeAll()
         requests.values.forEach { $0.cancel() }
         requests.removeAll()
-        lastInput.removeAll()
+        gaveNothing.removeAll()
     }
 
     /// The store saw link group `id` change: look at it once things settle.
     func groupChanged(_ id: UUID, store: SidebarStore) {
-        requests.removeValue(forKey: id)?.cancel()
+        guard store.settings.tidyGroupNames else { return }
+        // Restart unfinished page reads, but never interrupt a model call to rename the same group.
+        if requests[id]?.task == nil { requests.removeValue(forKey: id)?.cancel() }
         pending.removeValue(forKey: id)?.cancel()
-        guard store.settings.tidyGroupNames, store.item(id)?.isLinkGroup == true else {
-            lastInput[id] = nil
-            return
-        }
         pending[id] = store.clock.after(Self.settle) { [weak self, weak store] in
             guard let self, let store else { return }
             self.pending[id] = nil
@@ -72,20 +72,24 @@ final class TidyGroupNamesService {
     }
 
     private func input(for group: SidebarItem, store: SidebarStore) -> Input {
-        let pages = GroupAutoColor.tabs(in: group, item: store.item).compactMap { item -> (UUID, LinkGroupNames.Tab)? in
+        let items = GroupAutoColor.tabs(in: group, item: store.item)
+        let source = group.linkGroupSource.flatMap { store.item($0)?.tab?.url }
+        let sites = LinkGroupNames.siteNames(urls: items.map { $0.tab?.url } + [source])
+        let pages = items.compactMap { item -> (UUID, LinkGroupNames.Tab)? in
             guard let tab = item.tab else { return nil }
             let page = LinkGroupNames.Tab(title: tab.savedTitle, url: tab.url)
             return LinkGroupNames.hasTitle(page) ? (item.id, page) : nil
         }.prefix(LinkGroupNames.maximumTabs)
-        return Input(ids: pages.map(\.0), tabs: pages.map(\.1))
+        return Input(members: items.map(\.id), siteNames: sites, ids: pages.map(\.0), tabs: pages.map(\.1))
     }
 
     private func look(_ id: UUID, store: SidebarStore) {
         guard requests[id] == nil, let folder = store.item(id), !store.isIncognito(item: id) else { return }
         let snapshot = input(for: folder, store: store)
-        guard lastInput[id] != snapshot,
+        guard gaveNothing[id] != snapshot.members,
               LinkGroupNames.asks(enabled: store.settings.tidyGroupNames, modelAvailable: modelAvailable(),
-                                  isLinkGroup: folder.isLinkGroup, title: folder.title, tabs: snapshot.tabs),
+                                  isLinkGroup: folder.isLinkGroup, title: folder.title, tabs: snapshot.tabs,
+                                  siteNames: snapshot.siteNames),
               let asked = folder.title else { return }
         let request = Request(askedTitle: asked)
         requests[id] = request
@@ -116,21 +120,22 @@ final class TidyGroupNamesService {
             @MainActor func stillCurrent() -> Bool {
                 guard let folder = store.item(id), !store.isIncognito(item: id) else { return false }
                 return LinkGroupNames.canApply(enabled: store.settings.tidyGroupNames, isLinkGroup: folder.isLinkGroup,
-                                               title: folder.title, askedTitle: request.askedTitle)
-                    && self.input(for: folder, store: store) == snapshot
+                                               title: folder.title, askedTitle: request.askedTitle, siteNames: snapshot.siteNames)
             }
-            guard stillCurrent(), self.modelAvailable() else { return }
+            guard stillCurrent(), self.modelAvailable(), let folder = store.item(id),
+                  self.input(for: folder, store: store) == snapshot else { return }
             var input = snapshot.tabs
             if store.settings.groupNamePageText {
                 for (index, tab) in snapshot.ids.enumerated() { input[index].markdown = request.excerpts[tab] }
             }
             let answer = await generate(input, language)
             guard !Task.isCancelled, self.requests[id] === request, stillCurrent() else { return }
-            self.lastInput[id] = snapshot
             guard let name = answer.flatMap(LinkGroupNames.name) else {
+                self.gaveNothing[id] = snapshot.members
                 OpenBrowserLog.note("Tidy Group Names: no name for a link group (\(input.count) tabs)")
                 return
             }
+            self.gaveNothing[id] = nil
             store.nameLinkGroup(id, to: name)
             OpenBrowserLog.note("Tidy Group Names: named a link group (\(input.count) tabs, \(name.count) characters)")
         }

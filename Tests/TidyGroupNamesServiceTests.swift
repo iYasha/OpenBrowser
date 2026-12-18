@@ -15,9 +15,9 @@ enum TidyGroupNamesServiceTests {
         await namesTheGroupOnceItsTabsHaveTitles()
         await offOrUnavailableNamesNothing()
         await aRenameWhileTheModelThinksWins()
-        await refreshesAutomaticNamesOnly()
-        await movingAndClosingTabsRefreshesTheName()
-        await noUsableAnswerWaitsForNewInput()
+        await keepsAutomaticNames()
+        await movingAndClosingTabsDoNotTriggerNaming()
+        await noUsableAnswerWaitsForNewTabs()
         await aGroupIsNamedAfterItsSiteWithoutMax()
         await aSplitsPanesCountForTheName()
         await aPanesLateTitleNamesTheGroup()
@@ -26,7 +26,7 @@ enum TidyGroupNamesServiceTests {
         await excerptsShareOneDeadline()
         await disablingPageTextDropsPendingReads()
         await renamingWhileReadingDropsTheExcerpts()
-        await addingATabReplacesAnUnfinishedRequest()
+        await addingATabDoesNotRestartGeneration()
         print("Tidy group names: \(checks) checks passed")
     }
 
@@ -172,7 +172,7 @@ enum TidyGroupNamesServiceTests {
     }
 
     @MainActor
-    private static func addingATabReplacesAnUnfinishedRequest() async {
+    private static func addingATabDoesNotRestartGeneration() async {
         let f = Fixture()
         f.model.hold = true
         let a = f.store.createTab(url: "https://a.example/x", select: false)
@@ -183,11 +183,11 @@ enum TidyGroupNamesServiceTests {
         f.model.answer = "Three Pages"
         f.click(from: a.id, "https://c.example/z", title: "Three")
         await f.settle()
-        expect(f.model.asked.map(\.count) == [2, 3], "a new tab before the first answer starts a fresh request for the whole group")
-        expect(f.group(of: a.id)?.title == "Three Pages", "the replacement request can name the group")
+        expect(f.model.asked.map(\.count) == [2], "a new tab does not start a second simultaneous generation")
+        expect(f.group(of: a.id)?.title == "Group 1", "waiting for the first answer")
         f.model.release()
         await f.settle()
-        expect(f.group(of: a.id)?.title == "Three Pages", "the older two-page answer cannot replace the new name")
+        expect(f.group(of: a.id)?.title == "Toaster Shopping" && f.model.asked.count == 1, "the original answer names the group once")
     }
 
     @MainActor
@@ -256,7 +256,7 @@ enum TidyGroupNamesServiceTests {
         expect(f.store.item(group.id)?.title == "Toaster Shopping", "named by the model")
         f.store.updateTab(a.id, title: "Wirecutter picks")
         await f.settle()
-        expect(f.model.asked.map(\.count) == [2, 3], "the other pane's late title refreshes the name with all three tabs")
+        expect(f.model.asked.map(\.count) == [2], "the other pane’s late title leaves the topic name alone")
     }
 
     @MainActor
@@ -297,7 +297,7 @@ enum TidyGroupNamesServiceTests {
     }
 
     @MainActor
-    private static func refreshesAutomaticNamesOnly() async {
+    private static func keepsAutomaticNames() async {
         let f = Fixture()
         let a = f.store.createTab(url: "https://a.example/x", select: false)
         f.store.updateTab(a.id, title: "Alpha article")
@@ -307,29 +307,27 @@ enum TidyGroupNamesServiceTests {
         f.model.answer = "Something Else"
         f.click(from: a.id, "https://c.example/z", title: "Gamma article")
         await f.settle()
-        expect(f.model.asked.map(\.count) == [2, 3] && f.group(of: l.id)?.title == "Something Else", "a tab joining refreshes the name")
-        f.model.answer = "New Topic"
         f.store.updateTab(l.id, url: "https://b.example/next", title: "New topic")
-        f.store.updateTab(l.id, title: "New topic, updated")
         await f.settle()
-        expect(f.model.asked.count == 3 && f.model.asked.last?[1].title == "New topic, updated", "navigation and titles settle together")
-        expect(f.group(of: l.id)?.title == "New Topic", "a navigation refreshes the name")
-        f.store.updateTab(l.id, title: "New topic, updated")
-        await f.settle()
-        expect(f.model.asked.count == 3, "neither applying the name nor reporting the same title starts a request")
+        expect(f.model.asked.count == 1 && f.group(of: l.id)?.title == "Toaster Shopping", "another link and a new title leave a topic name alone")
         f.store.rename(f.group(of: l.id)!.id, to: "Ours")
         f.store.updateTab(l.id, title: "Another article")
         await f.settle()
-        expect(f.model.asked.count == 3 && f.group(of: l.id)?.title == "Ours", "a folder the user renamed is never asked about")
+        expect(f.model.asked.count == 1 && f.group(of: l.id)?.title == "Ours", "a folder the user renamed is never asked about")
     }
 
     @MainActor
-    private static func movingAndClosingTabsRefreshesTheName() async {
+    private static func movingAndClosingTabsDoNotTriggerNaming() async {
         let f = Fixture()
+        // Leave the initial name in place so the name guard cannot hide an unwanted request.
+        f.model.available = false
         let a = f.store.createTab(url: "https://a.example/x", select: false)
         f.store.updateTab(a.id, title: "One")
         f.click(from: a.id, "https://b.example/y", title: "Two")
         guard let group = f.group(of: a.id) else { return expect(false, "grouped") }
+        await f.settle()
+        f.model.available = true
+        f.store.updateTab(a.id, url: "https://a.example/other")
         await f.settle()
         let c = f.store.createTab(url: "https://c.example/z", select: false)
         f.store.updateTab(c.id, title: "Three")
@@ -341,11 +339,11 @@ enum TidyGroupNamesServiceTests {
         await f.settle()
         f.store.archiveTab(c.id, reason: .manual)
         await f.settle()
-        expect(f.model.asked.map(\.count) == [2, 3, 2, 3, 2], "moving a tab in and out and closing it update the whole group")
+        expect(f.model.asked.isEmpty, "URL-only changes, moves and closes do not request a name")
     }
 
     @MainActor
-    private static func noUsableAnswerWaitsForNewInput() async {
+    private static func noUsableAnswerWaitsForNewTabs() async {
         let f = Fixture()
         f.model.answer = "  ...  "
         let a = f.store.createTab(url: "https://a.example/x", select: false)
@@ -355,11 +353,11 @@ enum TidyGroupNamesServiceTests {
         expect(f.model.asked.count == 1 && f.group(of: l.id)?.title == "Group 1", "nothing usable: Group 1 stays")
         f.store.updateTab(l.id, title: "Beta article, part 2")
         await f.settle()
-        expect(f.model.asked.count == 2, "a new page title gives the model another chance")
+        expect(f.model.asked.count == 1, "a failed answer is not retried for the same tabs")
         f.model.answer = "Alphabet"
         f.click(from: a.id, "https://c.example/z", title: "Gamma article")
         await f.settle()
-        expect(f.model.asked.count == 3 && f.group(of: l.id)?.title == "Alphabet", "a new tab: asked again, and named")
+        expect(f.model.asked.count == 2 && f.group(of: l.id)?.title == "Alphabet", "a new tab: asked again, and named")
     }
 
     // promise: #999
