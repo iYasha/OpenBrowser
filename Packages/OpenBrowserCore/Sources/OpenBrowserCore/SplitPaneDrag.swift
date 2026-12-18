@@ -4,21 +4,104 @@ import Foundation
 /// A pane moves among the places visible when the press began. Always pick from those
 /// frames, even while other panes are sliding or the pointer crosses several in one step.
 public struct SplitPaneDrag {
+    public struct Placement: Equatable {
+        public let order: [UUID]
+        public let orientation: SplitOrientation
+        /// Set only when a pane joins or leaves a row or column.
+        public let stacks: SplitStacks?
+
+        fileprivate init(order: [UUID], orientation: SplitOrientation, stacks: SplitStacks? = nil) {
+            self.order = order
+            self.orientation = orientation
+            self.stacks = stacks
+        }
+    }
+
     public let children: [UUID]
     public let frames: [CGRect]
+    public let original: Placement
+    private let grab: CGPoint?
+    private let stacks: SplitStacks?
     private let area: CGRect
     private let slots: [UUID: CGRect]
     private let source: Int
     public var pane: UUID { children[source] }
 
-    public init?(pane: UUID, children: [UUID], frames: [CGRect]) {
+    public init?(pane: UUID, children: [UUID], frames: [CGRect], orientation: SplitOrientation = .horizontal,
+                 grab: CGPoint? = nil, stacks: SplitStacks? = nil) {
         guard children.count > 1, children.count == frames.count, Set(children).count == children.count, let source = children.firstIndex(of: pane),
               frames.allSatisfy({ !$0.isEmpty }) else { return nil }
         self.children = children
         self.frames = frames
+        original = Placement(order: children, orientation: orientation)
+        self.grab = grab
+        self.stacks = children.count > 2 ? stacks?.pruned(to: children) : nil
         self.area = frames.reduce(CGRect.null) { $0.union($1) }
         self.slots = Dictionary(uniqueKeysWithValues: zip(children, frames))
         self.source = source
+    }
+
+    /// Across a row of panes, a top or bottom edge stacks the dragged page with its
+    /// neighbour. In a column the left and right edges do the same. With two panes
+    /// this just turns the divider. AppKit's Y axis points up.
+    public func placement(at point: CGPoint, preview: Placement? = nil, releasing: Bool = false) -> Placement {
+        guard area.contains(point) else { return original }
+        let sideBySide = original.orientation == .horizontal
+        let turning = preview.map { $0.orientation != original.orientation || $0.stacks != nil } ?? false
+        // A grip starts inside the toolbar's top and left bands. Don't turn an
+        // ordinary drag along the toolbar into a new layout.
+        func edge(in frame: CGRect, vertical: Bool) -> Bool? {
+            let length = vertical ? frame.height : frame.width
+            func offset(_ p: CGPoint) -> CGFloat { vertical ? frame.maxY - p.y : p.x - frame.minX }
+            let first = offset(point) < length / 2
+            func distance(_ p: CGPoint) -> CGFloat { first ? offset(p) : length - offset(p) }
+            let band = min(100, length * 0.18)
+            let start = grab.map(distance) ?? .infinity
+            guard distance(point) < band, turning || start > band || start < 0 || distance(point) <= start - 6 else { return nil }
+            return first
+        }
+        if let stacks, let target = SplitPaneSwap.dropTarget(at: point, dragged: pane, frames: slots), let frame = slots[target] {
+            if let first = edge(in: frame, vertical: sideBySide), stacks.line(of: pane) != stacks.line(of: target) {
+                let joined = stacks.stacking(pane, with: target, after: !first)
+                return Placement(order: joined.order, orientation: original.orientation, stacks: joined)
+            }
+            // Pull a member of a stack back out into a line of its own.
+            if let line = stacks.line(of: pane), stacks.lines[line].count > 1,
+               let first = edge(in: frame, vertical: !sideBySide) {
+                let remaining = stacks.pruned(to: children.filter { $0 != pane })
+                if let slot = remaining.line(of: target) {
+                    let apart = remaining.insertingLine(pane, at: slot + (first ? 0 : 1))
+                    return Placement(order: apart.order, orientation: original.orientation, stacks: apart)
+                }
+            }
+        } else if let first = edge(in: area, vertical: sideBySide) {
+            var order = children
+            order.remove(at: source)
+            order.insert(pane, at: first ? 0 : order.count)
+            return Placement(order: order, orientation: sideBySide ? .vertical : .horizontal)
+        }
+        if !releasing, let preview, !frames.contains(where: { $0.contains(point) }) { return preview }
+        return Placement(order: order(at: point), orientation: original.orientation)
+    }
+
+    /// A flip can keep the original order. Change orientation and slot occupants together.
+    public func applying(_ placement: Placement, to data: SplitData) -> SplitData? {
+        guard data.orientation == original.orientation, placement != original else { return nil }
+        var result = data
+        if let stacks = placement.stacks {
+            guard stacks.order == placement.order, Set(placement.order) == Set(children), placement.order.count == children.count else { return nil }
+            result.stacks = stacks.isStacked ? stacks : nil
+            if !stacks.isStacked {
+                result.widthFactors = Dictionary(uniqueKeysWithValues: zip(placement.order, stacks.lineFactors))
+            }
+            return result
+        }
+        if placement.order != children {
+            guard let moved = Self.reordered(data, children: children, order: placement.order) else { return nil }
+            result = moved
+        }
+        result.orientation = placement.orientation
+        return result
     }
 
     /// Keep the last preview while passing through a gap. Releasing there cancels.

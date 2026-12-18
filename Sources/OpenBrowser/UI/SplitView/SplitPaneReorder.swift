@@ -9,23 +9,35 @@ final class SplitPaneReorder: NSObject {
     private var lift: SplitPaneLift
     private var displayLink: CADisplayLink?
     private let shadow = CALayer()
+    private let destination = SplitDropRegionView(frame: .zero)
     private let otherBars: [NSView]
-    private(set) var order: [UUID]
+    private weak var list: SpaceListView?
+    private(set) var sidebarDrop: SidebarListDrop?
+    private(set) var placement: SplitPaneDrag.Placement
+    private var changingLayout: Bool { placement.stacks != nil || placement.orientation != drag.original.orientation }
     private let animated = !ReduceMotion.isOn
     private static let slideKey = "paneSlide"
 
-    init?(card: PaneCardView, cards: [PaneCardView], press: CGPoint) {
+    init?(card: PaneCardView, shell: ShellView, press: CGPoint, sidebar: SidebarUIState, stacking: Bool) {
+        let cards = shell.paneCards
+        let ids = cards.map(\.tabID)
+        let stacks = shell.showsStacks ? shell.splitStacks : SplitStacks.lines(of: ids, widthFactors: shell.paneFactors.mapValues(Double.init))
         guard let layer = card.layer, let parent = layer.superlayer,
-              let drag = SplitPaneDrag(pane: card.tabID, children: cards.map(\.tabID), frames: cards.map(\.frame)) else { return nil }
+              let drag = SplitPaneDrag(pane: card.tabID, children: ids, frames: cards.map(\.frame),
+                                       orientation: shell.splitOrientation, grab: press, stacks: stacking ? stacks : nil) else { return nil }
         self.drag = drag
         self.card = card
+        list = SpaceListView.shownList(ui: sidebar)
         lift = SplitPaneLift(frame: card.frame, grab: press, time: CACurrentMediaTime())
         otherBars = cards.filter { $0 !== card }.map(\.toolbarHost)
-        order = drag.children
+        placement = drag.original
         super.init()
         card.window?.disableCursorRects()
         NSCursor.closedHand.push()
         card.lifted = true
+        destination.isDark = card.isDark
+        destination.cornerRadius = card.cornerRadius
+        shell.contentContainer.addSubview(destination, positioned: .below, relativeTo: cards.first)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         layer.removeAnimation(forKey: Self.slideKey)
@@ -47,18 +59,39 @@ final class SplitPaneReorder: NSObject {
     /// Move the other cards into the proposed order, leaving the source at its original
     /// size under the lift transform. The empty place shows the window's backdrop.
     func preview(in layout: inout SplitPaneLayout.Result) {
-        for (id, frame) in zip(order, drag.frames) where id != drag.pane { layout.frames[id] = frame }
+        if placement.stacks == nil {
+            let slots = layout.frames
+            for (id, slot) in zip(placement.order, drag.children) { layout.frames[id] = slots[slot] }
+        }
+        destination.frame = layout.frames[drag.pane] ?? .zero
+        destination.isHidden = sidebarDrop != nil || !changingLayout
+        layout.frames[drag.pane] = card.frame
     }
 
-    func move(to point: CGPoint, in shell: ShellView) {
+    func move(to point: CGPoint, screen: CGPoint, in shell: ShellView, releasing: Bool = false) {
         follow(point)
-        let next = drag.order(at: point, preview: order)
-        guard next != order else { return }
-        order = next
+        let drop = shell.sidebarVisible || shell.sidebarDetached ? list?.previewPane(drag.pane, at: screen) : nil
+        if (drop == nil) != (sidebarDrop == nil) {
+            if drop == nil { list?.endPanePreview() }
+            card.alphaValue = drop == nil ? 1 : 0
+            shadow.isHidden = drop != nil
+            destination.isHidden = drop != nil || !changingLayout
+        }
+        sidebarDrop = drop
+        // Keep the gap in the split where it was until the pointer comes back.
+        guard drop == nil else { return }
+        let next = drag.placement(at: point, preview: placement, releasing: releasing)
+        guard next != placement else { return }
+        placement = next
         slide(in: shell) { shell.layoutContentChildren() }
     }
 
     func end() {
+        destination.removeFromSuperview()
+        if sidebarDrop != nil {
+            list?.endPanePreview()
+            card.alphaValue = 1
+        }
         displayLink?.invalidate()
         displayLink = nil
         NSCursor.pop()
@@ -166,25 +199,26 @@ final class SplitPaneReorder: NSObject {
 }
 
 extension ShellView {
-    func movePane(_ id: UUID, phase: PaneMoveGesture.Phase, commit: (SplitPaneDrag, [UUID]) -> Void) {
+    func movePane(_ id: UUID, phase: PaneMoveGesture.Phase, sidebar: SidebarUIState, stacking: Bool, commit: (SplitPaneReorder) -> Void) {
         guard let window else { return }
         func local(_ screen: CGPoint) -> CGPoint { contentContainer.convert(window.convertPoint(fromScreen: screen), from: nil) }
         switch phase {
         case .began(let point):
             cancelPaneMove()
             guard let card = card(for: id), !contentFullscreen, dropPreview == nil,
-                  let reorder = SplitPaneReorder(card: card, cards: paneCards, press: local(point)) else { return }
+                  let reorder = SplitPaneReorder(card: card, shell: self, press: local(point), sidebar: sidebar, stacking: stacking) else { return }
             paneReorder = reorder
             layoutContentChildren()
             refreshBackdropCutout()
         case .moved(let point):
             guard let reorder = paneReorder, reorder.drag.pane == id else { return }
-            reorder.move(to: local(point), in: self)
+            reorder.move(to: local(point), screen: point, in: self)
         case .ended(let point):
             guard let reorder = paneReorder, reorder.drag.pane == id else { return }
-            let order = point.map { reorder.drag.order(at: local($0)) } ?? reorder.drag.children
+            // Resolve the release itself. A gap keeps its preview during travel but cancels on release.
+            if let point { reorder.move(to: local(point), screen: point, in: self, releasing: true) }
             finishPaneMove(reorder) {
-                if order != reorder.drag.children { commit(reorder.drag, order) }
+                if point != nil { commit(reorder) }
             }
         }
     }

@@ -959,8 +959,21 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
         sidebarActions.applySplitLayout = { [weak self] preset, id in self?.applySplitLayout(preset, main: id) }
         sidebarActions.swapPanes = { [weak self] a, b in self?.swapSplitPanes(a, b) }
         sidebarActions.movePane = { [weak self] id, phase in
-            self?.shell.movePane(id, phase: phase) { drag, order in
-                guard let self, self.store.reorderSplitPanes(drag, order: order) else { return }
+            guard let self else { return }
+            self.shell.movePane(id, phase: phase, sidebar: self.sidebarUI, stacking: PageSplitDrop.stacking(store: self.store, shell: self.shell)) { move in
+                if let drop = move.sidebarDrop {
+                    guard self.store.splitContaining(id)?.children == move.drag.children else { return }
+                    let parent: UUID, index: Int
+                    switch drop.target {
+                    case .insert(let p, let i)?: (parent, index) = (p, i)
+                    case .into(let folder)? where self.store.item(folder)?.isFolder == true: (parent, index) = (folder, 0)
+                    default: return
+                    }
+                    self.store.withPinningWindow(self.windowID) {
+                        self.store.moveItem(id, to: parent, index: index)
+                    }
+                    self.store.selectTab(id, window: self.windowID)
+                } else if !self.store.reorderSplitPanes(move.drag, placement: move.placement) { return }
                 // Lay out the new order before the lifted pane settles into its place.
                 self.refresh(focusPageOnSelectionChange: false)
             }

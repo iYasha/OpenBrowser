@@ -555,7 +555,7 @@ final class PaneToolbarView: NSView {
                                      blockedPopups: m.blockedPopups > 0, reader: m.reader)
         grip.isHidden = bar.gripWidth == 0
         grip.frame.size.width = bar.gripWidth
-        grip.configure(ink: m.fgDim, hover: m.hover, prominent: m.focusedPane || m.hovered)
+        grip.configure(ink: m.fgDim, prominent: m.focusedPane || m.hovered)
         // The no-tab bar and an empty pane show navigation that does nothing (Arc greys it out).
         let wide = m.kind == .noTab || m.kind == .emptyPane
         // Arc's ← → and ↻ are heavier and a little larger than the bar's other glyphs (#1400).
@@ -670,8 +670,6 @@ final class PaneToolbarView: NSView {
                 }
             case .addSplit:
                 return glyph("split", "square.split.2x1", help: "Add Split View (⌃⇧=)", width: rightBox, iconSize: 16) { $0.actions.performAction("addSplitView") }
-            case .splitOptions:
-                return glyph("splitOptions", "rectangle.split.2x1", help: "Split View Options", width: rightBox) { $0.showSplitMenu(from: $0.buttons["splitOptions"]) }
             case .closePane:
                 let id = paneTabID
                 return glyph("close", "xmark", help: "Close this Split Pane (⌃⇧-)", width: rightBox, iconSize: 14, tint: m.closeTint) {
@@ -753,7 +751,7 @@ final class PaneToolbarView: NSView {
         let settings = trailing.first { $0 === buttons["extensions"] }
         // The gap after a box (to its right) when the next one along is a box too.
         let isBox = { (v: NSView) in
-            m.kind != .developer && (pins.contains { $0 === v } || v === settings || v === self.buttons["split"] || v === self.buttons["splitOptions"])
+            m.kind != .developer && (pins.contains { $0 === v } || v === settings || v === self.buttons["split"])
         }
         let gapAfter = { (items: [NSView], i: Int) -> CGFloat in
             i + 1 < items.count && isBox(items[i]) && isBox(items[i + 1]) ? PaneToolbarView.rightGap : 0
@@ -764,7 +762,7 @@ final class PaneToolbarView: NSView {
         if m.kind == .normal {
             let navWidth = buttons["back"]?.width ?? 37
             let fullLeft = start + 3 * navWidth + 6
-            let fullRight: CGFloat = (m.inSplit ? 5 + 32 + 32 + 4 : 5 + 32 + 4) + 32 + 6
+            let fullRight: CGFloat = 5 + 32 + (m.inSplit ? 0 : PaneToolbarView.rightGap) + 32 + 6
             let fullRoom = w - fullLeft - fullRight - 2 * (8 + 6)
             showsCopy = !ToolbarRoom.plan(pins: [], reload: navWidth, settings: 32 + PaneToolbarView.rightGap, needed: urlButton.idealWidth(withCopy: true),
                                           room: fullRoom).hidesSettings
@@ -915,13 +913,6 @@ final class PaneToolbarView: NSView {
         return menu
     }
 
-    private func showSplitMenu(from view: NSView?) {
-        guard let id = paneTabID, let view else { return }
-        // A hovered pane's options act on that pane: Copy Link and Flip read the focused one.
-        actions.focusPane(id)
-        splitMenu(for: id).popUp(positioning: nil, at: NSPoint(x: 0, y: view.bounds.height + 4), in: view)
-    }
-
     /// All three drag surfaces use the same gesture. A cancelled drag still consumes the release.
     fileprivate func dragPane(_ event: NSEvent) -> Bool {
         guard let id = paneTabID, model.inSplit || paneMove.moving else { return false }
@@ -938,8 +929,14 @@ final class PaneToolbarView: NSView {
         return true
     }
 
-    /// The pane's Split View Options menu (scenarios read it through `debug?paneSplitMenu`).
-    func splitMenu(for id: UUID) -> NSMenu {
+    /// Right-clicking the grip keeps precise swaps and layout presets available.
+    func gripMenu() -> NSMenu? {
+        guard let id = paneTabID, model.inSplit else { return nil }
+        actions.focusPane(id)
+        return splitMenu(for: id)
+    }
+
+    private func splitMenu(for id: UUID) -> NSMenu {
         let menu = NSMenu()
         // Links ▸ "Stack panes in a split" (not in Arc): the layouts first, this pane the big one in a main layout.
         if let layouts = SplitLayoutMenu.section(store: store, pane: id, choose: { [weak self] in self?.actions.applySplitLayout($0, id) }) {
@@ -965,8 +962,6 @@ final class PaneToolbarView: NSView {
         }
         let items: [(String, String, () -> Void)?] = [
             ("Flip Split View Orientation", "flipSplitOrientation", { [weak self] in self?.actions.performAction("flipSplitOrientation") }),
-            nil,
-            ("Copy Link", "copyURL", { [weak self] in self?.actions.performAction("copyURL") }),
             nil,
             ("Close this Split Pane", "closeSplitPane", { [weak self] in self?.actions.closePane(id) }),
         ]

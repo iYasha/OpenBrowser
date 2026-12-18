@@ -1,0 +1,49 @@
+# Turn a two-pane split at all four outer edges. The live page follows the grip
+# into the sidebar as a tab, and Escape or a release outside cancels the drop.
+budget rss=900 stalls50=24
+pace 0.45
+seed settings.json {"hasSeenImportPrompt":true,"toolbarDefaultMigrated":true,"folderCards":false}
+openbrowser://debug?windowSize=1360x800
+openbrowser://open?url=${PAGE}?n=one
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+openbrowser://action/addSplitView
+openbrowser://navigate?url=${PAGE}?n=two
+expect-log GET /page.html\?n=two
+wait 1
+openbrowser://debug?splitPanes=mark&eval=document.querySelector('input').value=location.search
+expect-log split pane mark 1: .*"value":"\?n=two"
+
+openbrowser://debug?paneDrag=above&grip=1&pane=n=two&to=n=one&edge=top
+expect-log pane destination above: vertical gap=false visible=true
+expect-log pane drag above: n=two,n=one focused=n=two widths=(\d+)\|\1$
+openbrowser://debug?paneLengths=above
+expect-log pane lengths above: .*focused=0 vertical$
+
+# Changing just the orientation keeps the tab order.
+openbrowser://debug?paneDrag=left&grip=1&pane=n=two&to=n=one&edge=left
+expect-log pane drag left: n=two,n=one focused=n=two
+openbrowser://debug?paneLengths=left
+expect-log pane lengths left: .*focused=0 horizontal$
+openbrowser://debug?paneDrag=below&grip=1&pane=n=two&to=n=one&edge=bottom
+expect-log pane drag below: n=one,n=two focused=n=two
+openbrowser://debug?paneLengths=below
+expect-log pane lengths below: .*focused=1 vertical$
+openbrowser://debug?paneDrag=right&grip=1&pane=n=two&to=n=one&edge=right
+expect-log pane drag right: n=one,n=two focused=n=two
+openbrowser://debug?paneLengths=right
+expect-log pane lengths right: .*focused=1 horizontal$
+
+openbrowser://debug?paneDrag=undo&grip=1&pane=n=two&to=n=one&edge=sidebar&cancel=escape
+expect-log pane destination undo: sidebar gap=true visible=false
+expect-log pane drag undo: n=one,n=two focused=n=two
+expect-log pane sidebar undo: n=one,n=two visible=true
+openbrowser://debug?paneDrag=away&grip=1&pane=n=two&to=n=one&edge=sidebar&cancel=outside
+expect-log pane destination away: sidebar gap=true visible=false
+expect-log pane drag away: n=one,n=two focused=n=two
+openbrowser://debug?paneDrag=detach&grip=1&pane=n=two&to=n=one&edge=sidebar&before=1
+expect-log pane destination detach: sidebar gap=true visible=false
+expect-log pane drag detach: +focused=n=two
+expect-log pane sidebar detach: .*n=two,n=one.* visible=true
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"document.querySelector('input').value"}
+expect-log "value":"\?n=two"
+reject-log fault:

@@ -970,13 +970,17 @@ final class ShellView: NSView {
         paneLayout(in: bounds, preview: dropPreview)
     }
 
-    private func paneLayout(in bounds: NSRect, preview: SplitDropProposal.Target?) -> SplitPaneLayout.Result {
-        let ids = paneCards.map(\.tabID)
-        var panes = ids.map { SplitPaneLayout.Pane(id: $0, factor: paneFactors[$0] ?? (1 / CGFloat(max(1, ids.count)))) }
-        var orientation = splitOrientation
+    private func paneLayout(in bounds: NSRect, preview: SplitDropProposal.Target?, placement: SplitPaneDrag.Placement? = nil) -> SplitPaneLayout.Result {
+        let ids = placement?.stacks?.order ?? paneCards.map(\.tabID)
+        var factors = paneFactors
+        if let lines = placement?.stacks, !lines.isStacked {
+            factors = SplitPaneLayout.normalizedFactors(ids: ids, stored: Dictionary(uniqueKeysWithValues: zip(ids, lines.lineFactors)))
+        }
+        var panes = ids.map { SplitPaneLayout.Pane(id: $0, factor: factors[$0] ?? (1 / CGFloat(max(1, ids.count)))) }
+        var orientation = placement?.orientation ?? splitOrientation
         let size = paneArea(in: bounds).size
         // Stacks, or a drop that stacks a page with a pane: lines of stacked panes.
-        var stacks = showsStacks ? splitStacks?.pruned(to: ids) : nil
+        var stacks = placement?.stacks ?? (showsStacks ? splitStacks?.pruned(to: ids) : nil)
         switch preview {
         case .stack(let s)? where ids.indices.contains(s.index):
             let base = stacks ?? SplitStacks.lines(of: ids, widthFactors: paneFactors.mapValues(Double.init))
@@ -1736,6 +1740,9 @@ final class ShellView: NSView {
         var layout = paneLayout(in: cb)
         if let reorder = paneReorder {
             if reorder.drag.children.map({ layout.frames[$0] }) == reorder.drag.frames && !contentFullscreen {
+                if reorder.placement.orientation != splitOrientation || reorder.placement.stacks != nil {
+                    layout = paneLayout(in: cb, preview: nil, placement: reorder.placement)
+                }
                 reorder.preview(in: &layout)
             } else {
                 // A resize or a new layout invalidated the places captured on mouse-down.
