@@ -582,6 +582,8 @@ final class ShinyToast {
     }
 
     private func pulse() {
+        // Reduce motion: the new words take the old ones' place without the bump.
+        guard ReduceMotion.calm(.scale).moves else { return }
         let bump = CAKeyframeAnimation(keyPath: "transform.scale")
         bump.values = [1, 1.044, 1]
         bump.keyTimes = [0, 0.2, 1]

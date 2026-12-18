@@ -197,6 +197,15 @@ public enum PeekLayout {
                       buttonsOpacity: progress(t, delay: openButtonsDelay, duration: openButtonsDuration, .easeOut))
     }
 
+    /// With Reduce motion on (Motion.reduced(.scale), UI audit F2): the card neither grows out of the link nor shrinks
+    /// back into it. It fades in (`appearing`) or out where it stands, `t` seconds into a fade `duration` long, its
+    /// buttons with it.
+    public static func fading(_ card: CGRect, appearing: Bool, at t: Double, duration: Double) -> Moment {
+        let p = progress(t, delay: 0, duration: duration, .easeOut)
+        let shown = appearing ? p : 1 - p
+        return Moment(frame: card, sourceOpacity: 1 - shown, buttonsOpacity: shown)
+    }
+
     /// The close, `t` seconds in, from `card` back into `source`.
     public static func closing(from card: CGRect, to source: CGRect, at t: Double, duration: Double = closeScaleDuration) -> Moment {
         let p = progress(t, delay: 0, duration: duration, .close)

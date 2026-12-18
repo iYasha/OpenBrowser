@@ -10,6 +10,8 @@ enum BackForwardMenuViewTests {
     static func main() throws {
         _ = NSApplication.shared
         NSApp.setActivationPolicy(.prohibited)
+        // The menu's grow and fade as designed, whatever the Mac's Reduce motion (GitHub's runner has it on).
+        ReduceMotion.force(false)
         try historyMenuCase()
         menuSurvivesWillMove()
         commandPickCase()

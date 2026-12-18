@@ -7,6 +7,8 @@ TEST_DIR="$(mktemp -d "${TMPDIR:-/tmp}/openbrowser-back-forward-menu-tests.XXXXX
 trap 'rm -rf "$TEST_DIR"' EXIT
 xcrun swiftc -swift-version 5 -parse-as-library ${OPENBROWSER_TEST_SWIFTC_FLAGS:-} \
   Packages/OpenBrowserCore/Sources/OpenBrowserCore/BackForwardMenu.swift \
+  Packages/OpenBrowserCore/Sources/OpenBrowserCore/Motion.swift \
+  Sources/OpenBrowser/UI/ReduceMotion.swift \
   Sources/OpenBrowser/UI/Sidebar/SidebarCreationMenu.swift \
   Sources/OpenBrowser/UI/BackForwardMenuView.swift \
   Sources/OpenBrowser/UI/ButtonHold.swift \

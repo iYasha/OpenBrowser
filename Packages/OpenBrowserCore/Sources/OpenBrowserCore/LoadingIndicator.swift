@@ -70,6 +70,16 @@ public enum LoadingIndicator {
     /// The width the finished track shrinks to as it fades.
     public static let finishWidth: Double = 75
 
+    /// With Reduce motion on (Motion.reduced(.loop) is still, UI audit F2) the bar neither pulses nor sweeps: the waiting
+    /// pill stands still and lit for the whole load, waiting or loading, and never widens into the track. The width and
+    /// opacity it shows in `phase`, nil when it is hidden.
+    public static func still(_ phase: Phase) -> (width: Double, opacity: Double)? {
+        phase == .hidden ? nil : (pillWidth, brightAlpha)
+    }
+
+    /// The still pill, done: a fade this long, without the flash's shrink.
+    public static let stillFinishDuration: Double = 0.2
+
     /// How long a load runs before the pill widens into the sweeping track, as Arc's does (#942).
     public static let trackDelay: TimeInterval = 3
 
