@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import plistlib
 import re
+import runpy
 import secrets
 import subprocess
 import sys
@@ -42,7 +43,11 @@ def stage(source, clone, service):
             if offset < 0 or data.find(original + b"\0", offset + 1) >= 0:
                 raise ValueError(f"Unexpected Keychain service layout in {binary.name}")
             data[offset:offset + len(original)] = service.encode("ascii")
-    for bundle in (framework, clone):
+    # Tests can start from an older cached app. Correct and sign only the
+    # changed notification helpers in this clone before signing their parent.
+    brand = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts/brand-engine.py"))
+    alerts = brand["brand_alerts"](framework / "Versions/Current/Helpers", info["CFBundleDisplayName"])
+    for bundle in (*alerts, framework, clone):
         subprocess.run(["/usr/bin/codesign", "--force", "--sign", "-",
                         "--preserve-metadata=identifier,entitlements,flags,runtime", bundle], check=True)
     subprocess.run(["/usr/bin/codesign", "--verify", "--strict", "--deep", clone], check=True)

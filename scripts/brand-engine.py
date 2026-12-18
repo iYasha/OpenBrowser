@@ -4,6 +4,7 @@ Keep resource IDs and alias indices intact. Never modify the vendor cache.
 """
 import gzip
 import hashlib
+import plistlib
 import re
 from pathlib import Path
 import struct
@@ -21,6 +22,27 @@ UPSTREAM = {
     "cdc3d53c1b8491e3c7b7ebe15b2648f8c7728bf5bb5e93a5a662458561c4b64f": 16,
     "d0574c5cf2fc0f752ef2c762ae9f20e8792f30787212ad5f9f5996bc220b9e24": 256,
 }
+
+
+def brand_alerts(helpers, display_name):
+    """macOS prefers an Alerts helper's localized name over its Info.plist."""
+    # Versions/Current is a symlink, but Helpers must belong to this copy.
+    root = helpers.parent.resolve() / helpers.name
+    changed = []
+    for app in helpers.glob("*Alerts).app"):
+        touched = False
+        for path in (app / "Contents/Resources").glob("*.lproj/InfoPlist.strings"):
+            if root not in path.resolve().parents or path.stat().st_nlink != 1:
+                raise ValueError("Expected a private copy of the notification resources")
+            strings = plistlib.loads(path.read_bytes())
+            if strings.get("CFBundleDisplayName") == display_name:
+                continue
+            strings["CFBundleDisplayName"] = display_name
+            path.write_bytes(plistlib.dumps(strings, fmt=plistlib.FMT_BINARY))
+            touched = True
+        if touched:
+            changed.append(app)
+    return changed
 
 
 def index(data):
@@ -130,6 +152,8 @@ if __name__ == "__main__":
     resources = Path(sys.argv[1]).resolve()
     if (ROOT / "vendor") in resources.parents:
         sys.exit("Expected a staged copy, not vendor")
+    if len(sys.argv) > 2:
+        brand_alerts(resources.parent / "Helpers", sys.argv[2])
     for name in ("chrome_100_percent.pak", "chrome_200_percent.pak", "resources.pak"):
         if (resources / name).is_file():
             print(name, "product images replaced:", update(resources / name))

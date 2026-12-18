@@ -55,6 +55,13 @@ def check(app, release=False):
         helper = info(folder)
         assert helper["CFBundleIdentifier"].startswith(identifier + "."), folder
         assert helper["CFBundleDisplayName"].startswith("OpenBrowser"), folder
+    alerts = [folder for folder in bundles if folder.parent.name.endswith("Alerts).app")]
+    assert alerts, "Missing Chromium notification helpers"
+    for folder in alerts:
+        localized = list((folder / "Resources").glob("*.lproj/InfoPlist.strings"))
+        assert localized, folder
+        for path in localized:
+            assert plistlib.loads(path.read_bytes())["CFBundleDisplayName"] == name, path
     primary = (ROOT / "brand/beyond/macOS/OpenBrowser-dark.icns").read_bytes()
     assert (contents / "Resources/AppIcon.icns").read_bytes() == primary
     for icon in helpers.glob("*.app/Contents/Resources/app.icns"):

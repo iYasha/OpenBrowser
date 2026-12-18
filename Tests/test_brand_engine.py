@@ -2,6 +2,7 @@
 import gzip
 import importlib.util
 from pathlib import Path
+import plistlib
 import struct
 import tempfile
 import unittest
@@ -29,6 +30,35 @@ class BrandingTests(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "locale.pak"
+
+    def test_alert_names_in_both_helpers_and_every_language(self):
+        helpers = self.path.parent
+        apps = [helpers / f"Cra Helper ({role}).app" for role in ("Alerts", "Aperitif Alerts", "Renderer")]
+        original = {"CFBundleDisplayName": "Cra", "NSHumanReadableCopyright": "Cra"}
+        for app in apps:
+            for language in ("base", "fr"):
+                path = app / "Contents/Resources" / (language + ".lproj") / "InfoPlist.strings"
+                path.parent.mkdir(parents=True)
+                path.write_bytes(plistlib.dumps(original, fmt=plistlib.FMT_BINARY))
+        for name in ("OpenBrowser", "OpenBrowserDev"):
+            self.assertCountEqual(brand.brand_alerts(helpers, name), apps[:2])
+            self.assertEqual(brand.brand_alerts(helpers, name), [])
+            for app in apps:
+                for path in app.rglob("InfoPlist.strings"):
+                    expected = dict(original, CFBundleDisplayName=name) if app != apps[2] else original
+                    self.assertEqual(plistlib.loads(path.read_bytes()), expected)
+
+    def test_alert_branding_does_not_follow_links_to_vendor(self):
+        vendor = self.path.parent / "vendor"
+        strings = vendor / "Cra Helper (Alerts).app/Contents/Resources/base.lproj/InfoPlist.strings"
+        strings.parent.mkdir(parents=True)
+        original = plistlib.dumps({"CFBundleDisplayName": "Cra"})
+        strings.write_bytes(original)
+        helpers = self.path.parent / "Helpers"
+        helpers.symlink_to(vendor, target_is_directory=True)
+        with self.assertRaises(ValueError):
+            brand.brand_alerts(helpers, "OpenBrowser")
+        self.assertEqual(strings.read_bytes(), original)
 
     def test_localized_suffixes_aliases_and_credits(self):
         self.path.write_bytes(pack([b"About Cra", b"Crash", b"Copyright The Cra Authors"], [(4, 0)]))
