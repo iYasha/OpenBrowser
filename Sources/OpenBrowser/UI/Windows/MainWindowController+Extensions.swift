@@ -805,7 +805,7 @@ extension MainWindowController {
     /// Scenario hooks (#310). "line": the sidebar URL field's translate line ("translate line:
     /// Translation Available", or "none"). "layout": the field with it (#942). "open": a press on it (or on the toolbar's button), then
     /// "translate popover: <prompt> | <buttons>". "press:<title>": a press on a popover button.
-    /// "menu": the Options menu's items.
+    /// "menu": the Options menu's items. "ax": what VoiceOver reads in the open popover.
     func debugTranslate(_ step: String) {
         let sidebar = shell.sidebarHost as? SidebarView
         switch step {
@@ -834,10 +834,27 @@ extension MainWindowController {
         case "menu":
             guard let v = translatePopover.content else { return OpenBrowserLog.note("translate menu: no popover") }
             OpenBrowserLog.note("translate menu: " + v.optionsMenu().items.map { $0.isSeparatorItem ? "|" : $0.title }.joined(separator: ", "))
+        case "ax":
+            // What VoiceOver reads in the popover, in order: "translate ax: statictext "…", button "Options", …".
+            guard let v = translatePopover.content else { return OpenBrowserLog.note("translate ax: no popover") }
+            OpenBrowserLog.note("translate ax: " + Self.accessibilityReadout(v).joined(separator: ", "))
         default:
             guard step.hasPrefix("press:"), let v = translatePopover.content else { return }
             let title = String(step.dropFirst(6))
             for b in [v.options, v.primary] where b.title == title { _ = b.accessibilityPerformPress() }
+        }
+    }
+
+    /// The accessibility elements under `root` as VoiceOver meets them: `<role> "<label, or title, or value>"`, a
+    /// button's own parts left out (it is read as one).
+    private static func accessibilityReadout(_ root: NSAccessibilityProtocol, depth: Int = 0) -> [String] {
+        guard depth < 40 else { return [] }
+        return (root.accessibilityChildren() ?? []).compactMap { $0 as? NSAccessibilityProtocol }.flatMap { e -> [String] in
+            let role = e.accessibilityRole()?.rawValue ?? "none"
+            let name = [e.accessibilityLabel(), e.accessibilityTitle(), e.accessibilityValue() as? String]
+                .compactMap { $0 }.first { !$0.isEmpty } ?? ""
+            let line = "\(role.hasPrefix("AX") ? String(role.dropFirst(2)).lowercased() : role) \"\(name)\""
+            return [line] + (role == NSAccessibility.Role.button.rawValue ? [] : accessibilityReadout(e, depth: depth + 1))
         }
     }
 
