@@ -2982,7 +2982,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         case "connectAgent": showSettingsWindow(on: SettingsPlace(.agents))
         case "rebuildArcProfiles": ArcProfileRebuilder.run(store: store) { [weak self] in self?.relaunch() }
         case "setDefaultBrowser": Task { await SystemIntegration.shared.makeDefaultBrowser() }
-        case "checkForUpdates": SoftwareUpdater.shared.checkForUpdates(nil)
+        case "checkForUpdates":
+            showSettingsWindow(on: SettingsPlace(.about))
+            SoftwareUpdater.shared.checkForUpdates()
         case "languageSettings":
             // Chromium's page edits the profile of the space it opens in.
             let normal = useNormalWindow()
@@ -3134,6 +3136,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             // Settings opened from the menu bar item: closing it puts OpenBrowser back in the menu bar.
             NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: c.window, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {
+                    SoftwareUpdater.shared.settingsDidClose()
                     guard self?.inMenuBar == true else { return }
                     DispatchQueue.main.async { self?.settleDockIcon() }
                 }

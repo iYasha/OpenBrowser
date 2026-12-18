@@ -233,6 +233,19 @@ extension AppDelegate {
         // updaterRelaunch=<button>: Install and Relaunch clicked in the updater window and <button> of its
         // question clicked, see SoftwareUpdater.debugRelaunchClick (X, 17 Nov 2026).
         if let button = dict["updaterRelaunch"] { SoftwareUpdater.shared.debugRelaunchClick(answer: button); return true }
+        // Manual update checks on System ▸ About. Only a scripted copy records button frames.
+        if let label = dict["updaterInline"], DialogClick.recording {
+            let updater = SoftwareUpdater.shared
+            if let step = dict["step"] { updater.debugInlineCheck(step) }
+            let popup = NSApp.windows.contains { $0.windowController is UpdaterWindowController && $0.isVisible }
+            let action = updater.phase.action?.rawValue ?? "-"
+            OpenBrowserLog.note("update row \(label): \(action), \(updater.phase.status ?? "-"), popup=\(popup)")
+            if dict["click"] == "1", let w = settingsWindow, debugSettingsPane == "system/about",
+               let frame = DialogClick.frames["Settings " + action], DialogClick.post("Settings " + action, in: w) {
+                OpenBrowserLog.note("update click \(label): \(frame.midX),\(frame.midY)")
+            }
+            return true
+        }
         // updaterOffer=<label>&phase=offer|checking: the updater window's size in that state (#1890).
         if let label = dict["updaterOffer"] {
             SoftwareUpdater.shared.debugUpdaterWindow(label: label, offer: dict["phase"] != "checking"); return true

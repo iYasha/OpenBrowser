@@ -2,8 +2,8 @@ import AppKit
 import OpenBrowserCore
 import SwiftUI
 
-/// Arc's UpdaterWindowController: a small window without a title that opens for Check for
-/// Updates… Measured on Arc 1.170 in its up-to-date state (window capture and AX tree, 26 Oct):
+/// The optional update details window, opened from Release Notes or the sidebar.
+/// Measured on Arc 1.170 in its up-to-date state (window capture and AX tree, 26 Oct):
 /// 270 × 342, window background, the app icon 64 pt in an 84 pt frame at y 53, the name in
 /// 24 pt bold (frame y 147, 30 tall), the version 11 pt (y 175) and the status line 13 pt
 /// (y 209) in white 50%, and one 170 × 48 button at y 256, 38 above the bottom, radius 6

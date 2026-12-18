@@ -49,13 +49,8 @@ struct SystemAboutPage: View {
                                   isOn: $updater.automaticallyUpdates)
                     .disabled(!updater.isAvailable).opacity(updater.isAvailable ? 1 : 0.5)
                 SettingsCardDivider()
-                SettingsCardRow {
-                    HStack(spacing: 8) {
-                        Button("Check for Updates…") { updater.checkForUpdates(nil) }
-                            .disabled(!updater.isAvailable)
-                        Text(updater.lastCheckSummary).font(.system(size: 11)).foregroundStyle(.secondary)
-                    }
-                } trailing: { EmptyView() }
+                SettingsUpdateRow(updater: updater)
+                    .settingsSearchTarget("Check for Updates…")
                 SettingsCardDivider()
                 // GitHub #476, not in Arc: a version that breaks something stays on New until it's fixed.
                 SettingsPlainRow("Update channel",
@@ -123,6 +118,43 @@ struct SystemAboutPage: View {
             .padding(.top, 14)
         }
         .onAppear { system.refresh() }
+    }
+}
+
+/// One row throughout a manual check, including the download and the choice to restart.
+private struct SettingsUpdateRow: View {
+    let updater: SoftwareUpdater
+
+    var body: some View {
+        let phase = updater.phase
+        let status = phase.status ?? updater.lastCheckSummary
+        SettingsCardRow {
+            if let action = phase.action {
+                Button(action.rawValue) { updater.performUpdateAction(action) }
+                    .disabled(action == .check && !updater.isAvailable)
+                    .fixedSize()
+                    .clickTarget("Settings " + action.rawValue)
+            }
+            switch phase {
+            case .downloading(let received, let expected) where expected > 0:
+                ProgressView(value: Double(received), total: Double(expected)).frame(width: 100)
+            case .checking, .downloading, .extracting, .installing:
+                ProgressView().controlSize(.small)
+            default: EmptyView()
+            }
+            Text(status)
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .help(status)
+        } trailing: {
+            if case .found = phase {
+                Button("Release Notes", action: updater.showFoundUpdate).buttonStyle(.link)
+                Button("Later") { updater.dismissWindowAction() }
+            } else if case .failed = phase {
+                Button("Download Manually", action: updater.openDownloadPage).buttonStyle(.link)
+            }
+        }
     }
 }
 
