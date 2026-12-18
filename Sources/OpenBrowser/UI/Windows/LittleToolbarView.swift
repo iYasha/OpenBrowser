@@ -466,7 +466,8 @@ final class LittleSpacesPopup: NSView, NSTextFieldDelegate {
         field.focusRingType = .none
         field.font = .systemFont(ofSize: 13)
         field.textColor = tones.light ? NSColor(tones.menuTitle) : NSColor.white.withAlphaComponent(0.9)
-        field.placeholderAttributedString = NSAttributedString(string: "Search Spaces...", attributes: [
+        // Arc 1.172 types three periods here (docs/arc-reverse-engineering.md); OpenBrowser's placeholders all end in "…".
+        field.placeholderAttributedString = NSAttributedString(string: "Search Spaces…", attributes: [
             .font: NSFont.systemFont(ofSize: 13), .foregroundColor: NSColor(tones.menuPlaceholder)])
         field.usesSingleLineMode = true
         field.cell?.isScrollable = true

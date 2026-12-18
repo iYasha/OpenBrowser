@@ -90,6 +90,10 @@ gains a finding fails, one that loses one is reported so the baseline can come d
       An AppDelegate+DebugURL<n>.swift part that AppDelegate.handleInternalURL's openbrowser://debug case doesn't call, or
       calls out of order. The case was split into parts so that an edit compiles one of them, not 4,000 lines; a part
       it forgets would compile, and its commands would never run.
+  ui-ascii-ellipsis
+      A string literal in the Mac app, OpenBrowserCore or the iPhone app with three periods after a word ("Search
+      Spaces...") instead of the ellipsis character: the placeholders, menus and labels use "…" (the Command Bar's
+      "Search or Enter URL…"). Arc's own three-period strings stay, in ARC_ELLIPSES with where each was measured.
   perf-boundary
       The performance recorder stays removable (#91, docs/performance.md): outside its two folders
       only the files in PERF_CALLERS reach it, and inside Sources/OpenBrowser/Perf only PerfCEF.swift sees
@@ -117,6 +121,17 @@ PERF_CALLERS = {"App/main.swift", "App/AppDelegate.swift", *(f"App/AppDelegate+D
 PERF_NAME = re.compile(r"\b(?:Perf(?:[A-Z]\w*)?|PerformancePane)\b")
 LEGACY_NOTIFICATIONS = re.compile(r"\bNSUserNotification\w*\b")
 NETWORK = re.compile(r"\bURLSession\b|\bCFNetwork\b|\bNWConnection\b|\bNWPathMonitor\b|^\s*import\s+Network\b|\bCFSocket\w*|\bCFStream\w*|\bsocket\(")
+# Strings that keep three periods because Arc or Arc Search spells them so, or a locked test pins them (ui-ascii-ellipsis).
+ARC_ELLIPSES = {
+    "Find in page...": "Arc's find bar, #1812 (FindBarLayout)",
+    "Search...": "Arc's sidebar address field with no tab, #1400; Arc Search's search field (docs/ios-parity.md)",
+    "Save...": "Arc's capture menu (docs/arc-parity.md, Capture)",
+    "Send via iMessage...": "Arc's capture menu (docs/arc-parity.md, Capture)",
+    "Share...": "the iPhone link menu, locked by #572 and #670",
+    "Open App Links in...": "Arc Search's App Settings (docs/ios-parity.md)",
+    "Clear Browsing Data...": "Arc Search's App Settings (docs/ios-parity.md)",
+}
+IOS_APP_DIRS = ("iOS/OpenBrowser", "iOS/OpenBrowserWidgets", "iOS/OpenBrowserShare")
 CLOCK_FILES = {"Services/SidebarStore.swift", "Services/BrowserManager.swift", "Services/LiveFolderManager.swift",
                "Services/SidebarIntegrity.swift", "App/AppComposition.swift"}
 
@@ -222,6 +237,61 @@ def noescape_block_in_c_type(line):
     return bool(NOESCAPE_BLOCK.search(code(line)))
 
 
+def string_literals(line, state):
+    """The one-line string literals on this line outside // comments, each without its \\( ) interpolations.
+    state["multi"] carries an open \"\"\" string (embedded JavaScript, help text) across lines; its text isn't returned."""
+    out, i = [], 0
+    while i < len(line):
+        if state["multi"]:
+            j = line.find('"""', i)
+            if j < 0:
+                return out
+            state["multi"], i = False, j + 3
+            continue
+        if line.startswith('"""', i):
+            state["multi"], i = True, i + 3
+            continue
+        if line.startswith("//", i):
+            return out
+        if line[i] != '"':
+            i += 1
+            continue
+        text, j = [], i + 1
+        while j < len(line) and line[j] != '"':
+            if line.startswith("\\(", j):  # skip the interpolation, nested parentheses and strings included
+                depth, j = 1, j + 2
+                while j < len(line) and depth:
+                    if line[j] == '"':
+                        j = line.find('"', j + 1)
+                        if j < 0:
+                            j = len(line)
+                    depth += (line[j:j + 1] == "(") - (line[j:j + 1] == ")")
+                    j += 1
+                continue
+            if line[j] == "\\":
+                text.append(line[j:j + 2])
+                j += 2
+                continue
+            text.append(line[j])
+            j += 1
+        out.append("".join(text))
+        i = j + 1
+    return out
+
+
+ASCII_ELLIPSIS = re.compile(r"\w\.\.\.(?!\.)")
+
+
+def ascii_ellipses(lines):
+    """(line, literal) for each string literal that ends a word with three periods and isn't Arc's (ui-ascii-ellipsis)."""
+    state, out = {"multi": False}, []
+    for i, line in enumerate(lines, 1):
+        for literal in string_literals(line, state):
+            if ASCII_ELLIPSIS.search(literal) and literal not in ARC_ELLIPSES:
+                out.append((i, literal))
+    return out
+
+
 def swift_files():
     for dirpath, _, names in os.walk(SOURCES):
         for n in sorted(names):
@@ -255,6 +325,8 @@ def findings():
             hit("local-type-in-long-function", rel, start)
         for start, _ in observable_long_bodies(lines):
             hit("observable-long-body", rel, start)
+        for start, _ in ascii_ellipses(lines):
+            hit("ui-ascii-ellipsis", rel, start)
         for i, raw in enumerate(lines, 1):
             line = code(raw)
             m = FUNC_START.match(line)
@@ -324,6 +396,8 @@ def findings():
                     hit("local-type-in-long-function", os.path.relpath(full, ROOT), start)
                 for start, _ in observable_long_bodies(core_lines):
                     hit("observable-long-body", os.path.relpath(full, ROOT), start)
+                for start, _ in ascii_ellipses(core_lines):
+                    hit("ui-ascii-ellipsis", os.path.relpath(full, ROOT), start)
                 for i, line in enumerate(core_lines, 1):
                     if CORE_IMPORT.match(code(line)):
                         hit("core-platform-import", os.path.relpath(full, ROOT), i)
@@ -331,6 +405,14 @@ def findings():
                         hit("wait-until-exit", os.path.relpath(full, ROOT), i)
                     if os.path.relpath(full, ROOT).startswith(PERF_CORE) and NETWORK.search(code(line)):
                         hit("perf-no-network", os.path.relpath(full, ROOT), i)
+    for app in IOS_APP_DIRS:
+        for dirpath, _, names in os.walk(os.path.join(ROOT, app)):
+            for n in sorted(names):
+                if n.endswith(".swift"):
+                    full = os.path.join(dirpath, n)
+                    with open(full, encoding="utf-8") as f:
+                        for start, _ in ascii_ellipses(f.readlines()):
+                            hit("ui-ascii-ellipsis", os.path.relpath(full, ROOT), start)
     for folder in ("scripts", "Tests"):
         for n in sorted(os.listdir(os.path.join(ROOT, folder))):
             if n.endswith(".sh"):

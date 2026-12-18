@@ -114,6 +114,9 @@ a finding fails, and when one loses a finding the baseline comes down
   anything ([performance.md](performance.md)).
 - `perf-boundary`: the recorder reached from a file outside its list, or `OpenBrowserCEF` imported in
   `Sources/OpenBrowser/Perf` anywhere but `PerfCEF.swift`, so it stays removable and testable.
+- `ui-ascii-ellipsis`: a string literal in the Mac app, OpenBrowserCore or the iPhone app with three periods after a
+  word ("Search Spaces...") where the app writes "…". Arc's own three-period strings ("Find in page...", #1812) are
+  listed in `ARC_ELLIPSES` with where each was measured.
 
 ## Faults
 

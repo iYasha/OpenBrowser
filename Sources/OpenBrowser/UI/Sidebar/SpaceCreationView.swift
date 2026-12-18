@@ -58,7 +58,7 @@ final class SpaceCreationView: NSView, NSTextFieldDelegate, NSPopoverDelegate {
         name.drawsBackground = false
         name.focusRingType = .none
         name.font = .systemFont(ofSize: SpaceCreationLayout.textFont, weight: .semibold)
-        name.placeholderString = "Space name..."
+        name.placeholderString = "Space name…"
         name.delegate = self
         name.lineBreakMode = .byTruncatingTail
         name.cell?.usesSingleLineMode = true
@@ -149,7 +149,7 @@ final class SpaceCreationView: NSView, NSTextFieldDelegate, NSPopoverDelegate {
         fieldBox.layer?.backgroundColor = NSColor.white.withAlphaComponent(dark ? 0.06 : 0.6).cgColor
         name.textColor = dark ? c.textPrimary : NSColor.black.withAlphaComponent(0.85)
         let placeholder = (dark ? NSColor.white : NSColor.black).withAlphaComponent(dark ? 0.55 : 0.4)
-        name.placeholderAttributedString = NSAttributedString(string: "Space name...", attributes: [
+        name.placeholderAttributedString = NSAttributedString(string: "Space name…", attributes: [
             .foregroundColor: placeholder, .font: NSFont.systemFont(ofSize: SpaceCreationLayout.textFont, weight: .semibold)])
         iconButton.ink = placeholder
         for row in [profileRow, themeRow, searchRow] { row.apply(colors: c, dark: dark) }
