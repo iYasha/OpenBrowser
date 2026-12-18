@@ -782,6 +782,7 @@ extension AppDelegate {
         if let v = dict["suggestionsUnderToolbarAddress"] { store.settings.suggestionsUnderToolbarAddress = v == "on"; return true }
         // showReaderButton=on|off: Settings ▸ General ▸ "Show the Reader button" switched (#1253).
         if let v = dict["showReaderButton"] { store.settings.showReaderButton = v == "on"; return true }
+        if let v = dict["showPageTitlesInAddressBar"] { store.settings.showPageTitlesInAddressBar = v == "on"; return true }
         // showLoadedTabsInClosedFolders=on|off: Settings ▸ General ▸ "Show loaded tabs in closed folders" switched (Discussion #1031).
         if let v = dict["showLoadedTabsInClosedFolders"] { store.settings.showLoadedTabsInClosedFolders = v == "on"; return true }
         // editAddressInPlace=on|off: Settings ▸ Tabs ▸ "Edit the address in place" switched (#344).

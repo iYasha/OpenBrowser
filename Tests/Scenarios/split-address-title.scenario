@@ -1,0 +1,55 @@
+# Each pane follows its own document. The same preference controls both bars and the sidebar.
+budget rss=800 stalls50=14
+env OPENBROWSER_TEST_PASTEBOARD=openbrowser.scenario.split-address-title
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "editAddressInPlace": true}
+openbrowser://debug?windowSize=1440x800
+openbrowser://open?url=${PAGE}?n=left
+expect-log GET /page.html\?n=left
+until-log openbrowser://debug?urlFieldEdit=shows url field shows: 127\.0\.0\.1 / Fixture left$
+openbrowser://action/addSplitView
+openbrowser://navigate?url=${PAGE}?n=right
+expect-log GET /page.html\?n=right
+until-log openbrowser://debug?toolbarAddressEdit=shows toolbar address shows: 127\.0\.0\.1 / Fixture right$
+openbrowser://action/previousSplitPane
+until-log openbrowser://debug?toolbarAddressEdit=shows toolbar address shows: 127\.0\.0\.1 / Fixture left$
+openbrowser://debug?toolbarAddressEdit=click
+expect-log toolbar address click: editing http://127\.0\.0\.1:[0-9]+/page\.html\?n=left, .*command bar closed
+openbrowser://debug?toolbarAddressEdit=escape:ignored
+expect-log toolbar address escape: done
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"document.title='Commits · iYasha/openbrowser'"}
+until-log openbrowser://debug?toolbarAddressEdit=shows toolbar address shows: 127\.0\.0\.1 / Commits · iYasha/openbrowser$
+until-log openbrowser://debug?urlFieldEdit=shows url field shows: 127\.0\.0\.1 / Commits · iYasha/openbrowser$
+openbrowser://action/copyURL
+openbrowser://debug?pasteboard=left
+expect-log pasteboard left: http://127\.0\.0\.1:[0-9]+/page\.html\?n=left$
+
+openbrowser://debug?showPageTitlesInAddressBar=off
+until-log openbrowser://debug?toolbarAddressEdit=shows toolbar address shows: 127\.0\.0\.1$
+until-log openbrowser://debug?urlFieldEdit=shows url field shows: 127\.0\.0\.1$
+expect-file settings.json "showPageTitlesInAddressBar" *: *false
+# The preference survives a restart. The other pane keeps its title hidden until we switch it back on.
+relaunch
+openbrowser://action/nextSplitPane
+wait 2
+until-log openbrowser://debug?toolbarAddressEdit=shows toolbar address shows: 127\.0\.0\.1$
+until-log openbrowser://debug?urlFieldEdit=shows url field shows: 127\.0\.0\.1$
+openbrowser://debug?showPageTitlesInAddressBar=on
+until-log openbrowser://debug?urlFieldEdit=shows url field shows: 127\.0\.0\.1 / Fixture right$
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"document.title='Issues'"}
+until-log openbrowser://debug?toolbarAddressEdit=shows toolbar address shows: 127\.0\.0\.1 / Issues$
+
+# The split still has titles when the sidebar field is hidden. A standalone toolbar keeps its original address.
+openbrowser://action/toggleToolbar
+wait 1
+until-log openbrowser://debug?toolbarAddressEdit=shows toolbar address shows: 127\.0\.0\.1 / Issues$
+openbrowser://action/previousSplitPane
+wait 1
+until-log openbrowser://debug?toolbarAddressEdit=shows toolbar address shows: 127\.0\.0\.1 / Fixture left$
+openbrowser://open?url=${PAGE}?n=single
+expect-log GET /page.html\?n=single
+wait 2
+until-log openbrowser://debug?toolbarAddressEdit=shows toolbar address shows: 127\.0\.0\.1$
+openbrowser://action/toggleToolbar
+wait 1
+until-log openbrowser://debug?urlFieldEdit=shows url field shows: 127\.0\.0\.1 / Fixture single$
+reject-log fault:

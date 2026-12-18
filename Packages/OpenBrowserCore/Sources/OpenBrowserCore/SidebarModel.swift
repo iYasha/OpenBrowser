@@ -677,6 +677,8 @@ public struct AppSettings: Codable, Equatable {
     /// Arc's "Show Full URL" on the toolbar address's menu (toolbarShowFullURLsEnabledPreference):
     /// the normal bar shows the host and the dimmer path. Off like Arc, which shows the host only.
     public var toolbarShowsFullURL: Bool = false
+    /// Show the document title after the domain in the sidebar and each split pane.
+    public var showPageTitlesInAddressBar: Bool = true
     /// Settings ▸ Account ▸ the pencil under the member card (GitHub Discussion #1585): a name chosen for
     /// that card only. nil or empty keeps macOS's full name, so nothing changes for anyone who does not set it.
     /// Personal and local: never sent in anonymous stats.
@@ -1460,6 +1462,7 @@ extension AppSettings {
             showToolbar = try c.decodeIfPresent(Bool.self, forKey: .showToolbar) ?? false
         }
         toolbarShowsFullURL = try c.decodeIfPresent(Bool.self, forKey: .toolbarShowsFullURL) ?? false
+        showPageTitlesInAddressBar = try c.decodeIfPresent(Bool.self, forKey: .showPageTitlesInAddressBar) ?? true
         memberName = try? c.decode(String.self, forKey: .memberName)
         autoHideToolbar = try c.decodeIfPresent(Bool.self, forKey: .autoHideToolbar) ?? false
         revealToolbarAtOnce = try c.decodeIfPresent(Bool.self, forKey: .revealToolbarAtOnce) ?? false

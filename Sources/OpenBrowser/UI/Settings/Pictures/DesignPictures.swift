@@ -7,6 +7,26 @@ import SwiftUI
 // MARK: - Address bar
 
 extension SettingsArt {
+    static var addressPageTitle: some View {
+        let t = ArtTint.mint
+        return ArtCanvas(tint: t) {
+            ArtSidebar(tint: t) {
+                HStack(spacing: 2) {
+                    Capsule().fill(Color.black.opacity(0.7)).frame(width: 12, height: 2)
+                    Rectangle().fill(t.ink).frame(width: 0.8, height: 4).rotationEffect(.degrees(18))
+                    Capsule().fill(Color.black.opacity(0.32)).frame(width: 20, height: 2)
+                }
+                .frame(width: 46, height: 9)
+                .background(RoundedRectangle(cornerRadius: 2.5, style: .continuous).fill(Color.white))
+                .padding(.bottom, 2)
+                ArtTabRow(favicon: blue, title: 0.7, selected: true)
+                ArtTabRow(favicon: red, title: 0.5)
+                ArtTabRow(favicon: yellow, title: 0.8)
+            }
+            .at(18, 3)
+        }
+    }
+
     /// A toolbar across the page with its address field, for the address bar's pictures: `address` draws the field's
     /// text, `trailing` sits at the toolbar's right end.
     fileprivate static func toolbarWindow<Address: View, Trailing: View, Over: View>(

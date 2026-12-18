@@ -32,6 +32,7 @@ final class PaneToolbarView: NSView {
         var url = ""
         var host = ""
         var path = ""
+        var titleSuffix = ""
         var sidebarVisible = true
         var sidebarSide = SidebarSide.left
         var pinned: [Ext] = []
@@ -259,10 +260,13 @@ final class PaneToolbarView: NSView {
             let human = SuggestionEngine.humanURL(t.url)
             // The host as people read it: Cyrillic, not Punycode (IDNDisplay, #1148).
             m.host = AppSettings.siteKey(for: t.url).map(IDNDisplay.host) ?? human
-            // Arc shows the host only unless "Show Full URL" is on (#88).
-            m.path = store.settings.toolbarShowsFullURL && human.hasPrefix(m.host) ? String(human.dropFirst(m.host.count)) : ""
-            // An easel's bar shows its name (Arc 1.172.1).
-            if Easel.id(fromURL: t.url) != nil { m.host = item.displayTitle; m.path = "" }
+            if Easel.id(fromURL: t.url) != nil {
+                m.host = item.displayTitle
+            } else if store.settings.toolbarShowsFullURL {
+                if human.hasPrefix(m.host) { m.path = String(human.dropFirst(m.host.count)) }
+            } else if m.inSplit {
+                m.titleSuffix = AddressPageTitle.suffix(for: item, host: m.host, settings: store.settings)
+            }
         }
         m.protectedMedia = m.tabID.flatMap { ui.navState(for: $0).protectedMedia }
         m.translation = m.tabID.flatMap { ui.navState(for: $0).translation }
@@ -695,7 +699,7 @@ final class PaneToolbarView: NSView {
             placeholderLabel.isHidden = true
             // Arc's developer URL has no hover fill (it edits in place on a click).
             let urlHover = m.kind == .developer ? NSColor.clear : m.urlHover
-            urlButton.show(host: m.host, path: m.path, url: m.url, developer: m.kind == .developer,
+            urlButton.show(host: m.host, path: m.path, titleSuffix: m.titleSuffix, url: m.url, developer: m.kind == .developer,
                            fg: m.fg, fgDim: m.fgDim, hover: urlHover, copyHover: m.hover, tabID: m.tabID)
             urlButton.selection = m.selection
         case .noTab, .emptyPane:
@@ -827,7 +831,7 @@ final class PaneToolbarView: NSView {
             // Arc centres the address on the bar, not between the button groups, and moves it only as
             // far as it must to keep Spacer(min 8) plus the HStack's 6 pt clear of either group (#1357).
             let room = max(0, b - a - 2 * (8 + 6))
-            let uw = min(urlButton.idealWidth, room)
+            let uw = urlButton.width(fitting: room)
             let ux = ToolbarAddressPlacement.x(width: uw, barWidth: bounds.width, leftEnd: a, rightStart: b, gap: 8 + 6)
             urlButton.frame = NSRect(x: ux, y: (h - 28) / 2, width: uw, height: 28)
         case .developer:
@@ -1266,6 +1270,7 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
     private let content = NSView()
     private let icon = NSImageView()
     private let label = NSTextField.sidebarLabel(size: 13)
+    private let titleLabel = AddressTitleLabel()
     private let tip: ArcTooltipAnchorView
     private let copyTip: ArcTooltipAnchorView
     private var developer = false
@@ -1318,12 +1323,13 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
         content.wantsLayer = true
         content.addSubview(icon)
         content.addSubview(label)
+        content.addSubview(titleLabel.view)
         addSubview(content)
         tip.followsCursor = true
         addSubview(tip)
         (copyTip.text, copyTip.keys) = ArcTooltipLabel.split("Copy URL (⇧⌘C)")
         addSubview(copyTip)
-        for v in [icon, label] as [NSView] { v.setAccessibilityElement(false) }
+        for v in [icon, label, titleLabel.view] as [NSView] { v.setAccessibilityElement(false) }
     }
 
     required init?(coder: NSCoder) { fatalError() }
@@ -1380,6 +1386,11 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
     /// The text's natural width plus padding; the bar centres and clips the button to it.
     var idealWidth: CGFloat { idealWidth(withCopy: showsCopy) }
 
+    func width(fitting room: CGFloat) -> CGFloat {
+        let address = min(idealWidth, room)
+        return address + titleLabel.width(fitting: room - address)
+    }
+
     func idealWidth(withCopy: Bool) -> CGFloat {
         let text = label.attributedStringValue.size().width
         let start = Self.textStart - (withCopy ? 0 : Self.pillStart)
@@ -1390,9 +1401,12 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
     private var iconWidth: CGFloat { developer ? 14 : ceil(icon.image?.size.width ?? 12) }
 
     /// What the address reads, for scenarios (#1148).
-    var shownText: String { label.stringValue }
+    var shownText: String {
+        layoutSubtreeIfNeeded()
+        return label.stringValue + titleLabel.shownText
+    }
 
-    func show(host: String, path: String, url: String, developer: Bool, fg: NSColor, fgDim: NSColor, hover: NSColor,
+    func show(host: String, path: String, titleSuffix: String = "", url: String, developer: Bool, fg: NSColor, fgDim: NSColor, hover: NSColor,
               copyHover: NSColor, tabID: UUID? = nil) {
         self.developer = developer
         self.tabID = tabID
@@ -1405,6 +1419,7 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
         self.url = url
         ink = fg
         field?.textColor = fg
+        titleLabel.show(titleSuffix, color: fg)
         refreshFill()
         // Arc's developer bar shows no tooltip with the URL it already shows (#1731).
         tip.text = developer && !DeveloperBarAddress.showsURLTooltip ? "" : url
@@ -1442,8 +1457,10 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
             icon.frame = NSRect(x: 0, y: 0, width: box, height: h)
             let lh = label.intrinsicContentSize.height
             let textStart = lead + Self.textStart - Self.pillStart
+            let room = max(0, bounds.width - textStart - Self.pillPad)
             label.frame = NSRect(x: textStart - SidebarText.inset, y: (h - lh) / 2,
-                                 width: max(0, bounds.width - textStart - Self.pillPad) + 2 * SidebarText.inset, height: lh)
+                                 width: room + 2 * SidebarText.inset, height: lh)
+            titleLabel.layout(after: label, room: room)
             field?.frame = fieldFrame
             copyTip.frame = NSRect(x: 0, y: 0, width: lead, height: h)
             tip.frame = NSRect(x: lead, y: 0, width: max(0, bounds.width - lead), height: h)
@@ -1575,6 +1592,7 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
         content.addSubview(f)
         field = f
         label.isHidden = true
+        titleLabel.view.isHidden = true
         tip.isHidden = true
         window.makeKey()
         window.makeFirstResponder(f)
@@ -1637,6 +1655,7 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
         if f.currentEditor() != nil { f.window?.makeFirstResponder(nil) }
         f.removeFromSuperview()
         label.isHidden = false
+        needsLayout = true
         tip.isHidden = false
         if developer { keep(DeveloperAddressEdit.draft(after: ending, text: text, tabID: tabID, url: url, shownURL: IDNDisplay.url(url))) }
         onEditingChange(false)

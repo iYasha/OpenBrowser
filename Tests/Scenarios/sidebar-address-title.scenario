@@ -1,0 +1,26 @@
+# A document title follows the domain in the existing sidebar field. The editor and clipboard keep the URL.
+budget rss=800 stalls50=14
+env OPENBROWSER_TEST_PASTEBOARD=openbrowser.scenario.sidebar-address-title
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "editAddressInPlace": true, "peekInEveryTab": true}
+seed windows.json {"sidebarWidth": 290}
+openbrowser://debug?windowSize=1200x760
+openbrowser://open?url=${PAGE}?n=commits
+expect-log GET /page.html\?n=commits
+until-log openbrowser://debug?urlFieldEdit=shows url field shows: 127\.0\.0\.1 / Fixture commits$
+openbrowser://debug?urlFieldEdit=click
+expect-log url field click: editing http://127\.0\.0\.1:[0-9]+/page\.html\?n=commits, command bar closed
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"document.title='Commits · iYasha/openbrowser'"}
+openbrowser://debug?urlFieldEdit=escape:ignored
+expect-log url field escape: done
+until-log openbrowser://debug?urlFieldEdit=shows url field shows: 127\.0\.0\.1 / Commits · iYasha/openbrowser$
+snapshot SidebarURLPill sidebar-address-title
+openbrowser://action/copyURL
+openbrowser://debug?pasteboard=address
+expect-log pasteboard address: http://127\.0\.0\.1:[0-9]+/page\.html\?n=commits$
+
+# When a Peek owns this same field, its title belongs beside its own domain.
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"String(!!window.open('${PAGE}?n=peek'))","userGesture":true}
+expect-log peek: from
+until-log openbrowser://debug?urlFieldEdit=shows url field shows: 127\.0\.0\.1 / Fixture peek$
+openbrowser://debug?target=little&cdp=Runtime.evaluate&params={"expression":"document.title='New title'"}
+until-log openbrowser://debug?urlFieldEdit=shows url field shows: 127\.0\.0\.1 / New title$

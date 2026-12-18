@@ -21,13 +21,15 @@ public enum PeekAddress {
         /// The Peek it comes from: an edit in place ends when another Peek, or the tab, takes the field.
         public var id: UUID
         public var url: String
+        public var title: String
         public var canGoBack: Bool
         public var canGoForward: Bool
         public var isLoading: Bool
 
-        public init(id: UUID, url: String, canGoBack: Bool, canGoForward: Bool, isLoading: Bool) {
+        public init(id: UUID, url: String, title: String = "", canGoBack: Bool, canGoForward: Bool, isLoading: Bool) {
             self.id = id
             self.url = url
+            self.title = title
             self.canGoBack = canGoBack
             self.canGoForward = canGoForward
             self.isLoading = isLoading
