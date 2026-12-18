@@ -1,9 +1,9 @@
 import AppKit
 import SwiftUI
 
-/// Arc's Max pane (Arc 1.171, Settings ▸ Max): one card, a row per feature with a picture in a
-/// white frame, its name, what it does and a switch, and a line under the card about where the
-/// data goes. OpenBrowser's features run on the Mac's own Apple Intelligence model, so that line says
+/// Arc's Max pane (Arc 1.171, Settings ▸ Max): a row per feature with a picture in a white frame, its name, what it
+/// does and a switch, in Arc's one card split under headers by task (UI/UX audit S3), and a line under the cards about
+/// where the data goes. OpenBrowser's features run on the Mac's own Apple Intelligence model, so that line says
 /// the model sends nothing (and, with Instant Links on, that its searches go to the search engine).
 /// While Apple Intelligence can't run, "Enable Max" says why and how to turn it on (#1964).
 struct MaxPane: View {
@@ -66,6 +66,9 @@ struct MaxPane: View {
                         }
                     }
                     .padding(.top, 20)
+                    // Arc's one card of features, under headers by task (UI/UX audit S3, a deviation Ivan approved): Arc 1.172's
+                    // order was Ask on Page, Tidy Tabs, Instant Links, 5-Second Previews, Tidy Tab Titles, Tidy Downloads, ChatGPT.
+                    SettingsHeader("Pages").padding(.top, 20)
                     SettingsFeatureCard {
                         // Arc's first Max row (MaxSettingsUnit.askOnPage), with its text.
                         SettingsSwitchRow("Ask on Page",
@@ -74,28 +77,37 @@ struct MaxPane: View {
                     AskOnPagePicture()
                 }
                 SettingsCardDivider()
+                SettingsSwitchRow("5-Second Previews",
+                                  detail: "Hover links on Google, X and Hacker News for a summary, or any link with Shift held.",
+                                  isOn: $store.settings.fiveSecondPreviews, enabled: available) {
+                    FiveSecondPreviewsPicture()
+                }
+                SettingsCardDivider()
+                // OpenBrowser's own, after Safari's: pages checked in the background for what you described.
+                SettingsSwitchRow("Notify Me",
+                                  detail: "OpenBrowser watches a page for you and tells you when it changes.",
+                                  isOn: $store.settings.notifyMe, enabled: available) {
+                    NotifyMePicture()
+                } below: {
+                    if store.settings.notifyMe, notifier.permission == .denied {
+                        Text("Notifications for OpenBrowser are turned off in System Settings, so matches will show in OpenBrowser only.")
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                    }
+                    SettingsHeader("Tabs & groups").padding(.top, 20)
+                    SettingsFeatureCard {
                         SettingsSwitchRow("Tidy Tabs",
                                   detail: Text("Press the \(Image(nsImage: BroomGlyph.image).renderingMode(.template)) icon to let your Sidebar organize itself whenever you have six or more Today Tabs."),
                                   isOn: $store.settings.tidyTabs, enabled: available) {
                     TidyTabsPicture()
                 }
                 SettingsCardDivider()
-                // Arc 1.172's order: Instant Links comes right after Tidy Tabs.
-                SettingsSwitchRow(InstantLinks.settingsTitle, detail: InstantLinks.settingsDetail,
-                                  isOn: $store.settings.instantLinks, enabled: available) {
-                    InstantLinksPicture()
-                }
-                SettingsCardDivider()
                 SettingsSwitchRow("Tidy Tab Titles",
                                   detail: "Have your tabs automatically renamed with tidier, shorter titles when you Pin them.",
                                   isOn: $store.settings.tidyTabTitles, enabled: available) {
                     TidyTabTitlesPicture()
-                }
-                SettingsCardDivider()
-                SettingsSwitchRow("Tidy Downloads",
-                                  detail: "Keep your many files more organized with smartly renamed downloads — and make them a little easier to find later.",
-                                  isOn: $store.settings.tidyDownloads, enabled: available) {
-                    TidyDownloadsPicture()
                 }
                 SettingsCardDivider()
                 TidyGroupNamesSettings(settings: $store.settings, available: available)
@@ -115,24 +127,12 @@ struct MaxPane: View {
                                   isOn: $store.settings.groupAutoColor, enabled: available) {
                     GroupAutoColorPicture()
                 }
-                SettingsCardDivider()
-                // OpenBrowser's own, after Safari's: pages checked in the background for what you described.
-                SettingsSwitchRow("Notify Me",
-                                  detail: "OpenBrowser watches a page for you and tells you when it changes.",
-                                  isOn: $store.settings.notifyMe, enabled: available) {
-                    NotifyMePicture()
-                } below: {
-                    if store.settings.notifyMe, notifier.permission == .denied {
-                        Text("Notifications for OpenBrowser are turned off in System Settings, so matches will show in OpenBrowser only.")
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
                     }
-                }
-                SettingsCardDivider()
-                SettingsSwitchRow("5-Second Previews",
-                                  detail: "Hover links on Google, X and Hacker News for a summary, or any link with Shift held.",
-                                  isOn: $store.settings.fiveSecondPreviews, enabled: available) {
-                    FiveSecondPreviewsPicture()
+                    SettingsHeader("Command bar").padding(.top, 20)
+                    SettingsFeatureCard {
+                SettingsSwitchRow(InstantLinks.settingsTitle, detail: InstantLinks.settingsDetail,
+                                  isOn: $store.settings.instantLinks, enabled: available) {
+                    InstantLinksPicture()
                 }
                 SettingsCardDivider()
                 // Apple Natural Language also works when Apple Intelligence is unavailable.
@@ -157,7 +157,14 @@ struct MaxPane: View {
                     ChatGPTPicture()
                 }
                     }
-                    .padding(.top, 9)
+                    SettingsHeader("Downloads").padding(.top, 20)
+                    SettingsFeatureCard {
+                SettingsSwitchRow("Tidy Downloads",
+                                  detail: "Keep your many files more organized with smartly renamed downloads — and make them a little easier to find later.",
+                                  isOn: $store.settings.tidyDownloads, enabled: available) {
+                    TidyDownloadsPicture()
+                }
+                    }
                     if store.settings.notifyMe, available {
                         NotifyMeWatchList().padding(.top, 14)
                     }
