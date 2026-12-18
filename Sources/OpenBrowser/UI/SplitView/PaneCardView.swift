@@ -341,6 +341,8 @@ final class PaneCardView: NSView {
     /// on the card's frame and alpha. The window's card with no tab casts it too, as Arc's does (OpenBrowserCore
     /// CardVeil). Off for an empty pane's card and square cards.
     private let shadowView = CardShadowView()
+    /// A lifted card has a shadow of its own that follows the pointer.
+    var lifted = false { didSet { syncShadow() } }
     var castsShadow = false { didSet { syncShadow() } }
     /// Arc's glow round the focused pane on a dark space (#1522, SplitPaneLook.glow), nil for none. Drawn under
     /// every card, so it lightens the window round this card and never the next pane's bar.
@@ -383,12 +385,12 @@ final class PaneCardView: NSView {
 
     private func syncShadow() {
         if let glowView {
-            glowView.isHidden = isHidden || superview == nil
+            glowView.isHidden = lifted || isHidden || superview == nil
             glowView.cornerRadius = cornerRadius
             let g = frame.insetBy(dx: -glowView.look.pad, dy: -glowView.look.pad)
             if glowView.frame != g { glowView.frame = g }
         }
-        let on = castsShadow && (hasPage || tabID == ShellView.noTabID) && cornerRadius > 0 && !isHidden && superview != nil
+        let on = !lifted && castsShadow && (hasPage || tabID == ShellView.noTabID) && cornerRadius > 0 && !isHidden && superview != nil
         shadowView.isHidden = !on
         guard on else { return }
         shadowView.cornerRadius = cornerRadius

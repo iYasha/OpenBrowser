@@ -16,7 +16,7 @@ expect-log toolbar address shows: мысдобройодежды\.рф$
 openbrowser://action/toggleToolbar
 wait 1
 openbrowser://debug?urlFieldEdit=shows
-expect-log url field shows: мысдобройодежды\.рф$
+expect-log url field shows: мысдобройодежды\.рф / Fixture idn$
 openbrowser://debug?urlFieldEdit=click
 expect-log url field click: editing http://мысдобройодежды\.рф:[0-9]+/page\.html\?n=idn, command bar closed
 openbrowser://debug?urlFieldEdit=type:${IDN_UNICODE}/page.html?n=again

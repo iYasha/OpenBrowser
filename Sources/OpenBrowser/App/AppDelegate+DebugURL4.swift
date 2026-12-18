@@ -868,25 +868,63 @@ extension AppDelegate {
         // paneDrag=<label>&pane=<text>&to=<text>: a press on the bar of the pane whose address holds `pane`, dragged in steps
         // to the middle of the pane whose address holds `to` and let go there, as mouse events sent to the bar (no pointer):
         // "pane drag <label>: <query>,<query> focused=<query> widths=<a>|<b>" after, the panes in order (#1417).
+        // grip=1: hit-test the dots, read the preview before release and optionally cancel=escape|outside.
         if let label = dict["paneDrag"], let shell = main.shell, let window = main.window {
             func pane(_ key: String) -> PaneCardView? { dict[key].flatMap { t in shell.paneCards.first { store.item($0.tabID)?.tab?.url.contains(t) == true } } }
             guard let from = pane("pane"), let to = pane("to"), let bar = from.toolbarHost as? PaneToolbarView, let barWindow = bar.window
             else { OpenBrowserLog.note("pane drag \(label): no panes"); return true }
-            // The bar's empty middle-left, and the target pane's middle, in the bar's window.
-            let startScreen = barWindow.convertPoint(toScreen: bar.convert(NSPoint(x: 24, y: bar.bounds.midY), to: nil))
-            let endScreen = window.convertPoint(toScreen: to.convert(NSPoint(x: to.bounds.midX, y: to.bounds.midY), to: nil))
+            let grip = dict["grip"] == "1"
+            let start = NSPoint(x: grip ? 16 : 24, y: bar.bounds.midY)
+            let startScreen = barWindow.convertPoint(toScreen: bar.convert(start, to: nil))
+            let source: NSView
+            if grip {
+                guard let handle = bar.hitTest(bar.convert(start, to: bar.superview)) as? SplitPaneGrip else {
+                    OpenBrowserLog.note("pane drag \(label): no grip")
+                    return true
+                }
+                source = handle
+            } else { source = bar }
+            // Drag the grip into the upper left of the slot, leaving room for the hanging page.
+            let target = grip ? NSPoint(x: to.bounds.width * 0.2, y: to.bounds.height * 0.8)
+                              : NSPoint(x: to.bounds.midX, y: to.bounds.midY)
+            let endScreen = window.convertPoint(toScreen: to.convert(target, to: nil))
             func event(_ type: NSEvent.EventType, _ screen: NSPoint) -> NSEvent? {
                 NSEvent.mouseEvent(with: type, location: barWindow.convertPoint(fromScreen: screen), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
                                    windowNumber: barWindow.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1)
             }
-            if let e = event(.leftMouseDown, startScreen) { bar.mouseDown(with: e) }
-            for i in 1...10 {
-                let f = CGFloat(i) / 10
+            if let e = event(.leftMouseDown, startScreen) { source.mouseDown(with: e) }
+            // Cross the threshold at the handle before travelling across the window.
+            if grip, let e = event(.leftMouseDragged, NSPoint(x: startScreen.x + 4, y: startScreen.y)) { source.mouseDragged(with: e) }
+            let steps = grip ? 30 : 10
+            var tilted = false
+            for i in 1...steps {
+                let f = CGFloat(i) / CGFloat(steps)
                 let p = NSPoint(x: startScreen.x + (endScreen.x - startScreen.x) * f, y: startScreen.y + (endScreen.y - startScreen.y) * f)
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.03 * Double(i)) { if let e = event(.leftMouseDragged, p) { bar.mouseDragged(with: e) } }
+                let delay = grip ? 0.2 + 0.4 * Double(f) : 0.03 * Double(i)
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                    if let e = event(.leftMouseDragged, p) { source.mouseDragged(with: e) }
+                    if abs(from.layer?.transform.m12 ?? 0) > 0.005 { tilted = true }
+                }
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { if let e = event(.leftMouseUp, endScreen) { bar.mouseUp(with: e) } }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { [weak main] in
+            let release = grip ? 1.0 : 0.4
+            DispatchQueue.main.asyncAfter(deadline: .now() + release) {
+                if grip {
+                    @MainActor func names(_ ids: [UUID]) -> String {
+                        ids.map { self.store.item($0).flatMap { URL(string: $0.tab?.url ?? "")?.query } ?? "-" }.joined(separator: ",")
+                    }
+                    let saved = names(self.store.splitContaining(from.tabID)?.children ?? [])
+                    let preview = names(shell.paneReorder?.order ?? [])
+                    let scale = String(format: "%.2f", from.layer?.transform.m11 ?? 1)
+                    OpenBrowserLog.note("pane swing \(label): tilted=\(tilted)")
+                    OpenBrowserLog.note("pane grip \(label): preview=\(preview) saved=\(saved) scale=\(scale)")
+                }
+                if dict["cancel"] == "escape", let escape = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil, characters: "\u{1b}",
+                    charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53) { window.sendEvent(escape) }
+                let point = dict["cancel"] == "outside" ? NSPoint(x: window.frame.minX - 10, y: endScreen.y) : endScreen
+                if let e = event(.leftMouseUp, point) { source.mouseUp(with: e) }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + release + 0.5) { [weak main] in
                 guard let main else { return }
                 let order = (main.selectedTab.flatMap { self.store.splitContaining($0.id) }?.children ?? []).map { self.store.item($0).flatMap { URL(string: $0.tab?.url ?? "")?.query } ?? "-" }
                 let focused = main.selectedTab.flatMap { URL(string: $0.tab?.url ?? "")?.query } ?? "-"

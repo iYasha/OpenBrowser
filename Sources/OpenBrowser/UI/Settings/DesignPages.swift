@@ -16,6 +16,10 @@ struct DesignAddressBarPage: View {
             // Where the address bar goes is General's: its two pictures lead that tab (Victor, 11 Dec 2026).
             // So the toolbar-only rows below sit flush, not indented: their parent isn't on this page.
             SettingsFeatureCard {
+                SettingsSwitchRow("Show page titles in the address bar",
+                                  detail: "Show the page title after the domain in the sidebar and in each split pane.",
+                                  isOn: $store.settings.showPageTitlesInAddressBar) { SettingsArt.addressPageTitle }
+                SettingsCardDivider()
                 // GitHub #344, not in Arc: Arc's address opens its address panel on a click (#663).
                 // It applies to the toolbar's address as well (Discord #help, 25 Nov).
                 SettingsSwitchRow("Edit the address in place",

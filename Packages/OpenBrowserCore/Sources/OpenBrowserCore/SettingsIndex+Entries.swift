@@ -41,6 +41,7 @@ extension SettingsIndex {
         SettingsEntry(tab: .profiles, section: "Your Data and Settings", title: "Default Document App", detail: "", marked: false),
         SettingsEntry(tab: .profiles, section: "Your Data and Settings", title: "Change…", detail: "", marked: false),
         SettingsEntry(tab: .profiles, section: "Your Data and Settings", title: "Check spelling while typing", detail: "", marked: false),
+        SettingsEntry(tab: .design, page: .addressBar, section: "", title: "Show page titles in the address bar", detail: "Show the page title after the domain in the sidebar and in each split pane.", marked: true),
         SettingsEntry(tab: .design, page: .addressBar, section: "", title: "Edit the address in place", detail: "Clicking the address, at the top of the sidebar or in the toolbar, lets you edit it right there instead of opening the command bar. \\(KeyBindingRegistry.shared.action(", marked: true),
         SettingsEntry(tab: .design, page: .addressBar, section: "", title: "Show suggestions under the toolbar’s address", detail: "Clicking the toolbar’s address or pressing \\(KeyBindingRegistry.shared.action(", marked: true),
         SettingsEntry(tab: .design, page: .addressBar, section: "", title: "Show the Reader button", detail: "On a page with an article, a Reader button sits in the toolbar after the Extensions button, and in the sidebar’s address field. \\(KeyBindingRegistry.shared.action(", marked: true),

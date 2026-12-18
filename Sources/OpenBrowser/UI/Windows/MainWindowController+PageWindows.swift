@@ -1567,7 +1567,8 @@ extension MainWindowController {
     /// come, wait behind another tab and go (#648).
     func syncPeekAddress() {
         let page = frontPeek.map { p in
-            PeekAddress.Page(id: p.peekID, url: p.currentURL == "about:blank" ? "" : p.currentURL, canGoBack: p.browser?.canGoBack ?? false,
+            PeekAddress.Page(id: p.peekID, url: p.currentURL == "about:blank" ? "" : p.currentURL, title: p.state.title,
+                             canGoBack: p.browser?.canGoBack ?? false,
                              canGoForward: p.browser?.canGoForward ?? false, isLoading: p.browser?.showsPageLoading ?? false)
         }
         if sidebarUI.peekPage != page { sidebarUI.peekPage = page }

@@ -727,6 +727,7 @@ extension MainWindowController {
 
     func windowWillClose(_ notification: Notification) {
         guard (notification.object as? NSWindow) === window else { return }
+        shell.cancelPaneMove()
         // A page being made goes with its window: the space it was opened on gets its theme back.
         cancelSpaceCreation()
         // The drawn shadow goes with the window, not after it.

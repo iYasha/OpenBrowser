@@ -1,0 +1,54 @@
+# The grip previews a move across two neighbours. Only the release changes the saved split.
+budget rss=900 stalls50=20
+pace 0.45
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
+openbrowser://debug?windowSize=1440x800
+openbrowser://debug?reduceMotion=off
+openbrowser://open?url=${PAGE}?n=left
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+openbrowser://action/addSplitView
+openbrowser://navigate?url=${PAGE}?n=middle
+expect-log GET /page.html\?n=middle
+openbrowser://action/addSplitView
+openbrowser://navigate?url=${PAGE}?n=right
+expect-log GET /page.html\?n=right
+wait 1
+openbrowser://action/previousSplitPane
+openbrowser://action/nextSplitPane
+# The input is live document state. Reopening a URL or copying the wrong page loses it.
+openbrowser://debug?splitPanes=mark&eval=document.querySelector('input').value=location.search
+expect-log split pane mark 0: .*"value":"\?n=left"
+openbrowser://debug?paneDrag=across&grip=1&pane=n=left&to=n=right
+expect-log pane swing across: tilted=true
+expect-log pane grip across: preview=n=middle,n=right,n=left saved=n=left,n=middle,n=right scale=0\.65$
+expect-log pane drag across: n=middle,n=right,n=left focused=n=left widths=
+openbrowser://debug?splitPanes=moved&eval=document.querySelector('input').value
+expect-log split pane moved 0: .*"value":"\?n=middle"
+expect-log split pane moved 1: .*"value":"\?n=right"
+expect-log split pane moved 2: .*"value":"\?n=left"
+
+# Escape must keep the subsequent release from committing the preview.
+openbrowser://debug?paneDrag=escape&grip=1&pane=n=left&to=n=middle&cancel=escape
+expect-log pane grip escape: preview=n=left,n=middle,n=right saved=n=middle,n=right,n=left scale=0\.65$
+expect-log pane drag escape: n=middle,n=right,n=left focused=n=left widths=
+
+# Release outside after hovering a destination, then move back with Reduce Motion on.
+openbrowser://debug?reduceMotion=on
+openbrowser://debug?paneDrag=outside&grip=1&pane=n=left&to=n=middle&cancel=outside
+expect-log pane swing outside: tilted=false
+expect-log pane grip outside: preview=n=left,n=middle,n=right saved=n=middle,n=right,n=left scale=0\.65$
+expect-log pane drag outside: n=middle,n=right,n=left focused=n=left widths=
+openbrowser://debug?paneDrag=reverse&grip=1&pane=n=left&to=n=middle
+expect-log pane drag reverse: n=left,n=middle,n=right focused=n=left widths=
+
+# The first column stays full height when the bottom right pane takes its place.
+openbrowser://debug?reduceMotion=off
+openbrowser://debug?splitStacks=on
+openbrowser://debug?splitLayout=mainLeft&pane=n=left
+expect-log splitLayout: mainLeft$
+openbrowser://debug?paneDrag=stack&grip=1&pane=n=right&to=n=left
+expect-log pane drag stack: n=right,n=left,n=middle focused=n=right widths=
+openbrowser://debug?paneFrames=stack
+expect-log pane frames stack: stacks 0,0,\d+x\d+ \| (\d+),0,(\d+)x\d+ \| \1,\d+,\2x\d+ columns=- rows=-$
+reject-log window drag from toolbar
+reject-log fault:

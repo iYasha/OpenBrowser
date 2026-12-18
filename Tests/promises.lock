@@ -2568,7 +2568,7 @@
 #1148  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/IDNDisplayTests.swift::anAddressEditedInCyrillicGoesToTheSameHost  47e393313da8
 #1148  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/IDNDisplayTests.swift::shownAddressesReadInUnicode  bae7b76a43b3
 #1148  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/IDNDisplayTests.swift::spoofsStayInPunycode  ff709f8a9575
-#1148  Tests/Scenarios/idn-address-unicode.scenario  66109473b45f
+#1148  Tests/Scenarios/idn-address-unicode.scenario  e47ec6f9baa0
 #1149  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ReloadClickTests.swift::commandClickDuplicates  ee9d6b79a9d7
 #1149  Tests/Scenarios/reload-cmd-click-duplicate.scenario  75eec196ec03
 #1152  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarDensityTests.swift::theSlidersGoALittlePastArcs  80dc319b4f44

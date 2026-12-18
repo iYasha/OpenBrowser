@@ -1127,7 +1127,8 @@ final class SidebarTopBarView: NSView {
                 }
             }
             pill.pinsProfile = profile
-            pill.show(text: text, url: peek.url, hasTab: !peek.url.isEmpty, colors: colors, active: active, pinned: pinned, tabID: peek.id,
+            let title = AddressPageTitle.suffix(peek.title, url: peek.url, host: text, settings: store.settings)
+            pill.show(text: text, title: title, url: peek.url, hasTab: !peek.url.isEmpty, colors: colors, active: active, pinned: pinned, tabID: peek.id,
                       editInPlace: store.settings.editAddressInPlace, peek: true)
             pill.onTranslate = {}
         } else if compact {
@@ -1154,7 +1155,8 @@ final class SidebarTopBarView: NSView {
             let line = popups > 0 ? BlockedPopups.buttonTitle(count: popups)
                 : translation?.urlLine(narrow: narrowWidth)
             pill.pinsProfile = profile
-            pill.show(text: text, url: url, hasTab: tab != nil, colors: colors, active: active,
+            let title = AddressPageTitle.suffix(for: tab, host: text, settings: store.settings)
+            pill.show(text: text, title: title, url: url, hasTab: tab != nil, colors: colors, active: active,
                       pinned: pinned, protectedMedia: tab.flatMap { ui.navState(for: $0.id).protectedMedia },
                       translate: line,
                       reader: (tab.map { ui.navState(for: $0.id).reader } ?? .none).shown(store.settings.showReaderButton),
@@ -1448,6 +1450,7 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
     private var accessoryWeight: NSFont.Weight { ToolbarComposition.urlPillGlyphWeight.nsWeight }
     var showAccessories = false { didSet { if showAccessories != oldValue { refreshAccessories(animated: true) } } }
     private let label = NSTextField.sidebarLabel(size: 13)
+    private let titleLabel = AddressTitleLabel()
     private let glassBackground = SidebarControlGlass()
     var glassOnlyWhenEditing = false
     var glassOpacity: CGFloat? { didSet { if glassOpacity != oldValue { refreshFill() } } }
@@ -1471,7 +1474,10 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
     /// The address the field stands for (its tip), for scenarios.
     var shownURL: String { url }
     /// What the field reads, for scenarios (#1148).
-    var shownText: String { label.stringValue }
+    var shownText: String {
+        layoutSubtreeIfNeeded()
+        return label.stringValue + titleLabel.shownText
+    }
     /// Scenarios (#1400): the text, the magnifier's middle ("-" without one), where the text starts, whether it
     /// is drawn whole, and its ink.
     var debugLook: String {
@@ -1543,6 +1549,7 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
         // Arc shows an address's start and fades it out before the buttons, no "…" (#1489, SidebarAddressField.fade).
         label.lineBreakMode = .byClipping
         addSubview(label)
+        addSubview(titleLabel.view)
         glass.isHidden = true
         layer?.addSublayer(glass)
         lock.isHidden = true
@@ -1585,7 +1592,7 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
     var height: CGFloat { CGFloat(TranslateURLLine.fieldHeight) }
     func debugTranslateHover(_ on: Bool) -> Bool { translateLine.debugHover(on) }
 
-    func show(text: String, url: String, hasTab: Bool, colors: SidebarColors, active: Bool,
+    func show(text: String, title: String, url: String, hasTab: Bool, colors: SidebarColors, active: Bool,
               pinned: [(String, String, NSImage?)], protectedMedia: String? = nil, translate: String? = nil,
               reader: ToolbarComposition.ReaderButton = .none,
               tabID: UUID? = nil, editInPlace: Bool = false, peek: Bool = false, searching: Bool = false) {
@@ -1628,6 +1635,7 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
         // secondary ink (Arc, #942).
         let address = SidebarTones.address(dark: colors.isDark).map { (($0.white ? NSColor.white : NSColor.black)).withAlphaComponent($0.alpha) }
         label.textColor = !hasTab || searching ? placeholder : translate != nil && TranslateURLLine.addressIsSecondary ? colors.textSecondary : address ?? colors.textPrimary
+        titleLabel.show(reads.showsGlass ? "" : title, color: label.textColor)
         model = (pinned, active)
         refreshAccessories(animated: false)
         refreshFill()
@@ -1682,6 +1690,7 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
             if self.slidesRunning == 0 { self.layer?.mask = nil }
         }
         slide(labelLayer, from: dx, to: 0)
+        if !titleLabel.view.isHidden, let titleLayer = titleLabel.view.layer { slide(titleLayer, from: dx, to: 0) }
         if !glass.isHidden { slide(glass, from: dx, to: 0) }
         if glassLeaves {
             let ghost = SidebarFieldGlass()
@@ -1893,7 +1902,7 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
         let ls = lock.image?.size ?? .zero
         lock.frame = backingAlignedRect(NSRect(x: centre - ls.width / 2, y: label.frame.midY - ls.height / 2, width: ls.width, height: ls.height),
                                         options: .alignAllEdgesNearest)
-        refreshFade(room: max(0, right - x))
+        shownFade = titleLabel.layout(after: label, room: max(0, right - x), fadeAddress: true)
         tip.frame = NSRect(x: 0, y: 0, width: right, height: h)
         field?.frame = label.frame
         if !translateLine.isHidden {
@@ -1904,30 +1913,12 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
 
     /// The fade over the end of an address too long for the field, from the text's left edge (#1489).
     private(set) var shownFade: ClosedRange<Double>?
-    private let fadeMask = CAGradientLayer()
     /// Scenarios (#1489): "fade=<start>-<end> room=<room>", "fade=none room=<room>" when the address fits.
     var debugFade: String {
         layoutSubtreeIfNeeded()
         let room = max(0, label.frame.width - 2 * SidebarText.inset)
         let fmt = { (v: Double) in String(format: "%g", v) }
         return "fade=\(shownFade.map { "\(fmt($0.lowerBound))-\(fmt($0.upperBound))" } ?? "none") room=\(fmt(Double(room)))"
-    }
-
-    private func refreshFade(room: CGFloat) {
-        let drawn = (label.stringValue as NSString).size(withAttributes: [.font: label.font ?? .systemFont(ofSize: 13)]).width
-        shownFade = SidebarAddressField.fade(textWidth: Double(drawn), room: Double(room))
-        guard let fade = shownFade, label.bounds.width > 0 else { label.layer?.mask = nil; return }
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        fadeMask.frame = label.bounds
-        fadeMask.startPoint = CGPoint(x: 0, y: 0.5)
-        fadeMask.endPoint = CGPoint(x: 1, y: 0.5)
-        let w = label.bounds.width, inset = SidebarText.inset
-        fadeMask.colors = [NSColor.black.cgColor, NSColor.black.cgColor, NSColor.clear.cgColor, NSColor.clear.cgColor]
-        fadeMask.locations = [0, NSNumber(value: Double((inset + CGFloat(fade.lowerBound)) / w)),
-                              NSNumber(value: Double((inset + CGFloat(fade.upperBound)) / w)), 1]
-        label.layer?.mask = fadeMask
-        CATransaction.commit()
     }
 
     override func updateTrackingAreas() {
@@ -2003,6 +1994,7 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
         field = f
         editingTab = tabID
         label.isHidden = true
+        titleLabel.view.isHidden = true
         tip.isHidden = true
         refreshAccessories(animated: false)
         refreshFill()
@@ -2031,6 +2023,7 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
         if f.currentEditor() != nil { f.window?.makeFirstResponder(nil) }
         f.removeFromSuperview()
         label.isHidden = false
+        needsLayout = true
         tip.isHidden = false
         refreshAccessories(animated: false)
         refreshFill()

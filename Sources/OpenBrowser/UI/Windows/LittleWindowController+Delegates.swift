@@ -259,6 +259,7 @@ extension LittleWindowController {
 
     func browser(_ browser: OpenBrowserPage, didChangeTitle title: String) {
         state.title = title
+        peekParent?.syncPeekAddress()
         window?.title = title.isEmpty ? "Little Window" : title
     }
 
