@@ -210,11 +210,16 @@ final class SQLiteSnapshot {
 
 enum SQLite {
     static func rows(_ db: OpaquePointer?, _ sql: String) -> [[String: Any]] {
+        checkedRows(db, sql) ?? []
+    }
+
+    static func checkedRows(_ db: OpaquePointer?, _ sql: String) -> [[String: Any]]? {
         var stmt: OpaquePointer?
-        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return [] }
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return nil }
         defer { sqlite3_finalize(stmt) }
         var out: [[String: Any]] = []
-        while sqlite3_step(stmt) == SQLITE_ROW {
+        var status = sqlite3_step(stmt)
+        while status == SQLITE_ROW {
             var row: [String: Any] = [:]
             for i in 0..<sqlite3_column_count(stmt) {
                 let name = String(cString: sqlite3_column_name(stmt, i))
@@ -229,8 +234,9 @@ enum SQLite {
                 }
             }
             out.append(row)
+            status = sqlite3_step(stmt)
         }
-        return out
+        return status == SQLITE_DONE ? out : nil
     }
 
     /// Binds Int64, Int, Bool, Double, String and Data; anything else is NULL.
@@ -260,6 +266,7 @@ enum CredentialImport {
         /// `profile`: the Cra profile folder it goes to; nil (files from before #131) is Default.
         struct Cookie: Codable { var c: ImportedCookie; var encrypted: Data; var profile: String? }
         struct Login: Codable { var l: ImportedLogin; var encrypted: Data; var profile: String? }
+        var migrated: Bool?
         var cookies: [Cookie] = []
         var logins: [Login] = []
     }
@@ -298,21 +305,27 @@ enum CredentialImport {
         }
     }
 
-    /// Rows staged before the profile moved to the Keychain secret (SafeStorage). Rows
-    /// that don't decrypt with `old` (already moved by a run that failed later) stay.
+    /// Store the completion flag atomically with the rows so interrupted
+    /// migrations never try to decrypt a migrated row with the legacy key.
     static func reencryptPending(from old: Data, to new: Data) -> Bool {
-        guard let data = try? Data(contentsOf: pendingFile) else { return true }
-        guard var pending = try? JSONDecoder().decode(Pending.self, from: data) else { return false }
+        guard hasPending else { return true }
+        guard let data = try? Data(contentsOf: pendingFile),
+              var pending = try? JSONDecoder().decode(Pending.self, from: data) else { return false }
+        if pending.migrated == true { return true }
+        func convert(_ blob: Data) -> Data? {
+            guard let plain = ChromiumCrypto.decrypt(blob, key: old) else { return nil }
+            let encrypted = ChromiumCrypto.encrypt(plain, key: new)
+            return ChromiumCrypto.decrypt(encrypted, key: new) == plain ? encrypted : nil
+        }
         for i in pending.cookies.indices {
-            if let plain = ChromiumCrypto.decrypt(pending.cookies[i].encrypted, key: old) {
-                pending.cookies[i].encrypted = ChromiumCrypto.encrypt(plain, key: new)
-            }
+            guard let next = convert(pending.cookies[i].encrypted) else { return false }
+            pending.cookies[i].encrypted = next
         }
         for i in pending.logins.indices {
-            if let plain = ChromiumCrypto.decrypt(pending.logins[i].encrypted, key: old) {
-                pending.logins[i].encrypted = ChromiumCrypto.encrypt(plain, key: new)
-            }
+            guard let next = convert(pending.logins[i].encrypted) else { return false }
+            pending.logins[i].encrypted = next
         }
+        pending.migrated = true
         return write(pending)
     }
 

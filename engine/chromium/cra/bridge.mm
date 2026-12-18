@@ -287,7 +287,6 @@ NSString* g_log_path = nil;
 NSString* g_locale = nil;
 // Features Cra turns on for the Mac it runs on (ChromiumStartFeatures, +setEnabledFeatures:).
 NSArray<NSString*>* g_start_features = nil;
-BOOL g_mock_keychain = NO;
 NSArray<NSString*>* g_extension_paths = nil;
 // Page.addScriptToEvaluateOnNewDocument params every page gets once it exists (setDocumentStartScript:…).
 NSArray<NSString*>* g_document_start_params = nil;
@@ -4724,7 +4723,7 @@ class HeldTaskRunner : public base::TaskRunner {
   g_cache_path = [cachePath copy];
   g_log_path = [logPath copy];
   g_locale = [locale copy];
-  g_mock_keychain = useMockKeychain;
+  if (useMockKeychain) return NO;
   return YES;
 }
 
@@ -4784,7 +4783,7 @@ class HeldTaskRunner : public base::TaskRunner {
       // Chrome 158 makes the "v10" key (the Keychain item's) unavailable outside Chrome's own data folder and
       // encrypts with a "v11" key instead. Every cookie and password Cra on CEF saved is v10, and a cookie that
       // won't decrypt takes its whole site down with it: everyone signed out at the first engine launch. The
-      // item is Cra's own ("Cra Safe Storage"), so there is no other app's data to protect from.
+      // item is Cra's own ("OpenBrowser Safe"), so there is no other app's data to protect from.
       "KeychainKeyProviderUserDataDirProtection,"
       // Chrome unloads a profile once its last Chrome window closes. Cra's pages and spares live outside Chrome's
       // windows, so a profile whose hidden host closed went with pages still in it: ~WebContentsOfBrowserContext
@@ -4824,9 +4823,6 @@ class HeldTaskRunner : public base::TaskRunner {
     args.push_back("--enable-logging");
     args.push_back("--log-file=" + UTF8(g_log_path));
     args.push_back("--log-level=1");
-  }
-  if (g_mock_keychain) {
-    args.push_back("--use-mock-keychain");
   }
   if (g_extension_paths.count) {
     args.push_back("--load-extension=" + UTF8([g_extension_paths componentsJoinedByString:@","]));

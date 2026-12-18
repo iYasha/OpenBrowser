@@ -39,6 +39,14 @@ if CommandLine.arguments.count >= 2, CommandLine.arguments[1] == "--cli" {
                           readOnlyPath: { AppPaths.readOnlyFile("mcp.sock").path })
 }
 
+let forbidden = ["use-mock-keychain"]
+for argument in CommandLine.arguments.dropFirst() where argument.hasPrefix("-") {
+    if forbidden.contains(String(argument.drop(while: { $0 == "-" }).prefix(while: { $0 != "=" }))) {
+        NSLog("OpenBrowser: refused insecure launch switch")
+        exit(1)
+    }
+}
+
 // `Cra 'ext+container:…'` from a shell (#1716): handed to Cra through macOS, as `open` would, before anything of Cra starts.
 ContainerLinkOpen.handOverFromCommandLine(Array(CommandLine.arguments.dropFirst()))
 
@@ -76,7 +84,16 @@ MainActor.assumeIsolated {
     CraLog.startSession(owner: profileIsFree)
     // Cookies and passwords move from the mock keychain to Cra's Keychain item first,
     // staged imports included, so everything below writes with the key Chromium reads.
-    SafeStorage.prepare(profileIsFree: profileIsFree && noOtherCra)
+    do {
+        try SafeStorage.prepare(profileIsFree: profileIsFree)
+    } catch {
+        let reason = (error as? SafeStorage.Failure)?.rawValue ?? "Could not access the profile’s storage files."
+        NSLog("OpenBrowser: %@", reason)
+        if ProcessInfo.processInfo.environment["CRA_TEST_BACKGROUND"] != "1" {
+            AppDialog(title: "OpenBrowser could not unlock your profile", message: reason).runModal()
+        }
+        exit(1)
+    }
     if profileIsFree {
         let profile = AppPaths.chromiumCache.appendingPathComponent("Default", isDirectory: true)
         if CredentialImport.hasPending { CredentialImport.applyPending(root: AppPaths.chromiumCache) }
@@ -119,7 +136,7 @@ MainActor.assumeIsolated {
                                            logPath: AppPaths.log.path,
                                            locale: locale,
                                            useChromeStyle: useChromeStyle,
-                                           useMockKeychain: !SafeStorage.usesKeychain)
+                                           useMockKeychain: false)
     // Chromium didn't start: another Cra is running and got our command line (just activate it), or it failed.
     @MainActor func didNotStart() -> Never {
         if CraCEFRuntime.anotherInstanceWasNotified() {

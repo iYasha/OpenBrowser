@@ -9,48 +9,62 @@ enum SafeStorage {
     static let service = Bundle.main.bundleIdentifier == "io.github.iyasha.openbrowser.dev"
         ? "OpenBrowser Test" : "OpenBrowser Safe"
     static let account = "Chromium"
-    /// Whether Chromium reads the Keychain item (false: --use-mock-keychain).
-    private(set) static var usesKeychain = false
-    /// The key Cra's profile is encrypted with, for the importer. nil when the Keychain
-    /// did not hand out the secret.
     private(set) static var key: Data?
 
-    private static let mockKey = ChromiumCrypto.key(fromSecret: "mock_password")
-    /// Present once the profile is encrypted with the Keychain secret.
-    private static var marker: URL { AppPaths.chromiumCache.appendingPathComponent(service) }
-    private static let metaKey = "cra_safe_storage"
-    private static let databases = ["Cookies", "Extension Cookies", "Safe Browsing Cookies", "Login Data",
-                                    "Login Data For Account", "Web Data", "Account Web Data"]
+    private static let root = AppPaths.chromiumCache
+    private static let marker = root.appendingPathComponent("OpenBrowser Storage")
+    private static let pending = root.appendingPathComponent("OpenBrowser Storage.pending")
+    private static let metaKey = "openbrowser_safe_storage"
+    private static let databases = ["Cookies", "Network/Cookies", "Extension Cookies", "Safe Browsing Cookies",
+                                    "Login Data", "Login Data For Account", "Web Data", "Account Web Data"]
 
-    /// Called from main.swift before Chromium starts. Only migrates when `profileIsFree`
-    /// (no other Cra has the databases open).
-    static func prepare(profileIsFree: Bool) {
-        if FileManager.default.fileExists(atPath: marker.path) {
-            usesKeychain = true
-            key = keychainSecret().map(ChromiumCrypto.key(fromSecret:))
-            if key == nil { NSLog("OpenBrowser: no secret from the \(service) Keychain item") }
-            return
-        }
-        key = mockKey
-        guard profileIsFree, isSignedByTeam, frameworkUsesCraItem, let secret = keychainSecret() else { return }
+    enum Failure: String, Error {
+        case framework = "The Chromium framework has the wrong Keychain service. Rebuild the app."
+        case busy = "Close the other copy using this profile and try again."
+        case storage = "Could not read or create the profile’s Keychain item. Unlock the login Keychain and allow access."
+        case mismatch = "The profile belongs to a different Keychain item. Restore the original item or use the matching app."
+        case migration = "Could not finish encrypting this profile. Close other copies and check disk space and permissions."
+    }
+
+    /// Bind the profile to its original random secret before modifying any
+    /// databases. A pending binding lets us resume after an interrupted commit.
+    static func prepare(profileIsFree: Bool) throws {
+        guard frameworkMatches else { throw Failure.framework }
+        let fm = FileManager.default
+        try fm.createDirectory(at: root, withIntermediateDirectories: true)
+        let fd = open(root.appendingPathComponent("OpenBrowser Storage.lock").path, O_CREAT | O_RDWR, 0o600)
+        guard fd >= 0 else { throw Failure.storage }
+        defer { close(fd) }
+        guard flock(fd, LOCK_EX | LOCK_NB) == 0 else { throw Failure.busy }
+        guard !fm.fileExists(atPath: root.appendingPathComponent("Cra Safe Storage").path) else { throw Failure.mismatch }
+        let ready = fm.fileExists(atPath: marker.path)
+        let resuming = fm.fileExists(atPath: pending.path)
+        guard ready || profileIsFree else { throw Failure.busy }
+        guard let secret = keychainSecret(allowCreation: !ready && !resuming),
+              Data(base64Encoded: secret)?.count == 16 else { throw Failure.storage }
+        let binding = Data(SHA256.hash(data: Data((service + "\0" + secret).utf8)))
         let newKey = ChromiumCrypto.key(fromSecret: secret)
-        guard migrate(to: newKey) else { return }
-        try? FileManager.default.createDirectory(at: AppPaths.chromiumCache, withIntermediateDirectories: true)
-        guard FileManager.default.createFile(atPath: marker.path, contents: Data()) else { return }
-        usesKeychain = true
+        if ready || resuming {
+            guard try Data(contentsOf: ready ? marker : pending) == binding else { throw Failure.mismatch }
+        }
+        if !ready {
+            if !resuming { try binding.write(to: pending, options: .atomic) }
+            guard migrate(to: newKey) else { throw Failure.migration }
+            try fm.moveItem(at: pending, to: marker)
+        }
         key = newKey
     }
 
     /// The item's secret, made the way Chromium makes one (16 random bytes, base64) when
     /// there is none yet. Cra creates it, so macOS lets Cra read it without asking.
-    private static func keychainSecret() -> String? {
+    private static func keychainSecret(allowCreation: Bool) -> String? {
         let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
                                     kSecAttrAccount as String: account, kSecReturnData as String: true,
                                     kSecMatchLimit as String: kSecMatchLimitOne]
         var result: AnyObject?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
         if status == errSecSuccess, let data = result as? Data { return String(data: data, encoding: .utf8) }
-        guard status == errSecItemNotFound else {
+        guard allowCreation, status == errSecItemNotFound else {
             NSLog("OpenBrowser: reading the \(service) Keychain item failed (\(status))")
             return nil
         }
@@ -68,38 +82,21 @@ enum SafeStorage {
         return secret
     }
 
-    /// Signed with a Developer ID (a team), so the Keychain keeps trusting Cra across updates.
-    private static var isSignedByTeam: Bool {
-        var code: SecCode?
-        var staticCode: SecStaticCode?
-        var info: CFDictionary?
-        guard SecCodeCopySelf([], &code) == errSecSuccess, let code,
-              SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess, let staticCode,
-              SecCodeCopySigningInformation(staticCode, SecCSFlags(rawValue: kSecCSSigningInformation), &info) == errSecSuccess
-        else { return false }
-        return (info as? [String: Any])?[kSecCodeInfoTeamIdentifier as String] is String
-    }
-
-    /// A framework that still looks for "Chromium Safe Storage" would make its own secret
-    /// and lose everything this migration re-encrypts.
-    private static var frameworkUsesCraItem: Bool {
+    private static var frameworkMatches: Bool {
         guard let url = EngineFramework.binaryURL,
               let data = try? Data(contentsOf: url, options: .alwaysMapped) else { return false }
         let name = Array("\(service)\0".utf8)
-        let found = data.withUnsafeBytes { memmem($0.baseAddress, $0.count, name, name.count) != nil }
-        if !found { NSLog("OpenBrowser: \(url.lastPathComponent) does not use \(service); run scripts/fetch-engine.sh") }
-        return found
+        return data.withUnsafeBytes { memmem($0.baseAddress, $0.count, name, name.count) != nil }
     }
 
-    /// Re-encrypts every mock-keychain value in every profile and the import's staged
-    /// rows. All databases commit together or none does. Each one notes it in its meta
-    /// table in the same transaction, so a later run never encrypts a value twice (a
-    /// wrong key "decrypts" about once in 256, which tells nothing).
+    /// The public legacy secret is only used to read old rows. Each database
+    /// commits its progress with its rows, since COMMIT can fail partway through.
     private static func migrate(to newKey: Data) -> Bool {
         let fm = FileManager.default
-        let root = AppPaths.chromiumCache
+        let mockKey = ChromiumCrypto.key(fromSecret: "mock_password")
         // A tab container's folder keeps cookies and passwords too (#1535).
-        let profiles = ((try? fm.contentsOfDirectory(atPath: root.path)) ?? []).filter(ChromiumProfileFolder.holdsSiteData)
+        guard let folders = try? fm.contentsOfDirectory(atPath: root.path) else { return false }
+        let profiles = folders.filter(ChromiumProfileFolder.holdsSiteData)
         var open: [OpaquePointer] = []
         defer { open.forEach { sqlite3_close($0) } }
         var count = 0
@@ -114,15 +111,15 @@ enum SafeStorage {
                     return false
                 }
                 sqlite3_busy_timeout(db, 500)
-                let hasMeta = !SQLite.rows(db, "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'meta'").isEmpty
-                if hasMeta, !SQLite.rows(db, "SELECT 1 FROM meta WHERE key = '\(metaKey)'").isEmpty {
-                    sqlite3_close(db)
-                    continue
-                }
                 open.append(db)
                 guard sqlite3_exec(db, "BEGIN IMMEDIATE", nil, nil, nil) == SQLITE_OK,
-                      let n = reencrypt(db, from: mockKey, to: newKey),
-                      !hasMeta || sqlite3_exec(db, "INSERT INTO meta (key, value) VALUES ('\(metaKey)', 'keychain')", nil, nil, nil) == SQLITE_OK else {
+                      let meta = SQLite.checkedRows(db, "SELECT key FROM meta WHERE key IN ('\(metaKey)', 'cra_safe_storage')") else { return false }
+                if !meta.isEmpty {
+                    guard meta.first?["key"] as? String == metaKey else { return false }
+                    continue
+                }
+                guard let n = reencrypt(db, from: mockKey, to: newKey),
+                      sqlite3_exec(db, "INSERT INTO meta (key, value) VALUES ('\(metaKey)', 'keychain')", nil, nil, nil) == SQLITE_OK else {
                     NSLog("OpenBrowser: could not re-encrypt \(profile)/\(name)")
                     open.forEach { sqlite3_exec($0, "ROLLBACK", nil, nil, nil) }
                     return false
@@ -142,23 +139,32 @@ enum SafeStorage {
         return true
     }
 
-    /// Every BLOB that decrypts with `old`, in every table. Returns the number changed.
+    /// Fail on read, encryption or write errors. Never mark a partially
+    /// converted database complete. Only query rowid for tables with v10 data.
     private static func reencrypt(_ db: OpaquePointer, from old: Data, to new: Data) -> Int? {
+        func quote(_ name: String) -> String { "\"" + name.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
+        guard let tables = SQLite.checkedRows(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'") else { return nil }
         var changed = 0
-        let tables = SQLite.rows(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
-            .compactMap { $0["name"] as? String }
-        for table in tables {
-            let columns = SQLite.rows(db, "SELECT name FROM pragma_table_info('\(table)')").compactMap { $0["name"] as? String }
-            for column in columns {
-                // WITHOUT ROWID tables have no rowid; Chromium keeps no encrypted values in those.
-                let rows = SQLite.rows(db, "SELECT rowid AS r, \"\(column)\" AS v FROM \"\(table)\" WHERE typeof(\"\(column)\") = 'blob' AND substr(\"\(column)\", 1, 3) = X'763130'")
+        for entry in tables {
+            guard let name = entry["name"] as? String else { return nil }
+            let table = quote(name)
+            guard let columns = SQLite.checkedRows(db, "PRAGMA table_info(\(table))") else { return nil }
+            for field in columns {
+                guard let fieldName = field["name"] as? String else { return nil }
+                let column = quote(fieldName)
+                let query = "FROM \(table) WHERE typeof(\(column)) = 'blob' AND substr(\(column), 1, 3) = X'763130'"
+                guard let matches = SQLite.checkedRows(db, "SELECT 1 \(query) LIMIT 1") else { return nil }
+                if matches.isEmpty { continue }
+                guard let rows = SQLite.checkedRows(db, "SELECT rowid AS r, \(column) AS v \(query)") else { return nil }
                 for row in rows {
                     guard let rowid = row["r"] as? Int64, let blob = row["v"] as? Data,
-                          let plain = ChromiumCrypto.decrypt(blob, key: old) else { continue }
+                          let plain = ChromiumCrypto.decrypt(blob, key: old) else { return nil }
+                    let encrypted = ChromiumCrypto.encrypt(plain, key: new)
+                    guard ChromiumCrypto.decrypt(encrypted, key: new) == plain else { return nil }
                     var stmt: OpaquePointer?
-                    guard sqlite3_prepare_v2(db, "UPDATE \"\(table)\" SET \"\(column)\" = ? WHERE rowid = ?", -1, &stmt, nil) == SQLITE_OK else { return nil }
-                    SQLite.bind(stmt, [ChromiumCrypto.encrypt(plain, key: new), rowid])
-                    let done = sqlite3_step(stmt) == SQLITE_DONE
+                    guard sqlite3_prepare_v2(db, "UPDATE \(table) SET \(column) = ? WHERE rowid = ?", -1, &stmt, nil) == SQLITE_OK else { return nil }
+                    SQLite.bind(stmt, [encrypted, rowid])
+                    let done = sqlite3_step(stmt) == SQLITE_DONE && sqlite3_changes(db) == 1
                     sqlite3_finalize(stmt)
                     guard done else { return nil }
                     changed += 1
