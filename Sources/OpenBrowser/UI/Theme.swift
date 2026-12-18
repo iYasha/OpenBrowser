@@ -992,6 +992,10 @@ enum OpenBrowserMetrics {
     static var tileCorner: CGFloat { SidebarDensitySetting.current.tileCorner }
     /// A tab, folder, split or New Tab row's title: Arc's 14 pt, Settings ▸ Tabs ▸ Text size makes it smaller.
     static var titleSize: CGFloat { SidebarDensitySetting.current.textSize }
+    /// A tab's second line, Today's "Clear" and "Tidy": Arc's 11 pt, scaled with Text size (TabSize.secondaryTextSize).
+    static var secondaryTextSize: CGFloat { SidebarDensitySetting.current.secondaryTextSize }
+    /// A Tidy Tabs group's header off cards: Arc's 13 pt, scaled with Text size (TabSize.headerTextSize).
+    static var headerTextSize: CGFloat { SidebarDensitySetting.current.headerTextSize }
     static let favicon: CGFloat = 16
     /// A nested row's step in (Arc 1.171, measured at 1x: favicon 26 → 42, text 45 → 61; GitHub #139).
     static let indent: CGFloat = 16

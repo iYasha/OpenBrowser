@@ -1646,7 +1646,7 @@ final class TabRowView: SidebarRowView, ArcTooltipTarget, NSTextFieldDelegate {
     private(set) var model: TabRowModel?
     private let favicon = SidebarFaviconView()
     private let titleLabel = NSTextField.sidebarLabel(size: OpenBrowserMetrics.titleSize)
-    private let subtitleLabel = NSTextField.sidebarLabel(size: 11)
+    private let subtitleLabel = NSTextField.sidebarLabel(size: OpenBrowserMetrics.secondaryTextSize)
     private var renameField: NSTextField?
     private var accessories: [NSView] = []
     private var focusRing: FocusRingLayer?
@@ -1656,6 +1656,8 @@ final class TabRowView: SidebarRowView, ArcTooltipTarget, NSTextFieldDelegate {
     private var containerBar: CALayer?
     /// `openbrowser://debug?tabSharing`: the row shows the yellow ring.
     var showsSharedRing: Bool { sharedRing != nil && sharedRing?.isHidden == false }
+    /// `openbrowser://debug?sidebarTextSizes=`: the second line's size, which Text size scales (TabSize.secondaryTextSize).
+    var debugSubtitleSize: CGFloat { subtitleLabel.font?.pointSize ?? 0 }
     /// `openbrowser://debug?tabSharing`: the row shows "Share this tab instead".
     private(set) var showsShareInsteadButton = false
     /// `openbrowser://debug?tabSharing=…&press=1`: the button's own action, as a click on it runs it. NO when it isn't shown.
@@ -3948,6 +3950,12 @@ final class DividerRowView: SidebarRowView {
         guard let clear else { return "no button" }
         return clear.debugLook(hover: hover) + " tidy=" + (tidyButton.map { tidyReveal.covered ? $0.debugInk : "hidden" } ?? "none")
     }
+    /// `openbrowser://debug?sidebarTextSizes=`: "clear=<pt>|none tidy=<pt>|none", Clear and Tidy as made, which Text size
+    /// scales (TabSize.secondaryTextSize).
+    var debugTextSizes: String {
+        let pt = { (size: CGFloat?) in size.map { String(format: "%g", $0) } ?? "none" }
+        return "clear=\(pt(clearButton?.debugTextSize)) tidy=\(pt(tidyButton?.debugTextSize))"
+    }
     /// Scenarios (openbrowser://debug?hoverReveal=, #1748): Clear's reveal, and where the line ends in the row.
     var debugReveal: String {
         layoutSubtreeIfNeeded()
@@ -4064,7 +4072,7 @@ final class DividerRowView: SidebarRowView {
     /// rest tone is SidebarColors.todayClear). Arc 1.177 dropped the ↓ before the word (#1748, the reporter's
     /// recordings); OpenBrowser had kept 1.176's arrow. Its tip carries Clear Today's keys, as Arc's does.
     private final class ClearButton: NSView {
-        private let label = NSTextField.sidebarLabel(size: 11, weight: .semibold)
+        private let label = NSTextField.sidebarLabel(size: OpenBrowserMetrics.secondaryTextSize, weight: .semibold)
         private var tip: ArcTooltipAnchorView?
         private let action: () -> Void
         private var hovering = false { didSet { tint() } }
@@ -4105,6 +4113,9 @@ final class DividerRowView: SidebarRowView {
         private func tint() {
             label.textColor = hovering ? colors.textPrimary : colors.todayClear
         }
+
+        /// `openbrowser://debug?sidebarTextSizes=`: the word's size.
+        var debugTextSize: CGFloat { label.font?.pointSize ?? 0 }
 
         /// Scenarios (openbrowser://debug?todayClearLook=): what the button draws, with the pointer put on it or off it first.
         func debugLook(hover: Bool?) -> String {
@@ -4269,7 +4280,7 @@ final class TidyButton: NSView {
     private static let barOffset: CGFloat = 7
     private let broom = CALayer()
     private let broomMask = CALayer()
-    private let label = NSTextField.sidebarLabel(size: 11, weight: .semibold)
+    private let label = NSTextField.sidebarLabel(size: OpenBrowserMetrics.secondaryTextSize, weight: .semibold)
     private let bar = CALayer()
     private let action: () -> Void
     private var hovering = false { didSet { tint() } }
@@ -4335,6 +4346,8 @@ final class TidyButton: NSView {
 
     /// Scenarios (#1748): the word's ink, "rest" or "primary".
     var debugInk: String { label.textColor == colors.textPrimary ? "primary" : label.textColor == colors.todayClear ? "rest" : "other" }
+    /// `openbrowser://debug?sidebarTextSizes=`: the word's size.
+    var debugTextSize: CGFloat { label.font?.pointSize ?? 0 }
 
     /// Arc's broom while Tidy works: sweep after sweep until the answer is in.
     func setSweeping(_ on: Bool) {
@@ -4450,14 +4463,15 @@ struct GroupHeaderRowModel: Equatable {
 }
 
 /// Arc's TabGroupHeaderCellView: a group's name over its tabs in Today (13 pt semibold in the space
-/// header's tone, at the tabs' icon inset, a tab row's height). Hovered, it offers "Create Folder"
+/// header's tone at Arc's 14 pt titles, moving with Text size as TabSize.headerTextSize, at the tabs' icon inset, a tab
+/// row's height). Hovered, it offers "Create Folder"
 /// and "Close tab group"; its menu has "Remove header". Arc 1.171, offline copy, 4 Nov 2026.
 /// On Open folders on cards (#1093) the folder glyph comes before the name, and a click on the row opens or closes the
 /// group as one on a folder's row does. The header is then Dia's, as a folder's is (TabGroupCards.header): the name in
 /// semibold at the tabs' text size where a folder's name sits and in its tone, and the chevron after it.
 final class GroupHeaderRowView: SidebarRowView {
     private(set) var model: GroupHeaderRowModel?
-    private let titleLabel = NSTextField.sidebarLabel(size: 13, weight: .semibold)
+    private let titleLabel = NSTextField.sidebarLabel(size: OpenBrowserMetrics.headerTextSize, weight: .semibold)
     private var buttons: [SidebarGlyphButton] = []
     private var header = TabGroupCards.header(.tidyTabs, expanded: true, cards: false)
     private var glyph: FolderGlyphView?
@@ -4484,7 +4498,7 @@ final class GroupHeaderRowView: SidebarRowView {
         let tone = m.color.titleColor(dark: colors.isDark)
         titleLabel.textColor = m.cards ? tone ?? colors.textPrimary : colors.sectionTitle
         if cardsChanged {
-            titleLabel.font = .systemFont(ofSize: m.cards ? OpenBrowserMetrics.titleSize : 13, weight: .semibold)
+            titleLabel.font = .systemFont(ofSize: m.cards ? OpenBrowserMetrics.titleSize : OpenBrowserMetrics.headerTextSize, weight: .semibold)
             // The header's buttons follow it: the ones showing go, and a pointer resting on the row gets them again.
             buttons.forEach { $0.removeFromSuperview() }
             buttons = []
@@ -4640,6 +4654,9 @@ final class GroupHeaderRowView: SidebarRowView {
         return GroupChevronView.readout(m.title, dia: header.chevron != nil, icon: glyph, label: titleLabel, chevron: chevron,
                                         row: self, count: false, hover: hover)
     }
+
+    /// `openbrowser://debug?sidebarTextSizes=`: the name's size: Text size's own on cards, TabSize.headerTextSize off them.
+    var debugTitleSize: CGFloat { titleLabel.font?.pointSize ?? 0 }
 
     /// openbrowser://debug?pressGroupClose=: the ✕ under the pointer pressed, as a click on it does. False when the row has none.
     func debugPressClose() -> Bool {

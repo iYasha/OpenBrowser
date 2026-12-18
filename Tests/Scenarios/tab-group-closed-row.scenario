@@ -16,7 +16,7 @@ wait 1
 openbrowser://debug?groupHeaders=off
 # Project is closed with Fixture overview open in sight: Arc's − (Close This Folder, #1493) in place of the count.
 expect-log group headers off: .*Project\[arc icon=1\+dots medium 12 h32 chevron=none count=0 hover=minus\]
-expect-log group headers off: .*Reading\[arc icon=0 semibold 13 h32 chevron=none count=0 hover=folder\.badge\.plus,xmark\]
+expect-log group headers off: .*Reading\[arc icon=0 semibold 11 h32 chevron=none count=0 hover=folder\.badge\.plus,xmark\]
 openbrowser://debug?folderPreview=F0000000-0000-0000-0000-000000000001
 wait 1
 openbrowser://debug?folderPreviewRows=off
@@ -87,7 +87,7 @@ openbrowser://debug?folderCardsOn=0
 wait 1
 openbrowser://debug?groupHeaders=back
 expect-log group headers back: .*Project\[arc icon=1\+dots medium 12 h32 chevron=none count=0 hover=minus\]
-expect-log group headers back: .*Reading\[arc icon=0 semibold 13 h32 chevron=none count=0 hover=folder\.badge\.plus,xmark\]
+expect-log group headers back: .*Reading\[arc icon=0 semibold 11 h32 chevron=none count=0 hover=folder\.badge\.plus,xmark\]
 
 # On again, Reading is closed as it was. The + row of its preview opens ⌘T's bar for Reading, and Today's New Tab row
 # isn't lit for it; the address typed there opens at Reading's end, as the open tab, in sight under the closed group.

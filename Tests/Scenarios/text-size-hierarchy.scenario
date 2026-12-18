@@ -1,0 +1,27 @@
+# Settings ▸ Tabs ▸ Text size moves the text round the tab titles with them (the UI audit's A3, Ivan, 19 Dec 2026; not
+# in Arc): a tab's second line, Today's Clear and Tidy are Arc's 11 pt at its 14 pt title, and a Tidy Tabs group's
+# header and the space's name its 13 pt, the same share of every size, never under 10 pt (TabSize.secondaryTextSize,
+# headerTextSize). Before, only the titles moved: at 11 pt the 13 pt header Reading outranked the tabs under it, and at
+# 16 pt Clear stayed 11. Moved while OpenBrowser runs, they take the new size at once; at Arc's 14 pt they are Arc's.
+budget rss=700 stalls50=15
+port 47863
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "autoArchiveEnabled": false, "tabTextSize": 16}
+seed windows.json {"expandedFolders":["F0000000-0000-0000-0000-000000000005"]}
+seed sidebar.json {"version":1,"spaceOrder":["A0000000-0000-0000-0000-000000000001"],"spaces":[{"id":"A0000000-0000-0000-0000-000000000001","title":"Home","emoji":"🏠","theme":{"colors":["#8389FF","#8389FF"],"intensity":0.5,"noise":0,"appearance":"light","accent":"#8389FF","solid":true,"key":["#8389FF"]},"favoritesContainerID":"C0000000-0000-0000-0000-000000000011","pinnedContainerID":"C0000000-0000-0000-0000-000000000012","todayContainerID":"C0000000-0000-0000-0000-000000000013","createdAt":"2026-11-06T08:00:00Z"}],"items":[{"id":"C0000000-0000-0000-0000-000000000011","children":[],"isUnread":false,"createdAt":"2026-11-06T08:00:00Z","data":{"container":{"_0":{"favorites":{"spaceID":"A0000000-0000-0000-0000-000000000001"}}}}},{"id":"C0000000-0000-0000-0000-000000000012","children":[],"isUnread":false,"createdAt":"2026-11-06T08:00:00Z","data":{"container":{"_0":{"pinned":{"spaceID":"A0000000-0000-0000-0000-000000000001"}}}}},{"id":"C0000000-0000-0000-0000-000000000013","children":["F0000000-0000-0000-0000-000000000005","E0000000-0000-0000-0000-000000000007"],"isUnread":false,"createdAt":"2026-11-06T08:00:00Z","data":{"container":{"_0":{"today":{"spaceID":"A0000000-0000-0000-0000-000000000001"}}}}},{"id":"F0000000-0000-0000-0000-000000000005","parentID":"C0000000-0000-0000-0000-000000000013","title":"Reading","children":["E0000000-0000-0000-0000-000000000006","E0000000-0000-0000-0000-000000000008"],"isUnread":false,"createdAt":"2026-11-06T08:00:00Z","data":{"folder":{}},"tabGroup":true},{"id":"E0000000-0000-0000-0000-000000000006","parentID":"F0000000-0000-0000-0000-000000000005","children":[],"isUnread":false,"createdAt":"2026-11-06T08:00:00Z","data":{"tab":{"_0":{"url":"http://127.0.0.1:47863/page.html?n=wiki","savedTitle":"Fixture wiki","timeLastActiveAt":"2026-11-06T08:00:00Z"}}}},{"id":"E0000000-0000-0000-0000-000000000008","parentID":"F0000000-0000-0000-0000-000000000005","children":[],"isUnread":false,"createdAt":"2026-11-06T08:00:00Z","data":{"tab":{"_0":{"url":"http://127.0.0.1:47863/page.html?n=news","savedTitle":"Fixture news","timeLastActiveAt":"2026-11-06T08:00:00Z"}}}},{"id":"E0000000-0000-0000-0000-000000000007","parentID":"C0000000-0000-0000-0000-000000000013","children":[],"isUnread":false,"createdAt":"2026-11-06T08:00:00Z","data":{"tab":{"_0":{"url":"http://127.0.0.1:47863/page.html?n=loose","savedTitle":"Fixture loose","timeLastActiveAt":"2026-11-06T08:00:00Z"}}}}]}
+wait 3
+openbrowser://debug?sidebarHover=1
+wait 1
+openbrowser://debug?sidebarTextSizes=large
+expect-log sidebar text sizes large: title=16 subtitle=13 clear=13 tidy=(none|13) header=15 name=15$
+openbrowser://debug?tabTextSize=11
+wait 1
+openbrowser://debug?sidebarHover=1
+wait 1
+openbrowser://debug?sidebarTextSizes=small
+expect-log sidebar text sizes small: title=11 subtitle=10 clear=10 tidy=(none|10) header=10 name=10$
+openbrowser://debug?tabTextSize=14
+wait 1
+openbrowser://debug?sidebarHover=1
+wait 1
+openbrowser://debug?sidebarTextSizes=arc
+expect-log sidebar text sizes arc: title=14 subtitle=11 clear=11 tidy=(none|11) header=13 name=13$

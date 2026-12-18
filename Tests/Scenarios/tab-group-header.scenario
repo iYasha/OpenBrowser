@@ -1,6 +1,6 @@
 # Settings ▸ Tabs ▸ "Open folders on cards" draws a group's header as Dia 1.58 does (TabGroupCards.header). Off, every
 # header is Arc's: the pinned folders Project, Design open inside it and the closed Archive show their glyph and a medium
-# name, Archive its tab count under the pointer, and the Tidy Tabs group Reading a grey 13 pt name over its tabs, offering
+# name, Archive its tab count under the pointer, and the Tidy Tabs group Reading a grey name over its tabs (Arc's 13 pt at 14 pt titles, 11 at these 12), offering
 # Create Folder and ✕. On, every header is Dia's: the glyph, the name in semibold at the tabs' text size, ⌄ or › 4 pt after
 # it, and no tab count, the ⌘-click group Group 1 and Reading too; Reading keeps its folder button, which says Create
 # Group on cards (TabGroupEdits.createFolderHelp), and ✕, Group 1 its ✕ (on
@@ -16,7 +16,7 @@ openbrowser://debug?groupHeaders=off
 expect-log group headers off: .*Project\[arc icon=1 medium 12 h32 chevron=none count=0 hover=none\]
 expect-log group headers off: .*Archive\[arc icon=1 medium 12 h32 chevron=none count=1 hover=none\]
 expect-log group headers off: .*Group 1\[arc icon=1 medium 12 h32 chevron=none count=0 hover=xmark\]
-expect-log group headers off: .*Reading\[arc icon=0 semibold 13 h32 chevron=none count=0 hover=folder\.badge\.plus,xmark\]
+expect-log group headers off: .*Reading\[arc icon=0 semibold 11 h32 chevron=none count=0 hover=folder\.badge\.plus,xmark\]
 
 # On, every header is Dia's, open or closed.
 openbrowser://debug?folderCardsOn=1
@@ -40,4 +40,4 @@ wait 1
 openbrowser://debug?groupHeaders=back
 expect-log group headers back: .*Project\[arc icon=1 medium 12 h32 chevron=none count=0 hover=none\]
 expect-log group headers back: .*Archive\[arc icon=1 medium 12 h32 chevron=none count=1 hover=none\]
-expect-log group headers back: .*Reading\[arc icon=0 semibold 13 h32 chevron=none count=0 hover=folder\.badge\.plus,xmark\]
+expect-log group headers back: .*Reading\[arc icon=0 semibold 11 h32 chevron=none count=0 hover=folder\.badge\.plus,xmark\]
