@@ -18,6 +18,15 @@ export OPENBROWSER_RELEASE=1
 IDENTITY="${OPENBROWSER_SIGN_IDENTITY:--}"
 ARCHS="${OPENBROWSER_ARCHS:-arm64 x86_64}"
 
+# Local packaging is opt-in. Never pick up an unrelated key from the shell.
+if [ "${OPENBROWSER_BUNDLE_PROJECT_KEY:-}" = 1 ]; then
+  unset GOOGLE_API_KEY
+  source scripts/local-env.sh
+  export OPENBROWSER_GOOGLE_API_KEY="${GOOGLE_API_KEY:?Missing GOOGLE_API_KEY in .env.local}"
+  unset GOOGLE_API_KEY
+  echo "Including the readable project Safe Browsing key in the release."
+fi
+
 # A release ships an engine with every security fix Chrome stable has shipped: Chromium fixes security bugs only in
 # its newest builds. OPENBROWSER_ALLOW_OLD_ENGINE=1 ships the pinned one anyway (an urgent fix while the new engine
 # is still building); say so in the release notes.

@@ -1,5 +1,5 @@
-# Sourced only when launching a local browser. The file is data, not shell code.
-# Do not export other settings from .env.local or pass the key to a build step.
+# Only read the Google key. Treat .env.local as data, never as shell code.
+# Release packaging must explicitly opt in to embedding this project key.
 load_openbrowser_local_key() {
   [ -z "${GOOGLE_API_KEY+x}" ] && [ -f .env.local ] || return 0
   local line pattern

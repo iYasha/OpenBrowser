@@ -334,7 +334,9 @@ Git ignores the local file. An exported `GOOGLE_API_KEY` takes precedence.
 Quit OpenBrowser, then launch with `scripts/run.sh` or `scripts/dev.sh`. The scripts
 pass the key to the browser at launch. Finder launches do not read this file.
 The separate `OPENBROWSER_GOOGLE_API_KEY` build setting puts a key in the app's
-readable Info.plist. Keep personal keys out of public builds and source control.
+readable Info.plist. For a local release, `OPENBROWSER_BUNDLE_PROJECT_KEY=1 scripts/release.sh`
+takes the project key from `.env.local`. Every download shares that key and its quota.
+Check API restrictions before publication. Keep personal keys out of public builds and source control.
 
 Run `node Tests/check-safe-browsing.mjs` on macOS with Node 22 or later. This starts
 the built personal app with an empty temporary profile, waits up to five and a half
