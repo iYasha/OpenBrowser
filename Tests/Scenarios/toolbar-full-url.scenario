@@ -1,0 +1,15 @@
+# promise: #2000
+# With Show Full URL on, the toolbar reads the whole address, scheme, port, path and query, and a Chromium page reads
+# under openbrowser://. It read the command bar's short form (127.0.0.1:port/page.html?n=full, and "extensions" alone for
+# openbrowser://extensions). Which runs it is split into is OpenBrowserCore ToolbarAddressText (ToolbarAddressTextTests).
+budget rss=600 stalls50=10
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": true, "toolbarShowsFullURL": true}
+openbrowser://open?url=${PAGE}?n=full
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+wait 1
+openbrowser://debug?toolbarAddressEdit=shows
+expect-log toolbar address shows: http://127\.0\.0\.1:[0-9]+/[^ ]*\?n=full$
+openbrowser://open?url=chrome://extensions
+wait 2
+openbrowser://debug?toolbarAddressEdit=shows
+expect-log toolbar address shows: openbrowser://extensions/?$

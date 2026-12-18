@@ -33,7 +33,7 @@ FILES = [
     ("tabs/views", ["Sources/OpenBrowser/UI/Settings/LinksPane.swift"]),
     ("tabs/containers", ["Sources/OpenBrowser/UI/Settings/ContainersPage.swift"]),
     ("ai/max", ["Sources/OpenBrowser/UI/Settings/MaxPane.swift"]),
-    ("ai/agents", ["Sources/OpenBrowser/UI/Settings/AgentsPane.swift", ("Sources/OpenBrowser/UI/Settings/AnsweredAgentRow.swift", "Agents that asked"), "Sources/OpenBrowser/UI/Settings/MCPAgentTiles.swift", ("Sources/OpenBrowser/UI/Settings/CommandLineRow.swift", "Command line")]),
+    ("ai/agents", ["Sources/OpenBrowser/UI/Settings/AgentsPane.swift", ("Sources/OpenBrowser/UI/Settings/AnsweredAgentRow.swift", "Agents that asked"), ("Sources/OpenBrowser/UI/Settings/MCPAgentTiles.swift", "Connect an agent"), ("Sources/OpenBrowser/UI/Settings/CommandLineRow.swift", "Command line")]),
     ("shortcuts", ["Sources/OpenBrowser/UI/Settings/ShortcutsPane.swift"]),
     ("system/about", [("Sources/OpenBrowser/UI/Settings/SystemPages.swift", "", "struct SystemAboutPage")]),
     ("system/environment", [("Sources/OpenBrowser/UI/Settings/SystemPages.swift", "", "struct SystemEnvironmentPage"), "Sources/OpenBrowser/UI/Settings/KeepActiveSitesView.swift"]),

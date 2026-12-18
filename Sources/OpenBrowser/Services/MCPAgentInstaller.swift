@@ -69,7 +69,8 @@ extension MCPAgentInstaller {
             for file in targets(agent) {
                 try edit(file) { try MCPAgentSetup.adding(entry, to: $0, format: file.format) }
             }
-            say("OpenBrowser is added to \(agent.name). \(agent.afterAdding) OpenBrowser asks before it’s used the first time.")
+            let prompt = MCPServer.shared.approvesAgents ? "" : " OpenBrowser asks before it’s used the first time."
+            say("OpenBrowser is added to \(agent.name). \(agent.afterAdding)\(prompt)")
             added = true
         } catch let failure as Failure {
             say("OpenBrowser couldn’t change \(failure.path), so it left the file as it was. Copy the configuration and add it by hand.", error: true)

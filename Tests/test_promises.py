@@ -78,6 +78,11 @@ class PromisesTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("4 tests pinned for 1 issues and 3 crash fixes, unchanged", result.stdout)
 
+    def test_fork_issue_trait_is_locked(self):
+        self.write("Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PerfTests.swift",
+                   CORE.replace('.bug("https://github.com/VictorKildahl/cra/issues/155")', 'Upstream.issue(155)'))
+        self.assertIn("#155   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PerfTests.swift::themeFollowsMacOS", self.lock())
+
     def test_a_web_feature_scenario_is_locked_and_counted(self):
         self.write("Tests/Scenarios/page-repost.scenario", "# promise: web-page-repost\n" + SCENARIO.split("\n", 1)[1])
         lock = self.lock()

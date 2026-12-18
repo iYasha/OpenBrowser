@@ -10,7 +10,6 @@ import SwiftUI
 struct SystemAboutPage: View {
     let actions: SettingsActions
     @Environment(SidebarStore.self) private var store
-    @State private var error: String?
     private let system = SystemIntegration.shared
     private static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"
 
@@ -45,7 +44,7 @@ struct SystemAboutPage: View {
             SettingsFeatureCard {
                 // Arc's General ▸ "Automatically update my Arc".
                 SettingsToggleRow("Automatically update OpenBrowser",
-                                  detail: "OpenBrowser downloads new versions in the background and installs them the next time it opens.",
+                                  detail: "Download updates in the background and install them on restart.",
                                   isOn: $updater.automaticallyUpdates)
                     .disabled(!updater.isAvailable).opacity(updater.isAvailable ? 1 : 0.5)
                 SettingsCardDivider()
@@ -54,7 +53,7 @@ struct SystemAboutPage: View {
                 SettingsCardDivider()
                 // GitHub #476, not in Arc: a version that breaks something stays on New until it's fixed.
                 SettingsPlainRow("Update channel",
-                                 detail: "New gets each version of OpenBrowser the day it comes out. Stable gets a version once it has held up on New.",
+                                 detail: "New gets each version first. Stable gets it once it has held up.",
                                  trailing: {
                                      Picker("Update channel", selection: $updater.channel) {
                                          ForEach(UpdateChannel.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -78,13 +77,12 @@ struct SystemAboutPage: View {
             // before quitting) and Advanced (window dragging) rows with Dia's onboarding Dock question.
             SettingsHeader("Opening and quitting").padding(.top, 20)
             SettingsFeatureCard {
+                // Read only: OpenBrowser never rewrites or restarts the Dock (#1962), so the Dock's own Keep in Dock adds it.
                 SettingsPlainRow("Dock",
-                                 detail: system.isInDock ? "OpenBrowser is in the Dock." : "Keep OpenBrowser in the Dock to open it with one click.",
+                                 detail: system.isInDock ? "OpenBrowser is in the Dock." : DockTiles.keepInDockHint,
                                  trailing: {
                     if system.isInDock {
                         Label("In the Dock", systemImage: "checkmark.circle.fill").font(.system(size: 13)).foregroundStyle(.secondary)
-                    } else {
-                        Button("Add to Dock") { if !system.addToDock() { error = "OpenBrowser could not be added to the Dock." } }
                     }
                 })
                 SettingsCardDivider()
@@ -104,10 +102,9 @@ struct SystemAboutPage: View {
                 SettingsCardDivider()
                 // GitHub #231, not in Arc: ⌘Q puts OpenBrowser in the menu bar instead of quitting.
                 SettingsToggleRow("Keep OpenBrowser in the menu bar",
-                                  detail: "⌘Q closes OpenBrowser’s windows and pages but leaves it running in the menu bar, so \(newLittleWindow) opens a Little Window at once. Quit it from the menu bar.",
+                                  detail: "⌘Q keeps OpenBrowser in the menu bar, so \(newLittleWindow) opens at once.",
                                   isOn: $store.settings.keepInMenuBar)
             }
-            if let error { SettingsFootnote(error).foregroundStyle(.red) }
 
             // Arc's Advanced buttons.
             HStack(spacing: 16) {
@@ -188,12 +185,12 @@ struct SystemEnvironmentPage: View {
                 // `chromeEngine`: Chrome-style page windows rather than embedded views. Its old name, "Chrome engine for
                 // pages", read as the Engine menu above; no usage report had it off (10 Dec 2026).
                 SettingsToggleRow("Chrome extensions and DevTools",
-                                  detail: "Pages in Chromium can run Chrome extensions and dock Chrome’s DevTools. Off, pages run without them. Takes effect when OpenBrowser restarts.",
+                                  detail: "Chrome extensions and DevTools in Chromium pages. Needs a restart.",
                                   isOn: $store.settings.chromeEngine)
                 SettingsCardDivider()
                 // GitHub #1203, not in Arc: Chromium or Safari's engine for any site, set in its Site Control Center.
                 SettingsPlainRow("Sites with their own engine",
-                                 detail: "Sites you set to Safari’s engine, or back to Chromium, from their site controls or the command bar. Safari’s engine has no Chrome extensions.",
+                                 detail: "Sites you moved to Safari’s engine or back.",
                                  trailing: { Button("Sites…") { showsSiteEngines = true } })
             }
 
@@ -201,7 +198,7 @@ struct SystemEnvironmentPage: View {
             SettingsFeatureCard {
                 // Tab sleeping (GitHub #153): Arc's 4 hours and nothing more unless you ask.
                 SettingsToggleRow("Free memory from unused tabs",
-                                  detail: "A tab you haven’t used for a while is forced out of memory and reloads when you open it.",
+                                  detail: "Unused tabs are freed from memory and reload when opened.",
                                   isOn: $store.settings.tabSleepTimerEnabled) {
                     SettingsInlinePicker(label: "After", selection: $store.settings.tabSleepAfter, enabled: store.settings.tabSleepTimerEnabled) {
                         ForEach(TabSleepThreshold.allCases) { Text($0.label).tag($0) }
@@ -209,7 +206,7 @@ struct SystemEnvironmentPage: View {
                 }
                 SettingsCardDivider()
                 SettingsToggleRow("Free memory when the Mac runs short",
-                                  detail: "While macOS is short of memory, the tabs hidden longest are forced out of it, a few at a time.",
+                                  detail: "When memory runs short, the longest-hidden tabs are freed.",
                                   isOn: $store.settings.tabSleepOnMemoryPressure)
                 SettingsCardDivider()
                 // #458: Arc's (and Chrome's) list at arc://settings/performance.
@@ -223,7 +220,7 @@ struct SystemEnvironmentPage: View {
             SettingsFeatureCard {
                 // GitHub #1068, not in Arc: the see-through window's shadow kept macOS redrawing an idle window on some Macs.
                 SettingsPlainRow("Power saving mode",
-                                 detail: "See-through windows go without their shadow, so macOS doesn’t keep redrawing an idle window, and a page loading in a window behind shows its loading bar still. On some Macs that saves a few watts. The window loses its outline against what’s behind it. On battery does this only while the Mac runs on its battery, and At 20% battery only once the battery is down to 20%, as Arc’s Battery Saver did.",
+                                 detail: "Windows drop their shadow to save power, like Arc’s Battery Saver.",
                                  trailing: {
                                      Picker("Power saving mode", selection: $store.settings.powerSaving) {
                                          ForEach(PowerSaving.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -237,7 +234,7 @@ struct SystemEnvironmentPage: View {
     }
 
     private var keepActiveDetail: String {
-        let lead = "Tabs on these sites stay in memory and keep running, however long they’re hidden."
+        let lead = "These sites never go to sleep."
         switch store.settings.keepActiveSites.count {
         case 0: return lead
         case 1: return lead + " 1 site listed."

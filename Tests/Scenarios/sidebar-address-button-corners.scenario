@@ -1,0 +1,14 @@
+# The address button hover fill has the measured corner curve.
+budget rss=750 stalls50=15
+port 47124
+# Match the domain-only reference. sidebar-address-title covers the separate document title.
+seed settings.json {"hasSeenImportPrompt":true,"toolbarDefaultMigrated":true,"showToolbar":false,"showPageTitlesInAddressBar":false}
+openbrowser://debug?windowSize=1100x580
+openbrowser://open?url=${PAGE}?n=address-feedback
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+openbrowser://debug?urlFieldHover=1
+expect-log url field: copyURL siteControls$
+openbrowser://debug?hoverPointer=301,64
+openbrowser://debug?hovered=site-control-center
+expect-log hovered site-control-center: .*SidebarGlyphButton@301,64
+snapshot SidebarURLPill sidebar-address-button-corners
