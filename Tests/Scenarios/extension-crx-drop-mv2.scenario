@@ -15,13 +15,13 @@ expect-log dropFile: entered=.* performed=true
 expect-log info bars: Package is invalid: 'CRX_SIGNATURE_VERIFICATION_FAILED'
 openbrowser://debug?dropFile=${FIXTURES}/DroppedMV2.crx
 expect-log dropFile: entered=.* performed=true
-expect-log extension install asked OpenBrowser Dropped MV2 CRX: title=Add the “OpenBrowser Dropped MV2 CRX” extension to OpenBrowser\? .*add=off
+expect-log extension install asked Cra Dropped MV2 CRX: title=Add the “Cra Dropped MV2 CRX” extension to OpenBrowser\? .*add=off
 # Add Extension takes a click a moment after OpenBrowser's sheet shows (#998, engine .74-4), as Chromium's Add did.
 wait 1
 openbrowser://debug?answerDialog=Add Extension
-expect-log extension install OpenBrowser Dropped MV2 CRX answered true
+expect-log extension install Cra Dropped MV2 CRX answered true
 wait 3
-openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"chrome.developerPrivate.getExtensionsInfo().then(l=>'installed:'+JSON.stringify(l.filter(e=>e.name=='OpenBrowser Dropped MV2 CRX').map(e=>[e.state,e.manifestVersion||2,e.updateUrl||''])))","awaitPromise":true}
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"chrome.developerPrivate.getExtensionsInfo().then(l=>'installed:'+JSON.stringify(l.filter(e=>e.name=='Cra Dropped MV2 CRX').map(e=>[e.state,e.manifestVersion||2,e.updateUrl||''])))","awaitPromise":true}
 expect-log OpenBrowser cdp Runtime.evaluate .*installed:\[\[\\"ENABLED\\".*updates\.invalid
 
 # Chrome turns off an extension it won't keep at the next start (not from the store, or Manifest V2): this one stays.
@@ -29,5 +29,5 @@ relaunch
 wait 6
 openbrowser://open?url=chrome://extensions/
 wait 3
-openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"chrome.developerPrivate.getExtensionsInfo().then(l=>'relaunched:'+JSON.stringify(l.filter(e=>e.name=='OpenBrowser Dropped MV2 CRX').map(e=>[e.state,Object.entries(e.disableReasons||{}).filter(x=>x[1]).map(x=>x[0]),e.updateUrl||''])))","awaitPromise":true}
-expect-log OpenBrowser cdp Runtime.evaluate .*relaunched:\[\[\\"ENABLED\\",\[\],\\"https://updates\.invalid/openbrowser-dropped-mv2\.xml\\"\]\]
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"chrome.developerPrivate.getExtensionsInfo().then(l=>'relaunched:'+JSON.stringify(l.filter(e=>e.name=='Cra Dropped MV2 CRX').map(e=>[e.state,Object.entries(e.disableReasons||{}).filter(x=>x[1]).map(x=>x[0]),e.updateUrl||''])))","awaitPromise":true}
+expect-log OpenBrowser cdp Runtime.evaluate .*relaunched:\[\[\\"ENABLED\\",\[\],\\"https://updates\.invalid/cra-dropped-mv2\.xml\\"\]\]

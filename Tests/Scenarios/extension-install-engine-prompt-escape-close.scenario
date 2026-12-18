@@ -13,13 +13,13 @@ wait 1
 
 # Escape while Add Extension is still off: the sheet goes, the prompt is answered no, and Chromium installs nothing.
 openbrowser://debug?dropFile=${FIXTURES}/Dropped.crx
-expect-log extension install asked OpenBrowser Dropped CRX: title=Add the “OpenBrowser Dropped CRX” extension to OpenBrowser\? .*add=off
+expect-log extension install asked Cra Dropped CRX: title=Add the “Cra Dropped CRX” extension to OpenBrowser\? .*add=off
 openbrowser://debug?key=%1B,53,0&target=sheet
-expect-log extension install OpenBrowser Dropped CRX answered false
+expect-log extension install Cra Dropped CRX answered false
 openbrowser://debug?extensionInstall=after-escape
 expect-log extension install after-escape: none
 wait 1
-openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"chrome.developerPrivate.getExtensionsInfo().then(l=>'escaped='+l.filter(e=>e.name=='OpenBrowser Dropped CRX').length)","awaitPromise":true}
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"chrome.developerPrivate.getExtensionsInfo().then(l=>'escaped='+l.filter(e=>e.name=='Cra Dropped CRX').length)","awaitPromise":true}
 expect-log OpenBrowser cdp Runtime.evaluate .*escaped=0
 
 # The window under the sheet closes, and it is the only browser window: OpenBrowser only hides the last one and tears nothing
@@ -27,10 +27,10 @@ expect-log OpenBrowser cdp Runtime.evaluate .*escaped=0
 # takes the sheet down and answers no. A window closing beside another would take its sheet down in its teardown too.
 # DroppedMV2.crx is another extension, so its answer is a line of its own.
 openbrowser://debug?dropFile=${FIXTURES}/DroppedMV2.crx
-expect-log extension install asked OpenBrowser Dropped MV2 CRX: title=Add the “OpenBrowser Dropped MV2 CRX” extension to OpenBrowser\? .*add=off
+expect-log extension install asked Cra Dropped MV2 CRX: title=Add the “Cra Dropped MV2 CRX” extension to OpenBrowser\? .*add=off
 openbrowser://debug?windowClose=asking
 expect-log window close asking: sheet=1
-expect-log extension install OpenBrowser Dropped MV2 CRX answered false
+expect-log extension install Cra Dropped MV2 CRX answered false
 wait 2
 openbrowser://debug?extensionInstall=after-close
 expect-log extension install after-close: none
@@ -41,7 +41,7 @@ openbrowser://action/newWindow
 wait 2
 openbrowser://debug?browserWindows=after-reopen
 expect-log browser windows after-reopen: count=1$
-openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"chrome.developerPrivate.getExtensionsInfo().then(l=>'closed='+l.filter(e=>e.name.startsWith('OpenBrowser Dropped')).length)","awaitPromise":true}
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"chrome.developerPrivate.getExtensionsInfo().then(l=>'closed='+l.filter(e=>e.name.startsWith('Cra Dropped')).length)","awaitPromise":true}
 expect-log OpenBrowser cdp Runtime.evaluate .*closed=0
 reject-log extension install .* answered true
 reject-log Chromium dialog [0-9]+ shown
