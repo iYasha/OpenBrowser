@@ -45,6 +45,8 @@ final class PaneToolbarView: NSView {
         var blockedPopups = 0
         /// Reader's button (#1202).
         var reader = ToolbarComposition.ReaderButton.none
+        /// A Boost of the user's own is on for the page's site: the sliders draw Arc's boosted glyph (#1769).
+        var boosted = false
         var fill = NSColor.clear
         /// The page's site refreshes ignoring the cache: ↻ has its second head (#942).
         var reloadIgnoresCache = false
@@ -269,6 +271,8 @@ final class PaneToolbarView: NSView {
         m.blockedPopups = m.tabID.map { ui.navState(for: $0).blockedPopups } ?? 0
         // Only with Settings ▸ General ▸ "Show the Reader button" on (#1253).
         m.reader = (m.tabID.map { ui.navState(for: $0).reader } ?? .none).shown(store.settings.showReaderButton)
+        // Read here, so a Boost turned on or off builds the bar again.
+        m.boosted = m.tabID != nil && BoostSparks.lit(url: m.url, boosts: BoostStore.shared.boosts, isBuiltIn: BuiltInBoosts.isBuiltIn)
         let extensions = ExtensionStore.shared
         let profile = item.map { store.profileDirectoryName(item: $0.id) }
             ?? store.profileDirectoryName(space: store.focusedSpaceID(window: ui.windowID))
@@ -387,6 +391,16 @@ final class PaneToolbarView: NSView {
             default: return String(describing: item)
             }
         }.joined(separator: " ")
+    }
+
+    /// Scenarios: the bar's buttons left to right, each as `<key> "<what VoiceOver calls it>" <glyph weight> <symbol> <size>`:
+    /// `extensions "Site Control Center" medium openbrowser.siteControls 18x18`.
+    var debugButtons: String {
+        layoutSubtreeIfNeeded()
+        let keys = Dictionary(buttons.map { (ObjectIdentifier($0.value), $0.key) }, uniquingKeysWith: { a, _ in a })
+        return ((left as [NSView]) + right).compactMap { $0 as? ToolbarGlyphButton }.map { b in
+            "\(keys[ObjectIdentifier(b)] ?? "?") \"\(b.accessibilityLabel() ?? "")\" \(b.debugWeight) \(b.debugGlyph)"
+        }.joined(separator: ", ")
     }
 
     /// Scenarios (#1742): the site controls button's glyph and size, "openbrowser.siteControls 18x18", "-" while it isn't shown.
@@ -557,6 +571,8 @@ final class PaneToolbarView: NSView {
         // Arc's right-hand boxes: 32 pt, 4 pt apart (layout); 28 pt edge to edge on the developer bar.
         let rightBox: CGFloat = m.kind == .developer ? 28 : 32
         func view(_ item: ToolbarComposition.Item) -> NSView {
+            // Every glyph on the right in the address pill's medium, as heavy as ← → ↻ (ToolbarComposition.glyphWeight).
+            let weight = ToolbarComposition.glyphWeight(for: item).nsWeight
             switch item {
             case .toggleSidebar:
                 // At the bar's right end with the sidebar on the right, a right-hand box like its neighbours (#464).
@@ -587,25 +603,27 @@ final class PaneToolbarView: NSView {
                 } : nil
                 return b
             case .copyURL:
-                return glyph("copy", "link", help: "Copy URL (⇧⌘C)", width: 28) { $0.actions.performAction("copyURL") }
+                // The link the plain bar's address draws before the host, 12 pt medium (ToolbarComposition.copyURLGlyphPointSize).
+                return glyph("copy", "link", help: "Copy URL (⇧⌘C)", width: 28, iconSize: CGFloat(ToolbarComposition.copyURLGlyphPointSize),
+                             weight: weight) { $0.actions.performAction("copyURL") }
             case .divider:
                 return devDivider
             case .secondDivider:
                 return devSecondDivider
             case .captureWindow:
                 // Arc's Capture Window: Capture in Portrait Mode's popover, hung under the button (#1295).
-                return glyph("captureWindow", "photo", help: "Capture in Portrait Mode", width: 28) { bar in
+                return glyph("captureWindow", "photo", help: "Capture in Portrait Mode", width: 28, weight: weight) { bar in
                     if let b = bar.buttons["captureWindow"] { PageCommands.nextPortraitAnchor = (b, b.bounds, .minY) }
                     bar.actions.performAction("capturePortrait")
                 }
             case .capture:
-                return glyph("capture", "camera", help: "Capture (⇧⌘2)", width: 28) { $0.actions.performAction("capturePage") }
+                return glyph("capture", "camera", help: "Capture (⇧⌘2)", width: 28, weight: weight) { $0.actions.performAction("capturePage") }
             case .console:
-                return glyph("console", "terminal", help: "Toggle Console (⌥⌘J)", width: 28) { $0.actions.performAction("jsConsole") }
+                return glyph("console", "terminal", help: "Toggle Console (⌥⌘J)", width: 28, weight: weight) { $0.actions.performAction("jsConsole") }
             case .network:
-                return glyph("network", "globe", help: "Toggle Network Panel", width: 28) { $0.actions.performAction("networkPanel") }
+                return glyph("network", "globe", help: "Toggle Network Panel", width: 28, weight: weight) { $0.actions.performAction("networkPanel") }
             case .inspect:
-                return glyph("inspect", "scope", help: "Inspect Element (⌥⌘C)", width: 28) { $0.actions.performAction("inspectElement") }
+                return glyph("inspect", "scope", help: "Inspect Element (⌥⌘C)", width: 28, weight: weight) { $0.actions.performAction("inspectElement") }
             case .pinnedExtension(let id):
                 let e = m.pinned.first { $0.id == id }
                 let b = button("ext:" + id) { ToolbarGlyphButton() }
@@ -632,12 +650,12 @@ final class PaneToolbarView: NSView {
                 // pane's too.
                 let tab = m.tabID
                 return glyph("reader", open ? "doc.plaintext.fill" : "doc.plaintext", help: open ? "Hide Reader (⌥⌘R)" : "Show Reader (⌥⌘R)",
-                             width: rightBox, iconSize: 15) { bar in bar.actions.toggleReader(tab) }
+                             width: rightBox, iconSize: 15, weight: weight) { bar in bar.actions.toggleReader(tab) }
             case .blockedPopups:
                 // Chrome's blocked pop-ups icon in the address bar: a window crossed out (#357).
                 let tab = m.tabID
                 return glyph("blockedPopups", "rectangle.on.rectangle.slash", help: BlockedPopups.buttonTitle(count: m.blockedPopups),
-                             width: rightBox, iconSize: 15) { bar in
+                             width: rightBox, iconSize: 15, weight: weight) { bar in
                     guard let tab else { return }
                     bar.actions.showBlockedPopups(tab, bar.buttonFrameOnScreen("blockedPopups"))
                 }
@@ -645,27 +663,30 @@ final class PaneToolbarView: NSView {
                 // Arc: `character.bubble`, filled on a translated page, "Translation Options" (#310).
                 let tab = m.tabID
                 return glyph("translate", m.translation?.translated == true ? "character.bubble.fill" : "character.bubble",
-                             help: "Translation Options", width: rightBox, iconSize: 16) { bar in
+                             help: "Translation Options", width: rightBox, iconSize: 16, weight: weight) { bar in
                     guard let tab else { return }
                     bar.actions.showTranslate(tab, bar.buttonFrameOnScreen("translate"))
                 }
             case .extensions where m.kind == .developer:
                 // Arc's developer bar has its puzzle piece here, for the Extensions popover; the Site Control Center
                 // hangs from the address glyph instead (#944).
-                return glyph("extensions", DeveloperExtensionsList.symbol, help: "Extensions", width: rightBox, iconSize: 16) { bar in
+                return glyph("extensions", DeveloperExtensionsList.symbol, help: "Extensions", width: rightBox, iconSize: 16, weight: weight) { bar in
                     bar.actions.showDeveloperExtensions(bar.paneTabID, bar.buttonFrameOnScreen("extensions"))
                 }
             case .extensions:
-                // Arc's squircle site controls glyph, the one the sidebar's address field draws (OpenBrowserCore SiteControlsGlyph, #1742).
-                return glyph("extensions", SidebarSymbols.siteControls, help: "Extensions", width: rightBox,
-                             iconSize: CGFloat(SiteControlsGlyph.box)) {
+                // Arc's squircle site controls glyph, the one the sidebar's address field draws (OpenBrowserCore SiteControlsGlyph, #1742),
+                // filled while a Boost of the user's own is on for the site (#1769), and called what it opens, as there.
+                return glyph("extensions", m.boosted ? SidebarSymbols.siteControlsBoosted : SidebarSymbols.siteControls,
+                             help: ToolbarComposition.siteControlsName, width: rightBox, iconSize: CGFloat(SiteControlsGlyph.box), weight: weight) {
                     if let pane = $0.paneTabID { $0.actions.paneExtensionsMenu(pane) } else { $0.actions.showExtensionsMenu() }
                 }
             case .addSplit:
-                return glyph("split", "square.split.2x1", help: "Add Split View (⌃⇧=)", width: rightBox, iconSize: 16) { $0.actions.performAction("addSplitView") }
+                return glyph("split", "square.split.2x1", help: "Add Split View (⌃⇧=)", width: rightBox, iconSize: 16, weight: weight) {
+                    $0.actions.performAction("addSplitView")
+                }
             case .closePane:
                 let id = paneTabID
-                return glyph("close", "xmark", help: "Close this Split Pane (⌃⇧-)", width: rightBox, iconSize: 14, tint: m.closeTint) {
+                return glyph("close", "xmark", help: "Close this Split Pane (⌃⇧-)", width: rightBox, iconSize: 14, weight: weight, tint: m.closeTint) {
                     if let id { $0.actions.closePane(id) }
                 }
             }
@@ -1048,6 +1069,12 @@ final class ToolbarGlyphButton: NSView {
     }
     /// Scenarios: whether a click does something (a dimmed button's doesn't).
     var debugEnabled: Bool { enabled }
+    /// Scenarios: the weight the symbol is drawn in ("regular", "medium", …), "-" for an extension's icon.
+    var debugWeight: String {
+        guard let shown, shown.0 != nil else { return "-" }
+        let names: [(NSFont.Weight, String)] = [(.regular, "regular"), (.medium, "medium"), (.semibold, "semibold"), (.bold, "bold"), (.heavy, "heavy")]
+        return names.first { $0.0 == shown.5 }?.1 ?? "\(shown.5.rawValue)"
+    }
     private var hover = NSColor.white.withAlphaComponent(0.1)
     private var iconBox: NSSize?
     var cornerRadius: CGFloat = 7 { didSet { layer?.cornerRadius = cornerRadius } }
@@ -1444,7 +1471,8 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
             label.attributedStringValue = NSAttributedString(string: draft?.text ?? IDNDisplay.url(url),
                                                              attributes: [.font: Self.developerFont, .foregroundColor: fg])
         } else {
-            icon.image = SidebarSymbols.image("link", size: 12, weight: .medium)
+            icon.image = SidebarSymbols.image("link", size: CGFloat(ToolbarComposition.copyURLGlyphPointSize),
+                                              weight: ToolbarComposition.glyphWeight(for: .copyURL).nsWeight)
             icon.contentTintColor = fgDim
             let s = NSMutableAttributedString(string: lead, attributes: [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: fgDim])
             s.append(NSAttributedString(string: host, attributes: [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: fg]))

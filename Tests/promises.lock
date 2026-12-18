@@ -3749,7 +3749,7 @@
 #1736  Tests/Scenarios/developer-bar-edit-in-place.scenario  47f85362b05f
 #1737  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarAddressFieldTests.swift::anHttpPageOffThisMacReadsBehindARedLock  13082ed9efe7
 #1737  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarAddressFieldTests.swift::theLockAndTheMagnifierTradePlacesWithoutASlide  cc6bd12cd97e
-#1737  Tests/Scenarios/sidebar-address-insecure-lock.scenario  3889b2a3db4f
+#1737  Tests/Scenarios/sidebar-address-insecure-lock.scenario  e1e035b54a2e
 #1739  Tests/BrowserManagerLifecycleTests.swift::adoptedStyleCase  7ae947660da7
 #1739  Tests/BrowserManagerLifecycleTests.swift::pageStyleRefreshCase  a502e37411c8
 #1739  Tests/Scenarios/little-window-page-style.scenario  b98d99b34e2b

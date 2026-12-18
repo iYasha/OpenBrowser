@@ -1,0 +1,23 @@
+# The toolbar's sliders open the Site Control Center and are called that, in their tooltip and to VoiceOver, as the
+# sidebar's address field's are (#1769): they said "Extensions", the developer bar's puzzle piece's name, which opens a
+# popover of its own. Every glyph on the bar's right is drawn medium, as heavy as ← → ↻ beside them, where they were
+# regular (OpenBrowserCore ToolbarComposition.glyphWeight). With a Boost of the user's own on for the site, the
+# toolbar's sliders are Arc's boosted glyph, as the sidebar's are; turned off, the plain one.
+budget rss=600 stalls50=10
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": true}
+seed boosts.json [{"id":"0E5B6E0A-5C3B-4F8D-9C55-4A7C5F2B9E11","host":"127.0.0.1","name":"Test Boost","enabled":true,"hue":0,"strength":0,"invert":false,"contrast":50,"brightness":50,"saturation":50,"textScale":1,"textCase":"none","zapped":[],"css":"","js":""}]
+openbrowser://debug?windowSize=1280x800
+openbrowser://open?url=${PAGE}?n=names
+expect-log GET /page.html\?n=names
+wait 2
+openbrowser://debug?toolbarButtons=boosted
+expect-log toolbar buttons boosted: back "Go Back" medium .*extensions "Site Control Center" medium openbrowser\.siteControls\.boosted 18x18, split "Add Split View" medium square\.split\.2x1
+reject-log toolbar buttons boosted: .*regular
+openbrowser://debug?siteControls=1
+wait 1
+openbrowser://debug?siteControlsPress=Test Boost, Enabled
+expect-log site controls pressed Test Boost, Enabled
+wait 1
+openbrowser://debug?toolbarButtons=plain
+expect-log toolbar buttons plain: .*extensions "Site Control Center" medium openbrowser\.siteControls 18x18,
+reject-log fault:

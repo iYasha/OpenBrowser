@@ -728,7 +728,7 @@ extension MainWindowController {
             return
         }
         if step == "lock" {
-            // #1737: "lock=<middle x> mid=<from the address's middle> box=<w>x<h> red=1 textX=34 click=nothing", or "lock=- textX=13".
+            // #1737: "lock=<middle x> mid=<from the address's middle> box=<w>x<h> red=1 textX=34 click=sitecontrolcenter", or "lock=- textX=13".
             OpenBrowserLog.note("url field lock: " + (sidebar?.debugURLFieldLock ?? "none"))
             return
         }
@@ -793,10 +793,11 @@ extension MainWindowController {
 
     func debugURLFieldPress(_ name: String) {
         let reader = ToolbarComposition.Item.reader(open: selectedTabID.map { sidebarUI.navState(for: $0).reader } == .open)
-        // pin:<id>: the extension's pinned button in the field (#1975).
+        // pin:<id>: the extension's pinned button in the field (#1975). lock: a click on the red "Not secure" lock.
         let item: ToolbarComposition.Item = name.hasPrefix("pin:") ? .pinnedExtension(String(name.dropFirst(4)))
             : name == "copyURL" ? .copyURL : name == "reader" ? reader : .extensions
-        let pressed = (shell.sidebarHost as? SidebarView)?.debugURLFieldPress(item) == true
+        let sidebar = shell.sidebarHost as? SidebarView
+        let pressed = (name == "lock" ? sidebar?.debugURLFieldPressLock() : sidebar?.debugURLFieldPress(item)) == true
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
             OpenBrowserLog.note("url field press \(name): pressed \(pressed), site control center \(self?.siteControlCenter.isShown == true ? "shown" : "not shown")")
         }

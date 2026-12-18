@@ -57,6 +57,48 @@ public enum DeveloperBarAddress {
     public static let insecureRed = RGB(211.0 / 255, 97.0 / 255, 77.0 / 255)
 }
 
+/// "Not secure", drawn one way wherever OpenBrowser shows it: Arc's red crossed-out lock in the developer bar's red, sized
+/// for its place, and a click on it leads to the explanation. It was drawn four ways: the sidebar's field and the
+/// developer bar had the red crossed-out lock, the Little Window an orange open padlock (#330) and the Site Control
+/// Center's footer an open padlock in its text colour; only the developer bar's opened the Site Control Center.
+public enum NotSecureMark {
+    /// Where it shows.
+    public enum Place: CaseIterable, Sendable {
+        /// The sidebar's URL field, in the magnifier's place (#1737).
+        case sidebarField
+        /// Before the developer bar's URL (#1731).
+        case developerBar
+        /// The Little Window's address pill, in the magnifier's place or before the address (#330, #1157).
+        case littleWindow
+        /// The Site Control Center's footer, before "Not Secure".
+        case siteControlCenter
+    }
+
+    public static func symbol(_ place: Place) -> String { DeveloperBarAddress.Glyph.insecure.symbol }
+
+    /// One red: the developer bar's (Arc's). The Little Window moves it lighter or darker only where it wouldn't read on
+    /// the page's colour (LittleChromeTones.padlock).
+    public static func red(_ place: Place) -> RGB { DeveloperBarAddress.insecureRed }
+
+    public static func pointSize(_ place: Place) -> Double {
+        switch place {
+        case .sidebarField: SidebarAddressField.lockPointSize
+        case .developerBar: DeveloperBarAddress.glyphPointSize
+        case .littleWindow, .siteControlCenter: 12
+        }
+    }
+
+    /// A click on it opens the Site Control Center wherever the window has one: the sidebar's field (Arc's lock does
+    /// nothing there; Ivan's call to change #1737) as the developer bar's glyph does (#944). The Little Window has none
+    /// (nor has Little Arc), and in the Site Control Center's own footer it shows the certificate.
+    public static func opensSiteControlCenter(_ place: Place) -> Bool {
+        switch place {
+        case .sidebarField, .developerBar: true
+        case .littleWindow, .siteControlCenter: false
+        }
+    }
+}
+
 extension SidebarAddressField {
     /// What the sidebar's field reads for the page at `url`: Arc's red crossed-out lock when it is http off this Mac
     /// (#1737). Here, beside the glyph's rule, so SidebarAddressField.swift builds on its own (scripts/test-arc-glass.sh).
