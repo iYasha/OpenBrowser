@@ -123,10 +123,10 @@ struct EaselShareLinkTests {
     @Test func openInCraCarriesTheSameEasel() throws {
         let shared = try #require(EaselShareLink.link(for: easel(), picture: pictures))
         let install = try #require(EaselShareLink.installLink(for: shared.link))
-        #expect(install.hasPrefix("cra-easel:"))
-        #expect(EaselShareLink.isInstallLink(install) && EaselShareLink.isInstallLink("CRA-EASEL:abc"))
+        #expect(install.hasPrefix("openbrowser-easel:"))
+        #expect(EaselShareLink.isInstallLink(install) && EaselShareLink.isInstallLink("OPENBROWSER-EASEL:abc"))
         #expect(!EaselShareLink.isInstallLink(shared.link))
-        let a = try #require(EaselShareLink.easel(from: install)), b = try #require(EaselShareLink.easel(from: "cra-easel://" + install.dropFirst(10)))
+        let a = try #require(EaselShareLink.easel(from: install)), b = try #require(EaselShareLink.easel(from: "openbrowser-easel://" + install.dropFirst("openbrowser-easel:".count)))
         #expect(a.easel.items.map(\.kind).count == 8 && b.easel.title == a.easel.title)
         #expect(EaselShareLink.installLink(for: "https://crabrowser.app/folder#abc") == nil)
     }
@@ -191,7 +191,7 @@ struct EaselShareLinkTests {
         {"v":1,"t":"   ","i":[
          {"k":"link","f":[0,0,1,1],"u":"javascript:alert(1)"},
          {"k":"link","f":[0,0,1,1],"u":"file:///etc/passwd"},
-         {"k":"capture","f":[0,0,1,1],"u":"cra://settings","m":0},
+         {"k":"capture","f":[0,0,1,1],"u":"openbrowser://settings","m":0},
          {"k":"picture","f":[0,0,1,1],"m":7},
          {"k":"picture","f":[0,0,1,1],"m":1},
          {"k":"text","f":[1e300,0,1,1],"s":"far","z":12},

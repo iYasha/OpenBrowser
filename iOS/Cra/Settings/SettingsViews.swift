@@ -240,7 +240,7 @@ struct AppSettingsList: View {
 
     private var version: String {
         let info = Bundle.main.infoDictionary
-        return "Cra \(info?["CFBundleShortVersionString"] as? String ?? "") (\(info?["CFBundleVersion"] as? String ?? ""))"
+        return "OpenBrowser \(info?["CFBundleShortVersionString"] as? String ?? "") (\(info?["CFBundleVersion"] as? String ?? ""))"
     }
 
     var body: some View {
@@ -263,7 +263,7 @@ struct AppSettingsList: View {
             .settingsRow()
             // Arc Search keeps these three in one group.
             Section {
-                ActionRow(label: SettingLabel(title: "Set Cra as Default Browser", symbol: "safari.fill", color: .indigo)) {
+                ActionRow(label: SettingLabel(title: "Set OpenBrowser as Default Browser", symbol: "safari.fill", color: .indigo)) {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                 }
                 .accessibilityIdentifier("setting-default-browser")
@@ -361,7 +361,7 @@ struct AppSettingsList: View {
             .settingsRow()
             // Arc Search's "Sync with Arc Desktop / Sign in": Cra's Mac shares its Spaces through iCloud.
             Section {
-                ActionRow(label: SettingLabel(title: "Sync with Cra for Mac", symbol: "arrow.triangle.2.circlepath", color: Color(red: 0.55, green: 0.1, blue: 0.5),
+                ActionRow(label: SettingLabel(title: "Sync with OpenBrowser for Mac", symbol: "arrow.triangle.2.circlepath", color: Color(red: 0.55, green: 0.1, blue: 0.5),
                                               subtitle: FileManager.default.ubiquityIdentityToken == nil ? "Sign in to iCloud" : "Through iCloud")) { model.showSpaces() }
                     .accessibilityIdentifier("setting-sync")
             }
@@ -371,7 +371,7 @@ struct AppSettingsList: View {
                 Button { model.shareCra(shareFrame) } label: {
                     HStack(spacing: 14) {
                         Image(systemName: "gift.fill").font(.system(size: 19, weight: .semibold))
-                        Text("Share Cra with a friend").font(.body.weight(.semibold))
+                        Text("Share OpenBrowser with a friend").font(.body.weight(.semibold))
                         Spacer()
                     }
                     .foregroundStyle(.white)
@@ -389,13 +389,13 @@ struct AppSettingsList: View {
             }
             Section {
                 ActionRow(label: SettingLabel(title: "Contact the Team", symbol: "envelope.fill", color: .gray), chevron: false) {
-                    UIApplication.shared.open(URL(string: "https://github.com/VictorKildahl/cra/issues")!)
+                    UIApplication.shared.open(URL(string: "https://github.com/iYasha/openbrowser/issues")!)
                 }
                 .accessibilityIdentifier("setting-contact")
                 ActionRow(label: SettingLabel(title: "Show Onboarding", symbol: "hand.wave.fill", color: .gray), chevron: false) { model.showOnboarding() }
                     .accessibilityIdentifier("setting-show-onboarding")
                 ActionRow(label: SettingLabel(title: "Privacy Policy", symbol: "doc.text.fill", color: .gray), chevron: false) {
-                    UIApplication.shared.open(URL(string: "https://crabrowser.app/privacy")!)
+                    UIApplication.shared.open(URL(string: SiteLinks.privacy)!)
                 }
                 .accessibilityIdentifier("setting-privacy")
                 NavigationLink { LicensesView().toolbarRole(.editor) } label: {
@@ -522,7 +522,7 @@ struct BlockListsView: View {
                 }
                 .accessibilityIdentifier("block-lists-add")
             } footer: {
-                Text("Add a list to block more, like ads in your country. Cra uses hosts files, domain lists and Adblock Plus lists such as EasyList, with their path and element-hiding rules, where Block Ads is on, and fetches each list again every day. Rules the iPhone’s blocker can’t run, like scriptlets, are left out and counted.")
+                Text("Add a list to block more, like ads in your country. OpenBrowser uses hosts files, domain lists and Adblock Plus lists such as EasyList, with their path and element-hiding rules, where Block Ads is on, and fetches each list again every day. Rules the iPhone’s blocker can’t run, like scriptlets, are left out and counted.")
             }
             .settingsRow()
         }
@@ -601,7 +601,7 @@ struct LicensesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                Text("Cra is open source under the MIT License, © 2026 Victor Kildahl. Its code is at github.com/VictorKildahl/cra.")
+                Text("OpenBrowser is based on Cra, © 2026 Victor Kildahl, under the MIT License. Source code at github.com/iYasha/openbrowser.")
                 Text(Self.text("NOTICE", "txt")).font(.system(.footnote, design: .monospaced)).foregroundStyle(.secondary)
                     .accessibilityIdentifier("licenses-notice")
                 Text("Ionicons").font(.headline)

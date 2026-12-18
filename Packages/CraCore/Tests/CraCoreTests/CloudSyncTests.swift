@@ -126,9 +126,9 @@ struct CloudSyncTests {
                 == "iCloud is restricted on this Mac, by its administrator or Screen Time.")
         // An account CloudKit can't reach for now doesn't fall back to the Documents container: the two never mix.
         #expect(CloudSyncAvailability.choose(cloudKit: true, account: .temporarilyUnavailable, hasDriveIdentity: true).reason
-                == "iCloud can't be reached right now. Cra tries again by itself.")
+                == "iCloud can't be reached right now. OpenBrowser tries again by itself.")
         #expect(CloudSyncAvailability.choose(cloudKit: true, account: .couldNotDetermine, hasDriveIdentity: true).reason
-                == "iCloud can't be reached right now. Cra tries again by itself.")
+                == "iCloud can't be reached right now. OpenBrowser tries again by itself.")
     }
 
     // MARK: Record names
@@ -171,7 +171,7 @@ struct CloudSyncTests {
         #expect(CloudSyncZone.standard.subscriptionID == CloudSync.subscriptionID)
         #expect(CloudSyncZone.test("a-b_C9")?.name == "a-b_C9")
         #expect(CloudSyncZone.test(String(repeating: "z", count: 64)) != nil)
-        for ignored in ["", "CraSync", "crasync", "CRASYNC", "Cra Sync", "Cra/Sync", "_defaultZone", "Crå", "zone.test",
+        for ignored in ["", "CraSync", "crasync", "CRASYNC", "OpenBrowser Sync", "OpenBrowser/Sync", "_defaultZone", "Crå", "zone.test",
                         String(repeating: "z", count: 65), "CraSyncTest\n"] {
             #expect(CloudSyncZone.test(ignored) == nil, "\(ignored) is no test zone")
         }
@@ -182,7 +182,7 @@ struct CloudSyncTests {
     /// switch's line says why, the readout says `zone=invalid`, and there is no zone to sync through.
     @Test(.bug("https://github.com/VictorKildahl/cra/issues/1670"))
     func anInvalidTestZoneNeverFallsBackToCraSync() {
-        for value in ["", "CraSync", "crasync", "CRASYNC", "CraSync Test", "Cra/Sync", "_defaultZone", "Crå", "zone.test",
+        for value in ["", "CraSync", "crasync", "CRASYNC", "CraSync Test", "OpenBrowser/Sync", "_defaultZone", "Crå", "zone.test",
                       String(repeating: "z", count: 65), "CraSyncTest\n"] {
             let setting = CloudSyncZone.from(environment: [CloudSyncZone.environmentKey: value])
             #expect(setting == .invalid(value), "\(value) is invalid, not CraSync")
@@ -254,7 +254,7 @@ struct CloudSyncTests {
         #expect(!CloudSync.signedForCloudKit(containers: container, services: ["CloudDocuments"]),
                 "iCloud Documents alone (a profile without CloudKit) is not enough")
         #expect(!CloudSync.signedForCloudKit(containers: ["iCloud.dk.kildahl.other"], services: ["CloudKit"]),
-                "CloudKit for another container is not Cra's")
+                "CloudKit for another container is not OpenBrowser's")
         #expect(!CloudSync.signedForCloudKit(containers: container, services: ["cloudkit"]), "the service name is exact")
     }
 
@@ -354,7 +354,7 @@ struct CloudSyncTests {
         let date: (Date) -> String = { "t\(Int($0.timeIntervalSince1970))" }
         #expect(details.rows(date: date).map(\.value)
                 == ["Never", "Never", "None yet", "0 records", "0 records", "0 records", "None", "Not checked yet",
-                    "Off: Cra checks every 30 seconds"], "before any round")
+                    "Off: OpenBrowser checks every 30 seconds"], "before any round")
         details.lastAttempt = Self.when.addingTimeInterval(30)
         details.lastSuccess = Self.when
         details.lastRound = .failed
@@ -370,7 +370,7 @@ struct CloudSyncTests {
         #expect(rows.map(\.value) == ["t1800000030", "t1800000000", "Failed", "1 record", "12 records", "3 records",
                                       CloudSyncFailure.storageFull.line!, "Signed in", "On: changes from other Macs arrive right away"])
         let report = details.report(date: date)
-        #expect(report.hasPrefix("Cra: Sync with iCloud (CloudKit)\nLast attempt: t1800000030\n") && report.hasSuffix("\n"))
+        #expect(report.hasPrefix("OpenBrowser: Sync with iCloud (CloudKit)\nLast attempt: t1800000030\n") && report.hasSuffix("\n"))
         #expect(report.split(separator: "\n").count == rows.count + 1, "one line a row, under a title")
         #expect(details.readout == "lastAttempt=1800000030 lastSuccess=1800000000 lastRound=failed sent=1 received=12 waiting=3 "
                 + "lastError=storageFull account=available push=true")

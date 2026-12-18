@@ -12,7 +12,7 @@ enum ContainerLinkOpen {
         guard let app = NSApp.delegate as? AppDelegate, let window = window ?? app.main?.window else { return }
         guard let parsed = ContainerLink.parse(link) else {
             CraLog.note("container link from \(source) refused: no name, or not an http or https page")
-            AppDialog(title: "Cra Can’t Open This Container Link",
+            AppDialog(title: "OpenBrowser Can’t Open This Container Link",
                       message: "It needs a container name and a web page (http or https).").present(over: window) { _ in }
             return
         }
@@ -25,7 +25,7 @@ enum ContainerLinkOpen {
         let existing = parsed.existing(in: store.tabContainers)
         let site = URL(string: parsed.url)?.host ?? parsed.url
         let message = existing.map { "Another app asked to open \(parsed.url) in the “\($0.name)” container, with its sign-ins." }
-            ?? "Another app asked to open \(parsed.url) in a new container named “\(parsed.name)”. Cra makes it for this page."
+            ?? "Another app asked to open \(parsed.url) in a new container named “\(parsed.name)”. OpenBrowser makes it for this page."
         CraLog.note("container link from \(source) offers \(site) in \(existing == nil ? "new" : "existing") container")
         AppDialog(title: "Open \(site) in “\(existing?.name ?? parsed.name)”?", message: message,
                   actions: [DialogAction("Open"), .cancel]).present(over: window) { response in
@@ -62,7 +62,7 @@ enum ContainerLinkOpen {
         }
         _ = done.wait(timeout: .now() + 30)
         if let failure {
-            FileHandle.standardError.write(Data("Cra: couldn’t hand the container link to Cra: \(failure.localizedDescription)\n".utf8))
+            FileHandle.standardError.write(Data("OpenBrowser: couldn’t hand the container link to OpenBrowser: \(failure.localizedDescription)\n".utf8))
             exit(1)
         }
         exit(0)

@@ -1,5 +1,5 @@
-# dmgbuild settings for Cra.dmg, run by scripts/package.sh:
-#   dmgbuild -s resources/dmg/settings.py -D app=build/Cra.app Cra build/dist/Cra.dmg
+# dmgbuild settings for OpenBrowser.dmg, run by scripts/package.sh:
+#   dmgbuild -s resources/dmg/settings.py -D app=build/OpenBrowser.app OpenBrowser build/dist/OpenBrowser.dmg
 # The window mirrors Dia's installer: 800x400 pt, no chrome, 212 pt icons with the
 # app on the left and Applications on the right of the chevron drawn into
 # background.png (regenerate it with scripts/make-dmg-background.swift).
@@ -8,7 +8,7 @@ import os.path
 
 app = defines["app"]  # noqa: F821 (injected by dmgbuild)
 
-# ULMO (LZMA, macOS 10.15+; Cra requires macOS 14+) compresses the Chromium bundle ~30-40% smaller than UDZO (zlib).
+# ULMO (LZMA, macOS 10.15+; OpenBrowser requires macOS 14+) compresses the Chromium bundle ~30-40% smaller than UDZO (zlib).
 format = "ULMO"
 filesystem = "HFS+"
 files = [app]

@@ -10,7 +10,7 @@ import Foundation
 /// the app was running: a link that launched Cra started the microphone whatever sent it.
 public enum MobileLaunchLink {
     /// The bundle identifiers of the app and its extensions all start with this.
-    public static let ownBundlePrefix = "dk.kildahl.cra"
+    public static let ownBundlePrefix = "io.github.iyasha.openbrowser"
 
     /// Whether a link opened by `sourceApplication` comes from Cra itself or its widget.
     public static func isOwn(sourceApplication: String?) -> Bool {

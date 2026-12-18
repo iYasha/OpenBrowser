@@ -16,7 +16,7 @@ struct AgentsPane: View {
             VStack(alignment: .leading, spacing: 0) {
                 AgentsBanner()
                 VStack(alignment: .leading, spacing: 0) {
-                    SettingsBlurb("Let the AI agents you already use, like Claude, Codex and Cursor, work in Cra: they open tabs, read pages and act in them, signed in as you. Pick yours and Cra adds itself to it.")
+                    SettingsBlurb("Let the AI agents you already use, like Claude, Codex and Cursor, work in OpenBrowser: they open tabs, read pages and act in them, signed in as you. Pick yours and OpenBrowser adds itself to it.")
                         .padding(.top, 20)
                     statusCard.padding(.top, 16)
                     profilesNote
@@ -47,13 +47,13 @@ struct AgentsPane: View {
                     .offset(x: 2, y: 1)
             }
             VStack(alignment: .leading, spacing: 3) {
-                Text(on ? "Agents can use Cra" : "Agents can’t use Cra yet").font(.system(size: 17, weight: .semibold))
+                Text(on ? "Agents can use OpenBrowser" : "Agents can’t use OpenBrowser yet").font(.system(size: 17, weight: .semibold))
                 if server.status.hasPrefix("Could not start") {
                     // The server's own words when it couldn't listen, as the switch row used to show them.
                     Text(server.status).font(.system(size: 12)).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text(on ? ((allowed.isEmpty && !server.approvesAgents) ? "Pick your agent below, then ask it to do something in Cra." : "Last tool: \(server.lastTool.isEmpty ? "none yet" : server.lastTool)")
-                            : "Pick your agent below and Cra turns this on.")
+                    Text(on ? ((allowed.isEmpty && !server.approvesAgents) ? "Pick your agent below, then ask it to do something in OpenBrowser." : "Last tool: \(server.lastTool.isEmpty ? "none yet" : server.lastTool)")
+                            : "Pick your agent below and OpenBrowser turns this on.")
                         .font(.system(size: 12)).foregroundStyle(.secondary)
                 }
                 AgentProfilesLine(model: AgentProfilesModel(store: store, server: server)).padding(.top, 3)
@@ -74,7 +74,7 @@ struct AgentsPane: View {
                 }
             }
             Spacer(minLength: 8)
-            Toggle("Allow local agents to control Cra", isOn: Binding(get: { server.enabled }, set: { server.setEnabled($0) }))
+            Toggle("Allow local agents to control OpenBrowser", isOn: Binding(get: { server.enabled }, set: { server.setEnabled($0) }))
                 .toggleStyle(.switch).labelsHidden().padding(.trailing, 6)
         }
         .padding(16)
@@ -100,7 +100,7 @@ struct AgentsPane: View {
         if access.isLimited && !access.allowsAny(of: [nil] + store.profiles.map(\.id)) {
             SettingsFootnote("Agents can’t use any profile until you choose one.")
         } else if access.isLimited {
-            SettingsFootnote("Agents can’t see or use the tabs, history and site notes of the other profiles. Claude in Chrome is paused until All Profiles is checked again; agents connected to Cra keep working.")
+            SettingsFootnote("Agents can’t see or use the tabs, history and site notes of the other profiles. Claude in Chrome is paused until All Profiles is checked again; agents connected to OpenBrowser keep working.")
         }
     }
 
@@ -109,11 +109,11 @@ struct AgentsPane: View {
     @ViewBuilder private var access: some View {
         let on = server.enabled
         if !SettingsGate.agentScripts.isOpen(SettingsGate.State(settings: store.settings, localAgents: on)) {
-            SettingsFootnote("What agents may do shows here once you allow local agents to control Cra.")
+            SettingsFootnote("What agents may do shows here once you allow local agents to control OpenBrowser.")
         } else {
         SettingsFeatureCard {
             SettingsSwitchRow("Let agents run JavaScript in pages",
-                              detail: "A script can read anything a page holds, including passwords Cra fills in. Agents can also answer a local site’s requests with test data (localhost only).",
+                              detail: "A script can read anything a page holds, including passwords OpenBrowser fills in. Agents can also answer a local site’s requests with test data (localhost only).",
                               isOn: Binding(get: { server.allowsScripts }, set: { server.allowsScripts = $0 }), enabled: on) {
                 AgentsArt.scripts
             }
@@ -125,7 +125,7 @@ struct AgentsPane: View {
             }
             SettingsCardDivider()
             SettingsSwitchRow("Approve local agents without asking",
-                              detail: "Any program on this Mac can use Cra right away, without asking you first.",
+                              detail: "Any program on this Mac can use OpenBrowser right away, without asking you first.",
                               isOn: Binding(get: { server.approvesAgents }, set: { server.approvesAgents = $0 }), enabled: on) {
                 AgentsArt.approvesAgents
             }
@@ -189,15 +189,15 @@ struct AgentsPane: View {
                 }
             }
             SettingsFootnote(server.approvesAgents
-                             ? "Forgetting an agent clears its saved answer; while auto-approval is on, it can use Cra right away."
-                             : "An agent you forget asks again the next time it wants to use Cra.")
+                             ? "Forgetting an agent clears its saved answer; while auto-approval is on, it can use OpenBrowser right away."
+                             : "An agent you forget asks again the next time it wants to use OpenBrowser.")
         }
     }
 
     private var guide: some View {
         HStack {
             Spacer()
-            Button("How agents use Cra") { actions.openURL(AgentsPane.guide) }
+            Button("How agents use OpenBrowser") { actions.openURL(AgentsPane.guide) }
                 .buttonStyle(.link)
                 .font(.system(size: 11))
         }
@@ -205,5 +205,5 @@ struct AgentsPane: View {
     }
 
     /// The tools agents get and what each may reach (docs/mcp.md).
-    static let guide = "https://github.com/VictorKildahl/cra/blob/main/docs/mcp.md"
+    static let guide = "https://github.com/iYasha/openbrowser/blob/main/docs/mcp.md"
 }

@@ -153,7 +153,7 @@ enum MCPConnection {
             guard answer.asking, invocation.waitsForApproval, Date().addingTimeInterval(1).isAtOrBefore(waitUntil) else { finish(answer.printed, answer.status) }
             if !told {
                 told = true
-                _ = write(Data("Waiting for the user to allow \(MCPCommandLine.clientName) in Cra…\n".utf8), to: STDERR_FILENO)
+                _ = write(Data("Waiting for the user to allow \(MCPCommandLine.clientName) in OpenBrowser…\n".utf8), to: STDERR_FILENO)
             }
             Thread.sleep(forTimeInterval: 1)
         }
@@ -200,7 +200,7 @@ enum MCPConnection {
                 return (printed, answer.failed ? .failed : .ok, answer.failed && MCPProtocol.isAsking(reply: line))
             }
             if errno == EAGAIN || errno == EWOULDBLOCK {
-                return ([.text("Cra didn't answer within \(Int(invocation.timeout)) s, so the tool may or may not have run.")], .failed, false)
+                return ([.text("OpenBrowser didn't answer within \(Int(invocation.timeout)) s, so the tool may or may not have run.")], .failed, false)
             }
             throw POSIXError(.ECONNRESET)
         } catch is AgentsOff {
@@ -208,7 +208,7 @@ enum MCPConnection {
         } catch {
             // Cra ended the connection after the call went out (it quit, or the user stopped the agent): the tool may
             // have run, so this isn't "unreachable".
-            if sent { return ([.text("Cra closed the connection before answering, so the tool may or may not have run.")], .failed, false) }
+            if sent { return ([.text("OpenBrowser closed the connection before answering, so the tool may or may not have run.")], .failed, false) }
             return ([.text(MCPCommandLine.unreachable)], .unreachable, false)
         }
     }
@@ -247,8 +247,7 @@ enum MCPConnection {
         let bundle = Bundle.main.bundleURL
         guard bundle.pathExtension == "app", let identifier = Bundle.main.bundleIdentifier else { return nil }
         // The data folder whose socket the agent gave (nil for the default one, as AppPaths.supportDir names it).
-        let defaultFolder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent(identifier == "dk.kildahl.cra.dev" ? "CraDev" : "Cra", isDirectory: true).path
+        let defaultFolder = AppPaths.defaultSupportDir.path
         let folder = MCPAgentLaunch.dataFolder(socketPath: path, defaultFolder: defaultFolder, environment: environment)
         // Each running copy's data folder, from its environment: a copy on another folder never answers this socket.
         let me = getpid()
@@ -305,7 +304,7 @@ enum MCPConnection {
                 return .invalidPath(ENOTDIR)
             }
             if parentInfo.st_uid != getuid() || (parentInfo.st_mode & 0o022) != 0 {
-                return .permissionDenied("Data folder permissions prevent Cra from starting its MCP listener (must be owned by you and not group/world writable).")
+                return .permissionDenied("Data folder permissions prevent OpenBrowser from starting its MCP listener (must be owned by you and not group/world writable).")
             }
         } else {
             let code = errno
@@ -515,7 +514,7 @@ enum MCPConnection {
                             if let answer = MCPOnDemand.failedCall(line, message: MCPAgentLaunch.agentsOffMessage) { toAgent(answer) }
                             continue
                         } catch {
-                            let message = "Cra didn't open, so the tool didn't run: \(error.localizedDescription)"
+                            let message = "OpenBrowser didn't open, so the tool didn't run: \(error.localizedDescription)"
                             if let answer = MCPOnDemand.failedCall(line, message: message) { toAgent(answer) }
                             continue
                         }

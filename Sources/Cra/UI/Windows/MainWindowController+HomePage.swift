@@ -361,7 +361,7 @@ extension MainWindowController {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
         let shownVersion = preview.contains("whatsNew") ? version : HomeWhatsNew.version(updatedTo: SoftwareUpdater.shared.updatedTo, choices: choices)
         if let updated = shownVersion, !updated.isEmpty {
-            d.whatsNew = .init(caption: "Updated", symbol: "sparkles", title: "Cra \(updated)", detail: "See what's new",
+            d.whatsNew = .init(caption: "Updated", symbol: "sparkles", title: "OpenBrowser \(updated)", detail: "See what's new",
                                sample: SoftwareUpdater.shared.updatedTo == nil)
             d.whatsNewVersion = updated
         }

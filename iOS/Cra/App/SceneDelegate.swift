@@ -41,7 +41,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         guard let context = URLContexts.first else { return }
         let url = context.url
-        if url.scheme == "cra" {
+        if url.scheme == "openbrowser" {
             guard let action = LaunchAction(link: url) else { return }
             LaunchAction.perform(action.fromLink(sourceApplication: context.options.sourceApplication))
             return
@@ -79,7 +79,7 @@ enum LaunchOptions {
     static let dataDirectory: URL = {
         guard let value = LaunchOptions.value("CraDataDir") else { return TabStore.defaultDirectory }
         if value == "fresh" {
-            return FileManager.default.temporaryDirectory.appendingPathComponent("Cra-\(UUID().uuidString)", isDirectory: true)
+            return FileManager.default.temporaryDirectory.appendingPathComponent("OpenBrowser-\(UUID().uuidString)", isDirectory: true)
         }
         return URL(fileURLWithPath: value, isDirectory: true)
     }()

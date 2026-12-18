@@ -44,7 +44,7 @@ struct AddedListRulesTests {
         #expect(!rules.filters.blocks(url: "https://hosts.example/x.js", onPage: "hosts.example"))
         #expect(rules.appliedRules == 7)
         #expect(rules.skippedRules == 1)
-        #expect(CustomBlocklist.summary(rules) == "7 rules · 1 rule Cra can’t use")
+        #expect(CustomBlocklist.summary(rules) == "7 rules · 1 rule OpenBrowser can’t use")
 
         // What WebKit gets: the list's rules, with its exceptions last.
         let lists = MobileBlocklist.customRuleLists(domains: rules.domains, filters: [rules.filters])
@@ -74,7 +74,7 @@ struct AddedListRulesTests {
         #expect(!rules.hasFilterRules)
         #expect(rules.domains == parsed.domains)
         #expect(rules.skippedRules == parsed.skippedRules)
-        #expect(CustomBlocklist.summary(rules) == "4 domains · 1 rule Cra can’t use")
+        #expect(CustomBlocklist.summary(rules) == "4 domains · 1 rule OpenBrowser can’t use")
         #expect(BlocklistRules.keepsRulesFile(rules) == false)
         #expect(MobileBlocklist.customRuleLists(domains: rules.domains, filters: []).count == 1)
     }
@@ -88,7 +88,7 @@ struct AddedListRulesTests {
         let read = try #require(CachedBlocklistRules(text: kept.text))
         #expect(read == kept)
         #expect(read.listText == Self.mixed)
-        #expect(kept.text.hasPrefix("! Cra block list rules"))
+        #expect(kept.text.hasPrefix("! OpenBrowser block list rules"))
         #expect(kept.text.contains("\n! url: https://lists.example/regional.txt\n! fetched: 2027-01-15T08:00:00Z\n"))
         #expect(CachedBlocklistRules.fileName(for: url) == String(CustomBlocklist.cacheFileName(for: url).dropLast(4)) + ".rules.txt")
         #expect(CachedBlocklistRules.fileName(for: "https://big.oisd.nl") == "26e90077f39e9473.rules.txt")
@@ -104,7 +104,7 @@ struct AddedListRulesTests {
         // The #507 file, byte for byte as Cra wrote it before this change.
         let old = CachedBlocklist(url: url, list: ParsedBlocklist(text: Self.mixed), fetched: fetched)
         #expect(old.text == """
-        # Cra block list (added in Settings). One domain per line; a domain also blocks its subdomains.
+        # OpenBrowser block list (added in Settings). One domain per line; a domain also blocks its subdomains.
         # url: https://lists.example/regional.txt
         # title: Regional list
         # fetched: 2027-01-15T08:00:00Z
@@ -127,7 +127,7 @@ struct AddedListRulesTests {
         #expect(!fallback.hasFilterRules)
         #expect(fallback.domains == ["ads.example", "hosts.example"])
         #expect(fallback.skippedRules == 6)
-        #expect(CustomBlocklist.summary(fallback) == "2 domains · 6 rules Cra can’t use")
+        #expect(CustomBlocklist.summary(fallback) == "2 domains · 6 rules OpenBrowser can’t use")
 
         let stale = CachedBlocklistRules(url: url, fetched: fetched.addingTimeInterval(-86400), listText: Self.mixed)
         #expect(!BlocklistRules.loading(kept: kept, rulesFile: stale).hasFilterRules)

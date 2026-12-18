@@ -150,7 +150,7 @@ struct ShortcutsPane: View {
             }
             Text(a?.name ?? "Custom Shortcuts").font(.system(size: 14, weight: .semibold))
                 .padding(.top, 22)
-            Text(a.map { ShortcutDescriptions.text(for: $0) } ?? "Change shortcuts for your favorite actions, and even choose whether Cra or a website takes priority.")
+            Text(a.map { ShortcutDescriptions.text(for: $0) } ?? "Change shortcuts for your favorite actions, and even choose whether OpenBrowser or a website takes priority.")
                 .font(.system(size: 12)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
@@ -316,7 +316,7 @@ enum ShortcutDescriptions {
         ChatGPTCommandBar.actionID: "Compose a ChatGPT message in the Command Bar.",
         "print": "Print the page.",
         "installApp": "Make the page an app of its own, with its own window and Dock icon.",
-        "notifyMe": "Have Cra check the page now and then, and tell you when what you described shows up.",
+        "notifyMe": "Have OpenBrowser check the page now and then, and tell you when what you described shows up.",
         "copyURL": "Copy the page’s URL.",
         "copyURLMarkdown": "Copy the page’s title and URL as a Markdown link.",
         "pasteAndGo": "Open the copied link as a new tab, or search the copied text. In a text field it just pastes.",
@@ -390,13 +390,13 @@ enum ShortcutDescriptions {
         "promoteLittleWindow": "Move the Little Window’s or Peek’s page into the space its Open in button names.",
         "closeLittleWindows": "Close all Little Windows.",
         "settings": "Open Settings.",
-        "shareCra": "Copy or share a link that helps a friend move from Arc to Cra.",
-        "setDefaultBrowser": "Make Cra the default browser.",
+        "shareCra": "Copy or share a link that helps a friend move from Arc to OpenBrowser.",
+        "setDefaultBrowser": "Make OpenBrowser the default browser.",
         "importData": "Bring tabs, spaces and extensions over from Arc or Dia.",
-        "connectAgent": "Let Claude, Codex, Cursor or another AI agent on this Mac use Cra.",
+        "connectAgent": "Let Claude, Codex, Cursor or another AI agent on this Mac use OpenBrowser.",
         "rebuildArcProfiles": "Put spaces imported from Arc back on their Arc profiles, with their sign-ins and extensions.",
         "clearBrowsingData": "Delete history, cookies and cached files with Chrome’s dialog.",
         "languageSettings": "Choose the languages websites show their pages in, for this space’s profile.",
-        "checkForUpdates": "Look for a newer version of Cra.",
+        "checkForUpdates": "Look for a newer version of OpenBrowser.",
     ]
 }

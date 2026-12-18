@@ -93,9 +93,9 @@ struct ShareSheetPicture: View {
                 }
                 .frame(width: 64, height: 65)
                 .offset(x: 16, y: 199)
-            Text("Cra").font(.system(size: 16, weight: .semibold)).foregroundStyle(Picture.label)
+            Text("OpenBrowser").font(.system(size: 16, weight: .semibold)).foregroundStyle(Picture.label)
                 .offset(x: 96, y: 201)
-            Text("crabrowser.app").font(.system(size: 14)).foregroundStyle(Picture.secondary)
+            Text("github.com").font(.system(size: 14)).foregroundStyle(Picture.secondary)
                 .offset(x: 96, y: 222)
             HStack(spacing: 4) {
                 Text("Options").font(.system(size: 16))
@@ -218,7 +218,7 @@ struct AppsListPicture: View {
             Text("Favorites").font(.system(size: 21, weight: .bold)).foregroundStyle(Picture.label).offset(x: 29, y: 145)
             group(top: 178, rows: [("Messages", .favorite)])
             Text("Suggestions").font(.system(size: 21, weight: .bold)).foregroundStyle(Picture.label).offset(x: 29, y: 275)
-            group(top: 308, rows: [("News", .suggestion(toggle: false)), ("Reminders", .suggestion(toggle: true)), ("Cra", .suggestion(toggle: true))])
+            group(top: 308, rows: [("News", .suggestion(toggle: false)), ("Reminders", .suggestion(toggle: true)), ("OpenBrowser", .suggestion(toggle: true))])
             Picture.arrow(from: CGPoint(x: 56, y: 640), to: CGPoint(x: 56, y: 500))
         }
     }

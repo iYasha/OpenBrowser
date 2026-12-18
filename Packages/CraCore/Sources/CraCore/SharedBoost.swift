@@ -20,7 +20,7 @@ public struct SharedBoost: Codable, Equatable, Sendable {
     /// What Share Boost… copies; the site's page shows the boost and its Open in Cra button.
     public static let linkPrefix = Sharing.base + "/boost#"
     /// What Open in Cra opens: macOS hands it to Cra, which asks before adding anything.
-    public static let installScheme = "cra-boost"
+    public static let installScheme = "openbrowser-boost"
     public static let nameLimit = 60
     public static let aboutLimit = 280
     public static let cssLimit = 20_000
@@ -107,7 +107,7 @@ public struct SharedBoost: Codable, Equatable, Sendable {
     /// Why this boost can't be shared or installed; empty when it can.
     public var problems: [String] {
         var out: [String] = []
-        if v != Self.version { out.append("Made by a newer Cra (format \(v)).") }
+        if v != Self.version { out.append("Made by a newer OpenBrowser (format \(v)).") }
         let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
         if n.isEmpty { out.append("It has no name.") }
         if n.count > Self.nameLimit { out.append("Its name is longer than \(Self.nameLimit) characters.") }

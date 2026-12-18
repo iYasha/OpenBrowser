@@ -38,15 +38,20 @@ enum ProfileCleanup {
 }
 
 enum AppPaths {
+    // Both the browser and the standalone MCP bridge resolve the same profile.
+    static var defaultSupportDir: URL {
+        let folder = Bundle.main.bundleIdentifier == "io.github.iyasha.openbrowser.dev" ? "OpenBrowserDev" : "OpenBrowser"
+        return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent(folder, isDirectory: true)
+    }
+
     private static var configuredSupportDir: URL {
         // CRA_DATA_DIR runs a second, independent Cra (testing next to the installed one).
         // Finder launches have no shell environment. The dev bundle must still stay
         // out of the signed application's profile when opened directly.
-        let folder = Bundle.main.bundleIdentifier == "dk.kildahl.cra.dev" ? "CraDev" : "Cra"
         let custom = ProcessInfo.processInfo.environment["CRA_DATA_DIR"].flatMap { $0.isEmpty ? nil : $0 }
         return custom.map { URL(fileURLWithPath: $0, isDirectory: true) }
-            ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-                .appendingPathComponent(folder, isDirectory: true)
+            ?? defaultSupportDir
     }
     static let supportDir: URL = {
         let base = configuredSupportDir
@@ -72,7 +77,7 @@ enum AppPaths {
 /// Where every JSONStore encodes and writes, one file at a time and in call order. Off the
 /// main thread, which is also Chromium's UI thread: encoding a 2000-entry archive.json
 /// took ~30 ms there, two to four dropped frames after every tab switch.
-private let persistenceQueue = DispatchQueue(label: "dk.kildahl.cra.persistence", qos: .utility)
+private let persistenceQueue = DispatchQueue(label: "io.github.iyasha.openbrowser.persistence", qos: .utility)
 
 /// Returns once every write already running or queued to run now has finished (a save still waiting out its delay is
 /// not one). StoreTests calls it before it empties the data folder between tests.

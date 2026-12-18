@@ -11,11 +11,11 @@ final class LaunchLinkTests: BrowserTestCase {
         // overlay at once rather than asking for access.
         launch(["-CraOpenURL", Self.page("First"), "-CraSearch", "NO", "-CraFakeVoice", "hello"])
         waitForPage("First")
-        XCUIDevice.shared.system.open(URL(string: "cra://voice")!)
+        XCUIDevice.shared.system.open(URL(string: "openbrowser://voice")!)
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
         XCTAssertTrue(app.textFields["search-field"].waitForExistence(timeout: 10), "the search sheet comes up")
         sleep(2)
-        keep("after cra://voice from outside")
+        keep("after openbrowser://voice from outside")
         XCTAssertFalse(app.descendants(matching: .any)["voice-overlay"].exists, "voice search didn't start")
     }
 }

@@ -89,7 +89,7 @@ enum NativeMessagingHosts {
         clock.after(2) { relinkQueue.async { endHelpersOfUnlinkedHosts(in: profileRoot, signal: SIGKILL) } }
     }
 
-    private static let relinkQueue = DispatchQueue(label: "dk.kildahl.cra.native-messaging-hosts", qos: .utility)
+    private static let relinkQueue = DispatchQueue(label: "io.github.iyasha.openbrowser.native-messaging-hosts", qos: .utility)
 
     /// Taking Claude Code's manifest away stops only new connections: the helper Chromium had started for the Claude in
     /// Chrome extension kept its connection, so the extension and Claude Code kept working in Cra's pages with the
@@ -105,7 +105,7 @@ enum NativeMessagingHosts {
                                                     localAgents: localAgents, realPath: realPath)
         guard !helpers.isEmpty else { return }
         for pid in helpers { kill(pid, signal) }
-        CraLog.note("native messaging: \(signal == SIGTERM ? "ended" : "killed") \(helpers.count) helper(s) of a host that needs Allow local agents to control Cra")
+        CraLog.note("native messaging: \(signal == SIGTERM ? "ended" : "killed") \(helpers.count) helper(s) of a host that needs Allow local agents to control OpenBrowser")
     }
 
     /// This process's children: Chromium's helpers and the native messaging helpers it started (as PerfSamplers lists them).

@@ -41,9 +41,9 @@ enum EaselLook {
 extension NSPasteboard.PasteboardType {
     /// Easel items copied in Cra (Arc: company.thebrowser.Browser.easelObject): their JSON, and the
     /// easel whose pictures they name.
-    static let craEaselItems = NSPasteboard.PasteboardType("dk.kildahl.cra.easel-items")
+    static let craEaselItems = NSPasteboard.PasteboardType("io.github.iyasha.openbrowser.easel-items")
     /// A sidebar row being dragged (SpaceListView's .craSidebarItem).
-    static let easelSidebarRow = NSPasteboard.PasteboardType("dk.kildahl.cra.sidebar-item")
+    static let easelSidebarRow = NSPasteboard.PasteboardType("io.github.iyasha.openbrowser.sidebar-item")
 }
 
 /// What ⌘C puts on the pasteboard: the items and where their pictures are.

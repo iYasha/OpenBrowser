@@ -10,7 +10,7 @@ enum PageFileDrop {
         guard let page = EmbeddedPages.webContentsView(in: container), let window = page.window else {
             CraLog.note("dropFile: no page view"); return
         }
-        let pb = NSPasteboard(name: .init("dk.kildahl.cra.test-drop-file"))
+        let pb = NSPasteboard(name: .init("io.github.iyasha.openbrowser.test-drop-file"))
         pb.clearContents()
         pb.writeObjects([URL(fileURLWithPath: path) as NSURL])
         let centre = page.convert(NSPoint(x: page.bounds.midX, y: page.bounds.midY), to: nil)

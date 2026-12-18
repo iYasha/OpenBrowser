@@ -5,7 +5,7 @@ import Foundation
 /// a tab that "stays white" can be traced without a debugger. Lines name sites by host only,
 /// never the full address: the log is meant to be sent (Help ▸ Export Diagnostics…).
 enum CraLog {
-    private static let queue = DispatchQueue(label: "dk.kildahl.cra.log", qos: .utility)
+    private static let queue = DispatchQueue(label: "io.github.iyasha.openbrowser.log", qos: .utility)
     nonisolated(unsafe) private static var handle: FileHandle?
     nonisolated(unsafe) private static var written = 0
     /// Lines noted before startSession opens the file (AppIconManager takes a leftover Finder icon off before then,
@@ -14,8 +14,8 @@ enum CraLog {
     /// A runaway loop must not fill the disk; a session's log is a few hundred kB.
     private static let limit = 8 << 20
 
-    static var file: URL { AppPaths.file("cra.log") }
-    static var previousFile: URL { AppPaths.file("cra.previous.log") }
+    static var file: URL { AppPaths.file("openbrowser.log") }
+    static var previousFile: URL { AppPaths.file("openbrowser.previous.log") }
     static var chromiumPreviousFile: URL { AppPaths.file("chromium.previous.log") }
 
     /// Before Chromium starts. Only the Cra that owns the data folder rotates: a second launch
@@ -38,7 +38,7 @@ enum CraLog {
             if high >= 0 { opened = FileHandle(fileDescriptor: high, closeOnDealloc: true) }
         }
         let info = Bundle.main.infoDictionary
-        let first = line("Cra \(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?")) starts, pid \(getpid())\(owner ? "" : ", another Cra owns the data folder")")
+        let first = line("OpenBrowser \(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?")) starts, pid \(getpid())\(owner ? "" : ", another OpenBrowser owns the data folder")")
         queue.async {
             handle = opened
             let waiting = early ?? []
@@ -76,7 +76,7 @@ enum CraLog {
 
     /// Logs `message` to stderr (stdout.log in a scenario) and returns its cra.log line.
     private static func line(_ message: String) -> Data {
-        NSLog("Cra: %@", message)
+        NSLog("OpenBrowser: %@", message)
         return Data("\(timestamp.string(from: Date())) \(message)\n".utf8)
     }
 

@@ -36,7 +36,7 @@ public enum ImportSkipReason: Equatable, Sendable {
         case .olderArchive(let limit): return "Older than the newest \(limit) archived tabs"
         case .notALiveItem: return "Not one of the live folder's items"
         case .unreadable: return "Could not be read"
-        case .craAddress: return "Cra's own address"
+        case .craAddress: return "OpenBrowser's own address"
         case .onlyInItsBrowser: return "Only works in the browser it came from"
         }
     }

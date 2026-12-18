@@ -38,7 +38,7 @@ final class PerfRecorder: @unchecked Sendable {
     let writesFiles: Bool
     let sessionID = String(UUID().uuidString.prefix(8)).lowercased()
     private let files: PerfFiles
-    private let queue = DispatchQueue(label: "dk.kildahl.cra.perf", qos: .utility)
+    private let queue = DispatchQueue(label: "io.github.iyasha.openbrowser.perf", qos: .utility)
     private let lock = NSLock()
     private var state = PerfState()
     private var history = PerfHistory()

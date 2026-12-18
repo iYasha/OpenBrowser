@@ -401,7 +401,7 @@ extension KeyBindingRegistry {
                       triggers: ["manage quick actions", "aliases", "url aliases"], symbol: "bolt.fill"),
             // Arc's app menu: Share Arc, its "Share Arc with a friend" sheet (AppMenu, ShareCra).
             KeyAction(id: "shareCra", name: ShareCra.menuTitle, section: .app, shortcuts: [],
-                      triggers: ["share cra", "invite", "invite a friend", "gift", "tell a friend", "refer a friend", "share with a friend"],
+                      triggers: ["share openbrowser", "invite", "invite a friend", "gift", "tell a friend", "refer a friend", "share with a friend"],
                       symbol: "gift"),
             // Arc's app menu shows ⌘♡ beside it, a glyph no key types (see buildMenus).
             KeyAction(id: "setDefaultBrowser", name: "Set as Default Browser", section: .app, shortcuts: [], triggers: ["default browser"]),
@@ -424,10 +424,10 @@ extension KeyBindingRegistry {
                       triggers: ["shortcuts", "keyboard shortcuts", "hotkeys"], symbol: "keyboard"),
             // Arc's Release Notes row and its command-bar keywords (MainMenu.nib, resourcesReleaseNotes, #1025).
             KeyAction(id: "releaseNotes", name: "Release Notes", section: .help, shortcuts: [],
-                      triggers: ["release notes", "changelog", "whats new", "what's new", "cra updates"], symbol: "clock"),
+                      triggers: ["release notes", "changelog", "whats new", "what's new", "openbrowser updates"], symbol: "clock"),
             // Arc: Help ▸ Troubleshooting ▸ Reveal Arc Data, Copy Arc Info.
-            KeyAction(id: "revealData", name: "Reveal Cra Data", section: .help, shortcuts: [], triggers: ["data folder", "reveal data"]),
-            KeyAction(id: "copyAppInfo", name: "Copy Cra Info", section: .help, shortcuts: [], triggers: ["version", "copy info"]),
+            KeyAction(id: "revealData", name: "Reveal OpenBrowser Data", section: .help, shortcuts: [], triggers: ["data folder", "reveal data"]),
+            KeyAction(id: "copyAppInfo", name: "Copy OpenBrowser Info", section: .help, shortcuts: [], triggers: ["version", "copy info"]),
         ]
         // Arc: Switch to Split View 1–4 (⌃⇧1…4), the panes of the open split.
         for n in 1...4 {

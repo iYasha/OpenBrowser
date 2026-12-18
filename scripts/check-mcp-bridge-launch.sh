@@ -1,12 +1,12 @@
 #!/bin/bash
-# Fails when `Cra --mcp <socket>`, the stdio bridge agents run (docs/mcp.md, MCPConnection.bridge), can't reach main
-# inside an agent's sandbox. A sandboxed agent's child may map code only from the system, not from Cra.app: when Cra
+# Fails when `OpenBrowser --mcp <socket>`, the stdio bridge agents run (docs/mcp.md, MCPConnection.bridge), can't reach main
+# inside an agent's sandbox. A sandboxed agent's child may map code only from the system, not from OpenBrowser.app: when OpenBrowser
 # linked Sparkle and Chrome's framework strongly, dyld refused them and aborted the bridge before main, four times in a
 # row on one Mac (0.1.63, crash-mcp-bridge-sandboxed-launch). Both are weak now and the bridge needs neither. With no
-# Cra to talk to, the bridge has to say so on stderr and exit 1. scripts/build.sh runs this on what it built.
+# OpenBrowser to talk to, the bridge has to say so on stderr and exit 1. scripts/build.sh runs this on what it built.
 #
 # --stamp <file> records each binary that passed and skips one that already has, so a build with nothing changed doesn't
-# launch the same Cra again (about 2 s, most of it macOS scanning the new copy). The key is the binary's bytes, this script
+# launch the same OpenBrowser again (about 2 s, most of it macOS scanning the new copy). The key is the binary's bytes, this script
 # and the macOS build: any other binary is launched, and one that fails is never recorded.
 #
 #   scripts/check-mcp-bridge-launch.sh [--stamp <file>] <binary>
@@ -37,12 +37,12 @@ cat > "$T/agent.sb" <<'SB'
 SB
 status=0
 # sandbox-exec becomes the binary, so its pid is the one a crash report names. CRA_MCP_NO_OPEN: a bridge that finds no
-# Cra on its socket opens one (MCPAgentLaunch.noOpenKey), and from this sandbox that Cra came up on the user's own data
+# OpenBrowser on its socket opens one (MCPAgentLaunch.noOpenKey), and from this sandbox that OpenBrowser came up on the user's own data
 # folder; with agents off (CI) the bridge's answer was the agents-off message instead of reaching the socket.
 CRA_MCP_NO_OPEN=1 sandbox-exec -f "$T/agent.sb" "$1" --mcp "$T/no-cra.sock" </dev/null >"$T/out" 2>&1 & pid=$!
 wait "$pid" || status=$?
 out="$(cat "$T/out")"
-if [ "$status" -eq 1 ] && grep -q "Cra MCP is unavailable" <<<"$out"; then
+if [ "$status" -eq 1 ] && grep -q "OpenBrowser MCP is unavailable" <<<"$out"; then
   echo "check-mcp-bridge-launch: $(basename "$1") --mcp reaches main in a sandbox that maps only system code"
   if [ -n "$STAMP" ]; then
     mkdir -p "$(dirname "$STAMP")"
@@ -50,7 +50,7 @@ if [ "$status" -eq 1 ] && grep -q "Cra MCP is unavailable" <<<"$out"; then
   fi
   exit 0
 fi
-# The abort leaves a crash report named after the binary, which an installed Cra would offer to send: this run's goes.
+# The abort leaves a crash report named after the binary, which an installed OpenBrowser would offer to send: this run's goes.
 reports="$HOME/Library/Logs/DiagnosticReports"
 # The report, when macOS writes one, lands seconds later (and often never does): it is tidied away in the background, with
 # nothing of the caller's held open, so a failed check answers at once instead of after 10 s of looking.
@@ -66,5 +66,5 @@ reports="$HOME/Library/Logs/DiagnosticReports"
 ) </dev/null >/dev/null 2>&1 &
 echo "check-mcp-bridge-launch: $(basename "$1") --mcp didn't reach main in an agent's sandbox (exit $status):" >&2
 head -3 <<<"$out" | cut -c1-300 >&2
-echo "check-mcp-bridge-launch: link frameworks from Cra.app weakly (Package.swift), the bridge needs none" >&2
+echo "check-mcp-bridge-launch: link frameworks from OpenBrowser.app weakly (Package.swift), the bridge needs none" >&2
 exit 1

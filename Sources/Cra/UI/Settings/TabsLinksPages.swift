@@ -73,7 +73,7 @@ struct BehaviorPage: View {
                 SettingsCardDivider()
                 // GitHub #1015, not in Arc: Arc's first click from behind another app only brings it forward (PageFirstClick).
                 SettingsToggleRow("Switch tabs from behind other apps",
-                                  detail: "While another app is in front, one click on a tab in the sidebar brings Cra forward and opens that tab. Off, as in Arc, that click only brings Cra forward and the next one opens the tab.",
+                                  detail: "While another app is in front, one click on a tab in the sidebar brings OpenBrowser forward and opens that tab. Off, as in Arc, that click only brings OpenBrowser forward and the next one opens the tab.",
                                   isOn: $store.settings.switchTabsFromBehind)
                 SettingsCardDivider()
                 // Not in Arc (#1526): Arc 1.177's ⌃Tab lists every Space's recent tabs (TabSwitcherScope); this was Cra's ⌃Tab before.
@@ -89,7 +89,7 @@ struct BehaviorPage: View {
                 // Not in Arc (asked on X, Victor 2 and 5 Dec 2026; Favorites #1715, 15 Dec): Arc draws every tab alike
                 // (UnloadedTabFade). A tick per kind, as Agents ▸ Profiles picks several.
                 SettingsPlainRow("Fade tabs that aren’t loaded",
-                                 detail: "A Favorite or tab whose page isn’t open, because it hasn’t loaded since you opened Cra or was freed from memory, shows its icon and name faded. It loads when you open it. Off, as in Arc, every tab looks the same.",
+                                 detail: "A Favorite or tab whose page isn’t open, because it hasn’t loaded since you opened OpenBrowser or was freed from memory, shows its icon and name faded. It loads when you open it. Off, as in Arc, every tab looks the same.",
                                  trailing: {
                                      let choice = UnloadedTabFadeChoice(store.settings)
                                      Menu(choice.title) {
@@ -104,13 +104,13 @@ struct BehaviorPage: View {
                                  })
                 SettingsCardDivider()
                 // Not in Arc (Zen's; asked on X, Victor 5 Dec 2026): Arc keeps each pinned tab where it was (PinnedLaunchReset).
-                SettingsToggleRow("Reset pinned tabs when Cra opens",
-                                  detail: "Every pinned tab and Favorite starts on its pinned page each time you open Cra, wherever you had browsed to in it. Off, as in Arc, each opens on the page you left it on.",
+                SettingsToggleRow("Reset pinned tabs when OpenBrowser opens",
+                                  detail: "Every pinned tab and Favorite starts on its pinned page each time you open OpenBrowser, wherever you had browsed to in it. Off, as in Arc, each opens on the page you left it on.",
                                   isOn: $store.settings.resetPinnedTabsOnLaunch)
                 SettingsCardDivider()
                 // Not in Arc (asked by a Zen user, GitHub #1283): Arc loads a pinned tab when it's first opened (PinnedLaunchLoad).
-                SettingsToggleRow("Load pinned tabs when Cra opens",
-                                  detail: "Every pinned tab and Favorite loads in the background as soon as you open Cra, so its page is ready when you go to it. Off, as in Arc, each loads the first time you open it.",
+                SettingsToggleRow("Load pinned tabs when OpenBrowser opens",
+                                  detail: "Every pinned tab and Favorite loads in the background as soon as you open OpenBrowser, so its page is ready when you go to it. Off, as in Arc, each loads the first time you open it.",
                                   isOn: $store.settings.loadPinnedTabsOnLaunch)
                 SettingsCardDivider()
                 // Not in Arc (GitHub #1560): Arc's renamed pinned tab keeps its name on every page (RenamedTabTitle).
@@ -122,7 +122,7 @@ struct BehaviorPage: View {
             SettingsHeader("Links").padding(.top, 20)
             SettingsCard {
                 SettingsCardRow {
-                    Text("Choose where links open inside Cra.").font(.system(size: 13))
+                    Text("Choose where links open inside OpenBrowser.").font(.system(size: 13))
                         .help(routesDetail)
                 } trailing: {
                     Button("Air Traffic Control…") { showsAirTrafficControl = true }
@@ -142,7 +142,7 @@ struct BehaviorPage: View {
                 SettingsCardDivider()
                 SettingsCardRow {
                     Text("Links to other sites in apps:").font(.system(size: 13))
-                        .help("A link you click in an installed app to another site opens in Cra, through Air Traffic Control, or stays in the app’s window.")
+                        .help("A link you click in an installed app to another site opens in OpenBrowser, through Air Traffic Control, or stays in the app’s window.")
                 } trailing: {
                     Picker("Links to other sites in apps", selection: $store.settings.appLinks) {
                         ForEach(WebAppLinkPolicy.allCases) { Text($0.label).tag($0) }

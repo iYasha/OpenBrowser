@@ -517,7 +517,7 @@ struct SpaceImageTab: View {
                 Toggle("Tint with theme", isOn: Binding(get: { tintOn ?? tinted }, set: { tintOn = $0; onTint($0) }))
                     .toggleStyle(.checkbox).font(.system(size: 12))
             }
-            Text(failed ? "That file isn't a picture Cra can read."
+            Text(failed ? "That file isn't a picture OpenBrowser can read."
                  : (tintOn ?? tinted) ? "Drawn in the theme's colour, as the symbols are." : "Shown in full colour when the space is open, faded when it isn't.")
                 .font(.system(size: 11))
                 .foregroundStyle(failed ? Color.red : Color.secondary)

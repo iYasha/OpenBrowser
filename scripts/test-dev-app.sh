@@ -1,20 +1,26 @@
 #!/bin/bash
-# scripts/dev.sh puts CraDev.app together on made-up binaries, engine and Sparkle (CRA_DEV_BIN, --bundle), in a copy of
-# the repo's layout: it takes the framework's own helpers and builds no CraDev Helper apps (it copied a CraHelper the
+# scripts/dev.sh puts OpenBrowserDev.app together on made-up binaries, engine and Sparkle (CRA_DEV_BIN, --bundle), in a copy of
+# the repo's layout: it takes the framework's own helpers and builds no OpenBrowserDev Helper apps (it copied a CraHelper the
 # engine build doesn't make, and failed). A second run keeps the bundle; another engine rebuilds it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
+# Build the fixtures with the selected Xcode, even when Command Line Tools is newer.
+export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
 fail() { echo "dev app: $*" >&2; exit 1; }
-if ps -axo comm= | awk -F/ '$NF == "CraDev" { found = 1 } END { exit !found }'; then
-  echo "Dev app: skipped (a CraDev is running, and dev.sh won't build while one is)"; exit 0
+if ps -axo comm= | awk -F/ '$NF == "OpenBrowserDev" { found = 1 } END { exit !found }'; then
+  echo "Dev app: skipped (a OpenBrowserDev is running, and dev.sh won't build while one is)"; exit 0
 fi
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
 PB=/usr/libexec/PlistBuddy
 
 mkdir -p "$T/scripts" "$T/resources" "$T/bin"
-cp scripts/dev.sh scripts/helper-entitlements.sh "$T/scripts/"
+for notice in LICENSE brand/arc-icons/LICENSE engine/chromium/patches/ungoogled/LICENSE; do
+  mkdir -p "$T/$(dirname "$notice")"
+  cp "$notice" "$T/$notice"
+done
+cp scripts/dev.sh scripts/app-identity.sh scripts/helper-entitlements.sh "$T/scripts/"
 for f in Info.plist DockTile-Info.plist Cra.entitlements CraHelperJIT.entitlements CraHelperPlugin.entitlements; do
   cp "resources/$f" "$T/resources/$f"
 done
@@ -40,7 +46,7 @@ versioned() {  # versioned <framework dir> <version> <name>
   ln -s Versions/Current/Resources "$fw/Resources"
 }
 
-marked "$T/bin/Cra" built-cra-main; exe "$T/bin/CraPluginHost"; dylib "$T/bin/libCraDockTile.dylib"
+marked "$T/bin/OpenBrowser" built-cra-main; exe "$T/bin/CraPluginHost"; dylib "$T/bin/libCraDockTile.dylib"
 
 SP="$T/vendor/sparkle/Sparkle.framework"
 versioned "$SP" B Sparkle
@@ -63,16 +69,17 @@ mkdir -p "$H/Contents/Resources" && echo catalog > "$H/Contents/Resources/Assets
 exe "$FW/Versions/159.0.1/Helpers/chrome_crashpad_handler"
 echo "https://example.invalid/engine-1" > "$ENG/.cra-source"
 
-APP="$T/build/CraDev.app"
+APP="$T/build/OpenBrowserDev.app"
 # Two minutes at most: a dev.sh that can't build waits for a save instead of failing.
 dev() { env CRA_DEV_BIN="$T/bin" CRA_ENGINE_FRAMEWORKS="$ENG" perl -e 'alarm 120; exec @ARGV' "$T/scripts/dev.sh" --bundle 2>&1; }
 
 out="$(dev)" || fail "the engine build failed: $out"
-[ "$($PB -c 'Print :CFBundleExecutable' "$APP/Contents/Info.plist")" = CraDev ] || fail "the executable isn't CraDev"
-[ "$($PB -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")" = dk.kildahl.cra.dev ] || fail "the bundle id isn't CraDev's"
-$PB -c 'Print :CFBundleURLTypes' "$APP/Contents/Info.plist" >/dev/null 2>&1 && fail "CraDev claims cra:// or http links"
-$PB -c 'Print :SUFeedURL' "$APP/Contents/Info.plist" >/dev/null 2>&1 && fail "CraDev has an update feed"
-carries "$APP/Contents/MacOS/CraDev" built-cra-main || fail "MacOS/CraDev isn't the built Cra"
+[ "$($PB -c 'Print :CFBundleExecutable' "$APP/Contents/Info.plist")" = OpenBrowserDev ] || fail "the executable isn't OpenBrowserDev"
+[ "$($PB -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")" = io.github.iyasha.openbrowser.dev ] || fail "the bundle id isn't OpenBrowserDev's"
+$PB -c 'Print :CFBundleURLTypes' "$APP/Contents/Info.plist" >/dev/null 2>&1 && fail "OpenBrowserDev claims openbrowser:// or http links"
+$PB -c 'Print :SUFeedURL' "$APP/Contents/Info.plist" >/dev/null 2>&1 && fail "OpenBrowserDev has an update feed"
+cmp LICENSE "$APP/Contents/Resources/licenses/Cra.txt" || fail "upstream license missing"
+carries "$APP/Contents/MacOS/OpenBrowserDev" built-cra-main || fail "MacOS/OpenBrowserDev isn't the built Cra"
 [ -f "$APP/Contents/MacOS/CraPluginHost" ] || fail "no CraPluginHost"
 [ -f "$APP/Contents/PlugIns/CraDockTile.docktileplugin/Contents/MacOS/CraDockTile" ] || fail "no Dock tile plug-in"
 [ -f "$APP/Contents/Frameworks/Cra Framework.framework/Cra Framework" ] || fail "no engine framework"
@@ -97,4 +104,4 @@ echo "https://example.invalid/engine-2" > "$ENG/.cra-source"
 out="$(dev)" || fail "the build on a new engine failed: $out"
 grep -q '^Creating ' <<<"$out" || fail "a new engine wasn't copied"
 
-echo "Dev app: CraDev on the engine with its own helpers (none of Cra's), kept when unchanged, its Dock tile plist refreshed, remade for a new engine"
+echo "Dev app: OpenBrowserDev on the engine with its own helpers (none of Cra's), kept when unchanged, its Dock tile plist refreshed, remade for a new engine"

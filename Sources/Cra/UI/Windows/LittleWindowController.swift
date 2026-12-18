@@ -1176,7 +1176,7 @@ final class LittleWindowController: NSWindowController, NSWindowDelegate, @preco
     /// (LittleWindowLinks, #599). In a Peek, it leaves the Peek for a tab (PeekTrigger.leavesPeek, #202). A Shift-clicked
     /// link opens in a new window from either, as in Arc 1.178 (WindowLinkClick, #1771); it loaded in the window.
     func browser(_ browser: CraBrowser, opensPeekForURL url: String, shiftClick: Bool, newTab: Bool) -> Bool {
-        if url.lowercased().hasPrefix("cra:") { return false }
+        if url.lowercased().hasPrefix("openbrowser:") { return false }
         let click = PageLastClick.last(in: browser.containerView)
         if let outcome = WindowLinkClick.newTabOrWindow(url, shiftClick: shiftClick, newTab: newTab, clickModifiers: click.modifiers,
                                                         clickAge: click.age, in: linkPlace, littleWindowSwitch: littleWindowSwitch) {
@@ -1202,7 +1202,7 @@ final class LittleWindowController: NSWindowController, NSWindowDelegate, @preco
     /// (WindowLinkClick.tabBehind and tabInFront, #1771). A Peek's open as tabs in its window's space.
     func browser(_ browser: CraBrowser, requestsNewTabWithURL url: String, inBackground background: Bool) {
         // cra:// is Cra's scripting scheme; a page must not drive it.
-        if url.lowercased().hasPrefix("cra:") { return }
+        if url.lowercased().hasPrefix("openbrowser:") { return }
         if isPeek { openTabFromPeek(url, inBackground: background); return }
         app.openLittleWindow(url: url, activate: !background, opener: browser)
         if background { window?.makeKeyAndOrderFront(nil) }
@@ -1276,7 +1276,7 @@ final class LittleWindowController: NSWindowController, NSWindowDelegate, @preco
     /// ⌘-click, a middle click) loads in it, as in Arc 1.178 (WindowLinkClick.tabBehind, #1771); the page Chromium made
     /// for it goes.
     func browser(_ browser: CraBrowser, popupHostForURL url: String, inBackground background: Bool) -> CraBrowser? {
-        if url.lowercased().hasPrefix("cra:") { return nil }
+        if url.lowercased().hasPrefix("openbrowser:") { return nil }
         if background, let outcome = WindowLinkClick.tabBehind(url, in: linkPlace) {
             follow(outcome, to: url, from: browser)
             return nil

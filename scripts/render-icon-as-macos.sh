@@ -14,20 +14,24 @@ case "$OUT" in /*) ;; *) OUT="$PWD/$OUT" ;; esac
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/cra-icon-render.XXXXXX")"
 # A unique app id and path per run: macOS caches an app's icon by both.
-ID="dk.kildahl.cra.icon-render.$$.$RANDOM"
+ID="io.github.iyasha.openbrowser.icon-render.$$.$RANDOM"
 APP="$TMP/IconRender.app"
 trap '"$LSREGISTER" -u "$APP" >/dev/null 2>&1 || true; rm -rf "$TMP"' EXIT
 
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # actool finds the icon by its file name.
 cp -R "$ICON" "$TMP/AppIcon.icon"
+# The preview and grid tests can also call this helper directly on Xcode 27 artwork.
+if [ "$(xcrun --sdk macosx --show-sdk-version | cut -d. -f1)" -lt 27 ]; then
+  "$(dirname "$0")/icon-without-macos27-features.py" "$TMP/AppIcon.icon/icon.json"
+fi
 xcrun --sdk macosx actool "$TMP/AppIcon.icon" --compile "$APP/Contents/Resources" --app-icon AppIcon \
   --platform macosx --target-device mac --minimum-deployment-target 14.0 \
   --output-partial-info-plist "$TMP/partial.plist" --errors > /dev/null
 [ -s "$APP/Contents/Resources/Assets.car" ] || { echo "render-icon-as-macos.sh: actool made no catalog from $ICON" >&2; exit 1; }
 # An app without a binary macOS can run gets the "can't open" badge on its icon.
 printf 'int main(void) { return 0; }\n' > "$TMP/main.c"
-xcrun clang -arch "$(uname -m)" -mmacosx-version-min=14.0 -o "$APP/Contents/MacOS/IconRender" "$TMP/main.c"
+xcrun --sdk macosx clang -arch "$(uname -m)" -mmacosx-version-min=14.0 -o "$APP/Contents/MacOS/IconRender" "$TMP/main.c"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -72,12 +76,12 @@ if args[2] == "catalog" {
 }
 SWIFT
 )"
-DRAW="$(cd "$(dirname "$0")/.." && pwd)/build/icon-render/draw-$(uname -m)-$({ printf '%s\n' "$DRAW_SOURCE"; xcrun swiftc --version 2>&1; } | shasum | cut -c1-12)"
+DRAW="$(cd "$(dirname "$0")/.." && pwd)/build/icon-render/draw-$(uname -m)-$({ printf '%s\n' "$DRAW_SOURCE"; xcrun --sdk macosx swiftc --version 2>&1; } | shasum | cut -c1-12)"
 if [ ! -x "$DRAW" ]; then
   mkdir -p "$(dirname "$DRAW")"
   printf '%s\n' "$DRAW_SOURCE" > "$TMP/draw.swift"
   # Built beside its final name and renamed into place: another render may be looking for it at the same time.
-  xcrun swiftc -o "$DRAW.$$" "$TMP/draw.swift"
+  xcrun --sdk macosx swiftc -o "$DRAW.$$" "$TMP/draw.swift"
   mv -f "$DRAW.$$" "$DRAW"
 fi
 draw_icon() {

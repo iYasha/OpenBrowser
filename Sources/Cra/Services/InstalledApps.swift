@@ -66,7 +66,7 @@ final class InstalledApps {
         CraCEFRuntime.setInstalledAppLinkHandler { url, scope, _ in
             MainActor.assumeIsolated {
                 let destination = WebAppLinks.destination(for: url, scope: scope, policy: settings().appLinks, newTab: false)
-                CraLog.note("app link: \(url) from an app scoped \(scope) → \(destination == .cra ? "Cra" : "the app")")
+                CraLog.note("app link: \(url) from an app scoped \(scope) → \(destination == .cra ? "OpenBrowser" : "the app")")
                 guard destination == .cra else { return false }
                 open(url)
                 return true

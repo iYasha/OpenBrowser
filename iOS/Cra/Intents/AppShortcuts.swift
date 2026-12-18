@@ -24,7 +24,7 @@ enum LaunchAction: Equatable {
     /// A widget's link: `cra://search`, `cra://voice`, `cra://spaces`. Nothing else in the `cra`
     /// scheme does anything, so a page or another app can't steer the browser through it.
     init?(link: URL) {
-        guard link.scheme == "cra" else { return nil }
+        guard link.scheme == "openbrowser" else { return nil }
         switch link.host {
         case "search": self = .search(nil)
         case "voice": self = .voiceSearch
@@ -54,7 +54,7 @@ enum LaunchAction: Equatable {
 
 struct SearchIntent: AppIntent {
     static let title: LocalizedStringResource = "Search"
-    static let description = IntentDescription("Opens Cra ready to search, or searches for what you give it.")
+    static let description = IntentDescription("Opens OpenBrowser ready to search, or searches for what you give it.")
     static let openAppWhenRun = true
 
     @Parameter(title: "Search for")
@@ -85,7 +85,7 @@ struct BrowseForMeIntent: AppIntent {
 
 struct VoiceSearchIntent: AppIntent {
     static let title: LocalizedStringResource = "Voice Search"
-    static let description = IntentDescription("Opens Cra listening for what to search for.")
+    static let description = IntentDescription("Opens OpenBrowser listening for what to search for.")
     static let openAppWhenRun = true
 
     @MainActor

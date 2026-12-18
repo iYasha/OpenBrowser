@@ -240,7 +240,7 @@ extension AppDelegate {
         if let label = dict["downloadGuards"] {
             let quit: String = switch quitPrompt(source: .appMenu) {
             case .downloadsInProgress: "downloads in progress"
-            case .confirmQuit: "Quit Cra?"
+            case .confirmQuit: "Quit OpenBrowser?"
             case .none: "none"
             }
             let relaunch = SoftwareUpdater.shared.relaunchAsksAboutDownloads ? "asks" : "none"
@@ -332,7 +332,7 @@ extension AppDelegate {
                 switch UpdatedCardRow(rawValue: press) {
                 case .whatsNew?: u.openReleaseNotes()
                 case .star?: u.openRepository()
-                case .sponsor?: u.openSponsors()
+                case .issues?: u.openIssues()
                 case nil: CraLog.note("updated card \(label): no row \(press)")
                 }
                 return true
@@ -443,7 +443,7 @@ extension AppDelegate {
         if let js = dict["isolatedJS"] {
             let params = String(decoding: (try? JSONSerialization.data(withJSONObject: ["expression": js, "returnByValue": true])) ?? Data(), as: UTF8.self)
             main.currentBrowser?.evaluate(inIsolatedWorld: PageScript.world, params: params) { result, error in
-                NSLog("Cra isolatedJS → %@", result ?? "error: \(error ?? "?")")
+                NSLog("OpenBrowser isolatedJS → %@", result ?? "error: \(error ?? "?")")
             }
             return true
         }
@@ -489,7 +489,7 @@ extension AppDelegate {
                     DispatchQueue.main.asyncAfter(deadline: .now() + s) { [weak self] in
                         let ms = Int(((CACurrentMediaTime() - start) * 1000).rounded())
                         for t in (self?.main.shell.sidebarHost as? SidebarView)?.debugPlayerTitles ?? [] {
-                            NSLog("Cra nowPlaying%@ title %@ at=%dms", label, t, ms)
+                            NSLog("OpenBrowser nowPlaying%@ title %@ at=%dms", label, t, ms)
                         }
                     }
                 }
@@ -503,13 +503,13 @@ extension AppDelegate {
                 let m = e.media
                 let dur = m?.duration.map { $0.isFinite ? String(format: "%.0f", $0) : "live" } ?? "none"
                 let pos = e.clock.map { String(format: "%.0f", $0.position(at: Date().timeIntervalSinceReferenceDate)) } ?? "none"
-                NSLog("Cra nowPlaying%@ media %@ title=\"%@\" artist=\"%@\" pos=%@ dur=%@ art=%@", label, host, m?.title ?? "", m?.artist ?? "",
+                NSLog("OpenBrowser nowPlaying%@ media %@ title=\"%@\" artist=\"%@\" pos=%@ dur=%@ art=%@", label, host, m?.title ?? "", m?.artist ?? "",
                       pos, dur, NowPlayingArtwork.shared.debugState(m?.artworkURL(forPixels: NowPlayingArtwork.pixels)))
             }
             // The cards as drawn, front first: "Cra nowPlaying[<label>] card island h=30 open=0 line=… art=… tint=#… …".
-            for c in (main.shell.sidebarHost as? SidebarView)?.debugPlayerCards ?? [] { NSLog("Cra nowPlaying%@ card %@", label, c) }
+            for c in (main.shell.sidebarHost as? SidebarView)?.debugPlayerCards ?? [] { NSLog("OpenBrowser nowPlaying%@ card %@", label, c) }
             // The Arc cards' title rows as drawn, front first: "Cra nowPlaying[<label>] title alpha=…" (#1818).
-            for t in (main.shell.sidebarHost as? SidebarView)?.debugPlayerTitles ?? [] { NSLog("Cra nowPlaying%@ title %@", label, t) }
+            for t in (main.shell.sidebarHost as? SidebarView)?.debugPlayerTitles ?? [] { NSLog("OpenBrowser nowPlaying%@ title %@", label, t) }
             for e in np.entries {
                 let host = CraLog.host(main.browsers.runtime(for: e.id)?.browser.currentURL ?? "")
                 // call=none, or the call's buttons: "call=mic:on,camera:off", "-dimmed" where the page has no handler (#1054).
@@ -517,21 +517,21 @@ extension AppDelegate {
                     (b == .microphone ? "mic:" + (c.microphoneOn ? "on" : "off") : "camera:" + (c.cameraOn ? "on" : "off"))
                         + (c.enabled(b) ? "" : "-dimmed")
                 }.joined(separator: ",") } ?? "none"
-                NSLog("Cra nowPlaying%@ %@ playing=%d prev=%d next=%d video=%d pip=%d call=%@", label, host, e.playing ? 1 : 0, e.hasPrevious ? 1 : 0,
+                NSLog("OpenBrowser nowPlaying%@ %@ playing=%d prev=%d next=%d video=%d pip=%d call=%@", label, host, e.playing ? 1 : 0, e.hasPrevious ? 1 : 0,
                       e.hasNext ? 1 : 0, e.hasVideo ? 1 : 0, np.pictureInPicture.contains(e.id) ? 1 : 0, call)
             }
-            if np.entries.isEmpty { NSLog("Cra nowPlaying%@ none", label) }
+            if np.entries.isEmpty { NSLog("OpenBrowser nowPlaying%@ none", label) }
             if op == "lastHiddenFill" {
-                NSLog("Cra nowPlaying%@ last-hidden-fill=%@", label,
+                NSLog("OpenBrowser nowPlaying%@ last-hidden-fill=%@", label,
                       (main.shell.sidebarHost as? SidebarView)?.debugPlayerLastHiddenFill ?? "none")
                 return true
             }
             // The cards' colour: "Cra nowPlaying[<label>] tint=<arc|theme> fill=#RRGGBB" (Ideas #366).
-            NSLog("Cra nowPlaying%@ tint=%@ fill=%@", label, store.settings.nowPlayingTint.rawValue,
+            NSLog("OpenBrowser nowPlaying%@ tint=%@ fill=%@", label, store.settings.nowPlayingTint.rawValue,
                   (main.shell.sidebarHost as? SidebarView)?.debugPlayerFill ?? "none")
             // Tabs whose speaker shows, card or not: "Cra nowPlaying[<label>] sounding <host> uncontrollable=…" (#411).
             for rt in main.browsers.runtimes.values where rt.isAudible {
-                NSLog("Cra nowPlaying%@ sounding %@ uncontrollable=%d", label, CraLog.host(rt.browser.currentURL),
+                NSLog("OpenBrowser nowPlaying%@ sounding %@ uncontrollable=%d", label, CraLog.host(rt.browser.currentURL),
                       rt.browser.hasUncontrollableSound ? 1 : 0)
             }
             return true
@@ -633,20 +633,20 @@ extension AppDelegate {
         // folderPreviewRows=<label>: "Cra folderPreview <label>: rows=<title>, …", the open preview's rows as drawn, a
         // group's + row (Open folders on cards) as "+ New Tab". folderPreviewClick=<n>: a click on the nth row.
         if let label = dict["folderPreviewRows"] {
-            guard let preview = FolderPreviewController.shared.preview else { NSLog("Cra folderPreview %@: closed", label); return true }
-            NSLog("Cra folderPreview %@: rows=%@", label, preview.debugRows.joined(separator: ", "))
+            guard let preview = FolderPreviewController.shared.preview else { NSLog("OpenBrowser folderPreview %@: closed", label); return true }
+            NSLog("OpenBrowser folderPreview %@: rows=%@", label, preview.debugRows.joined(separator: ", "))
             return true
         }
         if let n = dict["folderPreviewClick"].flatMap(Int.init) { FolderPreviewController.shared.preview?.debugClick(row: n); return true }
         // folderPreviewSelected=<label>: "Cra folderPreview <label>: selected=<n>", the row ↑↓ and ↩ act on (#1879).
         if let label = dict["folderPreviewSelected"] {
-            guard let preview = FolderPreviewController.shared.preview else { NSLog("Cra folderPreview %@: closed", label); return true }
-            NSLog("Cra folderPreview %@: selected=%d", label, preview.debugSelected)
+            guard let preview = FolderPreviewController.shared.preview else { NSLog("OpenBrowser folderPreview %@: closed", label); return true }
+            NSLog("OpenBrowser folderPreview %@: selected=%d", label, preview.debugSelected)
             return true
         }
         if let label = dict["folderPreviewLit"] {
-            guard let preview = FolderPreviewController.shared.preview else { NSLog("Cra folderPreview %@: closed", label); return true }
-            NSLog("Cra folderPreview %@: lit=%@ top=%.0f", label, preview.debugLit.map(String.init).joined(separator: ","), preview.debugTop)
+            guard let preview = FolderPreviewController.shared.preview else { NSLog("OpenBrowser folderPreview %@: closed", label); return true }
+            NSLog("OpenBrowser folderPreview %@: lit=%@ top=%.0f", label, preview.debugLit.map(String.init).joined(separator: ","), preview.debugTop)
             return true
         }
         // pressRow=<id>&label=<label>: a press on that item's sidebar row through the event queue, held, then let go:
@@ -925,13 +925,13 @@ extension AppDelegate {
         // folderPreviewOpen=<label>: "Cra folderPreview <label>: open=<folder id>" or "open=none" (#743).
         if let label = dict["folderPreviewOpen"] {
             let open = FolderPreviewController.shared.isOpen ? FolderPreviewController.shared.folderID?.uuidString ?? "none" : "none"
-            NSLog("Cra folderPreview %@: open=%@", label, open)
+            NSLog("OpenBrowser folderPreview %@: open=%@", label, open)
             FolderPreviewController.shared.preview?.debugLogTones(label)
             return true
         }
         // folderPreviewPanel=<label>: "Cra folderPreview <label>: open=<0|1> attached=<0|1> visible=<0|1>" (#1527).
         if let label = dict["folderPreviewPanel"] {
-            NSLog("Cra folderPreview %@: %@", label, FolderPreviewController.shared.debugPanelState)
+            NSLog("OpenBrowser folderPreview %@: %@", label, FolderPreviewController.shared.debugPanelState)
             return true
         }
         if let f = dict["folderPreview"] {

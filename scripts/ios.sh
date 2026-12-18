@@ -10,16 +10,16 @@
 #                                     # Their screenshots land in build/ios/test-screens
 #   scripts/ios.sh open               # show the Simulator window
 #
-# CRA_IOS_SIM names the simulator (default "Cra iPhone 17"); it is created on the newest
+# CRA_IOS_SIM names the simulator (default "OpenBrowser iPhone 17"); it is created on the newest
 # installed iOS runtime when missing. Xcode needs the iOS platform that matches its SDK:
 # `xcodebuild -downloadPlatform iOS` fetches it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SIM_NAME="${CRA_IOS_SIM:-Cra iPhone 17}"
+SIM_NAME="${CRA_IOS_SIM:-OpenBrowser iPhone 17}"
 DERIVED="build/ios"
 APP="$DERIVED/Build/Products/Debug-iphonesimulator/Cra.app"
-BUNDLE_ID="dk.kildahl.cra"
+BUNDLE_ID="io.github.iyasha.openbrowser"
 
 device() {
   local udid

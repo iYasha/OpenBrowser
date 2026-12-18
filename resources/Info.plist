@@ -5,22 +5,22 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<!-- British English for the system's own menu items (Summarise, Colours) where macOS
-	     prefers it, as in Arc; Cra's own words stay as they are. -->
+	     prefers it, as in Arc; OpenBrowser's own words stay as they are. -->
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>
 		<string>en-GB</string>
 	</array>
 	<key>CFBundleExecutable</key>
-	<string>Cra</string>
+	<string>OpenBrowser</string>
 	<key>CFBundleIdentifier</key>
-	<string>dk.kildahl.cra</string>
+	<string>io.github.iyasha.openbrowser</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Cra</string>
+	<string>OpenBrowser</string>
 	<key>CFBundleDisplayName</key>
-	<string>Cra</string>
+	<string>OpenBrowser</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -29,7 +29,7 @@
 	<string>__BUILD__</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
-	<!-- Keeps the icon picked in Settings in the Dock while Cra is not running. -->
+	<!-- Keeps the icon picked in Settings in the Dock while OpenBrowser is not running. -->
 	<key>NSDockTilePlugIn</key>
 	<string>CraDockTile.docktileplugin</string>
 	<key>LSMinimumSystemVersion</key>
@@ -46,18 +46,7 @@
 	<true/>
 	<key>NSSupportsAutomaticGraphicsSwitching</key>
 	<true/>
-	<!-- Software updates: Sparkle with Arc's settings (8-hour checks, background downloads).
-	     scripts/build.sh drops SUFeedURL outside release builds. -->
-	<key>SUFeedURL</key>
-	<string>https://github.com/VictorKildahl/cra/releases/latest/download/appcast.xml</string>
-	<key>SUPublicEDKey</key>
-	<string>/ZvLn/gEyw0MSGRKJif47YTqQPI1WhxGYbF/nOBHu7E=</string>
-	<key>SUEnableAutomaticChecks</key>
-	<true/>
-	<key>SUAutomaticallyUpdate</key>
-	<true/>
-	<key>SUScheduledCheckInterval</key>
-	<integer>28800</integer>
+	<!-- No update feed until OpenBrowser has its own signed releases. -->
 	<key>NSCameraUsageDescription</key>
 	<string>Web sites you visit can ask to use the camera.</string>
 	<key>NSMicrophoneUsageDescription</key>
@@ -70,10 +59,10 @@
 	     name over mDNS instead of handing the page this Mac's local IP address. -->
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Video calls and other web sites can connect to devices on your network, like someone on the same Wi-Fi or your router's settings page.</string>
-	<!-- macOS can keep another browser's folder from other apps (#757). Cra reads one only after
+	<!-- macOS can keep another browser's folder from other apps (#757). OpenBrowser reads one only after
 	     the browser is picked in the import, and with this text macOS asks instead of blocking. -->
 	<key>NSAppDataUsageDescription</key>
-	<string>Cra reads the browser you picked to import from: its spaces, tabs, bookmarks, passwords and sign-ins, and the desktop apps its extensions talk to, like 1Password. Nothing leaves your Mac.</string>
+	<string>OpenBrowser reads the browser you picked to import from: its spaces, tabs, bookmarks, passwords and sign-ins, and the desktop apps its extensions talk to, like 1Password. Nothing leaves your Mac.</string>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>NSUserActivityTypeBrowsingWeb</string>
@@ -95,10 +84,10 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>Cra internal</string>
+			<string>OpenBrowser internal</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>cra</string>
+				<string>openbrowser</string>
 			</array>
 		</dict>
 		<dict>
@@ -115,20 +104,20 @@
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>CFBundleURLName</key>
-			<string>Cra Boost</string>
+			<string>OpenBrowser Boost</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>cra-boost</string>
+				<string>openbrowser-boost</string>
 			</array>
 		</dict>
 		<dict>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>CFBundleURLName</key>
-			<string>Cra Easel</string>
+			<string>OpenBrowser Easel</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>cra-easel</string>
+				<string>openbrowser-easel</string>
 			</array>
 		</dict>
 	</array>
@@ -171,9 +160,9 @@
 	<array>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>dk.kildahl.cra.sidebar-item</string>
+			<string>io.github.iyasha.openbrowser.sidebar-item</string>
 			<key>UTTypeDescription</key>
-			<string>Cra sidebar item</string>
+			<string>OpenBrowser sidebar item</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.data</string>

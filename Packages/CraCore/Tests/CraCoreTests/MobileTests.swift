@@ -512,7 +512,7 @@ struct MobileSuggestionsTests {
             MobileSuggestions.Site(title: "Weather Forecast Aarhus", url: "https://yr.no/aarhus"),
             MobileSuggestions.Site(title: "Weather.com", url: "https://www.weather.com/"),
             MobileSuggestions.Site(title: "Weather.com again", url: "http://weather.com#today"),
-            MobileSuggestions.Site(title: "Local weather", url: "cra://weather"),
+            MobileSuggestions.Site(title: "Local weather", url: "openbrowser://weather"),
         ]
         let rows = MobileSuggestions.rows(typed: "weat", completions: ["weather", "weather today", "weather aarhus"], sites: sites)
         #expect(rows.map(\.text) == ["Weather.com", "weat", "Weather Forecast Aarhus", "weather"])
@@ -1527,8 +1527,8 @@ struct MobilePageMenuTests {
     /// "Arc scrubbed 22 trackers / Problems? Tap to restore original page" in the recording.
     @Test func theFooterCountsWhatWasScrubbed() {
         #expect(MobilePageMenu.scrubbedLabel(0) == nil)
-        #expect(MobilePageMenu.scrubbedLabel(22)?.text == "Cra scrubbed 22 trackers")
-        #expect(MobilePageMenu.scrubbedLabel(1)?.text == "Cra scrubbed 1 tracker")
+        #expect(MobilePageMenu.scrubbedLabel(22)?.text == "OpenBrowser scrubbed 22 trackers")
+        #expect(MobilePageMenu.scrubbedLabel(1)?.text == "OpenBrowser scrubbed 1 tracker")
         #expect(MobilePageMenu.restoreHint == "Problems? Tap to restore original page")
     }
 }
@@ -2530,8 +2530,8 @@ struct MobileOnboardingTests {
         #expect(MobileOnboarding.steps(canUseAI: true) == [.welcome, .meet, .browseForMe, .pinch, .icon, .blocking, .defaultBrowser])
         #expect(MobileOnboarding.steps(canUseAI: false) == [.welcome, .meet, .icon, .blocking, .defaultBrowser])
         #expect(MobileOnboarding.buttonTitle(for: .defaultBrowser) == "Set as Default Browser")
-        #expect(MobileOnboarding.defaultBrowserSteps == ["1. Open Cra in Settings", "2. Tap on \u{201C}Default Browser App\u{201D}", "3. Select Cra"])
-        #expect(MobileOnboarding.plain(MobileOnboarding.browseTitle) == "Let Cra search and summarize for you")
+        #expect(MobileOnboarding.defaultBrowserSteps == ["1. Open OpenBrowser in Settings", "2. Tap on \u{201C}Default Browser App\u{201D}", "3. Select OpenBrowser"])
+        #expect(MobileOnboarding.plain(MobileOnboarding.browseTitle) == "Let OpenBrowser search and summarize for you")
         #expect(MobileOnboarding.plain(MobileOnboarding.welcomeTitle) == "Get what you want twice as fast.")
         #expect(!MobileOnboarding.showsNext(.pinch, tried: false) && MobileOnboarding.showsSkip(.pinch, tried: false))
         #expect(MobileOnboarding.showsNext(.browseForMe, tried: true) && !MobileOnboarding.showsSkip(.browseForMe, tried: true))
@@ -2563,7 +2563,7 @@ struct MobileOnboardingTests {
             "schoolbook", "colorful", "canary", "early-birds",
         ])
         #expect(MobileAppIcon.allCases.map(\.label) == [
-            "Cra", "Midnight", "Mono", "Violet", "Original", "Candy", "Hologram", "Neon", "Fluted Glass", "Schoolbook",
+            "OpenBrowser", "Midnight", "Mono", "Violet", "Original", "Candy", "Hologram", "Neon", "Fluted Glass", "Schoolbook",
             "Colorful", "Canary", "Early Birds",
         ])
         #expect(Array(MobileAppIcon.allCases.prefix(4)) == MobileAppIcon.onboardingChoices)
@@ -2892,7 +2892,7 @@ struct MobileShareInboxTests {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("inbox-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let saved = MobileShareInbox.update(in: folder) { (inbox: inout MobileShareInbox) in
-            inbox.save(url: "https://crabrowser.app", title: "Cra", to: .favorites, at: Date(timeIntervalSince1970: 0))
+            inbox.save(url: "https://crabrowser.app", title: "OpenBrowser", to: .favorites, at: Date(timeIntervalSince1970: 0))
         }
         #expect(saved == true)
         let place = MobileShareInbox.update(in: folder) { (inbox: inout MobileShareInbox) in inbox.lastDestination }
@@ -2947,7 +2947,7 @@ struct MobileAppLinksTests {
         #expect(!native.offersApp(isLinkTap: true, isMainFrame: true, from: "https://x.com/home", to: "https://x.com/someone/status/1"), "within x.com")
         #expect(native.offersApp(isLinkTap: true, isMainFrame: true, from: "https://www.google.com/search?q=x", to: "https://x.com/"))
         #expect(!MobileAppLinks.browser.offersApp(isLinkTap: true, isMainFrame: true, from: "https://www.google.com/search?q=x", to: "https://x.com/"),
-                "with Cra chosen, it loads here")
+                "with OpenBrowser chosen, it loads here")
     }
 }
 
@@ -3002,7 +3002,7 @@ struct MobileSummaryTextTests {
     @Test func theSummaryReadsAsTextWithItsSource() {
         let answer = MobileSummary.Answer(overview: "A guide to the stars.", sections: [.init(title: "Seeing", body: "Go somewhere dark.")])
         #expect(answer.plainText(title: " Night sky ", address: "https://example.com/stars?utm_source=x") ==
-            "Night sky\n\nA guide to the stars.\n\nSeeing\nGo somewhere dark.\n\nSummarized for you by Cra\nhttps://example.com/stars")
+            "Night sky\n\nA guide to the stars.\n\nSeeing\nGo somewhere dark.\n\nSummarized for you by OpenBrowser\nhttps://example.com/stars")
         #expect(answer.plainText(title: "", address: nil).hasPrefix("A guide to the stars."))
     }
 }
@@ -3280,8 +3280,8 @@ struct MobileBlockerNoticesTests {
     }
 
     @Test func theTipCountsLikeArcSearch() {
-        #expect(MobileBlockerNotices.tipTitle(14) == ("Cra just blocked 14 trackers", "14"))
-        #expect(MobileBlockerNotices.tipTitle(1) == ("Cra just blocked 1 tracker", "1"))
+        #expect(MobileBlockerNotices.tipTitle(14) == ("OpenBrowser just blocked 14 trackers", "14"))
+        #expect(MobileBlockerNotices.tipTitle(1) == ("OpenBrowser just blocked 1 tracker", "1"))
     }
 
     @Test func theTipIsRememberedInSettingsAndOlderFilesHaveNotSeenIt() throws {

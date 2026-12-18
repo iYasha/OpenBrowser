@@ -58,7 +58,7 @@ final class DarkWebsitesTests: BrowserTestCase {
 
     /// A page with a dark look of its own keeps its colour, and in light mode a light page stays light.
     func testAPageWithItsOwnDarkLookKeepsItAndLightModeChangesNothing() throws {
-        let data = FileManager.default.temporaryDirectory.appendingPathComponent("Cra-\(UUID().uuidString)", isDirectory: true)
+        let data = FileManager.default.temporaryDirectory.appendingPathComponent("OpenBrowser-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
         try #"{"hasSeenOnboarding": true, "darkWebsites": true}"#
             .write(to: data.appendingPathComponent("settings.json"), atomically: true, encoding: .utf8)

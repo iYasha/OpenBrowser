@@ -326,7 +326,7 @@ extension MCPServer {
     private var path: String { AppPaths.file("mcp.sock").path }
 
     var configuration: String {
-        let config: [String: Any] = ["mcpServers": ["cra": [
+        let config: [String: Any] = ["mcpServers": ["openbrowser": [
             "command": Bundle.main.executablePath ?? "", "args": ["--mcp", path]
         ]]]
         let data = try! JSONSerialization.data(withJSONObject: config, options: [.prettyPrinted, .sortedKeys])
@@ -510,7 +510,7 @@ extension MCPServer {
         }
         protocolSession.privateControl = { [weak self, weak protocolSession] method, params, completion in
             guard let self else {
-                completion(MCPProtocol.content("Cra MCP server is unavailable.", failed: true))
+                completion(MCPProtocol.content("OpenBrowser MCP server is unavailable.", failed: true))
                 return
             }
             let clientName = protocolSession?.clientName ?? ""
@@ -837,7 +837,7 @@ extension MCPServer {
         switch access {
         case .allow: return true
         case .deny:
-            completion(MCPProtocol.content("The user didn't allow \(display) to use Cra. They can change that in Settings ▸ AI ▸ Agents.", failed: true))
+            completion(MCPProtocol.content("The user didn't allow \(display) to use OpenBrowser. They can change that in Settings ▸ AI ▸ Agents.", failed: true))
             return false
         case .ask:
             ask(id: id, name: display, via: peer.via, path: peer.path, signingID: peer.signingID)
@@ -848,7 +848,7 @@ extension MCPServer {
 
     private func ask(id: String, name: String, via: String, path: String?, signingID: String?) {
         guard asking[id] == nil else { return }
-        let dialog = AppDialog(title: "Let \u{201C}\(name)\u{201D} use Cra?",
+        let dialog = AppDialog(title: "Let \u{201C}\(name)\u{201D} use OpenBrowser?",
                                message: MCPAgents.approvalMessage(via: via, path: path, signingID: signingID),
                                actions: [DialogAction("Allow"), DialogAction("Don\u{2019}t Allow", role: .cancel)])
         asking[id] = dialog
@@ -2193,7 +2193,7 @@ extension MCPServer {
     private func tabMove(_ id: UUID, _ arguments: [String: Any], completion: @escaping ([String: Any]) -> Void) {
         guard let app else { return }
         let store = app.store
-        guard store.splitContaining(id) == nil else { completion(MCPProtocol.content("This tab is in a split; move the split in Cra.", failed: true)); return }
+        guard store.splitContaining(id) == nil else { completion(MCPProtocol.content("This tab is in a split; move the split in OpenBrowser.", failed: true)); return }
         var sid = store.spaceID(ofItem: id) ?? store.focusedSpaceID(window: nil)
         // A tab of a profile closed to agents is no place to move beside, and nothing moves first (Discussion #1183).
         if let text = arguments["after"] as? String {

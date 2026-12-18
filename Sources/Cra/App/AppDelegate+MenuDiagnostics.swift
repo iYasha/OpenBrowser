@@ -13,7 +13,7 @@ extension AppDelegate {
             MainActor.assumeIsolated { stopObserving() }
             guard let self else { return }
             let rows = menu.items.filter { !$0.isHidden && !$0.isSeparatorItem }.map(\.title)
-            NSLog("Cra menu shown: %@", rows.joined(separator: "|"))
+            NSLog("OpenBrowser menu shown: %@", rows.joined(separator: "|"))
             RunLoop.main.perform(#selector(self.dismissReportedMenu(_:)), target: self, argument: menu,
                                  order: 0, modes: [.eventTracking, .default])
         }

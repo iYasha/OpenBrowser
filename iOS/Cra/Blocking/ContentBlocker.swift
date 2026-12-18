@@ -190,7 +190,7 @@ final class ContentBlocker {
                             for (j, name) in names.enumerated() {
                                 group.enter()
                                 store.compileContentRuleList(forIdentifier: name, encodedContentRuleList: json[j]) { compiled, error in
-                                    if let error { NSLog("Cra: added list %@ rule list %d didn't compile: %@", list.key, j, String(describing: error)) }
+                                    if let error { NSLog("OpenBrowser: added list %@ rule list %d didn't compile: %@", list.key, j, String(describing: error)) }
                                     ruleLists[n][j] = compiled
                                     group.leave()
                                 }

@@ -10,7 +10,7 @@ final class PageUnderBarTests: BrowserTestCase {
             throw XCTSkip("a page runs under the bar only with iOS 26's obscured content insets")
         }
         if ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] == "iPhone19,4" {
-            throw XCTSkip("XCTest screen capture is blank on this display (iPhone Duo inner screen); the pixel check cannot judge Cra here")
+            throw XCTSkip("XCTest screen capture is blank on this display (iPhone Duo inner screen); the pixel check cannot judge OpenBrowser here")
         }
     }
 

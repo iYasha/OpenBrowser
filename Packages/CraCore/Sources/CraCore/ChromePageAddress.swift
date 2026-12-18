@@ -6,7 +6,7 @@ import Foundation
 /// reaches Cra's own command URLs (cra://open, cra://debug), which pages and typing can't use (2026-10-27).
 public enum ChromePageAddress {
     public static let chromePrefix = "chrome://"
-    public static let craPrefix = "cra://"
+    public static let craPrefix = "openbrowser://"
 
     /// `url` as Cra shows it: a Chromium page under `cra://`, a Punycode host in Unicode where that is safe
     /// (IDNDisplay, #1148), anything else as it is.

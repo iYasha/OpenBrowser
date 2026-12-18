@@ -460,12 +460,12 @@ final class UpdatedCard: BannerCard {
                 switch kind {
                 case .whatsNew: u.openReleaseNotes()
                 case .star: u.openRepository()
-                case .sponsor: u.openSponsors()
+                case .issues: u.openIssues()
                 }
             }
         }
         super.init(frame: .zero)
-        title.stringValue = "Cra updated!"
+        title.stringValue = "OpenBrowser updated!"
         // Arc's ✕ here is larger and lighter than the ready card's hover one.
         close.image = SidebarSymbols.image("xmark", size: 12, weight: .regular)
         addSubview(title)
@@ -554,11 +554,11 @@ final class SharingCard: BannerCard {
         rows = [BannerRow(symbol: "chart.bar", text: "Share usage stats") { SharingCard.answer(share: true) },
                 BannerRow(symbol: "lock", text: "What’s sent") {
                     guard let app = NSApp.delegate as? AppDelegate else { return }
-                    app.store.createTab(url: SiteLinks.tagged("https://crabrowser.app/privacy", from: .sharingCard), select: true)
+                    app.store.createTab(url: SiteLinks.privacy, select: true)
                     app.main.showWindow(nil)
                 }]
         super.init(frame: .zero)
-        title.stringValue = "Help improve Cra"
+        title.stringValue = "Help improve OpenBrowser"
         subtitle.stringValue = "Anonymous, never the sites you visit"
         subtitle.lineBreakMode = .byTruncatingTail
         close.image = SidebarSymbols.image("xmark", size: 12, weight: .regular)

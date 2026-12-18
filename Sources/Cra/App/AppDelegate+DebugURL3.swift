@@ -53,7 +53,7 @@ extension AppDelegate {
             main.window?.contentView.map(collect)
             tiles.sort { ($0.frame.minY, $0.frame.minX) < ($1.frame.minY, $1.frame.minX) }
             let badges = tiles.enumerated().compactMap { i, t in t.peekBadgeReadout.map { "tile\(i + 1) \($0)" } }
-            NSLog("Cra favorite badges %@: %@", label, badges.isEmpty ? "none" : badges.joined(separator: ", "))
+            NSLog("OpenBrowser favorite badges %@: %@", label, badges.isEmpty ? "none" : badges.joined(separator: ", "))
             return true
         }
         // favoriteBadgeSlow=<n>: the Peek badges move n times slower, and favoriteBadges= tells where one is on its way (#1767).
@@ -70,7 +70,7 @@ extension AppDelegate {
         // peekBadgeKeys=<label>: the icon each Peek badge shows, by the site's key (#1767).
         if let label = dict["peekBadgeKeys"] {
             let keys = main.sidebarUI.peekBadges.values.map { $0.iconKey ?? "-" }.sorted()
-            NSLog("Cra peek badge keys %@: %@", label, keys.isEmpty ? "none" : keys.joined(separator: ", "))
+            NSLog("OpenBrowser peek badge keys %@: %@", label, keys.isEmpty ? "none" : keys.joined(separator: ", "))
             return true
         }
         // favoriteBadgeHost=<host>:<gmail|x|whatsApp|messenger>: the test server's host counts as one of the badged apps
@@ -95,7 +95,7 @@ extension AppDelegate {
             main.window?.contentView.map(collect)
             tiles.sort { ($0.frame.minY, $0.frame.minX) < ($1.frame.minY, $1.frame.minX) }
             let dots = tiles.enumerated().compactMap { i, t in t.badgeDotReadout.map { "tile\(i + 1) \($0)" } }
-            NSLog("Cra favorite badge dots %@: %@", label, dots.isEmpty ? "none" : dots.joined(separator: ", "))
+            NSLog("OpenBrowser favorite badge dots %@: %@", label, dots.isEmpty ? "none" : dots.joined(separator: ", "))
             return true
         }
         // favoriteBadgeFade=<label>: the first favorite tile's dot sampled for a second as it fades (FavoriteBadge).
@@ -123,7 +123,7 @@ extension AppDelegate {
             main.window?.contentView.map(collect)
             tiles.sort { ($0.frame.minY, $0.frame.minX) < ($1.frame.minY, $1.frame.minX) }
             let faces = tiles.enumerated().compactMap { i, t in t.agentFaceReadout.map { "tile\(i + 1) \($0)" } }
-            NSLog("Cra favorite agent faces %@: %@", label, faces.isEmpty ? "none" : faces.joined(separator: ", "))
+            NSLog("OpenBrowser favorite agent faces %@: %@", label, faces.isEmpty ? "none" : faces.joined(separator: ", "))
             return true
         }
         // minimize=1: Window ▸ Minimize Window as ⌘M runs it (performMiniaturize, which AppKit refuses
@@ -1010,7 +1010,7 @@ extension AppDelegate {
             for m in mainWindows {
                 let space = m.focusedSpace
                 let drawn = m.window?.contentView.map { Set(noise(in: $0).filter { $0.alphaValue > 0 }.map(\.debugTexture.rawValue)).sorted() } ?? []
-                CraLog.note("Cra theme texture \(label): space=\(space.title) saved=\(space.theme.texture.rawValue) drawn=\(drawn.joined(separator: ","))")
+                CraLog.note("OpenBrowser theme texture \(label): space=\(space.title) saved=\(space.theme.texture.rawValue) drawn=\(drawn.joined(separator: ","))")
             }
             return true
         }
@@ -1040,7 +1040,7 @@ extension AppDelegate {
                     case .desktopTint: return "tint"
                     }
                 } ?? "-"
-                NSLog("Cra theme shown %@: space=%@ follows=%d theme=%@ shell=%@ sidebar=%@ library=%@ material=%@ seeThrough=%d vibrant=%d intensity=%.2f active=%d ground=%@",
+                NSLog("OpenBrowser theme shown %@: space=%@ follows=%d theme=%@ shell=%@ sidebar=%@ library=%@ material=%@ seeThrough=%d vibrant=%d intensity=%.2f active=%d ground=%@",
                       label, space.title, space.theme.followsSystem ? 1 : 0,
                       side(space.theme.shown.isDark), side(m.shell.isDarkTheme), drawn, m.sidebarUI.libraryPage.map { "\($0)" } ?? "-", material,
                       m.window?.isOpaque == false && !(m.shell.vibrancy.isHidden && m.shell.backdropHost.isHidden) ? 1 : 0,
@@ -1048,9 +1048,9 @@ extension AppDelegate {
                 // The gradient's first colour on screen, after an inactive window's shift (#1401).
                 // fade: Sidebar follows the page under the glass, the opacity its ground fades to (PageTint.glassFade).
                 let background = m.shell.backgroundHost as? SpaceBackgroundView
-                NSLog("Cra theme colour %@: space=%@ active=%d top=%@", label, space.title, m.shell.windowActive ? 1 : 0,
+                NSLog("OpenBrowser theme colour %@: space=%@ active=%d top=%@", label, space.title, m.shell.windowActive ? 1 : 0,
                       background?.topColour ?? "-")
-                NSLog("Cra theme fade %@: %@", label, background?.fadeReadout ?? "-")
+                NSLog("OpenBrowser theme fade %@: %@", label, background?.fadeReadout ?? "-")
             }
             return true
         }

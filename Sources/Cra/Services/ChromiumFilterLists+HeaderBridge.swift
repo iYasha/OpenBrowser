@@ -81,7 +81,7 @@ extension ChromiumFilterLists {
         let clientID: Int
     }
 
-    private static let bridgeQueue = DispatchQueue(label: "dk.kildahl.cra.header-bridge")
+    private static let bridgeQueue = DispatchQueue(label: "io.github.iyasha.openbrowser.header-bridge")
     private static var listenFD: Int32 = -1
     private static var acceptSource: DispatchSourceRead?
     private static var socketPath: String?
@@ -470,7 +470,7 @@ extension ChromiumFilterLists {
     final class HeaderBridgeClient {
         private let socketPath: String?
         private let onRules: (String, Data) -> Void
-        private let writeQueue = DispatchQueue(label: "dk.kildahl.cra.header-bridge-client-write")
+        private let writeQueue = DispatchQueue(label: "io.github.iyasha.openbrowser.header-bridge-client-write")
         private var currentFD: Int32 = -1
         private var pendingReplies: [Data] = []
 
@@ -481,7 +481,7 @@ extension ChromiumFilterLists {
 
         func start() {
             guard let path = socketPath, !path.isEmpty else { return }
-            DispatchQueue(label: "dk.kildahl.cra.header-bridge-client-read").async { [self] in
+            DispatchQueue(label: "io.github.iyasha.openbrowser.header-bridge-client-read").async { [self] in
                 connectLoop(path: path)
             }
         }

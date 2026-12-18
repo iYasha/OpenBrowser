@@ -108,7 +108,7 @@ public enum CustomBlocklist {
         let n = { (value: Int) in f.string(from: NSNumber(value: value)) ?? String(value) }
         var text = domains == 1 ? "1 domain" : "\(n(domains)) domains"
         if skippedRules > 0 {
-            text += " · \(n(skippedRules)) " + (skippedRules == 1 ? "rule" : "rules") + " Cra can’t use"
+            text += " · \(n(skippedRules)) " + (skippedRules == 1 ? "rule" : "rules") + " OpenBrowser can’t use"
         }
         return text
     }
@@ -123,7 +123,7 @@ public enum CustomBlocklist {
         let n = { (value: Int) in f.string(from: NSNumber(value: value)) ?? String(value) }
         var text = rules.appliedRules == 1 ? "1 rule" : "\(n(rules.appliedRules)) rules"
         if rules.skippedRules > 0 {
-            text += " · \(n(rules.skippedRules)) " + (rules.skippedRules == 1 ? "rule" : "rules") + " Cra can’t use"
+            text += " · \(n(rules.skippedRules)) " + (rules.skippedRules == 1 ? "rule" : "rules") + " OpenBrowser can’t use"
         }
         return text
     }
@@ -316,7 +316,7 @@ public struct CachedBlocklist: Equatable {
     public var text: String {
         let oneLine = { (s: String) in s.replacingOccurrences(of: "\n", with: " ").replacingOccurrences(of: "\r", with: " ") }
         var lines = [
-            "# Cra block list (added in Settings). One domain per line; a domain also blocks its subdomains.",
+            "# OpenBrowser block list (added in Settings). One domain per line; a domain also blocks its subdomains.",
             "# url: " + oneLine(url),
         ]
         if let title { lines.append("# title: " + oneLine(title)) }

@@ -10,12 +10,12 @@ struct MobileLaunchLinkTests {
     func aLinkFromAnotherAppDoesNotStartTheMicrophone() {
         #expect(!MobileLaunchLink.mayStartMicrophone(sourceApplication: nil))
         #expect(!MobileLaunchLink.mayStartMicrophone(sourceApplication: "com.apple.mobilesafari"))
-        #expect(!MobileLaunchLink.mayStartMicrophone(sourceApplication: "dk.kildahl.cranberry"))
+        #expect(!MobileLaunchLink.mayStartMicrophone(sourceApplication: "io.github.iyasha.openbrowsernberry"))
     }
 
     @Test(.bug("https://github.com/VictorKildahl/cra/issues/1242"))
     func crasOwnAppAndWidgetMayStartIt() {
-        #expect(MobileLaunchLink.mayStartMicrophone(sourceApplication: "dk.kildahl.cra"))
-        #expect(MobileLaunchLink.mayStartMicrophone(sourceApplication: "dk.kildahl.cra.CraWidgets"))
+        #expect(MobileLaunchLink.mayStartMicrophone(sourceApplication: "io.github.iyasha.openbrowser"))
+        #expect(MobileLaunchLink.mayStartMicrophone(sourceApplication: "io.github.iyasha.openbrowser.CraWidgets"))
     }
 }

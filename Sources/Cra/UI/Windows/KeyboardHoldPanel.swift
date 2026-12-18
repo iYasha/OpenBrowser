@@ -22,7 +22,7 @@ final class KeyboardHoldPanel: NSPanel {
         current = panel
         panel.makeKeyAndOrderFront(nil)
         panel.makeMain()
-        CraLog.note("Little Window closed: a hold keeps the keyboard until Cra lets go of the front (#659)")
+        CraLog.note("Little Window closed: a hold keeps the keyboard until OpenBrowser lets go of the front (#659)")
     }
 
     private init(at frame: NSRect) {

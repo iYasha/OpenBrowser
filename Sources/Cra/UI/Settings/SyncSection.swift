@@ -153,23 +153,23 @@ struct SyncSection: View {
     }
 
     private func chooseFolder() {
-        let panel = folderPanel(prompt: "Sync Here", message: "Choose a folder your Macs share, in Dropbox, OneDrive or a similar service. Cra keeps its files in a “Cra” folder inside it.")
+        let panel = folderPanel(prompt: "Sync Here", message: "Choose a folder your Macs share, in Dropbox, OneDrive or a similar service. OpenBrowser keeps its files in a “OpenBrowser” folder inside it.")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         notice = nil
         if case .failed(let reason) = sync.enable(folder: url) { notice = reason }
     }
 
     private func exportBundle() {
-        let panel = folderPanel(prompt: "Export", message: "Choose where to save a “Cra” folder with your sidebar, settings, shortcuts and easels.")
+        let panel = folderPanel(prompt: "Export", message: "Choose where to save a “OpenBrowser” folder with your sidebar, settings, shortcuts and easels.")
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        sync.export(to: url) { notice = $0.map { "Not exported: \($0)" } ?? "Exported to \((url.path as NSString).abbreviatingWithTildeInPath)/Cra." }
+        sync.export(to: url) { notice = $0.map { "Not exported: \($0)" } ?? "Exported to \((url.path as NSString).abbreviatingWithTildeInPath)/OpenBrowser." }
     }
 
     private func importBundle() {
-        let panel = folderPanel(prompt: "Import", message: "Choose the folder that holds the exported “Cra” folder, or that folder itself.")
+        let panel = folderPanel(prompt: "Import", message: "Choose the folder that holds the exported “OpenBrowser” folder, or that folder itself.")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         sync.summary(ofBundleIn: url) { summary in
-            if let summary { importing = (url, summary) } else { notice = "The folder holds no Cra settings." }
+            if let summary { importing = (url, summary) } else { notice = "The folder holds no OpenBrowser settings." }
         }
     }
 }

@@ -339,7 +339,7 @@ enum CredentialImport {
             let loginsOK = logins.isEmpty || insertLogins(logins, into: loginsDB)
             if cookiesOK { pending.cookies.removeAll { ($0.profile ?? "Default") == folder } }
             if loginsOK { pending.logins.removeAll { ($0.profile ?? "Default") == folder } }
-            if !cookiesOK || !loginsOK { NSLog("Cra: imported passwords/cookies for \(folder) stay pending (cookies \(cookiesOK), logins \(loginsOK))") }
+            if !cookiesOK || !loginsOK { NSLog("OpenBrowser: imported passwords/cookies for \(folder) stay pending (cookies \(cookiesOK), logins \(loginsOK))") }
         }
         if pending.cookies.isEmpty && pending.logins.isEmpty {
             try? FileManager.default.removeItem(at: pendingFile)
@@ -459,7 +459,7 @@ enum CredentialImport {
                 UPDATE cookies SET has_cross_site_ancestor = 1 WHERE top_frame_site_key = '' AND has_cross_site_ancestor = 0;
                 """, nil, nil, nil) == SQLITE_OK
         }
-        if !ok { NSLog("Cra: could not repair imported cookies") }
+        if !ok { NSLog("OpenBrowser: could not repair imported cookies") }
     }
 
     private static func insertLogins(_ logins: [Pending.Login], into url: URL) -> Bool {

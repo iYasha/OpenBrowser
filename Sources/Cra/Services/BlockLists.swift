@@ -52,7 +52,7 @@ final class BlockLists {
     @ObservationIgnored private var publishedKey: [String]?
 
     /// Reads and writes the folder and builds the engine's set, one job at a time.
-    @ObservationIgnored private let queue = DispatchQueue(label: "dk.kildahl.cra.blocklists", qos: .utility)
+    @ObservationIgnored private let queue = DispatchQueue(label: "io.github.iyasha.openbrowser.blocklists", qos: .utility)
 
     @ObservationIgnored var hidingChanged: (() -> Void)?
 
@@ -508,11 +508,11 @@ enum BlockListError: Error {
 
     var message: String {
         switch self {
-        case .network: return "Couldn’t reach the list. Cra tries again later."
-        case .status(let code): return "The server answered \(code). Cra tries again later."
-        case .unreadable: return "Cra couldn’t read the file."
+        case .network: return "Couldn’t reach the list. OpenBrowser tries again later."
+        case .status(let code): return "The server answered \(code). OpenBrowser tries again later."
+        case .unreadable: return "OpenBrowser couldn’t read the file."
         case .tooBig: return "The list is bigger than 64 MB."
-        case .noDomains: return "Cra found no supported domain, network or element-hiding rules in this list."
+        case .noDomains: return "OpenBrowser found no supported domain, network or element-hiding rules in this list."
         }
     }
 }

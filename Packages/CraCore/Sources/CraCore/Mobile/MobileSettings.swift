@@ -100,7 +100,7 @@ public enum MobileAppLinks: String, Codable, CaseIterable, Identifiable {
 
     public var label: String {
         switch self {
-        case .browser: return "Cra"
+        case .browser: return "OpenBrowser"
         case .nativeApp: return "Native App"
         }
     }

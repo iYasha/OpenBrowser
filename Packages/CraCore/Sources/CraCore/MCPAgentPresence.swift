@@ -315,7 +315,7 @@ public enum MCPAgentPresence {
         case "page_download": what = site.map { "is downloading from \($0)" } ?? "is downloading a file"
         case "download_cancel": what = "is cancelling a download"
         case "page_pdf": what = site.map { "is saving \($0) as a PDF" } ?? "is saving a PDF"
-        default: what = "is using Cra"
+        default: what = "is using OpenBrowser"
         }
         return "\(agent) \(what)"
     }

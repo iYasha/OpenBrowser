@@ -126,7 +126,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             CraWindow.stayBehindWhileComingForward = false
             let behind = BrowserWindowsBehind(forPictureInPicture: NSApp.windows, stack: StackedWindow.onScreen(),
                                               displays: MainWindowController.activeDisplayBounds())
-            CraLog.note("pip: behind while Cra comes forward: \(behind.names)")
+            CraLog.note("pip: behind while OpenBrowser comes forward: \(behind.names)")
             CraWindow.stayBehindWhileComingForward = true
             pipActivationBehind = behind
             // `last` comes at once for a test copy behind the user's apps (HitchMonitor.background), which never takes the
@@ -369,7 +369,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         let dropsStartUpPage = { [weak self] (url: String, profile: String?) -> Bool in
             guard let self, let pages = self.startUpPages,
                   pages.drops(profile: profile, at: Date(), alreadyOpen: self.store.allTabs().contains(where: { $0.tab?.url == url })) else { return false }
-            NSLog("Cra: dropped start-up page from an extension (%@): %@", profile ?? "off the record", url)
+            NSLog("OpenBrowser: dropped start-up page from an extension (%@): %@", profile ?? "off the record", url)
             return true
         }
         PageWindowStart.install()
@@ -387,7 +387,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
                 switch StrayPagePlacement.place(profile: profile) {
                 case .incognitoWindow:
                     // Off the record (a ⇧-clicked link in an incognito window): it stays in incognito (#907).
-                    guard !url.lowercased().hasPrefix("cra:") else { return }
+                    guard !url.lowercased().hasPrefix("openbrowser:") else { return }
                     CraLog.note("stray page from incognito: new incognito window")
                     _ = self.openNewWindow(incognito: true, url: url)
                 case .tab(let profile):
@@ -404,7 +404,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         CraCEFRuntime.setExtensionTabHandler { [weak self] url, profile, background, opener in
             MainActor.assumeIsolated {
                 // A cra: address never opens from a page or an extension, as BrowserManager drops page popups to one.
-                guard let self, !url.lowercased().hasPrefix("cra:"),
+                guard let self, !url.lowercased().hasPrefix("openbrowser:"),
                       !dropsStartUpPage(url, profile) else { return nil }
                 // Off the record (an extension allowed in incognito opening a tab from an incognito window): it stays in
                 // incognito, as in Chrome (#1066).
@@ -1107,14 +1107,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         CraLog.note("quit asks: downloads in progress")
         let alert = AppDialog(title: "Downloads in progress",
                               message: "There are downloads in progress. Closing the application will cancel them.",
-                              actions: [DialogAction("Close Cra"), DialogAction("Keep browsing", role: .cancel)],
+                              actions: [DialogAction("Close OpenBrowser"), DialogAction("Keep browsing", role: .cancel)],
                               icon: .application)
         return alert.runModal() == .alertFirstButtonReturn
     }
 
     private func confirmQuit() -> Bool {
-        CraLog.note("quit asks: Quit Cra?")
-        let alert = AppDialog(title: "Quit Cra?",
+        CraLog.note("quit asks: Quit OpenBrowser?")
+        let alert = AppDialog(title: "Quit OpenBrowser?",
                               actions: [DialogAction("Quit"), .cancel, DialogAction("Quit, and don’t ask again", role: .secondary)],
                               icon: .application, buttonSpacing: 45.5)
         switch alert.runModal() {
@@ -1189,7 +1189,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             self.store.onShowsATabAgain = nil
             let after = Date().timeIntervalSince(start)
             guard after < 60 else { return }
-            let frames = Thread.callStackSymbols.dropFirst(2).filter { $0.contains(" Cra ") }.prefix(8)
+            let frames = Thread.callStackSymbols.dropFirst(2).filter { $0.contains(" OpenBrowser ") }.prefix(8)
                 .map { $0.split(separator: " ", omittingEmptySubsequences: true).dropFirst(3).first.map(String.init) ?? "?" }
             CraLog.note("launch: a window shows tab \(tab.uuidString.prefix(8)) \(String(format: "%.1f", after)) s after starting on a new tab, from \(frames.joined(separator: " < "))")
         }
@@ -1221,11 +1221,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             ContainerLinkOpen.offer(url, over: normal.window, from: "another app")
             return
         }
-        if let u = URL(string: url), u.scheme?.lowercased() == "cra" {
+        if let u = URL(string: url), u.scheme?.lowercased() == "openbrowser" {
             if Self.isUserFacing(u) || UserDefaults.standard.bool(forKey: "scriptingURLs") {
                 handleInternalURL(u)
             } else {
-                NSLog("Cra: ignored %@ from another app (defaults write dk.kildahl.cra scriptingURLs -bool YES allows it)", url)
+                NSLog("OpenBrowser: ignored %@ from another app (defaults write io.github.iyasha.openbrowser scriptingURLs -bool YES allows it)", url)
             }
             return
         }
@@ -1281,7 +1281,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         menu.addItem(.separator())
         menu.addItem(item("settings"))
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Cra", action: #selector(quitFromMenuBar), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "Quit OpenBrowser", action: #selector(quitFromMenuBar), keyEquivalent: "").target = self
     }
 
     /// The menu bar item's Quit, and `cra://debug?quit=1`: Cra quits for real.
@@ -1328,7 +1328,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     /// bring back are put away, and Cra leaves the Dock. Chromium keeps running, so ⌥⌘N and the
     /// menu bar item open a window at once.
     private func stayInMenuBar() {
-        CraLog.note("menu bar: quit keeps Cra in the menu bar")
+        CraLog.note("menu bar: quit keeps OpenBrowser in the menu bar")
         closeLittleWindows()
         settingsWindow?.close()
         let plan = MenuBarMode.windowsOnQuit(mainWindows.map { .init(id: $0.windowID, kind: $0.isIncognito ? .incognito : $0.isBlank ? .blank : .normal) },
@@ -1697,7 +1697,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     /// and nothing opens in a Little Window, whose pages load in the normal profile.
     func openLink(_ url: String, in kind: CraLinkWindow, space: UUID?, fromIncognito: Bool) {
         // cra:// is Cra's scripting scheme; a page must not drive it.
-        if url.lowercased().hasPrefix("cra:") { return }
+        if url.lowercased().hasPrefix("openbrowser:") { return }
         switch kind {
         case .little where !fromIncognito: openLittleWindow(url: url, space: space)
         case .incognito: openNewWindow(incognito: true, url: url)
@@ -1963,7 +1963,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             if source?.kind == .bookmarksFile, let file = q("file") {
                 do { plan = try BookmarksFileImporter.read(URL(fileURLWithPath: file)).plan } catch {
                     plan = nil
-                    NSLog("Cra: bookmarks file not imported: %@", error.localizedDescription)
+                    NSLog("OpenBrowser: bookmarks file not imported: %@", error.localizedDescription)
                 }
             } else {
                 plan = try? source.flatMap { $0.needsExportedFile ? nil : try $0.plan() }
@@ -1971,12 +1971,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             if let plan {
                 let r = store.apply(plan, includeArchive: q("archive") != "0", includeSettings: q("settings") != "0")
                 favicons.reset()
-                NSLog("Cra: imported %d spaces, %d tabs, %d folders, %d archived, %d of %d tabs copied", r.spaces, r.tabs, r.folders, r.archived,
+                NSLog("OpenBrowser: imported %d spaces, %d tabs, %d folders, %d archived, %d of %d tabs copied", r.spaces, r.tabs, r.folders, r.archived,
                       r.report[.tabs].copied, r.report[.tabs].total)
                 // What was typed in the browser comes with its spaces, as in the import window (#809).
                 if let source, source.kind.keepsTypedHistory {
                     store.importTypedHistory(userData: source.dataDir, sources: r.historySources, kind: source.kind) {
-                        NSLog("Cra: imported %d history entries (typed and visited)", $0)
+                        NSLog("OpenBrowser: imported %d history entries (typed and visited)", $0)
                     }
                 }
             }
@@ -2822,11 +2822,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         // Arc's Release Notes (#1025): Cra's, in a new tab, from the Help menu or the ⌘T bar.
         case "releaseNotes":
             useNormalWindow()
-            store.createTab(url: SiteLinks.tagged("https://crabrowser.app/release-notes", from: .helpMenu), select: true)
+            store.createTab(url: SiteLinks.releases, select: true)
             main.showWindow(nil)
         case "copyAppInfo":
             copy(appInfo())
-            main.showToast("Copied Cra Info!")  // Arc's `basicInfoCopied` toast, "Copied Arc Info!"
+            main.showToast("Copied OpenBrowser Info!")  // Arc's `basicInfoCopied` toast, "Copied Arc Info!"
         case "print": main.currentBrowser?.print()
         case "capturePage": main.capturePage()
         case ChatGPTCommandBar.actionID: main.newChatGPTMessage()
@@ -2995,7 +2995,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         let info = Bundle.main.infoDictionary
         let os = ProcessInfo.processInfo.operatingSystemVersion
         return """
-        Cra \(info?["CFBundleShortVersionString"] as? String ?? "") (\(info?["CFBundleVersion"] as? String ?? ""))
+        OpenBrowser \(info?["CFBundleShortVersionString"] as? String ?? "") (\(info?["CFBundleVersion"] as? String ?? ""))
         \(EngineVersion.label(chromium: CraCEFRuntime.chromiumVersion()))
         macOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion)
         """
@@ -3008,7 +3008,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         copy(CraVersion.line(short: info?["CFBundleShortVersionString"] as? String ?? "dev",
                              build: info?["CFBundleVersion"] as? String ?? "",
                              engine: EngineVersion.label(chromium: CraCEFRuntime.chromiumVersion())))
-        settingsController?.showToast("Cra version copied to clipboard", colors: ShinyToast.colors(main.focusedSpace.theme))
+        settingsController?.showToast("OpenBrowser version copied to clipboard", colors: ShinyToast.colors(main.focusedSpace.theme))
     }
 
     /// The clipboard, or a test copy's own (CRA_TEST_PASTEBOARD), so a scenario's Copy URL never replaces what the
@@ -3159,8 +3159,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         nativePageShortcuts.removeAll()
         let menubar = NSMenu()
 
-        let appMenu = NSMenu(title: "Cra")
-        appMenu.addItem(withTitle: "About Cra", action: #selector(showAbout), keyEquivalent: "").target = self
+        let appMenu = NSMenu(title: "OpenBrowser")
+        appMenu.addItem(withTitle: "About OpenBrowser", action: #selector(showAbout), keyEquivalent: "").target = self
         appMenu.addItem(.separator())
         // Arc's rows and sections (AppMenu): Settings…, Share Arc, Set as Default Browser, then the import and updates.
         for section in AppMenu.sections {
@@ -3171,12 +3171,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             }
             appMenu.addItem(.separator())
         }
-        appMenu.addItem(std("Hide Cra", #selector(NSApplication.hide(_:)), "h", beforePage: true))
+        appMenu.addItem(std("Hide OpenBrowser", #selector(NSApplication.hide(_:)), "h", beforePage: true))
         appMenu.addItem(std("Hide Others", #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option], beforePage: true))
         appMenu.addItem(std("Show All", #selector(NSApplication.unhideAllApplications(_:))))
         appMenu.addItem(.separator())
-        appMenu.addItem(std("Quit Cra", #selector(NSApplication.terminate(_:)), "q", beforePage: true))
-        menubar.addItem(submenu: appMenu, title: "Cra")
+        appMenu.addItem(std("Quit OpenBrowser", #selector(NSApplication.terminate(_:)), "q", beforePage: true))
+        menubar.addItem(submenu: appMenu, title: "OpenBrowser")
 
         // Arc's File menu, its sections and rows (FileMenu, #279).
         let file = NSMenu(title: "File")
@@ -3334,7 +3334,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         let version = info?["CFBundleShortVersionString"] as? String ?? ""
         let build = info?["CFBundleVersion"] as? String ?? ""
         NSApp.orderFrontStandardAboutPanel(options: [
-            .applicationName: "Cra",
+            .applicationName: "OpenBrowser",
             .applicationVersion: version,
             .version: "\(build) · Chromium \(CraCEFRuntime.chromiumVersion())",
         ])

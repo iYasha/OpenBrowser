@@ -62,7 +62,7 @@ enum Diagnostics {
             f.dateFormat = "yyyy-MM-dd HH.mm"
             return f.string(from: Date())
         }()
-        let name = "Cra Diagnostics \(stamp)"
+        let name = "OpenBrowser Diagnostics \(stamp)"
         guard let destination = chosen ?? askWhere(name + ".zip") else { return }
 
         let fm = FileManager.default
@@ -83,7 +83,7 @@ enum Diagnostics {
         write(gpu, "gpu.json")
         if perf.contains(where: { $0.name.hasPrefix("perf/") }) { try? fm.createDirectory(at: folder.appendingPathComponent("perf"), withIntermediateDirectories: true) }
         for (name, text) in perf { write(text, name) }
-        for (url, file) in [(CraLog.file, "cra.log"), (CraLog.previousFile, "cra.previous.log"),
+        for (url, file) in [(CraLog.file, "openbrowser.log"), (CraLog.previousFile, "openbrowser.previous.log"),
                             (AppPaths.log, "chromium.log"), (CraLog.chromiumPreviousFile, "chromium.previous.log")] {
             if let data = try? Data(contentsOf: url) { write(String(decoding: data, as: UTF8.self), file) }
         }
@@ -111,7 +111,7 @@ enum Diagnostics {
         }
         try? fm.removeItem(at: staging)
         guard ditto.terminationStatus == 0, fm.fileExists(atPath: destination.path) else {
-            let alert = AppDialog(title: "Cra couldn’t save the diagnostics", message: "Try another folder.")
+            let alert = AppDialog(title: "OpenBrowser couldn’t save the diagnostics", message: "Try another folder.")
             alert.runModal()
             return
         }
@@ -134,7 +134,7 @@ enum Diagnostics {
     private static func askWhere(_ fileName: String) -> URL? {
         let panel = NSSavePanel()
         panel.title = "Export Diagnostics"
-        panel.message = "Cra's logs, its performance record, the state of the pages on screen and recent crash reports. Site names only: no addresses, history, cookies or passwords."
+        panel.message = "OpenBrowser's logs, its performance record, the state of the pages on screen and recent crash reports. Site names only: no addresses, history, cookies or passwords."
         panel.nameFieldStringValue = fileName
         panel.allowedContentTypes = [.zip]
         panel.directoryURL = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first
@@ -159,7 +159,7 @@ enum Diagnostics {
         // Chromium switches part of its window tracking off under Stage Manager (crbug 448103577).
         let stageManager = UserDefaults.standard.persistentDomain(forName: "com.apple.WindowManager")?["GloballyEnabled"] as? Bool ?? false
         var lines = [
-            "Cra \(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))",
+            "OpenBrowser \(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))",
             EngineVersion.label(chromium: CraCEFRuntime.chromiumVersion()),
             "macOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion), \(String(cString: model)), \(ProcessInfo.processInfo.physicalMemory >> 30) GB, \(ProcessInfo.processInfo.activeProcessorCount) cores",
             DisplayDiagnostics.summary(displays),
@@ -167,7 +167,7 @@ enum Diagnostics {
             // The sidebar goes opaque under it, like AppKit's materials (GitHub #156).
             "Reduce transparency: \(NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency ? "on" : "off"), increase contrast: \(NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast ? "on" : "off")",
             "Running from: \(Bundle.main.bundlePath)",
-            "Up for: \(Int(ProcessInfo.processInfo.systemUptime / 60)) min (Mac), \(Int(-(NSRunningApplication.current.launchDate ?? Date()).timeIntervalSinceNow / 60)) min (Cra)",
+            "Up for: \(Int(ProcessInfo.processInfo.systemUptime / 60)) min (Mac), \(Int(-(NSRunningApplication.current.launchDate ?? Date()).timeIntervalSinceNow / 60)) min (OpenBrowser)",
             "Embedded pages: \(EmbeddedPages.isEnabled), Chrome-style hosting: \(CraCEFRuntime.chromeHosting())",
             "Secure DNS: \(CraCEFRuntime.secureDNSMode().map { SecureDNS(mode: $0, templates: CraCEFRuntime.secureDNSTemplates() ?? "").line } ?? "unknown")",
             "",

@@ -395,7 +395,7 @@ final class TabSwitcherTests: BrowserTestCase {
     /// After a relaunch only the tab on screen has a page: another one picked from the row grows
     /// with its new page under its picture, which fades out as it grows, and the page loads.
     func testAPickedTabWithNoPageYetGrowsUnderItsPicture() {
-        let data = FileManager.default.temporaryDirectory.appendingPathComponent("Cra-\(UUID().uuidString)", isDirectory: true)
+        let data = FileManager.default.temporaryDirectory.appendingPathComponent("OpenBrowser-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: data) }
         app.launchArguments = ["-CraDataDir", data.path, "-CraOpenURL", Self.page("First", color: "%23ffe9d6"), "-CraSearch", "NO"]
         app.launch()
@@ -880,7 +880,7 @@ final class BlockingTests: BrowserTestCase {
         app.buttons["bar-menu"].tap()
         let footer = app.buttons["menu-reload-without-blockers"]
         XCTAssertTrue(footer.waitForExistence(timeout: 10))
-        XCTAssertEqual(footer.value as? String, "Cra scrubbed 1 tracker")
+        XCTAssertEqual(footer.value as? String, "OpenBrowser scrubbed 1 tracker")
         keep("blocked-count")
         // The page has no site of its own, so its Site Settings are the global ones.
         app.buttons["menu-row-siteSettings"].tap()
@@ -918,7 +918,7 @@ final class BlockingTests: BrowserTestCase {
         app.buttons["bar-menu"].tap()
         let footer = app.buttons["menu-reload-without-blockers"]
         XCTAssertTrue(footer.waitForExistence(timeout: 10))
-        XCTAssertEqual(footer.value as? String, "Cra scrubbed 2 trackers")
+        XCTAssertEqual(footer.value as? String, "OpenBrowser scrubbed 2 trackers")
         keep("ad-loader-blocked")
     }
 
@@ -930,7 +930,7 @@ final class BlockingTests: BrowserTestCase {
     /// Before #570 the list had no domains, so its fetch failed and the script loaded.
     func testAnAddedListsPathRuleStopsAScriptFromAnUnlistedDomain() throws {
         let base = ProcessInfo.processInfo.environment["CRA_POPUP_TEST_BASE_URL"] ?? "http://127.0.0.1:18765"
-        let data = FileManager.default.temporaryDirectory.appendingPathComponent("Cra-\(UUID().uuidString)", isDirectory: true)
+        let data = FileManager.default.temporaryDirectory.appendingPathComponent("OpenBrowser-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
         // Added as Add List would, but over http: the fixture server is plain http on the loopback,
         // which the app's fetch may reach and Add List refuses to type in.
@@ -947,8 +947,8 @@ final class BlockingTests: BrowserTestCase {
         app.buttons["setting-global-site-settings"].tap()
         XCTAssertTrue(app.buttons["setting-block-lists"].waitForExistence(timeout: 5))
         app.buttons["setting-block-lists"].tap()
-        XCTAssertTrue(app.staticTexts["Cra test list 570"].waitForExistence(timeout: 30), "the list was fetched")
-        let summary = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "2 rules · 1 rule Cra can’t use · ")).firstMatch
+        XCTAssertTrue(app.staticTexts["OpenBrowser test list 570"].waitForExistence(timeout: 30), "the list was fetched")
+        let summary = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "2 rules · 1 rule OpenBrowser can’t use · ")).firstMatch
         XCTAssertTrue(summary.waitForExistence(timeout: 10), "the row says what the list applies")
         keep("added-list-full-rules")
         app.buttons["Done"].tap()
@@ -964,7 +964,7 @@ final class BlockingTests: BrowserTestCase {
         app.buttons["bar-menu"].tap()
         let footer = app.buttons["menu-reload-without-blockers"]
         XCTAssertTrue(footer.waitForExistence(timeout: 10))
-        XCTAssertEqual(footer.value as? String, "Cra scrubbed 1 tracker", "the added list's path rule is counted")
+        XCTAssertEqual(footer.value as? String, "OpenBrowser scrubbed 1 tracker", "the added list's path rule is counted")
         keep("added-list-path-blocked")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
         app.buttons["bar-tabs"].tap()
@@ -983,13 +983,13 @@ final class BlockingTests: BrowserTestCase {
     /// 100,000 more domains, new each run, so it compiles afresh and well after Cra's own lists are
     /// looked up: a first page that didn't wait for it (MobileBlockerReadiness) would load the image.
     func testAKeptBlockListStopsItsDomainsFromTheFirstPage() throws {
-        let data = FileManager.default.temporaryDirectory.appendingPathComponent("Cra-\(UUID().uuidString)", isDirectory: true)
+        let data = FileManager.default.temporaryDirectory.appendingPathComponent("OpenBrowser-\(UUID().uuidString)", isDirectory: true)
         let lists = data.appendingPathComponent("Blocklists", isDirectory: true)
         try FileManager.default.createDirectory(at: lists, withIntermediateDirectories: true)
         try #"{"hasSeenOnboarding": true, "hasSeenBlockTip": true, "customBlocklists": ["https://lists.invalid/kept.txt"]}"#
             .write(to: data.appendingPathComponent("settings.json"), atomically: true, encoding: .utf8)
         let kept = """
-        # Cra block list (added in Settings). One domain per line; a domain also blocks its subdomains.
+        # OpenBrowser block list (added in Settings). One domain per line; a domain also blocks its subdomains.
         # url: https://lists.invalid/kept.txt
         # title: Kept list
         # fetched: 2026-01-01T00:00:00Z
@@ -1009,7 +1009,7 @@ final class BlockingTests: BrowserTestCase {
         app.buttons["bar-menu"].tap()
         let footer = app.buttons["menu-reload-without-blockers"]
         XCTAssertTrue(footer.waitForExistence(timeout: 10))
-        XCTAssertEqual(footer.value as? String, "Cra scrubbed 1 tracker", "the added list's block is counted")
+        XCTAssertEqual(footer.value as? String, "OpenBrowser scrubbed 1 tracker", "the added list's block is counted")
         keep("kept-list-blocked")
     }
 
@@ -1045,7 +1045,7 @@ final class BlockingTests: BrowserTestCase {
         let row = app.descendants(matching: .any)["block-list-row"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["lists.invalid"].exists)
-        XCTAssertTrue(app.staticTexts["Couldn’t reach the list. Cra tries again later."].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.staticTexts["Couldn’t reach the list. OpenBrowser tries again later."].waitForExistence(timeout: 30))
         keep("block-lists")
 
         row.swipeLeft()
@@ -1062,7 +1062,7 @@ final class BlockingTests: BrowserTestCase {
         // The tip itself says the page loaded (the page's own text reaches the test unreliably).
         let title = app.staticTexts["block-tip-title"]
         XCTAssertTrue(title.waitForExistence(timeout: 20))
-        XCTAssertEqual(title.label, "Cra just blocked 1 tracker")
+        XCTAssertEqual(title.label, "OpenBrowser just blocked 1 tracker")
         keep("block-tip")
         app.buttons["block-tip-close"].tap()
         XCTAssertFalse(title.waitForExistence(timeout: 2))
@@ -1583,7 +1583,7 @@ final class ReadingTests: BrowserTestCase {
         XCTAssertTrue(overview.waitForExistence(timeout: 10))
         // The canned model answers with the article's own opening lines: its heading, then its sentences.
         XCTAssertEqual(overview.label, "About Pizza.")
-        XCTAssertTrue(app.staticTexts["Summarized for you by Cra"].exists)
+        XCTAssertTrue(app.staticTexts["Summarized for you by OpenBrowser"].exists)
         XCTAssertTrue(app.staticTexts["Point 1"].exists)
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Pizza is a dish of Italian origin'")).firstMatch.exists)
         // Copy and Share once it is written.
@@ -1750,7 +1750,7 @@ final class BrowseSwipeTests: BrowserTestCase {
     /// short, leaves the page on screen clear: the answer's loading screen belongs to its own tab
     /// and does not stay over this one.
     func testACancelledSwipeTowardsAnUnsavedAnswerLeavesThePageClear() {
-        let data = FileManager.default.temporaryDirectory.appendingPathComponent("Cra-\(UUID().uuidString)", isDirectory: true)
+        let data = FileManager.default.temporaryDirectory.appendingPathComponent("OpenBrowser-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: data) }
         app.launchArguments = ["-CraDataDir", data.path, "-CraFakeModel", "YES", "-CraOpenURL", Self.page("First"), "-CraSearch", "NO"]
         app.launch()
@@ -2083,7 +2083,7 @@ final class SpacesTests: BrowserTestCase {
 
         func checkEdges(_ state: String, at windowY: CGFloat? = nil) throws {
             let shot = try XCTUnwrap(capture()?.image,
-                                     "\(state): XCTest screen capture is blank on this display; the edge check cannot judge Cra here")
+                                     "\(state): XCTest screen capture is blank on this display; the edge check cannot judge OpenBrowser here")
             let window = app.windows.firstMatch.frame
             let pixels = try XCTUnwrap(shot.cgImage)
             let width = CGFloat(pixels.width) / shot.scale
@@ -2271,7 +2271,7 @@ final class SpacesTests: BrowserTestCase {
         XCTAssertTrue(setUp.waitForExistence(timeout: 5))
         setUp.tap()
         XCTAssertTrue(app.staticTexts["share-guide-title"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.staticTexts["share-guide-title"].label, "Save to Cra from any app")
+        XCTAssertEqual(app.staticTexts["share-guide-title"].label, "Save to OpenBrowser from any app")
         let share = app.buttons["share-guide-show"]
         XCTAssertTrue(share.exists)
         share.tap()
@@ -2540,7 +2540,7 @@ final class SpacesTests: BrowserTestCase {
         keep("sync-card")
         card.tap()
         XCTAssertTrue(app.staticTexts["sync-title"].waitForExistence(timeout: 10))
-        XCTAssertEqual(app.staticTexts["sync-title"].label, "Sync with Cra for Mac")
+        XCTAssertEqual(app.staticTexts["sync-title"].label, "Sync with OpenBrowser for Mac")
         keep("sync-intro")
         app.buttons["sync-have-mac"].tap()
         XCTAssertTrue(app.staticTexts["sync-detail-title"].waitForExistence(timeout: 3))
@@ -2551,7 +2551,7 @@ final class SpacesTests: BrowserTestCase {
         XCTAssertFalse(steps.contains("General"), steps)
         app.buttons["sync-go-back"].tap()
         app.buttons["sync-no-mac"].tap()
-        XCTAssertTrue(app.staticTexts["Get Cra on your computer first"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Get OpenBrowser on your computer first"].waitForExistence(timeout: 3))
         keep("sync-no-mac")
         app.buttons["spaces-close"].tap()
         // Closed, the card stays away.
@@ -2872,7 +2872,7 @@ final class OnboardingTests: BrowserTestCase {
         next.tap()
         // The device can answer (the canned model), so Browse for Me gets its step: tried on a
         // phone first ("Try it!"), and Next comes once it has run.
-        XCTAssertTrue(app.staticTexts["Let Cra search and summarize for you"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Let OpenBrowser search and summarize for you"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.staticTexts["things to do in paris"].exists)
         XCTAssertFalse(next.isHittable, "Next waits for the try")
         keep("onboarding-browse")
@@ -2922,7 +2922,7 @@ final class PageBasicsTests: BrowserTestCase {
         waitForPage("Plain")
         keep("plain-page-dark")
         guard let capture = capture() else {
-            throw XCTSkip("XCTest screen capture is blank on this display (iPhone Duo inner screen); the pixel check cannot judge Cra here")
+            throw XCTSkip("XCTest screen capture is blank on this display (iPhone Duo inner screen); the pixel check cannot judge OpenBrowser here")
         }
         let shot = capture.image
         guard let image = shot.cgImage, let data = image.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else {
@@ -3328,7 +3328,7 @@ final class ShareExtensionTests: BrowserTestCase {
         XCTAssertTrue(app.buttons["bar-menu"].waitForExistence(timeout: 10))
         sleep(6)
         app.buttons["bar-menu"].press(forDuration: 1.2)
-        let cra = app.collectionViews.cells.matching(NSPredicate(format: "label == 'Cra'")).firstMatch
+        let cra = app.collectionViews.cells.matching(NSPredicate(format: "label == 'OpenBrowser'")).firstMatch
         if !cra.waitForExistence(timeout: 8) {
             keep("share-sheet")
             XCTFail(app.debugDescription)
@@ -3452,7 +3452,7 @@ final class WidgetGuideTests: BrowserTestCase {
         row.tap()
         let title = app.staticTexts["widget-guide-title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
-        XCTAssertEqual(title.label, "Bring Cra to your home screen")
+        XCTAssertEqual(title.label, "Bring OpenBrowser to your home screen")
         keep("widget-guide-1")
         app.buttons["widget-guide-next"].tap()
         sleep(2)
@@ -3710,7 +3710,7 @@ final class KagiSessionLinkTests: BrowserTestCase {
     /// its last four characters, through a relaunch) in a file of its own, never in settings.json, and Remove takes it
     /// off. Another engine shows no such row. CraCore's MobileKagiSessionLinkTests pins the address it searches with.
     func testAPastedSessionLinkIsKeptAndRemoved() throws {
-        let data = FileManager.default.temporaryDirectory.appendingPathComponent("Cra-\(UUID().uuidString)", isDirectory: true)
+        let data = FileManager.default.temporaryDirectory.appendingPathComponent("OpenBrowser-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: data) }
         app.launchArguments = ["-CraDataDir", data.path, "-CraOpenURL", Self.page("First"), "-CraSearch", "NO"]
         app.launch()
@@ -3816,7 +3816,7 @@ final class FavoriteOrderTests: BrowserTestCase {
     /// A pinned site under the empty search field swiped left shows a red Remove, as iOS lists do; tapping it unpins
     /// the site, which leaves the list and the saved favorites.
     func testAFavoriteSwipedLeftCanBeUnpinned() throws {
-        let data = FileManager.default.temporaryDirectory.appendingPathComponent("Cra-\(UUID().uuidString)", isDirectory: true)
+        let data = FileManager.default.temporaryDirectory.appendingPathComponent("OpenBrowser-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: data) }
         let file = data.appendingPathComponent("favorites.json")
@@ -3854,7 +3854,7 @@ final class FavoriteOrderTests: BrowserTestCase {
     /// drawer opens again. The Mac's tab stays pinned; only the list forgets it, in settings.json.
     // promise: #1407
     func testARecentTabSwipedLeftLeavesTheList() throws {
-        let data = FileManager.default.temporaryDirectory.appendingPathComponent("Cra-\(UUID().uuidString)", isDirectory: true)
+        let data = FileManager.default.temporaryDirectory.appendingPathComponent("OpenBrowser-\(UUID().uuidString)", isDirectory: true)
         let sync = FileManager.default.temporaryDirectory.appendingPathComponent("cra-recent-\(UUID().uuidString)", isDirectory: true)
         for folder in [data, sync] { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
         defer { for folder in [data, sync] { try? FileManager.default.removeItem(at: folder) } }
@@ -3893,7 +3893,7 @@ final class FavoriteOrderTests: BrowserTestCase {
     /// closed tab moves up into its place.
     // promise: #1950
     func testAClosedPhoneTabSwipedLeftLeavesTheList() throws {
-        let data = FileManager.default.temporaryDirectory.appendingPathComponent("Cra-\(UUID().uuidString)", isDirectory: true)
+        let data = FileManager.default.temporaryDirectory.appendingPathComponent("OpenBrowser-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: data) }
         let now = Date()
@@ -3967,7 +3967,7 @@ final class FavoriteOrderTests: BrowserTestCase {
 
     /// A data folder whose favorites are `count` sites, Fav 1 to Fav `count`.
     private func favoritesDir(count: Int) throws -> URL {
-        let data = FileManager.default.temporaryDirectory.appendingPathComponent("Cra-\(UUID().uuidString)", isDirectory: true)
+        let data = FileManager.default.temporaryDirectory.appendingPathComponent("OpenBrowser-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
         let sites = (1...count).map { ["url": "https://fav\($0).invalid/", "title": "Fav \($0)"] }
         try JSONSerialization.data(withJSONObject: ["sites": sites]).write(to: data.appendingPathComponent("favorites.json"))
@@ -3977,7 +3977,7 @@ final class FavoriteOrderTests: BrowserTestCase {
     /// Every pinned site shows under the empty search field, not only the four in view: the list scrolls to the
     /// rest, past the row views the sheet starts with too.
     func testEveryFavoriteShowsUnderTheEmptyField() throws {
-        let data = FileManager.default.temporaryDirectory.appendingPathComponent("Cra-\(UUID().uuidString)", isDirectory: true)
+        let data = FileManager.default.temporaryDirectory.appendingPathComponent("OpenBrowser-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: data) }
         let sites = (1...12).map { ["url": "https://fav\($0).invalid/", "title": "Fav \($0)"] }

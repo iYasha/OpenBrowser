@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE dictionary SYSTEM "file://localhost/System/Library/DTDs/sdef.dtd">
-<dictionary title="Cra Terminology">
+<dictionary title="OpenBrowser Terminology">
   <!--
     STANDARD SUITE
   -->
@@ -178,7 +178,7 @@
         <direct-parameter description="The space to focus." type="specifier"/>
     </command>
 
-    <command name="pause media" code="CrSuPaMe" description="Pause the audio and video playing in Cra's loaded pages: every browser window's tabs (in every space and profile), Little Windows and Peeks. Pauses, never plays: paused media stays paused. Sleeping tabs aren't woken, no tab is selected and no window comes forward. Not in Arc.">
+    <command name="pause media" code="CrSuPaMe" description="Pause the audio and video playing in OpenBrowser's loaded pages: every browser window's tabs (in every space and profile), Little Windows and Peeks. Pauses, never plays: paused media stays paused. Sleeping tabs aren't woken, no tab is selected and no window comes forward. Not in Arc.">
         <cocoa class="CraPauseMediaCommand"/>
         <parameter name="only" code="PaOn" optional="yes" description="Pause only these windows, spaces or tabs (a space's tabs in every window; a window's Peeks with it). All loaded pages when left out.">
             <type type="specifier"/>

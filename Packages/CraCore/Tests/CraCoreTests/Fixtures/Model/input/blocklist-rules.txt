@@ -1,4 +1,4 @@
-! Cra block list rules (added in Settings): the list as fetched, below these three lines.
+! OpenBrowser block list rules (added in Settings): the list as fetched, below these three lines.
 ! url: https://lists.example/regional.txt
 ! fetched: 2026-11-01T06:00:00Z
 [Adblock Plus 2.0]

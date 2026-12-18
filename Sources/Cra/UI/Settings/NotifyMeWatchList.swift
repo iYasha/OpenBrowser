@@ -64,7 +64,7 @@ struct NotifyMeWatchList: View {
     private func editor(_ watch: PageWatch) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(PageWatchStatus.name(watch)).font(.system(size: 13)).lineLimit(1).truncationMode(.tail)
-            TextField("What should Cra look for?", text: $draftLookFor)
+            TextField("What should OpenBrowser look for?", text: $draftLookFor)
                 .textFieldStyle(.roundedBorder)
                 .onChange(of: draftLookFor) { _, text in
                     if text.count > PageWatch.maximumLookForLength { draftLookFor = String(text.prefix(PageWatch.maximumLookForLength)) }

@@ -3,21 +3,21 @@ import PackageDescription
 
 // Cra builds on Chrome's own framework (docs/chromium-engine.md): CraCEF is only the bridge's header, implemented
 // inside the framework, which CRA_ENGINE_FRAMEWORKS holds (vendor/engine from scripts/fetch-engine.sh by default,
-// or the Cra.app/Contents/Frameworks of a scripts/build-chromium.sh build). Chrome's own helpers come with it.
+// or the OpenBrowser.app/Contents/Frameworks of a scripts/build-chromium.sh build). Chrome's own helpers come with it.
 let engineFrameworks = Context.environment["CRA_ENGINE_FRAMEWORKS"] ?? "\(Context.packageDirectory)/vendor/engine"
 
 // Sparkle, the updater framework Arc ships, lives in vendor/sparkle (scripts/fetch-sparkle.sh);
-// scripts/build.sh copies Sparkle.framework into Cra.app/Contents/Frameworks.
+// scripts/build.sh copies Sparkle.framework into OpenBrowser.app/Contents/Frameworks.
 let sparkleRoot = "\(Context.packageDirectory)/vendor/sparkle"
 
 let package = Package(
-    name: "Cra",
+    name: "OpenBrowser",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "Cra", targets: ["Cra"]),
+        .executable(name: "OpenBrowser", targets: ["Cra"]),
         .executable(name: "CraPluginHost", targets: ["CraPluginHost"]),
         // Loaded by the Dock, not by Cra; scripts/build.sh wraps it in
-        // Cra.app/Contents/PlugIns/CraDockTile.docktileplugin.
+        // OpenBrowser.app/Contents/PlugIns/CraDockTile.docktileplugin.
         .library(name: "CraDockTile", type: .dynamic, targets: ["CraDockTile"]),
     ],
     // Models and decisions that need no AppKit or engine, with tests that run without vendor/engine.
@@ -34,7 +34,7 @@ let package = Package(
             sources: ["ChromiumEngine.m", "ChildWindowAttach.m", "ExceptionDiagnostics.m"],
             publicHeadersPath: "include",
             linkerSettings: [
-                // Weak, as Sparkle below: `Cra --mcp`, the agents' stdio bridge (MCPConnection.bridge), needs neither, and an
+                // Weak, as Sparkle below: `OpenBrowser --mcp`, the agents' stdio bridge (MCPConnection.bridge), needs neither, and an
                 // agent that runs it inside its own sandbox may not map code from Cra.app; a strong link aborted it in dyld
                 // before main (crash-mcp-bridge-sandboxed-launch). The browser itself always finds both in its bundle.
                 .unsafeFlags(["-F", engineFrameworks, "-Xlinker", "-weak_framework", "-Xlinker", "Cra Framework"]),

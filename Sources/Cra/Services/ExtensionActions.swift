@@ -83,7 +83,7 @@ final class ExtensionActions {
             return true
         } catch {
             placingOwnPopup = false
-            NSLog("Cra: extension action %@ failed: %@", extensionID, String(describing: error))
+            NSLog("OpenBrowser: extension action %@ failed: %@", extensionID, String(describing: error))
             // Off (CEF's TriggerAction patch says so too): nothing to fall back to.
             if case Failure.turnedOff = error { ExtensionStore.shared.reload(); return true }
             if case let Failure.protocolError(message) = error, message.contains("No enabled extension") {

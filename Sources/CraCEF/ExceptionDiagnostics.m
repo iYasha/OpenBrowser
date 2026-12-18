@@ -38,7 +38,7 @@ NSString *CraFatalExceptionDescription(NSException *exception) {
   NSString *reason = exception.reason ?: @"(no reason)";
   if (reason.length > 400) reason = [[reason substringToIndex:400] stringByAppendingString:@"…"];
   NSMutableString *text =
-      [NSMutableString stringWithFormat:@"Cra stopped on %@: %@", exception.name ?: @"(no name)", reason];
+      [NSMutableString stringWithFormat:@"OpenBrowser stopped on %@: %@", exception.name ?: @"(no name)", reason];
   NSArray<NSNumber *> *addresses = exception.callStackReturnAddresses;
   // From the frame that raised: __exceptionPreprocess and objc_exception_throw say nothing.
   NSUInteger first = 0;

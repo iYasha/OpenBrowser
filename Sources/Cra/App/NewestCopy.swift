@@ -35,7 +35,7 @@ enum NewestCopy {
             .filter { isOlder(version, than: $0.version) && teamID(of: $0.url) == team }
             .max { isOlder($0.version, than: $1.version) }
         guard let newer else { return }
-        NSLog("Cra: \(version) at \(me) opens the newer \(newer.version) at \(newer.url.path)")
+        NSLog("OpenBrowser: \(version) at \(me) opens the newer \(newer.version) at \(newer.url.path)")
         let open = Process()
         open.executableURL = URL(fileURLWithPath: "/usr/bin/open")
         open.arguments = [newer.url.path]
@@ -52,7 +52,7 @@ enum NewestCopy {
         guard let other = profileOwner(), let url = other.bundleURL,
               let theirs = shortVersion(at: url), isOlder(theirs, than: version) else { return }
         let pid = other.processIdentifier
-        NSLog("Cra: \(version) replaces the running \(theirs) (pid \(pid))")
+        NSLog("OpenBrowser: \(version) replaces the running \(theirs) (pid \(pid))")
         other.terminate()
         while !waitForExit(pid, seconds: 10) {
             switch stillOpenAlert(theirs, pid: pid) {
@@ -71,8 +71,8 @@ enum NewestCopy {
     /// above the centre and stays visible while Cra is not active (the launch may not
     /// have activated it yet), and it closes by itself (.OK) once the old copy is gone.
     @MainActor private static func stillOpenAlert(_ theirs: String, pid: pid_t) -> NSApplication.ModalResponse {
-        let alert = AppDialog(title: "Cra \(theirs) is still open",
-                              message: "Quit it to open Cra \(version). If it asked whether to quit, choose Quit.",
+        let alert = AppDialog(title: "OpenBrowser \(theirs) is still open",
+                              message: "Quit it to open OpenBrowser \(version). If it asked whether to quit, choose Quit.",
                               actions: [DialogAction("Try Again"), DialogAction("Force Quit", role: .destructive), .cancel])
         let window = alert.prepareWindow()
         window.hidesOnDeactivate = false

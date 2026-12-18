@@ -35,7 +35,7 @@ struct PrivacyPane: View {
                 SettingsCardDivider()
                 // Not in Arc: Cra's Chromium (fingerprinting-protection.patch).
                 SettingsToggleRow("Fingerprinting protection",
-                                  detail: "Sites that tell browsers apart by reading back drawings, 3D graphics or sound get faint noise in what they read, different for each site and each time Cra opens. Sites also see 8 processor cores.",
+                                  detail: "Sites that tell browsers apart by reading back drawings, 3D graphics or sound get faint noise in what they read, different for each site and each time OpenBrowser opens. Sites also see 8 processor cores.",
                                   isOn: $store.settings.fingerprintingProtection)
                 SettingsCardDivider()
                 SettingsPlainRow("Block lists",
@@ -47,7 +47,7 @@ struct PrivacyPane: View {
             SettingsHeader("Connection security").padding(.top, 20)
             SettingsFeatureCard {
                 SettingsToggleRow("Always use secure connections",
-                                  detail: "Pages load over HTTPS. Before opening a public site that doesn’t support it, Cra warns you first. Addresses on your own network, such as 192.168… or a .local name, load as they are.",
+                                  detail: "Pages load over HTTPS. Before opening a public site that doesn’t support it, OpenBrowser warns you first. Addresses on your own network, such as 192.168… or a .local name, load as they are.",
                                   isOn: $store.settings.httpsOnly)
                 SettingsCardDivider()
                 SecureDNSRows(error: $dnsError, footnote: dnsFootnote)
@@ -61,7 +61,7 @@ struct PrivacyPane: View {
                 SettingsPlainRow("Passkeys saved on this Mac", detail: passkeys.access.explanation, trailing: {
                     switch passkeys.access.action {
                     case .ask:
-                        Button("Allow Cra to Use Passkeys…") { passkeys.ask() }.disabled(passkeys.isAsking)
+                        Button("Allow OpenBrowser to Use Passkeys…") { passkeys.ask() }.disabled(passkeys.isAsking)
                     case .openPrivacySettings, .openAutoFillSettings:
                         Button("Open System Settings") { passkeys.access.action.map(passkeys.perform) }
                     case nil:
@@ -89,24 +89,24 @@ struct PrivacyPane: View {
                                    trailing: { Button("Clear…") { actions.openURL(BrowsingDataClear.pageURL) } })
                 SettingsCardDivider()
                 // Discussion #1282: one switch that stops everything Cra itself sends.
-                SettingsToggleRow("Send anonymous data to Cra",
-                                  detail: "Once a day, Cra sends a random ID made for this copy, with Cra’s version and the kind of chip, so we know how many people use Cra. Turn this off and Cra sends nothing about itself: no daily count, no usage stats and no crash reports. Checking for updates still works.",
+                SettingsToggleRow("Send anonymous data to OpenBrowser",
+                                  detail: "Once a day, OpenBrowser sends a random ID made for this copy, with OpenBrowser’s version and the kind of chip, so we know how many people use OpenBrowser. Turn this off and OpenBrowser sends nothing about itself: no daily count, no usage stats and no crash reports. Checking for updates still works.",
                                   isOn: $store.settings.sendAnonymousData) {
                     HStack(spacing: 12) {
                         Button("Show What’s Sent") { SharingService.shared.showCheckIn() }
-                        Link("How Cra handles your data", destination: URL(string: SiteLinks.tagged("https://crabrowser.app/privacy", from: .privacy))!)
+                        Link("How OpenBrowser handles your data", destination: URL(string: SiteLinks.privacy)!)
                     }
                 }
                 SettingsCardDivider()
                 SettingsToggleRow("Share anonymous usage stats",
-                                  detail: "Once a day: your Cra and macOS versions, the kind of Mac, rough counts of spaces, tabs and extensions, and which settings you changed. Never the sites you visit, what you search or anything on a page. Each report has a new random ID, so reports can’t be tied together or to you.",
+                                  detail: "Once a day: your OpenBrowser and macOS versions, the kind of Mac, rough counts of spaces, tabs and extensions, and which settings you changed. Never the sites you visit, what you search or anything on a page. Each report has a new random ID, so reports can’t be tied together or to you.",
                                   isOn: $store.settings.shareUsageStats, enabled: store.settings.sendAnonymousData) {
                     Button("Show What’s Sent") { SharingService.shared.showStats() }
                         .disabled(!store.settings.sendAnonymousData)
                 }
                 SettingsCardDivider()
                 SettingsPlainRow("Crash reports",
-                                   detail: "A report shows what Cra was doing when it crashed, without your name, file paths or anything that identifies this Mac.",
+                                   detail: "A report shows what OpenBrowser was doing when it crashed, without your name, file paths or anything that identifies this Mac.",
                                    trailing: { EmptyView() }) {
                     // While sending is off this reads Never send (what happens) and keeps the choice underneath.
                     Picker("Crash reports", selection: Binding(get: { store.settings.crashReportsInEffect },
@@ -362,7 +362,7 @@ private struct SecureDNSRows: View {
                 return
             }
             editingCustom = false
-            if let prefs = SecureDNSPrefs(new), !dns.apply(prefs) { error = "Cra couldn’t change secure DNS." }
+            if let prefs = SecureDNSPrefs(new), !dns.apply(prefs) { error = "OpenBrowser couldn’t change secure DNS." }
         })
     }
 
@@ -376,7 +376,7 @@ private struct SecureDNSRows: View {
             editingCustom = false
             customText = prefs.templates
         } else {
-            error = "Cra couldn’t change secure DNS."
+            error = "OpenBrowser couldn’t change secure DNS."
         }
     }
 }

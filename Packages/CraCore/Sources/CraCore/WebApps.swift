@@ -50,7 +50,7 @@ public enum WebAppLinkPolicy: String, Codable, CaseIterable, Identifiable {
 
     public var label: String {
         switch self {
-        case .openInCra: "Open in Cra"
+        case .openInCra: "Open in OpenBrowser"
         case .stayInApp: "Stay in the App"
         }
     }

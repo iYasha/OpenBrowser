@@ -9,7 +9,7 @@ import Foundation
 public enum KagiSessionLink {
     static let searchBase = "https://kagi.com/search?"
     /// The token's file in the profile's folder, beside Chromium's Preferences.
-    public static let fileName = "Cra Kagi Session Link"
+    public static let fileName = "OpenBrowser Kagi Session Link"
 
     /// Whether `engine` is Kagi's, so its card offers a session link.
     public static func offers(_ engine: ChromiumSearchEngine) -> Bool {

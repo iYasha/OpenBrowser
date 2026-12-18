@@ -2283,7 +2283,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
         let view = ShareGuideView(
             close: { guide?.dismiss(animated: true) },
             showShareMenu: { rect in
-                guard let guide, let url = URL(string: "https://crabrowser.app") else { return }
+                guard let guide, let url = URL(string: SiteLinks.repository) else { return }
                 let share = UIActivityViewController(activityItems: [url], applicationActivities: nil)
                 share.popoverPresentationController?.sourceView = guide.view
                 share.popoverPresentationController?.sourceRect = guide.view.convert(rect, from: guide.view.window)
@@ -2356,7 +2356,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
         model.showDownloads = { [weak self] in self?.showDownloads() }
         model.showSpaces = { [weak self] in self?.showSpaces() }
         model.shareCra = { [weak self] rect in
-            guard let self, let link = URL(string: "https://crabrowser.app") else { return }
+            guard let self, let link = URL(string: SiteLinks.repository) else { return }
             let share = UIActivityViewController(activityItems: [link], applicationActivities: nil)
             guard let source = self.topPresenter.view else { return }
             share.popoverPresentationController?.sourceView = source

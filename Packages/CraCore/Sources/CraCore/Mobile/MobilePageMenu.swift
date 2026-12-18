@@ -189,7 +189,7 @@ public enum MobilePageMenu {
     /// when nothing was blocked.
     public static func scrubbedLabel(_ count: Int) -> (text: String, number: String)? {
         guard count > 0 else { return nil }
-        return ("Cra scrubbed \(count) tracker\(count == 1 ? "" : "s")", "\(count)")
+        return ("OpenBrowser scrubbed \(count) tracker\(count == 1 ? "" : "s")", "\(count)")
     }
 
     /// The footer card's second line: a tap reloads the page without blockers.

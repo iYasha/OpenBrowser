@@ -186,7 +186,7 @@ final class SideRailTests: BrowserTestCase {
     /// time stands over the page's band whatever its sides.
     func testTheStatusTextTakesTheRailsInk() throws {
         guard Self.isDuo else {
-            throw XCTSkip("needs the iPhone Duo's status column (docs/ios.md: CRA_IOS_SIM=\"Cra Duo\")")
+            throw XCTSkip("needs the iPhone Duo's status column (docs/ios.md: CRA_IOS_SIM=\"OpenBrowser Duo\")")
         }
         let page = "data:text/html,<meta/name=viewport/content=width=device-width>"
             + "<title>Header</title><body/style=margin:0;background:white><div/style=background:black;height:160px></div>"

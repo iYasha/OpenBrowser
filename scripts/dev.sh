@@ -1,22 +1,23 @@
 #!/bin/bash
-# Dev loop: debug build into build/CraDev.app, launch it, and rebuild + relaunch on
+# Dev loop: debug build into build/OpenBrowserDev.app, launch it, and rebuild + relaunch on
 # every save under Sources/, Packages/CraCore/Sources/ or resources/.
 #   scripts/dev.sh           watch and relaunch (Ctrl-C quits the app too)
 #   scripts/dev.sh --once    build and launch once, logs in this terminal
-#   scripts/dev.sh --bundle  build build/CraDev.app and stop, without launching it
+#   scripts/dev.sh --bundle  build build/OpenBrowserDev.app and stop, without launching it
 #   CRA_DATA_DIR=<dir> scripts/dev.sh    use another profile (default build/dev-data)
-#   CRA_DEV_BIN=<dir>        take Cra, CraPluginHost and libCraDockTile.dylib
+#   CRA_DEV_BIN=<dir>        take OpenBrowser, CraPluginHost and libCraDockTile.dylib
 #                            from <dir> instead of compiling, and the engine from CRA_ENGINE_FRAMEWORKS
 #                            without fetching it (scripts/test-dev-app.sh)
-# CraDev is its own app (executable name, bundle id, profile), so it runs next to the
-# installed Cra, `killall Cra` elsewhere leaves it alone, and it never claims cra:// or
+# OpenBrowserDev is its own app (executable name, bundle id, profile), so it runs next to the
+# installed OpenBrowser, `killall OpenBrowser` elsewhere leaves it alone, and it never claims openbrowser:// or
 # http links. The engine is Chrome's framework with Cra's layer (vendor/engine, scripts/fetch-engine.sh), whose helpers
 # come with it, as in scripts/build.sh; it is copied and signed when its pinned source changes, and ordinary rebuilds
 # swap the Cra binaries, in a separate SwiftPM scratch dir so parallel `scripts/build.sh` runs don't collide.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
-NAME=CraDev
+source scripts/app-identity.sh
+NAME="${APP_NAME}Dev"
 APP="$ROOT/build/$NAME.app"
 export CRA_DATA_DIR="${CRA_DATA_DIR:-$ROOT/build/dev-data}"
 PB=/usr/libexec/PlistBuddy
@@ -45,17 +46,17 @@ bootstrap() {
   rm -rf "$APP" || return 1
   mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks" || return 1
   sed -e "s/__VERSION__/0.0.0-dev/" -e "s/__BUILD__/0/" resources/Info.plist > "$APP/Contents/Info.plist"
-  $PB -c "Set :CFBundleExecutable $NAME" -c "Set :CFBundleIdentifier dk.kildahl.cra.dev" \
+  $PB -c "Set :CFBundleExecutable $NAME" -c "Set :CFBundleIdentifier $APP_ID.dev" \
       -c "Set :CFBundleName $NAME" -c "Set :CFBundleDisplayName $NAME" \
       -c "Delete :CFBundleURLTypes" -c "Delete :CFBundleDocumentTypes" \
       -c "Delete :UTExportedTypeDeclarations" "$APP/Contents/Info.plist"
-  $PB -c "Delete :SUFeedURL" "$APP/Contents/Info.plist"
   echo -n "APPL????" > "$APP/Contents/PkgInfo"
   [ -f resources/AppIcon.icns ] && cp resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
   cp -cRp "$FW_SRC" "$FW" 2>/dev/null || ditto "$FW_SRC" "$FW" || return 1
   # As scripts/build.sh: Chrome's helpers take Cra's .icns, not Chromium's icon from their asset catalog, and are
   # signed before the framework. Libraries is a symlink into Versions/<version>, hence the slash.
   for helper in "$FW/Versions/"*/Helpers/*.app; do
+    brand_helper "$helper/Contents/Info.plist" "$APP_ID.dev" || return 1
     rm -f "$helper/Contents/Resources/Assets.car"
     $PB -c "Delete :CFBundleIconName" "$helper/Contents/Info.plist" 2>/dev/null || true
   done
@@ -78,7 +79,7 @@ bootstrap() {
   cp "$ROOT/vendor/sparkle/VERSION" "$APP/Contents/Resources/sparkle-version" || return 1
 }
 
-# A separately launched CraDev (or a second watch process) must be quit before its
+# A separately launched OpenBrowserDev (or a second watch process) must be quit before its
 # bundle is changed. Match helper names too: they may briefly outlive the main app.
 dev_app_running() {
   ps -axo comm= | awk -F/ -v name="$NAME" \
@@ -103,7 +104,7 @@ build() {
   else
     "$FETCH" >/dev/null || return 1
     scripts/fetch-sparkle.sh >/dev/null || return 1
-    # Linked like build.sh, so CraDev records this Mac's SDK and gets its windows (#876).
+    # Linked like build.sh, so OpenBrowserDev records this Mac's SDK and gets its windows (#876).
     source scripts/swift-sdk-args.sh
     source scripts/slim-app-module.sh; slim_app_module
     swift build -c debug --disable-index-store --scratch-path "$SCRATCH" "${SWIFT_SDK_ARGS[@]}" || return 1
@@ -113,11 +114,11 @@ build() {
   stop
   for _ in $(seq 20); do dev_app_running || break; sleep 0.1; done
   if dev_app_running; then
-    echo "Quit the separately running CraDev before rebuilding its app bundle." >&2
+    echo "Quit the separately running OpenBrowserDev before rebuilding its app bundle." >&2
     return 1
   fi
   if needs_bootstrap; then bootstrap || return 1; fi
-  cp "$bin/Cra" "$APP/Contents/MacOS/$NAME" || return 1
+  cp "$bin/$APP_NAME" "$APP/Contents/MacOS/$NAME" || return 1
   cp "$bin/CraPluginHost" "$APP/Contents/MacOS/CraPluginHost" || return 1
   codesign --force --sign - "$APP/Contents/MacOS/CraPluginHost" || return 1
   # The Dock tile plug-in Info.plist names (NSDockTilePlugIn), as scripts/build.sh puts it together.
@@ -125,13 +126,14 @@ build() {
   mkdir -p "$dock/Contents/MacOS"
   cp "$bin/libCraDockTile.dylib" "$dock/Contents/MacOS/CraDockTile" || return 1
   sed -e "s/__VERSION__/0.0.0-dev/" -e "s/__BUILD__/0/" resources/DockTile-Info.plist > "$dock/Contents/Info.plist"
+  plutil -replace CFBundleIdentifier -string "$APP_ID.dev.docktile" "$dock/Contents/Info.plist" || return 1
   codesign --force --sign - "$dock" || return 1
   [ -f resources/Cra.sdef ] && cp resources/Cra.sdef "$APP/Contents/Resources/Cra.sdef"
   # The composed icons' bundles in app-icons, and the pictures of those without a committed one, are built by
   # scripts/compile-layered-app-icons.sh, not kept in resources (#1399): the copy from resources leaves them be, and
   # they are copied in after it, compiled the first time and when the icons change. Without them most of
-  # Settings ▸ Icon's pairs have no picture in CraDev. Skipped on made-up binaries (scripts/test-dev-app.sh), and a
-  # Mac that can't compile them still gets its CraDev.
+  # Settings ▸ Icon's pairs have no picture in OpenBrowserDev. Skipped on made-up binaries (scripts/test-dev-app.sh), and a
+  # Mac that can't compile them still gets its OpenBrowserDev.
   local layered=""
   if [ -z "${CRA_DEV_BIN:-}" ] && [ -d resources/app-icons ]; then
     layered="$(scripts/layered-app-icons.sh)" ||
@@ -153,6 +155,7 @@ build() {
       fi
     fi
   done
+  copy_app_notices "$APP" || return 1
   codesign --force --sign - --entitlements resources/Cra.entitlements "$APP"
 }
 
@@ -184,7 +187,7 @@ trap 'stop; exit 0' INT TERM
 trap stop EXIT
 
 if dev_app_running; then
-  echo "Quit the separately running CraDev before rebuilding its app bundle." >&2
+  echo "Quit the separately running OpenBrowserDev before rebuilding its app bundle." >&2
   exit 1
 fi
 if [ "$MODE" = --bundle ]; then

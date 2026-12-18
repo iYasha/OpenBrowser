@@ -190,7 +190,7 @@ final class TabSwitcherIconTests: BrowserTestCase {
         XCTAssertTrue(card.waitForExistence(timeout: 10))
         keep("icon-shapes")
         guard let shot = capture()?.image else {
-            throw XCTSkip("XCTest screen capture is blank on this display; the pixel check cannot judge Cra here")
+            throw XCTSkip("XCTest screen capture is blank on this display; the pixel check cannot judge OpenBrowser here")
         }
         // MobileTabCarousel's header: an 18 pt icon, 18 pt in from the card's left edge and
         // 8.5 pt above it; the card in focus is at scale 1.

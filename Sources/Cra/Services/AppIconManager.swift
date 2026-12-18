@@ -126,7 +126,7 @@ extension AppIconManager {
     }
 
     private static var changedNotification: Notification.Name {
-        Notification.Name((Bundle.main.bundleIdentifier ?? "dk.kildahl.cra") + ".appIconChanged")
+        Notification.Name((Bundle.main.bundleIdentifier ?? "io.github.iyasha.openbrowser") + ".appIconChanged")
     }
 
     private static var customURL: URL { AppPaths.file("AppIcon.png") }
@@ -329,7 +329,7 @@ extension AppIconManager {
     }
 
     /// Cra.app's own changes, off the main thread and one after another (AppIconBundle).
-    private static let bundleQueue = DispatchQueue(label: "dk.kildahl.cra.app-icon-bundle", qos: .utility)
+    private static let bundleQueue = DispatchQueue(label: "io.github.iyasha.openbrowser.app-icon-bundle", qos: .utility)
 
     /// Cra.app never carries the picked icon (GitHub #724): Finder's custom icon on the bundle (an `Icon\r` file and
     /// com.apple.FinderInfo, as 0.1.54 and 0.1.55 put it there) breaks the app's signature, and lsd kept registering
@@ -421,7 +421,7 @@ extension AppIconManager {
 
     /// Encoding and writing the drawing, off the main thread and one after another, so an older drawing never lands on
     /// a newer one.
-    private static let drawingQueue = DispatchQueue(label: "dk.kildahl.cra.app-icon-drawing", qos: .utility)
+    private static let drawingQueue = DispatchQueue(label: "io.github.iyasha.openbrowser.app-icon-drawing", qos: .utility)
 
     /// The drawing goes into this copy's data folder. The defaults, which a test copy shares with the installed Cra,
     /// only name it for a remembered pick (AppIconBundle.keptDrawingRecord), and only once the file is written. It is kept

@@ -7,7 +7,7 @@ import Foundation
 enum ChromiumFilterLists {
     static let extensionID = "nddccjlgchhhajchaphmkffkclfmcemb"
     static let origin = "chrome-extension://" + extensionID + "/"
-    private static let host = "dk.kildahl.cra.filters"
+    private static let host = "io.github.iyasha.openbrowser.filters"
     static var directory: URL { AppPaths.supportDir.appendingPathComponent("NetworkFilters", isDirectory: true) }
     static var available = false // set once before Chromium starts
 
@@ -18,7 +18,7 @@ enum ChromiumFilterLists {
               let executable = Bundle.main.executableURL else { throw CocoaError(.fileNoSuchFile) }
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
         if !fm.fileExists(atPath: dir.appendingPathComponent("revision.json").path) { try publish([]) }
-        let manifest: [String: Any] = ["name": host, "description": "Cra filter list updates", "path": executable.path,
+        let manifest: [String: Any] = ["name": host, "description": "OpenBrowser filter list updates", "path": executable.path,
                                        "type": "stdio", "allowed_origins": [origin]]
         let hosts = AppPaths.chromiumCache.appendingPathComponent("NativeMessagingHosts", isDirectory: true)
         try fm.createDirectory(at: hosts, withIntermediateDirectories: true)
@@ -70,7 +70,7 @@ enum ChromiumFilterLists {
     }
 
     /// Serializes snapshot writes so `rules.json` and `revision.json` can never interleave across threads.
-    private static let snapshotQueue = DispatchQueue(label: "dk.kildahl.cra.filter-snapshot-writer")
+    private static let snapshotQueue = DispatchQueue(label: "io.github.iyasha.openbrowser.filter-snapshot-writer")
     private static let demandLock = NSLock()
     private static var blockRulesExpected = false
     private static var headerRulesExpected = false
@@ -139,7 +139,7 @@ enum ChromiumFilterLists {
         guard fd >= 0 else { exit(1) }
         let input = FileHandle.standardInput
         let output = FileHandle.standardOutput
-        let queue = DispatchQueue(label: "dk.kildahl.cra.filter-notifications")
+        let queue = DispatchQueue(label: "io.github.iyasha.openbrowser.filter-notifications")
         let events = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: [.write, .rename, .delete], queue: queue)
         let pending = DispatchSource.makeTimerSource(queue: queue)
         var last = Data()

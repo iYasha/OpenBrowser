@@ -100,7 +100,7 @@ final class PageSplitDrop: PageDropTarget {
             owner.refresh()
             // From another app, the window comes forward with its new tab, as Arc's does (#1332).
             if !NSApp.isActive, LinkDropActivation.bringsCraForward(.emptyWindow, craIsActive: false) {
-                CraLog.note("splitDrop: a link from another app on a window with no page brings Cra forward")
+                CraLog.note("splitDrop: a link from another app on a window with no page brings OpenBrowser forward")
                 owner.showWindow(nil)
                 if !HitchMonitor.background { NSApp.activate(ignoringOtherApps: true) }
             }
@@ -249,7 +249,7 @@ final class PageSplitDrop: PageDropTarget {
         let store = owner.store
         let payload: Payload
         if link {
-            let pb = NSPasteboard(name: .init("dk.kildahl.cra.test-drop-split"))
+            let pb = NSPasteboard(name: .init("io.github.iyasha.openbrowser.test-drop-split"))
             defer { pb.releaseGlobally() }
             pb.clearContents()
             let item = NSPasteboardItem()

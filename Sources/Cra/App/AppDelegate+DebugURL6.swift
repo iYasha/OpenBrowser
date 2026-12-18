@@ -177,7 +177,7 @@ extension AppDelegate {
         // hidden or not: "floating panels <label>: live=<n> visible=<n>" (#1927: a closed window's stayed alive).
         if let label = dict["floatingPanels"] {
             let panels = NSApp.windows.filter { $0 is FloatingSidebarPanelBase }
-            NSLog("Cra floating panels %@: live=%ld visible=%ld", label, panels.count, panels.filter(\.isVisible).count)
+            NSLog("OpenBrowser floating panels %@: live=%ld visible=%ld", label, panels.count, panels.filter(\.isVisible).count)
             return true
         }
         // floatingSidebar=pointerAway: the pointer left it, as the poll would find, so it goes unless something
@@ -274,14 +274,14 @@ extension AppDelegate {
         // nextPageMenuCommand=<IDC name>: the next page right-click runs that item of Chromium's menu
         // instead of showing it (#348: View Page Source); pair it with a right-click through cdp.
         if let name = dict["nextPageMenuCommand"] {
-            NSLog("Cra next page menu command %@: %@", name, CraCEFRuntime.runNextPageMenuCommand(name) ? "set" : "unknown")
+            NSLog("OpenBrowser next page menu command %@: %@", name, CraCEFRuntime.runNextPageMenuCommand(name) ? "set" : "unknown")
             return true
         }
         // menuShown=next: the next menu that opens logs its rows and closes. A page's right-click menu has to
         // open on screen, not only be built (#466: 0.1.44 built it and never showed it).
         if dict["menuShown"] == "next" {
             observeNextMenu()
-            NSLog("Cra menu shown: waiting")
+            NSLog("OpenBrowser menu shown: waiting")
             return true
         }
         // pagePixel=<label>&x=<css px>&y=<css px>: the current page's colour there as drawn, a one-pixel
@@ -295,9 +295,9 @@ extension AppDelegate {
                       let object = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
                       let base64 = object["data"] as? String, let png = Data(base64Encoded: base64),
                       let pixel = NSBitmapImageRep(data: png)?.converting(to: .sRGB, renderingIntent: .default)?.colorAt(x: 0, y: 0)
-                else { CraLog.note("Cra page pixel \(label): none \(error ?? "")"); return }
+                else { CraLog.note("OpenBrowser page pixel \(label): none \(error ?? "")"); return }
                 func byte(_ v: CGFloat) -> Int { Int((v * 255).rounded()) }
-                CraLog.note("Cra page pixel \(label): \(byte(pixel.redComponent))/\(byte(pixel.greenComponent))/\(byte(pixel.blueComponent))")
+                CraLog.note("OpenBrowser page pixel \(label): \(byte(pixel.redComponent))/\(byte(pixel.greenComponent))/\(byte(pixel.blueComponent))")
             }
             return true
         }
@@ -312,20 +312,20 @@ extension AppDelegate {
                 guard let self else { return nil }
                 if little { return self.littleWindows.count > before ? self.littleWindows.last?.browser?.containerView : nil }
                 return self.main.currentBrowser?.containerView
-            }) { CraLog.note("Cra page colours \(label): \($0)") }
+            }) { CraLog.note("OpenBrowser page colours \(label): \($0)") }
             return true
         }
         // pageSession=disconnect: the shown page's DevTools host loses the page, as Chrome does when it shows a
         // prerendered page in the tab (crash-page-enable-no-host).
         if dict["pageSession"] == "disconnect" {
             main.currentBrowser?.disconnectDevToolsHost { answer in
-                CraLog.note("Cra page session disconnected: Page.enable on the old host → \(answer)")
+                CraLog.note("OpenBrowser page session disconnected: Page.enable on the old host → \(answer)")
             }
             return true
         }
         // systemProfile=load: Chrome's System profile loads, as its profile picker loads it (crash-system-profile-downloads).
         if dict["systemProfile"] == "load" {
-            CraCEFRuntime.loadSystemProfile { CraLog.note("Cra system profile loaded: \($0)") }
+            CraCEFRuntime.loadSystemProfile { CraLog.note("OpenBrowser system profile loaded: \($0)") }
             return true
         }
         // linkHandlers=<label>: the sites each profile let open a kind of link, as Settings ▸ Links ▸ Websites… lists
@@ -399,9 +399,9 @@ extension AppDelegate {
             return true
         }
         if let method = dict["browserCdp"] {
-            guard CraCEFRuntime.hasBrowserDevTools() else { CraLog.note("Cra browser cdp \(method) → no pipe"); return true }
+            guard CraCEFRuntime.hasBrowserDevTools() else { CraLog.note("OpenBrowser browser cdp \(method) → no pipe"); return true }
             CraCEFRuntime.sendBrowserDevToolsMethod(method, params: dict["params"] ?? "{}") { result, error in
-                CraLog.note("Cra browser cdp \(method) → \(result ?? "error: \(error ?? "?")")")
+                CraLog.note("OpenBrowser browser cdp \(method) → \(result ?? "error: \(error ?? "?")")")
             }
             return true
         }
@@ -415,7 +415,7 @@ extension AppDelegate {
             let tab = (dict["tab"].flatMap(UUID.init(uuidString:)) ?? pane).flatMap { target.browsers.runtime(for: $0)?.browser }
             let b = dict["target"] == "little" ? littleWindows.last?.browser : tab ?? target.currentBrowser
             b?.sendDevToolsMethod(method, params: dict["params"] ?? "{}") { result, error in
-                CraLog.note("Cra cdp \(method) → \(result ?? "error: \(error ?? "?")")")
+                CraLog.note("OpenBrowser cdp \(method) → \(result ?? "error: \(error ?? "?")")")
             }
             return true
         }
@@ -438,7 +438,7 @@ extension AppDelegate {
                 v.subviews.forEach(walk)
             }
             if let view = ViewSnapshot.find(spec, in: main.window) { walk(view) }
-            CraLog.note("Cra glyphs \(spec): \(buttons.map(\.debugReadout).joined(separator: " | "))")
+            CraLog.note("OpenBrowser glyphs \(spec): \(buttons.map(\.debugReadout).joined(separator: " | "))")
             if let pointSize = dict["symbolSize"].flatMap(Double.init), pointSize.isFinite, pointSize > 0 {
                 let namedWeights: [(String, NSFont.Weight)] = [("regular", .regular), ("medium", .medium), ("semibold", .semibold)]
                 let configurations = namedWeights.map { name, weight in
@@ -447,7 +447,7 @@ extension AppDelegate {
                 let weights = buttons.map { button in
                     configurations.first { button.debugSymbolConfiguration == $0.1 }?.0 ?? "other"
                 }
-                CraLog.note("Cra glyph weights \(spec): \(weights.joined(separator: " | "))")
+                CraLog.note("OpenBrowser glyph weights \(spec): \(weights.joined(separator: " | "))")
             }
             if dict["press"] == "1" { buttons.first?.action() }
             if dict["click"] == "1", let b = buttons.first, let w = b.window {
@@ -456,7 +456,7 @@ extension AppDelegate {
             }
             if let label = dict["closeAlignment"] {
                 let offsets = buttons.compactMap { $0.debugCloseAlignment() }
-                CraLog.note("Cra close alignment \(label): " + offsets.joined(separator: " | "))
+                CraLog.note("OpenBrowser close alignment \(label): " + offsets.joined(separator: " | "))
             }
             return true
         }
@@ -520,7 +520,7 @@ extension AppDelegate {
             let r = engine.suggestions(for: text, mode: .newTab, currentTabID: store.selectedTabID)
             let rows = r.items.map { "\($0.kind) \($0.title) \($0.url ?? "")" }.joined(separator: " | ")
             // Into cra.log as well, so a scenario reads it after a relaunch too (#1057).
-            CraLog.note("Cra suggest \(text) → scope=\(r.scope.map { "\($0.name) \($0)" } ?? "none") search=\(engine.searchURL(text)) rows=\(rows)")
+            CraLog.note("OpenBrowser suggest \(text) → scope=\(r.scope.map { "\($0.name) \($0)" } ?? "none") search=\(engine.searchURL(text)) rows=\(rows)")
             engine.resetIndex()
             return true
         }
@@ -659,7 +659,7 @@ extension AppDelegate {
                 let tabs = (store.tabs(under: space.pinnedContainerID) + store.tabs(under: space.todayContainerID)).compactMap { $0.tab?.url }
                 let open = store.selectedTabID(window: m.windowID).flatMap { store.item($0)?.tab?.url } ?? "-"
                 let folders = (store.children(of: space.pinnedContainerID) + store.children(of: space.todayContainerID)).filter { $0.isFolder && !$0.isTabGroup }
-                NSLog("Cra browser windows %@: kind=%@ space=%@ listed=%d tabs=[%@] open=%@ page=%d frame=%@ onTop=%d pinnedCollapsed=%d openFolders=%d/%d commandBar=%d pages=%d active=%d library=%@ profile=%@", label,
+                NSLog("OpenBrowser browser windows %@: kind=%@ space=%@ listed=%d tabs=[%@] open=%@ page=%d frame=%@ onTop=%d pinnedCollapsed=%d openFolders=%d/%d commandBar=%d pages=%d active=%d library=%@ profile=%@", label,
                       m.isBlank ? "blank" : m.isIncognito ? "incognito" : "normal", space.title,
                       store.orderedSpaces.contains { $0.id == space.id } ? 1 : 0, tabs.joined(separator: " "), open,
                       store.selectedTabID(window: m.windowID).flatMap { m.browsers.runtime(for: $0) } != nil ? 1 : 0,
@@ -684,7 +684,7 @@ extension AppDelegate {
         // again (hold=1 leaves it up). #990: Arc's light sheet in Light mode, its dark one in Dark.
         if let label = dict["dialogLook"] {
             guard let window = main.window else { CraLog.note("dialog look \(label): no window"); return true }
-            let dialog = AppDialog(title: "Quit Cra?", actions: [DialogAction("Quit"), .cancel, DialogAction("Quit, and don’t ask again", role: .secondary)],
+            let dialog = AppDialog(title: "Quit OpenBrowser?", actions: [DialogAction("Quit"), .cancel, DialogAction("Quit, and don’t ask again", role: .secondary)],
                                    icon: .application, buttonSpacing: 45.5)
             dialog.present(over: window) { _ in }
             CraLog.note("dialog look \(label): \(dialog.debugLook)")
@@ -941,7 +941,7 @@ extension AppDelegate {
                 }
                 point = (corners + edges).first { !SpaceListView.isOverAppWindow($0) }
             }
-            guard let point else { CraLog.note("dragEnd: no point outside Cra's windows on screen \(NSStringFromRect(screen.visibleFrame))"); return true }
+            guard let point else { CraLog.note("dragEnd: no point outside OpenBrowser's windows on screen \(NSStringFromRect(screen.visibleFrame))"); return true }
             CraLog.note("dragEnd: let go at \(NSStringFromPoint(point))")
             main.testDragEnded(tab.id, at: point)
             return true
@@ -1001,7 +1001,7 @@ extension AppDelegate {
                 p.cancelAgentDownload()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
                     let ready = page?.agentDownloadReady == true
-                    NSLog("Cra agent download %@: started=%d canStartNext=%d reported=%@", label, started, ready, states.last ?? "-")
+                    NSLog("OpenBrowser agent download %@: started=%d canStartNext=%d reported=%@", label, started, ready, states.last ?? "-")
                     page?.close()
                     page = nil
                     try? FileManager.default.removeItem(at: file)
@@ -1027,7 +1027,7 @@ extension AppDelegate {
                 page = nil
                 DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
                     let after = CraCEFRuntime.liveBrowserCount()
-                    NSLog("Cra agent page %@: loaded=%d open=%ld after=%ld gone=%d", label, loaded, open, after, after == open - 1)
+                    NSLog("OpenBrowser agent page %@: loaded=%d open=%ld after=%ld gone=%d", label, loaded, open, after, after == open - 1)
                 }
             }
             poll(0)
@@ -1035,11 +1035,11 @@ extension AppDelegate {
         }
         if dict["windows"] != nil {
             for w in NSApp.windows {
-                let line = "Cra windows: \(w.windowController.map { String(describing: type(of: $0)) } ?? "-") '\(w.title)' frame=\(NSStringFromRect(w.frame)) parent=\(w.parent.map { NSStringFromRect($0.frame) } ?? "-") visible=\(w.isVisible) key=\(w.isKeyWindow) mask=\(w.styleMask.rawValue) class=\(NSStringFromClass(type(of: w))) children=\(w.childWindows?.count ?? 0) contentView=\(w.contentView.map { NSStringFromClass(type(of: $0)) } ?? "-")"
+                let line = "OpenBrowser windows: \(w.windowController.map { String(describing: type(of: $0)) } ?? "-") '\(w.title)' frame=\(NSStringFromRect(w.frame)) parent=\(w.parent.map { NSStringFromRect($0.frame) } ?? "-") visible=\(w.isVisible) key=\(w.isKeyWindow) mask=\(w.styleMask.rawValue) class=\(NSStringFromClass(type(of: w))) children=\(w.childWindows?.count ?? 0) contentView=\(w.contentView.map { NSStringFromClass(type(of: $0)) } ?? "-")"
                 NSLog("%@", line)
             }
-            NSLog("Cra windows: liveBrowsers=%ld", CraCEFRuntime.liveBrowserCount())
-            let summary = "Cra windows: little=\(littleWindows.count) tabs=\(store.allTabs().count) runtimes=\(main.browsers.runtimes.count) hosts=\(main.browsers.runtimes.values.map { $0.browser.hostWindow.map { NSStringFromRect($0.frame) } ?? "nil" })"
+            NSLog("OpenBrowser windows: liveBrowsers=%ld", CraCEFRuntime.liveBrowserCount())
+            let summary = "OpenBrowser windows: little=\(littleWindows.count) tabs=\(store.allTabs().count) runtimes=\(main.browsers.runtimes.count) hosts=\(main.browsers.runtimes.values.map { $0.browser.hostWindow.map { NSStringFromRect($0.frame) } ?? "nil" })"
             NSLog("%@", summary)
             return true
         }
@@ -1048,7 +1048,7 @@ extension AppDelegate {
         main.shell.refreshLift()
         if let w = main.window {
             let v = main.shell.vibrancy
-            NSLog("Cra debug: opaque=%d bg=%@ key=%d main=%d vibHidden=%d state=%ld material=%ld blend=%ld appearance=%@ shellLayerOpaque=%d contentViewIsShell=%d",
+            NSLog("OpenBrowser debug: opaque=%d bg=%@ key=%d main=%d vibHidden=%d state=%ld material=%ld blend=%ld appearance=%@ shellLayerOpaque=%d contentViewIsShell=%d",
                   w.isOpaque ? 1 : 0, String(describing: w.backgroundColor), w.isKeyWindow ? 1 : 0, w.isMainWindow ? 1 : 0,
                   v.isHidden ? 1 : 0, v.state.rawValue, v.material.rawValue, v.blendingMode.rawValue, String(describing: v.effectiveAppearance.name.rawValue),
                   (main.shell.layer?.isOpaque ?? false) ? 1 : 0, (w.contentView === main.shell) ? 1 : 0)

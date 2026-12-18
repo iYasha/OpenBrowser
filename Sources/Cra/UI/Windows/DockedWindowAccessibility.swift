@@ -73,7 +73,7 @@ enum DockedWindowAccessibility {
             let thrown = craCallAttachChildWindow(original, parent, child, place)
             attaching -= 1
             if let thrown {
-                NSLog("Cra window: AppKit threw attaching %@ to %@: %@", child.map { "\(type(of: $0))" } ?? "nil",
+                NSLog("OpenBrowser window: AppKit threw attaching %@ to %@: %@", child.map { "\(type(of: $0))" } ?? "nil",
                       "\(type(of: parent))", thrown)
             }
             guard let child else { return }

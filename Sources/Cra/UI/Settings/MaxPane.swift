@@ -21,7 +21,7 @@ struct MaxPane: View {
             VStack(alignment: .leading, spacing: 0) {
                 MaxBanner()
                 VStack(alignment: .leading, spacing: 0) {
-                    SettingsBlurb("Let Cra do more for you with Max, so you can do less. Power up your browsing with Apple Intelligence on this Mac and spend time on the things that matter — on or off screen.")
+                    SettingsBlurb("Let OpenBrowser do more for you with Max, so you can do less. Power up your browsing with Apple Intelligence on this Mac and spend time on the things that matter — on or off screen.")
                         .padding(.top, 20)
                     // Arc's "Enable Max" with its button: Turn On All / Turn On Max / Turn Off Max, by how many are on.
                     SettingsCard {
@@ -125,12 +125,12 @@ struct MaxPane: View {
                 SettingsCardDivider()
                 // Cra's own, after Safari's: pages checked in the background for what you described.
                 SettingsSwitchRow("Notify Me",
-                                  detail: "Tell Cra what to look for on a page and it checks in the background and notifies you. Pages load unseen, with your sign-ins. Checks run while Cra is open.",
+                                  detail: "Tell OpenBrowser what to look for on a page and it checks in the background and notifies you. Pages load unseen, with your sign-ins. Checks run while OpenBrowser is open.",
                                   isOn: $store.settings.notifyMe, enabled: available) {
                     NotifyMePicture()
                 } below: {
                     if store.settings.notifyMe, notifier.permission == .denied {
-                        Text("Notifications for Cra are turned off in System Settings, so matches will show in Cra only.")
+                        Text("Notifications for OpenBrowser are turned off in System Settings, so matches will show in OpenBrowser only.")
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }

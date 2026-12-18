@@ -81,9 +81,9 @@ private struct DefaultBrowserBanner: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text("Cra isn’t your default browser.").font(.system(size: 13))
+            Text("OpenBrowser isn’t your default browser.").font(.system(size: 13))
             Button(action: action) {
-                Label(prompting ? "Confirm in the Dialog…" : "Make Cra your default", systemImage: "heart.fill")
+                Label(prompting ? "Confirm in the Dialog…" : "Make OpenBrowser your default", systemImage: "heart.fill")
                     .font(.system(size: 13, weight: .medium)).foregroundStyle(.white)
                     .padding(.horizontal, 10).frame(height: 24)
                     .background(RoundedRectangle(cornerRadius: 5.5, style: .continuous).fill(Color.settingsAccent))
@@ -123,7 +123,7 @@ private struct MemberCardColumn: View {
             HStack(spacing: 34) {
                 if let image = Self.render(card) {
                     ShareLink(item: Image(nsImage: image), message: Text(ShareCra.text),
-                              preview: SharePreview("My Cra card", image: Image(nsImage: image))) {
+                              preview: SharePreview("My OpenBrowser card", image: Image(nsImage: image))) {
                         Image(systemName: "square.and.arrow.up")
                     }
                     .help("Share your card")
@@ -158,7 +158,7 @@ private struct MemberCardColumn: View {
         guard let image = Self.render(card), let tiff = image.tiffRepresentation,
               let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) else { return }
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = "My Cra Card.png"
+        panel.nameFieldStringValue = "My OpenBrowser Card.png"
         panel.allowedContentTypes = [.png]
         guard panel.runModal() == .OK, let url = panel.url else { return }
         try? png.write(to: url)
@@ -313,7 +313,7 @@ struct MemberCardFace: View {
             .padding(.bottom, 10)
             HStack(alignment: .bottom) {
                 HStack(spacing: 0) {
-                    Text("CRA").font(.system(size: 8, weight: .bold)).padding(.horizontal, 6)
+                    Text("OPENBROWSER").font(.system(size: 8, weight: .bold)).padding(.horizontal, 6)
                     Hatch().stroke(theme.deep.opacity(0.7), lineWidth: 0.6).frame(width: 12)
                         .clipped()
                         .overlay(Rectangle().stroke(theme.deep, lineWidth: 1))
@@ -528,12 +528,12 @@ private struct ShareCraCard: View {
     var body: some View {
         SettingsCard {
             SettingsCardRow {
-                Text("Share Cra with a Friend").font(.system(size: 13))
+                Text("Share OpenBrowser with a Friend").font(.system(size: 13))
             } trailing: {
-                Button(action: share) { Label("Share Cra", systemImage: "gift") }
+                Button(action: share) { Label("Share OpenBrowser", systemImage: "gift") }
             }
             SettingsCardDivider()
-            Text("Cra is free and open source, and it grows by word of mouth. Know someone who’d like it? Send them the link.")
+            Text("OpenBrowser is free and open source, and it grows by word of mouth. Know someone who’d like it? Send them the link.")
                 .font(.system(size: 13)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, SettingsMetrics.cardRowInset)
@@ -567,12 +567,12 @@ struct ShareCraSheet: View {
                 .keyboardShortcut(.cancelAction)
             }
             BrandMark(size: 64).padding(.top, 4)
-            Text("Share Cra\nwith a friend")
+            Text("Share OpenBrowser\nwith a friend")
                 .font(.system(size: 44, weight: .black, design: .rounded))
                 .multilineTextAlignment(.center).lineSpacing(-6)
                 .foregroundStyle(.white)
                 .padding(.top, 14)
-            Text("Thanks for sharing Cra!").font(.system(size: 15)).foregroundStyle(.white.opacity(0.85))
+            Text("Thanks for sharing OpenBrowser!").font(.system(size: 15)).foregroundStyle(.white.opacity(0.85))
                 .padding(.top, 14)
             ticket.padding(.top, 26)
             ShareLink(item: URL(string: ShareCra.link)!, message: Text(ShareCra.message)) {

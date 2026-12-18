@@ -44,7 +44,7 @@ public enum PageWatchStatus {
         case .load, nil: "Couldn't load the page"
         case .signIn: "The page asked to sign in"
         case .errorStatus: "The page answered with an error"
-        case .notAllowed: "The page led somewhere Cra doesn't watch"
+        case .notAllowed: "The page led somewhere OpenBrowser doesn't watch"
         case .model: "Couldn't judge a change"
         case .timeout: "The check took too long"
         }

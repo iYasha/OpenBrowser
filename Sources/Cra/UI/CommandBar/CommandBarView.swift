@@ -1205,7 +1205,7 @@ final class SearchSuggestionsBannerView: NSView {
         for b in [settings, dismiss] { b.set(fill: CommandBarView.ink(tones.noticeButtonFill), outline: CommandBarView.ink(tones.noticeButtonOutline)) }
     }
 
-    private static let lead = "Learn more about your data on Cra "
+    private static let lead = "Learn more about your data on OpenBrowser "
 
     func debugPress(_ name: String) -> Bool {
         switch name {

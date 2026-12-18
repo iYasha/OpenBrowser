@@ -14,7 +14,7 @@ struct TypedURLTests {
         ("javascript:alert(1)", "javascript:alert(1)"),
         ("about:blank", "about:blank"),
         ("data:text/html,hi", "data:text/html,hi"),
-        ("cra://settings", "chrome://settings"),
+        ("openbrowser://settings", "chrome://settings"),
     ])
     func dottedHostsWithPortsOpenOverHTTPS(input: String, url: String) {
         #expect(TypedURL.fromInput(input) == url)

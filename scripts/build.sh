@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds Cra.app into build/Cra.app.
+# Builds OpenBrowser.app into build/OpenBrowser.app.
 #   scripts/build.sh            release build, ad-hoc signed
 #   scripts/build.sh debug      debug build
 #   CRA_SIGN_IDENTITY="Developer ID Application: …" scripts/build.sh
@@ -7,28 +7,29 @@
 #   CRA_PROVISIONING_PROFILE=<path> (with CRA_SIGN_IDENTITY)
 #                               adds the passkey entitlements the profile grants
 #   CRA_INSTALL_DIR=<dir> scripts/build.sh
-#                               also copies the app to <dir>/Cra.app
+#                               also copies the app to <dir>/OpenBrowser.app
 #   CRA_ARCH=x86_64 scripts/build.sh
 #                               builds for the other CPU (arm64 or x86_64) into
-#                               build/<arch>/Cra.app, with that CPU's engine in
+#                               build/<arch>/OpenBrowser.app, with that CPU's engine in
 #                               vendor/engine-<arch> and SwiftPM's files in build/swiftpm-engine-<arch>
 # Cra runs on Chrome's own framework with Cra's layer (docs/chromium-engine.md), the engine
 # scripts/fetch-engine.sh downloads into vendor/engine (vendor/engine-<arch> for the other CPU).
 #   CRA_ENGINE_OUT=~/chromium.noindex/src/out/Cra_arm64 scripts/build.sh
 #                               takes the engine from a local scripts/build-chromium.sh build instead
-#   CRA_ENGINE_TEST=1           a test app of its own (dk.kildahl.cra.engine, executable CraEngine,
-#                               build/engine/Cra.app) that never meets an installed Cra
+#   CRA_ENGINE_TEST=1           a test app of its own ($APP_ID.engine, executable OpenBrowserEngine,
+#                               build/engine/OpenBrowser.app) that never meets an installed OpenBrowser
 # Dev builds are version 0.0.0-dev and stay unregistered with LaunchServices, so
-# opening Cra (or a cra:// link) always picks the installed release.
+# opening OpenBrowser (or an openbrowser:// link) always picks the installed release.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
+source scripts/app-identity.sh
 CONFIG="${1:-release}"
 VERSION="${CRA_VERSION:-0.0.0-dev}"
 BUILD_NUMBER="${CRA_BUILD:-$(date +%Y%m%d%H%M)}"
 
 # The host CPU keeps the usual paths; the other one gets its own engine, SwiftPM folder and
-# app, so building it never replaces vendor/engine (worktrees share it) or build/Cra.app.
+# app, so building it never replaces vendor/engine (worktrees share it) or build/OpenBrowser.app.
 # scripts/release.sh finds the app with the same rule.
 ARCH="${CRA_ARCH:-$(uname -m)}"
 case "$ARCH" in
@@ -36,11 +37,11 @@ case "$ARCH" in
   *) echo "CRA_ARCH must be arm64 or x86_64, not $ARCH" >&2; exit 1 ;;
 esac
 if [ "$ARCH" = "$(uname -m)" ]; then
-  FINAL_APP="$ROOT/build/Cra.app"
+  FINAL_APP="$ROOT/build/$APP_NAME.app"
 else
-  FINAL_APP="$ROOT/build/$ARCH/Cra.app"
+  FINAL_APP="$ROOT/build/$ARCH/$APP_NAME.app"
 fi
-EXE=Cra
+EXE="$APP_NAME"
 ENGINE_CPU=$([ "$ARCH" = x86_64 ] && echo x64 || echo arm64)
 if [ -n "${CRA_ENGINE_OUT:-}" ]; then
   FRAMEWORKS="$CRA_ENGINE_OUT/Cra.app/Contents/Frameworks"
@@ -54,8 +55,8 @@ export CRA_ENGINE_FRAMEWORKS="$FRAMEWORKS"  # read by Package.swift
 # Each CPU has its own SwiftPM folder.
 SWIFT_ARGS=(-c "$CONFIG" --arch "$ARCH" --scratch-path "$ROOT/build/swiftpm-engine-$ARCH")
 if [ "${CRA_ENGINE_TEST:-}" = 1 ]; then
-  FINAL_APP="$ROOT/build/engine$([ "$ARCH" = "$(uname -m)" ] || echo "-$ARCH")/Cra.app"
-  EXE=CraEngine
+  FINAL_APP="$ROOT/build/engine$([ "$ARCH" = "$(uname -m)" ] || echo "-$ARCH")/$APP_NAME.app"
+  EXE="${APP_NAME}Engine"
 fi
 scripts/fetch-sparkle.sh
 
@@ -81,31 +82,27 @@ BIN="$(swift_bin_path "${SWIFT_ARGS[@]}")"
 clone_tree() { cp -cRp "$1" "$2" 2>/dev/null || ditto "$1" "$2"; }
 
 # Stage the bundle on the same volume as FINAL_APP (APFS CoW cloning + O(1) swap into place),
-# keeping the existing Cra.app directory inode so LaunchServices doesn't launch duplicate instances.
+# keeping the existing OpenBrowser.app directory inode so LaunchServices doesn't launch duplicate instances.
 mkdir -p "$(dirname "$FINAL_APP")"
 STAGE="$(mktemp -d "$(dirname "$FINAL_APP")/.cra-stage.XXXXXX")"
 trap 'rm -rf "$STAGE"' EXIT
-APP="$STAGE/Cra.app"
+APP="$STAGE/$APP_NAME.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 
 # Clones (copy on write) where the volume allows: the debug binary is ~90 MB.
-cp -c "$BIN/Cra" "$APP/Contents/MacOS/$EXE" 2>/dev/null || cp "$BIN/Cra" "$APP/Contents/MacOS/$EXE"
+cp -c "$BIN/$APP_NAME" "$APP/Contents/MacOS/$EXE" 2>/dev/null || cp "$BIN/$APP_NAME" "$APP/Contents/MacOS/$EXE"
 cp -c "$BIN/CraPluginHost" "$APP/Contents/MacOS/CraPluginHost" 2>/dev/null || cp "$BIN/CraPluginHost" "$APP/Contents/MacOS/CraPluginHost"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD_NUMBER/" resources/Info.plist > "$APP/Contents/Info.plist"
 # CRA_BUNDLE_ID builds under another identifier: a test build signed with one's own team and
-# a provisioning profile for it (docs/release.md, "iCloud sync"). The data folder stays Cra's,
+# a provisioning profile for it (docs/release.md, "iCloud sync"). The data folder stays OpenBrowser's,
 # so run such a build with CRA_DATA_DIR.
 [ -n "${CRA_BUNDLE_ID:-}" ] && /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $CRA_BUNDLE_ID" "$APP/Contents/Info.plist"
-# Only release builds (scripts/release.sh) check the update feed; a dev build would
-# otherwise replace itself with the latest release. Intel copies have their own feed,
-# since each update archive holds one CPU's app (scripts/appcast.sh).
-[ "$ARCH" = x86_64 ] && /usr/libexec/PlistBuddy -c "Set :SUFeedURL https://github.com/VictorKildahl/cra/releases/latest/download/appcast-intel.xml" "$APP/Contents/Info.plist"
-[ "${CRA_RELEASE:-}" = 1 ] || /usr/libexec/PlistBuddy -c "Delete :SUFeedURL" "$APP/Contents/Info.plist"
 # Google API key for Safe Browsing (docs/release.md); the engine hands it to Chromium.
 [ -n "${CRA_GOOGLE_API_KEY:-}" ] && /usr/libexec/PlistBuddy -c "Add :CraGoogleAPIKey string $CRA_GOOGLE_API_KEY" "$APP/Contents/Info.plist"
-if [ "$EXE" = CraEngine ]; then
-  /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier dk.kildahl.cra.engine" -c "Set :CFBundleExecutable $EXE" "$APP/Contents/Info.plist"
+if [ "${CRA_ENGINE_TEST:-}" = 1 ]; then
+  /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $APP_ID.engine" -c "Set :CFBundleExecutable $EXE" "$APP/Contents/Info.plist"
 fi
+BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")"
 echo -n "APPL????" > "$APP/Contents/PkgInfo"
 # Cra's icon is Gilad's Icon Composer icon (resources/AppIcon.icon, PR #690). macOS 26 and later draw it in the Dark,
 # Clear and Tinted icon styles only from the bundle's catalog (Assets.car, named by CFBundleIconName, GitHub #739); the
@@ -142,6 +139,7 @@ cp "$ICON_OUT/segments-glass.png" "$APP/Contents/Resources/app-icons/segments-gl
 LAYERED_OUT="$(scripts/layered-app-icons.sh)"
 cp -R "$LAYERED_OUT/"*.prefPane "$LAYERED_OUT/"*.png "$APP/Contents/Resources/app-icons/"
 [ -d resources/licenses ] && cp -R resources/licenses "$APP/Contents/Resources/licenses"
+copy_app_notices "$APP"
 [ -d resources/fonts ] && cp -R resources/fonts "$APP/Contents/Resources/fonts"
 cp -R resources/live-folder-plugins "$APP/Contents/Resources/live-folder-plugins"
 
@@ -152,6 +150,7 @@ FW_NAME="Cra Framework"
 ENGINE_STAMP_SRC="$CRA_ENGINE_FRAMEWORKS/.cra-source"
 if [ "$IDENTITY" = "-" ] && [ -f "$ENGINE_STAMP_SRC" ] && \
    [ -d "$FINAL_APP/Contents/Frameworks/$FW_NAME.framework" ] && \
+   [ "$(cat "$FINAL_APP/Contents/Resources/.helper-id" 2>/dev/null)" = "$BUNDLE_ID" ] && \
    cmp -s "$ENGINE_STAMP_SRC" "$FINAL_APP/Contents/Resources/.engine-source" 2>/dev/null; then
   clone_tree "$FINAL_APP/Contents/Frameworks/$FW_NAME.framework" "$APP/Contents/Frameworks/$FW_NAME.framework"
   cp "$ENGINE_STAMP_SRC" "$APP/Contents/Resources/.engine-source"
@@ -161,12 +160,14 @@ else
   # Chrome's helpers name Chromium's icon in an asset catalog, which macOS prefers to their app.icns (Cra's, from
   # engine/chromium/apply.sh): without the catalog they show Cra's icon in notifications and their prompt.
   for helper in "$APP/Contents/Frameworks/$FW_NAME.framework/Versions/"*/Helpers/*.app; do
+    brand_helper "$helper/Contents/Info.plist" "$BUNDLE_ID"
     rm -f "$helper/Contents/Resources/Assets.car"
     /usr/libexec/PlistBuddy -c "Delete :CFBundleIconName" "$helper/Contents/Info.plist" 2>/dev/null || true
   done
   # What the next ad-hoc build compares to reuse this signed copy; never in a Developer ID build.
   if [ "$IDENTITY" = "-" ] && [ -f "$ENGINE_STAMP_SRC" ]; then cp "$ENGINE_STAMP_SRC" "$APP/Contents/Resources/.engine-source"; fi
 fi
+echo "$BUNDLE_ID" > "$APP/Contents/Resources/.helper-id"
 # Sparkle's XPC services are only for sandboxed apps; Cra uses Autoupdate and Updater.app.
 if [ "$IDENTITY" = "-" ] && [ -f "$ROOT/vendor/sparkle/VERSION" ] && \
    [ -d "$FINAL_APP/Contents/Frameworks/Sparkle.framework" ] && \
@@ -197,6 +198,7 @@ DOCK_TILE="$APP/Contents/PlugIns/CraDockTile.docktileplugin"
 mkdir -p "$DOCK_TILE/Contents/MacOS"
 cp "$BIN/libCraDockTile.dylib" "$DOCK_TILE/Contents/MacOS/CraDockTile"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD_NUMBER/" resources/DockTile-Info.plist > "$DOCK_TILE/Contents/Info.plist"
+plutil -replace CFBundleIdentifier -string "$BUNDLE_ID.docktile" "$DOCK_TILE/Contents/Info.plist"
 
 # Every executable must run on the CPU this build is for (Sparkle was thinned above).
 for exe in "$APP/Contents/MacOS/$EXE" "$APP/Contents/MacOS/CraPluginHost" \
@@ -214,7 +216,7 @@ scripts/check-sdk-version.sh "$APP/Contents/MacOS/$EXE" "$APP/Contents/MacOS/Cra
 # No call to a symbol a beta of the newest macOS can lack: 0.1.59's Date <= crashed on a macOS 27.2 beta.
 scripts/check-weak-imports.sh "$APP/Contents/MacOS/$EXE" "$APP/Contents/MacOS/CraPluginHost" \
   "$DOCK_TILE/Contents/MacOS/CraDockTile" & CHECK_PIDS+=($!)
-# Agents run `Cra --mcp` in their own sandbox, where nothing from Cra.app may be mapped (crash-mcp-bridge-sandboxed-launch).
+# Agents run `OpenBrowser --mcp` in their own sandbox, where nothing from OpenBrowser.app may be mapped (crash-mcp-bridge-sandboxed-launch).
 # A binary that already passed isn't launched again (about 2 s of a build with nothing changed); a release always launches it.
 MCP_STAMP=()
 [ "${CRA_RELEASE:-}" = 1 ] || MCP_STAMP=(--stamp "$ROOT/build/.mcp-bridge-launch-passed")
@@ -240,9 +242,9 @@ scripts/check-load-paths.sh "$APP"
 
 # Every app in the bundle shows Cra's icon. macOS takes a bundle's icon from its asset catalog (CFBundleIconName)
 # before its .icns, and Chrome's alerts helpers carry Chromium's: the "Cra" notification prompt and every page's
-# notification showed Chromium's icon (0.1.44, a user's screenshot). Cra.app's own catalog is Cra's icon (#739).
+# notification showed Chromium's icon (0.1.44, a user's screenshot). OpenBrowser.app's own catalog is Cra's icon (#739).
 [ "$(/usr/libexec/PlistBuddy -c "Print :CFBundleIconName" "$APP/Contents/Info.plist" 2>/dev/null)" = AppIcon ] &&
-  [ -s "$APP/Contents/Resources/Assets.car" ] || { echo "Cra.app lacks its AppIcon catalog (scripts/compile-app-icon.sh)" >&2; exit 1; }
+  [ -s "$APP/Contents/Resources/Assets.car" ] || { echo "OpenBrowser.app lacks its AppIcon catalog (scripts/compile-app-icon.sh)" >&2; exit 1; }
 for plist in $(find "$APP" -path '*.app/Contents/Info.plist' | tr ' ' '\001'); do
   plist="$(tr '\001' ' ' <<<"$plist")"
   [ "$plist" = "$APP/Contents/Info.plist" ] && continue
@@ -383,7 +385,7 @@ if [ -n "${CRA_PROVISIONING_PROFILE:-}" ] && [ "$IDENTITY" != "-" ]; then
     fi
     $PB -c "Add :NSUbiquitousContainers dict" -c "Add :NSUbiquitousContainers:$CONTAINER dict" \
         -c "Add :NSUbiquitousContainers:$CONTAINER:NSUbiquitousContainerIsDocumentScopePublic bool false" \
-        -c "Add :NSUbiquitousContainers:$CONTAINER:NSUbiquitousContainerName string Cra" \
+        -c "Add :NSUbiquitousContainers:$CONTAINER:NSUbiquitousContainerName string $APP_NAME" \
         -c "Add :NSUbiquitousContainers:$CONTAINER:NSUbiquitousContainerSupportedFolderLevels string Any" "$APP/Contents/Info.plist"
   else
     echo "Note: the provisioning profile grants no iCloud container; iCloud sync stays off" >&2
@@ -422,7 +424,7 @@ fi
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 "$LSREGISTER" -u "$APP" >/dev/null 2>&1 || true
 if [ -d "$FINAL_APP" ]; then
-  # Keep the existing Cra.app directory inode so LaunchServices doesn't launch duplicate instances.
+  # Keep the existing OpenBrowser.app directory inode so LaunchServices doesn't launch duplicate instances.
   # The old contents move aside first, so the app is without them only between two renames.
   mv "$FINAL_APP/Contents" "$STAGE/old-contents"
   mv "$APP/Contents" "$FINAL_APP/Contents"
@@ -438,7 +440,7 @@ echo "Built $FINAL_APP"
 # Optional copy outside ~/Documents (an app that runs from Documents makes macOS ask
 # for folder access and blocks the main thread until answered).
 if [ -n "${CRA_INSTALL_DIR:-}" ]; then
-  INSTALL_APP="$CRA_INSTALL_DIR/Cra.app"
+  INSTALL_APP="$CRA_INSTALL_DIR/$APP_NAME.app"
   scripts/install-app.sh "$FINAL_APP" "$CRA_INSTALL_DIR"
   "$LSREGISTER" -u "$INSTALL_APP" >/dev/null 2>&1 || true
   echo "Installed $INSTALL_APP"

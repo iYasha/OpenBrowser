@@ -68,7 +68,7 @@ enum PageCommands {
                     CraLog.note("save page as: \(type ?? "?") downloads itself")
                     b.sendDevToolsMethod(SavePageAs.download.method, params: SavePageAs.download.params) { _, error in
                         guard let error else { return }
-                        NSLog("Cra: save PDF failed: %@", error)
+                        NSLog("OpenBrowser: save PDF failed: %@", error)
                         MainActor.assumeIsolated { host.showCommandToast("Couldn’t Save the Page", action: nil) }
                     }
                 case .chooseFormat:
@@ -87,7 +87,7 @@ enum PageCommands {
                     let o = result.flatMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any] }
                     let text = selected == .singleFile ? o?["data"] as? String : (o?["result"] as? [String: Any])?["value"] as? String
                     guard let text, (try? Data(text.utf8).write(to: dest, options: .atomic)) != nil else {
-                        NSLog("Cra: save page failed: %@", error ?? "no data")
+                        NSLog("OpenBrowser: save page failed: %@", error ?? "no data")
                         host?.showCommandToast("Couldn’t Save the Page", action: nil)
                         return
                     }
@@ -135,7 +135,7 @@ enum PageCommands {
                 guard let shot, let o = try? JSONSerialization.jsonObject(with: Data(shot.utf8)) as? [String: Any],
                       let b64 = o["data"] as? String, let png = Data(base64Encoded: b64), let page = NSImage(data: png),
                       page.size.width > 0, page.size.height > 0 else {
-                    NSLog("Cra: portrait capture failed: %@", error ?? "no data")
+                    NSLog("OpenBrowser: portrait capture failed: %@", error ?? "no data")
                     host.showCommandToast("Capture Failed", action: nil)
                     return
                 }
@@ -171,7 +171,7 @@ enum PageCommands {
     private static func finishCapture(_ host: PageCommandHost, _ shot: String?, error: String?) {
         guard let shot, let o = try? JSONSerialization.jsonObject(with: Data(shot.utf8)) as? [String: Any],
               let b64 = o["data"] as? String, let png = Data(base64Encoded: b64), NSImage(data: png) != nil else {
-            NSLog("Cra: capture failed: %@", error ?? "no data")
+            NSLog("OpenBrowser: capture failed: %@", error ?? "no data")
             host.showCommandToast("Capture Failed", action: nil)
             return
         }
@@ -207,7 +207,7 @@ enum PageCommands {
             do {
                 try png.write(to: url)
             } catch {
-                NSLog("Cra: saving a capture failed: %@", error.localizedDescription)
+                NSLog("OpenBrowser: saving a capture failed: %@", error.localizedDescription)
                 host?.showCommandToast("Failed to Save Capture", action: nil)
             }
         }
@@ -216,7 +216,7 @@ enum PageCommands {
     static func captureFileName() -> String {
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
-        return "Cra Capture \(f.string(from: Date())).png"
+        return "OpenBrowser Capture \(f.string(from: Date())).png"
     }
 }
 

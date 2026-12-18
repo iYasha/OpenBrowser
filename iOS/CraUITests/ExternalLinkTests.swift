@@ -87,7 +87,7 @@ final class ExternalLinkTests: BrowserTestCase {
         launch(["-CraOpenURL", base + "/in-app-check", "-CraSearch", "NO"])
         waitForPage("In-App Check")
         XCTAssertFalse(app.alerts["Open this page in another app?"].waitForExistence(timeout: 4), "the page sent the tab to Safari")
-        XCTAssertTrue(app.webViews.staticTexts["Seen as Safari"].waitForExistence(timeout: 5), "the page took Cra for an in-app web view")
+        XCTAssertTrue(app.webViews.staticTexts["Seen as Safari"].waitForExistence(timeout: 5), "the page took OpenBrowser for an in-app web view")
         keep("in-app-check")
     }
 
@@ -100,7 +100,7 @@ final class ExternalLinkTests: BrowserTestCase {
         launch(["-CraOpenURL", base + "/in-app-browser-check", "-CraSearch", "NO"])
         waitForPage("Sign-In Check")
         XCTAssertTrue(app.webViews.staticTexts["Sign in with Google available"].waitForExistence(timeout: 5),
-                      "the sign-in page took Cra for an in-app browser")
+                      "the sign-in page took OpenBrowser for an in-app browser")
         XCTAssertFalse(app.webViews.staticTexts["Sign-in unavailable in an in-app browser"].exists)
         keep("in-app-browser-check")
     }

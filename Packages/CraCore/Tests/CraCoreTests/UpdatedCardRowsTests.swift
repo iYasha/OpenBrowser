@@ -2,12 +2,12 @@ import CraCore
 import Foundation
 import Testing
 
-/// The "Cra updated!" card's rows: What's new, Sponsor Cra, and Star on GitHub until it's clicked.
+/// The "Cra updated!" card's rows: What's new, Report an Issue, and Star on GitHub until it's clicked.
 struct UpdatedCardRowsTests {
     @Test func aFreshCardAsksForAStarAtTheBottom() {
         let rows = UpdatedCardRow.rows(AppSettings())
-        #expect(rows == [.whatsNew, .sponsor, .star])
-        #expect(rows.map(\.title) == ["What’s new", "Sponsor Cra", "Star on GitHub"])
+        #expect(rows == [.whatsNew, .issues, .star])
+        #expect(rows.map(\.title) == ["What’s new", "Report an Issue", "Star on GitHub"])
         #expect(UpdatedCardRow.cardHeight(rows: rows.count) == 102 + 31.7)
     }
 
@@ -16,15 +16,14 @@ struct UpdatedCardRowsTests {
         var s = AppSettings()
         s.answerStarRow()
         #expect(s.askedToStar)
-        #expect(UpdatedCardRow.rows(s) == [.whatsNew, .sponsor])
+        #expect(UpdatedCardRow.rows(s) == [.whatsNew, .issues])
         #expect(UpdatedCardRow.cardHeight(rows: 2) == 102, "Arc's two-row card")
     }
 
-    /// Sponsor and Star go through the site's counted redirects to GitHub; What's new to the release notes, as before.
-    @Test func eachRowOpensItsTaggedLink() {
-        #expect(UpdatedCardRow.whatsNew.url == "https://crabrowser.app/release-notes?utm_source=cra-app&utm_campaign=whats-new")
-        #expect(UpdatedCardRow.sponsor.url == "https://crabrowser.app/go/sponsor?utm_source=cra-app&utm_campaign=updated-card")
-        #expect(UpdatedCardRow.star.url == "https://crabrowser.app/go/star?utm_source=cra-app&utm_campaign=updated-card")
+    @Test func eachRowOpensItsProjectLink() {
+        #expect(UpdatedCardRow.whatsNew.url == "https://github.com/iYasha/openbrowser/releases")
+        #expect(UpdatedCardRow.issues.url == "https://github.com/iYasha/openbrowser/issues")
+        #expect(UpdatedCardRow.star.url == "https://github.com/iYasha/openbrowser")
     }
 
     /// Settings from before the row haven't clicked it; the click is saved and syncs to the
@@ -41,21 +40,19 @@ struct UpdatedCardRowsTests {
         #expect(UsageStats.unreportedSettings.contains("askedToStar"))
     }
 
-    /// Air Traffic Control on the card's links (#1334): a route that matches a row's own address sends its page to
-    /// the route's space, as a URL typed in ⌘T; Sponsor Cra and Star go by the site's redirect, so a route on
-    /// GitHub's address moves the new tab once it gets there. With no route, the space in use.
+    /// Route direct GitHub links like addresses entered in the command bar.
     @Test(.bug("https://github.com/VictorKildahl/cra/issues/1334"))
     func cardLinksFollowAirTrafficControl() {
         let home = UUID(), work = UUID()
         var s = AppSettings()
         #expect(UpdatedCardRow.allCases.allSatisfy { $0.routedSpace(s) == nil })
-        s.linkRoutes = [LinkRoute(text: "crabrowser.app/release-notes", destination: .space(work)),
+        s.linkRoutes = [LinkRoute(text: "github.com/iYasha/openbrowser/releases", destination: .space(work)),
                         LinkRoute(text: "github.com/sponsors", destination: .space(work))]
         #expect(UpdatedCardRow.whatsNew.routedSpace(s) == work)
-        #expect(UpdatedCardRow.sponsor.routedSpace(s) == nil, "its address is the site's redirect, not GitHub's")
+        #expect(UpdatedCardRow.issues.routedSpace(s) == nil)
         #expect(LinkRedirectRouting.targetSpace(for: "https://github.com/sponsors/VictorKildahl", currentSpaceID: home,
                                                 isStandalone: false, routes: s.linkRoutes, spaceAvailable: { _ in true }) == work)
-        s.linkRoutes = [LinkRoute(text: "crabrowser.app", destination: .littleWindow(space: nil))]
+        s.linkRoutes = [LinkRoute(text: "github.com", destination: .littleWindow(space: nil))]
         #expect(UpdatedCardRow.whatsNew.routedSpace(s) == nil, "a Little Window route keeps it in a tab in the space in use")
     }
 }

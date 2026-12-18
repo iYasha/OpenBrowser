@@ -298,7 +298,7 @@ final class PageGestureTests: BrowserTestCase {
     /// picked in the tab row does, a little slower: slowly enough for the page loading under it (0.45 s); a tab whose
     /// page is in memory fades it quickly (0.18 s). Along the bar, and as a tab closes. Before, the picture stayed until the page drew.
     func testASwipedInTabFadesItsPictureAsTheTabRowDoes() {
-        let data = FileManager.default.temporaryDirectory.appendingPathComponent("Cra-\(UUID().uuidString)", isDirectory: true)
+        let data = FileManager.default.temporaryDirectory.appendingPathComponent("OpenBrowser-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: data) }
         app.launchArguments = ["-CraDataDir", data.path, "-CraOpenURL", Self.page("First", color: "gold"), "-CraSearch", "NO"]
         app.launch()
@@ -325,7 +325,7 @@ final class PageGestureTests: BrowserTestCase {
     /// here a gold page that takes four seconds to answer, swiped to along the bar after a relaunch, its picture
     /// fading off well before (asked for on Nov 28).
     func testAnUnloadedTabShowsBlackUntilItsPageDraws() {
-        let data = FileManager.default.temporaryDirectory.appendingPathComponent("Cra-\(UUID().uuidString)", isDirectory: true)
+        let data = FileManager.default.temporaryDirectory.appendingPathComponent("OpenBrowser-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: data) }
         app.launchArguments = ["-CraDataDir", data.path, "-CraOpenURL", base + "/slow-gold", "-CraSearch", "NO"]
         app.launch()

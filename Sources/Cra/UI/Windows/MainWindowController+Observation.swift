@@ -444,7 +444,7 @@ extension MainWindowController {
             return v.subviews.lazy.compactMap { list(in: $0) }.first
         }
         guard let l = window?.contentView.flatMap(list(in:)) else { CraLog.note("dropLink: no list"); return }
-        let pb = NSPasteboard(name: .init("dk.kildahl.cra.test-drop-link"))
+        let pb = NSPasteboard(name: .init("io.github.iyasha.openbrowser.test-drop-link"))
         defer { pb.releaseGlobally() }
         pb.clearContents()
         let item = NSPasteboardItem()

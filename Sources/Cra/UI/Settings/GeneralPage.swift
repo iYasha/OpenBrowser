@@ -48,8 +48,8 @@ struct GeneralPage: View {
             SettingsFeatureCard {
                 SettingsPlainRow("Default browser",
                                  detail: system.isDefaultBrowser
-                                     ? "Links you click in other apps open in Cra."
-                                     : "Links you click in other apps open in \(system.defaultBrowserName ?? "another browser"). Cra works best as your default browser.",
+                                     ? "Links you click in other apps open in OpenBrowser."
+                                     : "Links you click in other apps open in \(system.defaultBrowserName ?? "another browser"). OpenBrowser works best as your default browser.",
                                  trailing: {
                     if system.isDefaultBrowser {
                         Label("Default", systemImage: "checkmark.circle.fill").font(.system(size: 13)).foregroundStyle(.secondary)
@@ -78,20 +78,20 @@ struct GeneralPage: View {
                 })
             }
 
-            SettingsHeader("When Cra opens").padding(.top, 20)
+            SettingsHeader("When OpenBrowser opens").padding(.top, 20)
             SettingsFeatureCard {
-                SettingsToggleRow("Open Cra at login",
-                                  detail: "Cra opens by itself when you log in to your Mac.",
+                SettingsToggleRow("Open OpenBrowser at login",
+                                  detail: "OpenBrowser opens by itself when you log in to your Mac.",
                                   isOn: Binding(get: { system.launchesAtLogin }, set: { error = system.setLaunchAtLogin($0) }))
                 SettingsCardDivider()
                 // Arc's Advanced ▸ "When opening Arc, restore windows from previous session".
                 SettingsToggleRow("Restore windows from the last session",
-                                  detail: "When Cra opens, every window you had open when you quit comes back. Off, only the window you used last opens.",
+                                  detail: "When OpenBrowser opens, every window you had open when you quit comes back. Off, only the window you used last opens.",
                                   isOn: $store.settings.restoreWindows)
                 SettingsCardDivider()
                 // Not in Arc (X DM 7 Nov 2026): Arc opens on the tab in use last.
                 SettingsToggleRow("Start on a new tab",
-                                  detail: "When Cra opens, it starts on a new tab instead of the tab you used last.",
+                                  detail: "When OpenBrowser opens, it starts on a new tab instead of the tab you used last.",
                                   isOn: $store.settings.startOnNewTab)
             }
             if let error { SettingsFootnote(error).foregroundStyle(.red) }

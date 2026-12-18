@@ -76,12 +76,12 @@ final class LittleLinkPreview {
     /// For `cra://debug?linkPreviewPlace=<label>&target=little`: whether the preview's panel hangs on this window, sits at
     /// its page's bottom left and is above the page's windows.
     func placeReadout(_ label: String) -> String {
-        guard let panel, let page = pageArea() else { return "Cra link preview place \(label): none" }
+        guard let panel, let page = pageArea() else { return "OpenBrowser link preview place \(label): none" }
         let corner = abs(panel.frame.minX - page.minX) < 1 && abs(panel.frame.minY - page.minY) < 1
         let children = window()?.childWindows ?? []
         let at = children.lastIndex { $0 === panel } ?? -1
         let pages = pageWindows().compactMap { w in children.lastIndex { $0 === w } }
-        return "Cra link preview place \(label): child=\(at >= 0 ? "yes" : "no") corner=\(corner ? "yes" : "no")"
+        return "OpenBrowser link preview place \(label): child=\(at >= 0 ? "yes" : "no") corner=\(corner ? "yes" : "no")"
             + " abovePage=\(at >= 0 && pages.allSatisfy { $0 < at } ? "yes" : "no")"
     }
 }

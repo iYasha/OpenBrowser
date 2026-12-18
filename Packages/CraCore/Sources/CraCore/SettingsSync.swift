@@ -69,7 +69,7 @@ public struct SyncManifest: Codable, Equatable {
 public enum SettingsSync {
     /// The subfolder Cra makes inside the folder the user picks, so a folder with other files
     /// in it is never written over.
-    public static let folderName = "Cra"
+    public static let folderName = "OpenBrowser"
     public static let manifestName = "manifest.json"
     public static let sidebarName = "sidebar.json"
     public static let settingsName = "settings.json"
@@ -470,7 +470,7 @@ public enum ICloudSyncUnavailable {
     /// the two apart, so the line names both (#1167).
     public static func reason(hasIdentity: Bool) -> String {
         hasIdentity
-            ? "This build of Cra cannot use iCloud. The signed release can."
+            ? "This build of OpenBrowser cannot use iCloud. The signed release can."
             : "Sign in to iCloud and turn on iCloud Drive in System Settings to sync this way."
     }
 }

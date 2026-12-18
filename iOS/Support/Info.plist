@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Cra</string>
+	<string>OpenBrowser</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>$(PRODUCT_NAME)</string>
+	<string>OpenBrowser</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -37,12 +37,12 @@
 		</dict>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>dk.kildahl.cra</string>
+			<string>io.github.iyasha.openbrowser</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>cra</string>
+				<string>openbrowser</string>
 			</array>
 		</dict>
 	</array>
@@ -60,15 +60,15 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Cra opens the camera when a page asks you to take a photo or video, such as for an upload.</string>
+	<string>OpenBrowser opens the camera when a page asks you to take a photo or video, such as for an upload.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Web sites you visit can ask for your location.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Cra listens when you search by voice.</string>
+	<string>OpenBrowser listens when you search by voice.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Cra saves the pictures you choose to save from a page to your photos.</string>
+	<string>OpenBrowser saves the pictures you choose to save from a page to your photos.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Cra turns what you say into a search, on this device.</string>
+	<string>OpenBrowser turns what you say into a search, on this device.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

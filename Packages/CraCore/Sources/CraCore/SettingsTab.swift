@@ -31,7 +31,7 @@ public enum SettingsTab: String, CaseIterable, Identifiable, Sendable {
     /// "Cra" when there is none.
     public func title(fullName: String) -> String {
         switch self {
-        case .sync: return fullName.split(whereSeparator: \.isWhitespace).first.map(String.init) ?? "Cra"
+        case .sync: return fullName.split(whereSeparator: \.isWhitespace).first.map(String.init) ?? "OpenBrowser"
         case .general: return "General"
         case .profiles: return "Profiles"
         case .design: return "Design"

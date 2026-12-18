@@ -16,11 +16,11 @@ struct CraWidgetBundle: WidgetBundle {
 
 struct SearchWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "dk.kildahl.cra.search", provider: StillProvider()) { _ in
+        StaticConfiguration(kind: "io.github.iyasha.openbrowser.search", provider: StillProvider()) { _ in
             SearchWidgetView()
         }
-        .configurationDisplayName("Cra")
-        .description("Open Cra")
+        .configurationDisplayName("OpenBrowser")
+        .description("Open OpenBrowser")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
         // The capsule runs off the right edge: the widget lays itself out edge to edge.
         .contentMarginsDisabled()
@@ -40,8 +40,8 @@ struct StillProvider: TimelineProvider {
 }
 
 enum WidgetLink {
-    static let search = URL(string: "cra://search")!
-    static let spaces = URL(string: "cra://spaces")!
+    static let search = URL(string: "openbrowser://search")!
+    static let spaces = URL(string: "openbrowser://spaces")!
 }
 
 /// The app's own Voice Search (iOS/Cra/Intents/AppShortcuts.swift), declared again here under the
@@ -51,7 +51,7 @@ enum WidgetLink {
 /// copy's `perform` runs only if iOS keeps it in the widget, where there is nothing to do.
 struct VoiceSearchIntent: AppIntent {
     static let title: LocalizedStringResource = "Voice Search"
-    static let description = IntentDescription("Opens Cra listening for what to search for.")
+    static let description = IntentDescription("Opens OpenBrowser listening for what to search for.")
     static let openAppWhenRun = true
 
     func perform() async throws -> some IntentResult { .result() }

@@ -36,7 +36,7 @@ enum PageDropActivation {
                     ActivationGate.refusing -= 1
                     let n = ActivationGate.refused
                     ActivationGate.refused = 0
-                    CraLog.note("page drop from another app: Cra stays behind (\(n) activation\(n == 1 ? "" : "s") refused)")
+                    CraLog.note("page drop from another app: OpenBrowser stays behind (\(n) activation\(n == 1 ? "" : "s") refused)")
                 }
             }
             return taken

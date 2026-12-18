@@ -24,7 +24,7 @@ struct MCPOnDemandTests {
         let hello = try reply(bridge.receive(line(initialize)))
         let result = try #require(hello["result"] as? [String: Any])
         #expect(result["protocolVersion"] as? String == "2025-06-18")
-        #expect((result["serverInfo"] as? [String: Any])?["name"] as? String == "cra")
+        #expect((result["serverInfo"] as? [String: Any])?["name"] as? String == "openbrowser")
         #expect(bridge.receive(line(initialized)) == .answered(nil))
         #expect(try reply(bridge.receive(line(["jsonrpc": "2.0", "id": 1, "method": "ping"])))["result"] != nil)
         let list = try reply(bridge.receive(line(["jsonrpc": "2.0", "id": 2, "method": "tools/list"])))
@@ -52,7 +52,7 @@ struct MCPOnDemandTests {
     /// A call Cra can't take fails with the reason, under the call's id, and the session goes on.
     @Test(.bug("https://github.com/VictorKildahl/cra/issues/1570")) func unreachableCallFails() throws {
         let call = line(["jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": ["name": "tabs_list"]])
-        let data = try #require(MCPOnDemand.failedCall(call, message: "Cra didn't open."))
+        let data = try #require(MCPOnDemand.failedCall(call, message: "OpenBrowser didn't open."))
         let answer = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         #expect(answer["id"] as? Int == 7)
         let result = try #require(answer["result"] as? [String: Any])

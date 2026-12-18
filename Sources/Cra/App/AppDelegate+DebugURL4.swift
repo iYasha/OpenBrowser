@@ -89,13 +89,13 @@ extension AppDelegate {
         }
         // commandBarShadow=<label> (#1049): the open bar's shadow panel (room round the bar, opacity, blur, drop).
         if let label = dict["commandBarShadow"] {
-            NSLog("Cra command bar shadow %@: %@", label, main.debugCommandBarShadow ?? "none")
+            NSLog("OpenBrowser command bar shadow %@: %@", label, main.debugCommandBarShadow ?? "none")
             return true
         }
         // commandBarBounce=<label> (#1302): what the open bar's last Tab into a scope dipped with the bar: the bar, the
         // shadow panel's shadow and cut-out, the window's own shadow.
         if let label = dict["commandBarBounce"] {
-            NSLog("Cra command bar bounce %@: %@", label, main.debugCommandBarBounce)
+            NSLog("OpenBrowser command bar bounce %@: %@", label, main.debugCommandBarBounce)
             return true
         }
         // commandBarDeleteKey=1 (#779): ⌥⌘⌫ pressed in the open bar, through the app as a key press goes (the menus'
@@ -343,7 +343,7 @@ extension AppDelegate {
                     return "\(kind):\(row.url ?? row.title)\(icon)"
                 }
                 // completion=: the grey text the bar completes to, "-" for none (#667).
-                NSLog("Cra command bar rows %@: open=%d mode=%@ selected=%d %@ completion=%@", name, bar.isOpen ? 1 : 0,
+                NSLog("OpenBrowser command bar rows %@: open=%d mode=%@ selected=%d %@ completion=%@", name, bar.isOpen ? 1 : 0,
                       bar.mode == .newTab ? "newTab" : "editURL", bar.selectedIndex, rows.joined(separator: " | "),
                       bar.result.inlineCompletion ?? "-")
             }
@@ -578,7 +578,7 @@ extension AppDelegate {
         // shows the hover controls and keeps them up until the pointer comes and goes (#463);
         // pipPointer=readd|enter|move puts Chromium's tracking area back or sends its window the pointer (#535);
         // pipPinch=<m>,<m>… pinches it, one trackpad magnification per value (#534).
-        if let label = dict["pip"] { NSLog("Cra pip %@: %@", label, PictureInPictureChrome.shared.readout()); return true }
+        if let label = dict["pip"] { NSLog("OpenBrowser pip %@: %@", label, PictureInPictureChrome.shared.readout()); return true }
         // animations=<label>: every layer in Cra's windows with an animation attached (#1068).
         // windowShadow=<label>: "window shadow <label>: shadow=… opaque=…" for the front window (#1068). shadow= is whether
         // the window casts one, the system's or the drawn one; drawnShadow=<label> tells them apart.
@@ -660,7 +660,7 @@ extension AppDelegate {
         if let label = dict["animations"] { CraLog.note("animations \(label): \(RunningAnimations.readout())"); return true }
         // docPip=<label>: the Document Picture in Picture windows (Meet's) and whether each is on screen;
         // docPipDrop=left|right|bottom lets the first go half past that edge, as a drag of its top bar does (#702).
-        if let label = dict["docPip"] { NSLog("Cra docPip %@: %@", label, DocumentPictureInPictureSpring.shared.readout()); return true }
+        if let label = dict["docPip"] { NSLog("OpenBrowser docPip %@: %@", label, DocumentPictureInPictureSpring.shared.readout()); return true }
         // pipAx=<label>: what accessibility answers for the Picture in Picture windows and the main window.
         if let label = dict["pipAx"] { CraLog.note(PictureInPictureAccessibility.readout(label, main: main.window)); return true }
         if let edge = dict["docPipDrop"] { DocumentPictureInPictureSpring.shared.debugDrop(edge); return true }
@@ -689,7 +689,7 @@ extension AppDelegate {
         if let steps = dict["pipPinch"] { PictureInPictureChrome.shared.debugPinch(steps.split(separator: ",").compactMap { Double($0) }.map { CGFloat($0) }); return true }
         // peekShown=<label>: the page behind a Peek in each window, faded and drawn back or whole (PR #221).
         if let label = dict["peekShown"] {
-            for m in mainWindows { NSLog("Cra peek shown %@: %@", label, m.peekBackdropShown()) }
+            for m in mainWindows { NSLog("OpenBrowser peek shown %@: %@", label, m.peekBackdropShown()) }
             return true
         }
         // peekExpand=plain|command: the front window's Peek's Expand button, clicked with or without ⌘
@@ -753,7 +753,7 @@ extension AppDelegate {
         }
         // peeks=<label>: each window's Peeks, on screen or waiting on their tab, and their pages (#242).
         if let label = dict["peeks"] {
-            for m in mainWindows { NSLog("Cra peeks %@: %@", label, m.peeksShown()) }
+            for m in mainWindows { NSLog("OpenBrowser peeks %@: %@", label, m.peeksShown()) }
             return true
         }
         // back=<label>: the front tab's page, whether Back is on for it, and the space's Today tab
@@ -1015,7 +1015,7 @@ extension AppDelegate {
         }
         // peekCatcher=<label>: whether the shown Peek's click catcher leaves the sidebar alone (#242).
         if let label = dict["peekCatcher"] {
-            for m in mainWindows { NSLog("Cra peek catcher %@: %@", label, m.peekCatcherReadout()) }
+            for m in mainWindows { NSLog("OpenBrowser peek catcher %@: %@", label, m.peekCatcherReadout()) }
             return true
         }
         if dict["relaunch"] != nil { relaunch(); return true }

@@ -5,7 +5,7 @@ import Foundation
 /// the sync folder. The phone writes only this file, never the Mac's; a Mac carries the requests out at its next look.
 /// Every read and write runs on one queue, so a pick made while the Spaces are read is never lost.
 enum PhonePinsStore {
-    private static let queue = DispatchQueue(label: "dk.kildahl.cra.phone-pins")
+    private static let queue = DispatchQueue(label: "io.github.iyasha.openbrowser.phone-pins")
     /// The file's requests once read. Queue only.
     private static var current: PhonePins?
 

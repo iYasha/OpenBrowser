@@ -9,8 +9,8 @@ struct CommandLineRow: View {
     @State private var report: MCPCommandLineSetup.Report?
 
     var body: some View {
-        SettingsPlainRow("The cra command",
-                         detail: "For agents that run commands but not MCP servers: cra tab_open url=… opens a tab. Cra puts cra in ~/.local/bin and a skill where Claude Code, Codex and Cursor find it.") {
+        SettingsPlainRow("The openbrowser command",
+                         detail: "For agents that run commands but not MCP servers: openbrowser tab_open url=… opens a tab. OpenBrowser puts openbrowser in ~/.local/bin and a skill where Claude Code, Codex and Cursor find it.") {
             Button(word) { install() }
                 .disabled(state == .current)
         } below: {
@@ -37,7 +37,7 @@ struct CommandLineRow: View {
         var result = MCPCommandLineSetup.install()
         if result.ok, !server.enabled {
             server.setEnabled(true)
-            if server.enabled { result.message += " Allow local agents to control Cra is on now." }
+            if server.enabled { result.message += " Allow local agents to control OpenBrowser is on now." }
         }
         report = result
         state = MCPCommandLineSetup.state()

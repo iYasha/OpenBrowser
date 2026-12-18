@@ -220,7 +220,7 @@ extension MainWindowController {
     /// 0.6 s grace after ⌘T): the bar stayed floating over the other app (Discord, nyx).
     func commandBarCraLeft() {
         guard commandBar.isOpen, let panel = commandPanel, panel.isVisible, panel.level != .normal else { return }
-        CraLog.note("command bar: Cra left with the bar open; it waits for Cra")
+        CraLog.note("command bar: OpenBrowser left with the bar open; it waits for OpenBrowser")
         panel.waitsBehindOtherApps(over: window)
     }
 

@@ -123,7 +123,7 @@ public struct CachedBlocklistRules: Equatable {
         String(CustomBlocklist.cacheFileName(for: url).dropLast(".txt".count)) + ".rules.txt"
     }
 
-    static let header = "! Cra block list rules (added in Settings): the list as fetched, below these three lines."
+    static let header = "! OpenBrowser block list rules (added in Settings): the list as fetched, below these three lines."
 
     /// Bumped when FilterList turns lists into different rules, so lists compiled before are
     /// compiled again.

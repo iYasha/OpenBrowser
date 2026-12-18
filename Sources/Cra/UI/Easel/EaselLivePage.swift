@@ -102,7 +102,7 @@ final class EaselLivePage {
         }
     }
 
-    private nonisolated static let decoder = DispatchQueue(label: "dk.kildahl.cra.easel-live", qos: .utility)
+    private nonisolated static let decoder = DispatchQueue(label: "io.github.iyasha.openbrowser.easel-live", qos: .utility)
     /// The last picture's hash: the same picture again isn't decoded or drawn.
     private var last: Int?
 

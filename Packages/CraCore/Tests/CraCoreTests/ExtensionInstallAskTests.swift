@@ -91,7 +91,7 @@ struct ExtensionInstallAskTests {
     @Test(.bug("https://github.com/VictorKildahl/cra/issues/998"))
     func withNoPermissionsItSaysArcsLine() {
         let text = ExtensionInstallDialogText(ExtensionInstallAsk(name: "Snake"))
-        #expect(text.title == "Add the “Snake” extension to Cra?")
+        #expect(text.title == "Add the “Snake” extension to OpenBrowser?")
         #expect(text.message == "This extension requires no special permissions.")
         #expect(text.heading == nil && text.lines.isEmpty)
         #expect(ExtensionInstallDialogText.accept == "Add Extension")
@@ -103,7 +103,7 @@ struct ExtensionInstallAskTests {
         let lines: [ExtensionInstallAsk.Permission] = [.init("Read and change all your data on all websites"),
                                                        .init("Read your browsing history", details: ["On all your signed-in devices"])]
         let text = ExtensionInstallDialogText(ExtensionInstallAsk(name: "Claude", permissions: lines))
-        #expect(text.title == "Add the “Claude” extension to Cra?")
+        #expect(text.title == "Add the “Claude” extension to OpenBrowser?")
         #expect(text.message == nil)
         #expect(text.heading == "It can:")
         #expect(text.lines == lines)

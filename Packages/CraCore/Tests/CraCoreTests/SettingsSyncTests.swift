@@ -91,7 +91,7 @@ struct SettingsSyncTests {
         let hw = "6B29FC40-CA47-1067-B31D-00DD010662DA"
         #expect(SettingsSync.deviceSeed(hardwareUUID: hw, user: 501) != SettingsSync.deviceSeed(hardwareUUID: hw, user: 502))
         #expect(SettingsSync.deviceSeed(hardwareUUID: hw, user: 501) == SettingsSync.deviceSeed(hardwareUUID: hw, user: 501))
-        #expect(SettingsSync.legacyDeviceSeed(hardwareUUID: hw) == "cra-sync:\(hw)", "what a bundle from an older Cra names")
+        #expect(SettingsSync.legacyDeviceSeed(hardwareUUID: hw) == "cra-sync:\(hw)", "what a bundle from an older OpenBrowser names")
         var work = manifest("MacBook Pro")
         work.deviceID = "id-work"
         #expect(!SettingsSync.isOwn(work, deviceID: "id-personal", legacyDeviceID: "id-mbp", lastWritten: nil))
@@ -213,7 +213,7 @@ struct SettingsSyncTests {
         files["sidebar.json"] = .present(hash: "mixed")
         #expect(folder(newer, files) == .newer, "not even when its files are mixed")
         #expect(SettingsSync.folderState(manifest: .read(written), files: wholeFiles, readable: false) == .newer,
-                "the manifest's own files that this Cra can't decode are a newer format")
+                "the manifest's own files that this OpenBrowser can't decode are a newer format")
         #expect(SettingsSync.folderState(manifest: .unreadable(version: SyncManifest.currentVersion + 1), files: wholeFiles, readable: false) == .newer)
         files["sidebar.json"] = .downloading
         #expect(folder(newer, files) == .arriving, "still on its way: looked at again once it is there")
@@ -262,7 +262,7 @@ struct SettingsSyncTests {
         #expect(!SettingsSync.isLacking(manifest: .read(written), files: files), "another file is still downloading: looked at once it is there")
         var newer = written
         newer.version = SyncManifest.currentVersion + 1
-        #expect(!SettingsSync.isLacking(manifest: .read(newer), files: ["sidebar.json": .present(hash: "a")]), "a newer Cra's bundle is never written over")
+        #expect(!SettingsSync.isLacking(manifest: .read(newer), files: ["sidebar.json": .present(hash: "a")]), "a newer OpenBrowser's bundle is never written over")
         #expect(!SettingsSync.isLacking(manifest: .downloading, files: [:]))
         #expect(!SettingsSync.isLacking(manifest: .missing, files: [:]), "no manifest: an empty folder, written at once")
     }
@@ -555,6 +555,6 @@ struct ICloudSyncUnavailableTests {
     }
 
     @Test func anIdentityWithoutTheContainerIsThisBuild() {
-        #expect(ICloudSyncUnavailable.reason(hasIdentity: true) == "This build of Cra cannot use iCloud. The signed release can.")
+        #expect(ICloudSyncUnavailable.reason(hasIdentity: true) == "This build of OpenBrowser cannot use iCloud. The signed release can.")
     }
 }

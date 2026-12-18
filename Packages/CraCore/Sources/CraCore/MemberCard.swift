@@ -42,7 +42,7 @@ public struct MemberCard: Equatable, Sendable {
     /// The name on the card: macOS's full name for the user, or "Cra Member" when it has none.
     public static func displayName(_ fullName: String) -> String {
         let trimmed = fullName.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        return trimmed.isEmpty ? "Cra Member" : trimmed
+        return trimmed.isEmpty ? "OpenBrowser Member" : trimmed
     }
 
     /// The early stamp first, then in the first year the months stamp (its latest milestone only), after it the
@@ -98,16 +98,12 @@ public struct MemberCard: Equatable, Sendable {
     }
 }
 
-/// "Share Cra with a Friend" (Arc's "Gift Arc to a Friend" and its app menu's Share Arc): the words and the link a user
-/// sends. Arc's link is the member's own gift page on arc.net; Cra has no server to count gifts, so the link is the
-/// site's Move from Arc guide (the friend is most likely on Arc too, and Arc ends on 22 December 2026), tagged like every
-/// link the app opens (SiteLinks), so the site's analytics see it under the "share" campaign. Nothing is sent by Cra:
-/// the user copies the link or hands it to the system share menu.
+/// The message and project link shared from the menu or member card.
 public enum ShareCra {
-    public static let message = "Here’s a link to download Cra, the browser I was telling you about!"
-    public static var link: String { SiteLinks.tagged("https://crabrowser.app/move-from-arc", from: .share) }
+    public static let message = "Here’s a link to OpenBrowser, the browser I was telling you about!"
+    public static var link: String { SiteLinks.repository }
     /// The app menu's and the command bar's row, as Arc's app menu reads "Share Arc".
-    public static let menuTitle = "Share Cra"
+    public static let menuTitle = "Share OpenBrowser"
     /// What the system share menu and the member card's Share… send.
     public static var text: String { "\(message)\n\n\(link)" }
 }

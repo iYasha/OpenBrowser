@@ -108,7 +108,7 @@ enum PortraitCaptureRenderer {
     /// "Captured with Cra": Cra's mark and the words, white, in Arc's 254 × 32 shape (ArcCaptureWatermark).
     static let watermark: NSImage = {
         let font = NSFont.systemFont(ofSize: 22, weight: .semibold)
-        let text = NSAttributedString(string: "Captured with Cra", attributes: [.font: font, .foregroundColor: NSColor.black])
+        let text = NSAttributedString(string: "Captured with OpenBrowser", attributes: [.font: font, .foregroundColor: NSColor.black])
         let textSize = text.size()
         let size = NSSize(width: (40 + textSize.width + 1).rounded(.up), height: 32)
         return NSImage(size: size, flipped: false) { rect in

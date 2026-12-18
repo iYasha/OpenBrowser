@@ -25,10 +25,10 @@ struct SystemAboutPage: View {
                     VStack(alignment: .leading, spacing: 3) {
                         // A click copies the version with its build and engine, for a bug report (GitHub #461).
                         Button(action: actions.copyVersion) {
-                            Text("Cra \(Self.version)").font(.system(size: 14, weight: .semibold))
+                            Text("OpenBrowser \(Self.version)").font(.system(size: 14, weight: .semibold))
                         }
                         .buttonStyle(.plain)
-                        .help("Copy the Cra version")
+                        .help("Copy the OpenBrowser version")
                         .editorPointer(.link)
                         Text(EngineVersion.label(chromium: CraCEFRuntime.chromiumVersion()))
                             .font(.system(size: 12)).foregroundStyle(.secondary)
@@ -44,8 +44,8 @@ struct SystemAboutPage: View {
             SettingsHeader("Updates").padding(.top, 20)
             SettingsFeatureCard {
                 // Arc's General ▸ "Automatically update my Arc".
-                SettingsToggleRow("Automatically update Cra",
-                                  detail: "Cra downloads new versions in the background and installs them the next time it opens.",
+                SettingsToggleRow("Automatically update OpenBrowser",
+                                  detail: "OpenBrowser downloads new versions in the background and installs them the next time it opens.",
                                   isOn: $updater.automaticallyUpdates)
                     .disabled(!updater.isAvailable).opacity(updater.isAvailable ? 1 : 0.5)
                 SettingsCardDivider()
@@ -59,7 +59,7 @@ struct SystemAboutPage: View {
                 SettingsCardDivider()
                 // GitHub #476, not in Arc: a version that breaks something stays on New until it's fixed.
                 SettingsPlainRow("Update channel",
-                                 detail: "New gets each version of Cra the day it comes out. Stable gets a version once it has held up on New.",
+                                 detail: "New gets each version of OpenBrowser the day it comes out. Stable gets a version once it has held up on New.",
                                  trailing: {
                                      Picker("Update channel", selection: $updater.channel) {
                                          ForEach(UpdateChannel.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -70,9 +70,9 @@ struct SystemAboutPage: View {
                     // Sparkle never installs an older version: going back to Stable now is a download.
                     if let stable = updater.olderStable, let diskImage = stable.diskImageURL {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Stable is Cra \(stable.version). This Mac stays on Cra \(Self.version) until Stable passes it, or you can install Stable now.")
+                            Text("Stable is OpenBrowser \(stable.version). This Mac stays on OpenBrowser \(Self.version) until Stable passes it, or you can install Stable now.")
                                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                            Button("Download Cra \(stable.version)") { actions.openURL(diskImage) }
+                            Button("Download OpenBrowser \(stable.version)") { actions.openURL(diskImage) }
                         }
                     }
                 }
@@ -84,12 +84,12 @@ struct SystemAboutPage: View {
             SettingsHeader("Opening and quitting").padding(.top, 20)
             SettingsFeatureCard {
                 SettingsPlainRow("Dock",
-                                 detail: system.isInDock ? "Cra is in the Dock." : "Keep Cra in the Dock to open it with one click.",
+                                 detail: system.isInDock ? "OpenBrowser is in the Dock." : "Keep OpenBrowser in the Dock to open it with one click.",
                                  trailing: {
                     if system.isInDock {
                         Label("In the Dock", systemImage: "checkmark.circle.fill").font(.system(size: 13)).foregroundStyle(.secondary)
                     } else {
-                        Button("Add to Dock") { if !system.addToDock() { error = "Cra could not be added to the Dock." } }
+                        Button("Add to Dock") { if !system.addToDock() { error = "OpenBrowser could not be added to the Dock." } }
                     }
                 })
                 SettingsCardDivider()
@@ -102,14 +102,14 @@ struct SystemAboutPage: View {
                 // leave a greyed switch to puzzle over.
                 SettingsToggleRow("Warn before quitting",
                                   detail: store.settings.keepInMenuBar
-                                      ? "Off while Cra stays in the menu bar, where ⌘Q leaves it."
-                                      : "⌘Q asks “Quit Cra?” first.",
+                                      ? "Off while OpenBrowser stays in the menu bar, where ⌘Q leaves it."
+                                      : "⌘Q asks “Quit OpenBrowser?” first.",
                                   isOn: $store.settings.warnBeforeQuitting)
                     .disabled(store.settings.keepInMenuBar).opacity(store.settings.keepInMenuBar ? 0.5 : 1)
                 SettingsCardDivider()
                 // GitHub #231, not in Arc: ⌘Q puts Cra in the menu bar instead of quitting.
-                SettingsToggleRow("Keep Cra in the menu bar",
-                                  detail: "⌘Q closes Cra’s windows and pages but leaves it running in the menu bar, so \(newLittleWindow) opens a Little Window at once. Quit it from the menu bar.",
+                SettingsToggleRow("Keep OpenBrowser in the menu bar",
+                                  detail: "⌘Q closes OpenBrowser’s windows and pages but leaves it running in the menu bar, so \(newLittleWindow) opens a Little Window at once. Quit it from the menu bar.",
                                   isOn: $store.settings.keepInMenuBar)
             }
             if let error { SettingsFootnote(error).foregroundStyle(.red) }
@@ -137,7 +137,7 @@ struct SystemEnvironmentPage: View {
         SettingsCardPane {
             // Arc's Advanced, its first card.
             SettingsCard {
-                SettingsTileRow("Play Cra sound effects", symbol: "speaker.wave.2.fill", tile: .blue, isOn: $store.settings.soundEffects)
+                SettingsTileRow("Play OpenBrowser sound effects", symbol: "speaker.wave.2.fill", tile: .blue, isOn: $store.settings.soundEffects)
                 SettingsCardDivider()
                 SettingsTileRow("Haptic feedback when reordering tabs", symbol: "hand.tap.fill", tile: .blue, isOn: $store.settings.hapticFeedbackOnReorder)
                 SettingsCardDivider()
@@ -154,7 +154,7 @@ struct SystemEnvironmentPage: View {
                 // `chromeEngine`: Chrome-style page windows rather than embedded views. Its old name, "Chrome engine for
                 // pages", read as the Engine menu above; no usage report had it off (10 Dec 2026).
                 SettingsToggleRow("Chrome extensions and DevTools",
-                                  detail: "Pages in Chromium can run Chrome extensions and dock Chrome’s DevTools. Off, pages run without them. Takes effect when Cra restarts.",
+                                  detail: "Pages in Chromium can run Chrome extensions and dock Chrome’s DevTools. Off, pages run without them. Takes effect when OpenBrowser restarts.",
                                   isOn: $store.settings.chromeEngine)
                 SettingsCardDivider()
                 // GitHub #1203, not in Arc: Chromium or Safari's engine for any site, set in its Site Control Center.

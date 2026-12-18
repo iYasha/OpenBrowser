@@ -21,7 +21,7 @@ import Foundation
 public enum EaselShareLink {
     public static let prefix = Sharing.base + "/easel#"
     /// What Open in Cra opens: macOS hands it to Cra, which asks before adding anything.
-    public static let installScheme = "cra-easel"
+    public static let installScheme = "openbrowser-easel"
     public static let version = 1
     /// The longest link Share Easel… makes, in characters. Browsers take far longer addresses
     /// (Chromium 2 MB), but chat apps and mail cut long ones.

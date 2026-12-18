@@ -23,7 +23,7 @@ struct ShareAcrossProfilesSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Share “\(entry.name)” across Profiles").font(.headline)
-            Text("The profiles you check use \(name(home))’s settings and sign-in for it, and Cra installs it from the Chrome Web Store "
+            Text("The profiles you check use \(name(home))’s settings and sign-in for it, and OpenBrowser installs it from the Chrome Web Store "
                  + "where it’s missing. Websites’ cookies and logins stay each profile’s own.")
                 .font(.system(size: 12)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

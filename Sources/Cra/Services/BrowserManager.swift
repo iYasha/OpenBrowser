@@ -1685,7 +1685,7 @@ final class BrowserManager: NSObject, @preconcurrency CraBrowserDelegate, WebKit
                 DispatchQueue.main.async {
                     guard let self, let rt, inFront() else { return }
                     if Self.stringResult(result) == "out" {
-                        self.log(rt.tabID, "takes its video back from a Picture in Picture window Cra never heard open")
+                        self.log(rt.tabID, "takes its video back from a Picture in Picture window OpenBrowser never heard open")
                     }
                     rt.browser.exitPictureInPicture()
                 }
@@ -2907,7 +2907,7 @@ final class BrowserManager: NSObject, @preconcurrency CraBrowserDelegate, WebKit
     func openLinkTab(_ url: String, from source: UUID?, inBackground background: Bool, afterEarlierLinks: Bool? = nil,
                      sourceSpace: UUID? = nil, inGroup: LinkTabPlacement.Slot? = nil, pagesNewTab: Bool = false) -> TabRuntime? {
         // cra:// is Cra's scripting scheme (DevTools Protocol, key presses); a page must not drive it.
-        if url.lowercased().hasPrefix("cra:") { return nil }
+        if url.lowercased().hasPrefix("openbrowser:") { return nil }
         let sourceSpace = sourceSpace ?? source.flatMap { store.spaceID(ofItem: $0) }
         let effectiveSourceSpace = sourceSpace ?? store.focusedSpaceID(window: windowID)
         let sourceIncognito = source.flatMap { runtimes[$0]?.browser.isIncognito ?? store.isIncognito(item: $0) } ?? false
@@ -2950,7 +2950,7 @@ final class BrowserManager: NSObject, @preconcurrency CraBrowserDelegate, WebKit
     }
 
     func browser(_ browser: CraBrowser, popupHostForURL url: String, inBackground background: Bool) -> CraBrowser? {
-        if url.lowercased().hasPrefix("cra:") { return nil }
+        if url.lowercased().hasPrefix("openbrowser:") { return nil }
         let source = tabID(of: browser)
         // The page opened a pop-up Chromium blocked before (a shared folder's next click): the
         // blocked pop-ups button no longer offers it (#357).

@@ -47,7 +47,7 @@ struct CoverStep: View {
                     .tracking(-0.8)
                     .foregroundStyle(c.title)
                     .lineSpacing(2)
-                Text("Cra is a native macOS browser with a sidebar instead of a tab strip. Spaces, pinned tabs, a command bar that learns, and an archive that tidies up after you.")
+                Text("OpenBrowser is a native macOS browser with a sidebar instead of a tab strip. Spaces, pinned tabs, a command bar that learns, and an archive that tidies up after you.")
                     .font(.system(size: 15))
                     .lineSpacing(3)
                     .foregroundStyle(c.body)
@@ -71,8 +71,8 @@ struct PrivacyStep: View {
     let c: ImportColors
     var body: some View {
         ZStack(alignment: .topLeading) {
-            TwoLineHeader(title: "Privacy in Cra,\nyou're in control",
-                          subtitle: "Cra works fully signed out. Your spaces, tabs and archive are plain files on your Mac.", c: c)
+            TwoLineHeader(title: "Privacy in OpenBrowser,\nyou're in control",
+                          subtitle: "OpenBrowser works fully signed out. Your spaces, tabs and archive are plain files on your Mac.", c: c)
             VStack(alignment: .leading, spacing: 8) {
                 SelectableRow(c: c, checked: model.adAwayEnabled, toggle: { model.adAwayEnabled.toggle() }) {
                     RowSymbol(name: "hand.raised.fill", c: c)
@@ -86,11 +86,11 @@ struct PrivacyStep: View {
                 }
                 SelectableRow(c: c, checked: model.sharesToImproveCra, toggle: { model.sharesToImproveCra.toggle() }) {
                     RowSymbol(name: "chart.bar.fill", c: c)
-                    RowTitle(title: "Help improve Cra by sharing usage stats",
+                    RowTitle(title: "Help improve OpenBrowser by sharing usage stats",
                              caption: "And crash reports. Never the sites you visit.", c: c)
                 }
-                Link(destination: URL(string: SiteLinks.tagged("https://crabrowser.app/privacy", from: .privacy))!) {
-                    (Text("Learn more").underline() + Text(" about what Cra shares and what it never does."))
+                Link(destination: URL(string: SiteLinks.privacy)!) {
+                    (Text("Learn more").underline() + Text(" about what OpenBrowser shares and what it never does."))
                         .font(.system(size: 12))
                         .foregroundStyle(c.body)
                 }
@@ -118,7 +118,7 @@ struct UnlockStep: View {
                        subtitle: model.unlockReadsSidebar
                            ? "Dia encrypts your spaces, tabs and passwords, so macOS will ask for your computer password."
                            : many ? "Some data is encrypted, so macOS will ask for your computer password once for each selected profile."
-                                  : "Some data is encrypted, so macOS will ask for your computer password to bring it securely into Cra.", c: c)
+                                  : "Some data is encrypted, so macOS will ask for your computer password to bring it securely into OpenBrowser.", c: c)
             if many {
                 ImportList {
                     VStack(alignment: .leading, spacing: 8) {
@@ -290,8 +290,8 @@ struct CredentialsResultStep: View {
                     .font(.system(size: 44)).foregroundStyle(ok ? c.ink.opacity(0.9) : .orange)
                 Text(ok ? "You're all set" : "Something went wrong")
                     .font(.system(size: 29, weight: .regular, design: .serif)).tracking(-0.6).foregroundStyle(c.title)
-                Text(ok ? "Your passwords and cookies are now available in Cra. Start browsing and you'll be signed in to your sites."
-                        : "Cra was unable to import your passwords and cookies. You can try again now or skip this step.")
+                Text(ok ? "Your passwords and cookies are now available in OpenBrowser. Start browsing and you'll be signed in to your sites."
+                        : "OpenBrowser was unable to import your passwords and cookies. You can try again now or skip this step.")
                     .font(.system(size: 15)).lineSpacing(2.5).foregroundStyle(c.body)
                     .frame(width: 420, alignment: .leading)
             }
@@ -320,7 +320,7 @@ struct PinnedTabsStep: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             StepHeader(title: "Keep your favorites handy",
-                       subtitle: "Pin the apps you use most so they're always a click away in Cra.", c: c)
+                       subtitle: "Pin the apps you use most so they're always a click away in OpenBrowser.", c: c)
             ImportList(bottom: 8) {
                 LazyVGrid(columns: cols, spacing: 10) {
                     ForEach(model.pinCandidates) { p in

@@ -22,10 +22,10 @@ struct SharedBoostTests {
         #expect(!link.contains("?"))
         #expect(SharedBoost.from(link: link) == boost)
         let install = try #require(boost.installURL)
-        #expect(install.hasPrefix("cra-boost:"))
+        #expect(install.hasPrefix("openbrowser-boost:"))
         #expect(SharedBoost.from(link: install) == boost)
         // A browser may write it cra-boost://…
-        #expect(SharedBoost.from(link: "cra-boost://" + install.dropFirst("cra-boost:".count)) == boost)
+        #expect(SharedBoost.from(link: "openbrowser-boost://" + install.dropFirst("openbrowser-boost:".count)) == boost)
         #expect(SharedBoost.from(link: "https://crabrowser.app/folder#" + (boost.payload ?? "")) == nil)
     }
 
@@ -126,13 +126,13 @@ struct SharedBoostTests {
         #expect(SharedBoost(name: "Nothing", host: "example.com").problems == ["It doesn’t change anything."])
         var newer = hideShorts
         newer.v = 2
-        #expect(newer.problems.first == "Made by a newer Cra (format 2).")
+        #expect(newer.problems.first == "Made by a newer OpenBrowser (format 2).")
     }
 
     @Test func refusesGarbage() {
         #expect(SharedBoost.from(link: "https://crabrowser.app/boost#") == nil)
         #expect(SharedBoost.from(link: "https://crabrowser.app/boost#!!!") == nil)
-        #expect(SharedBoost.from(link: "cra-boost:" + String(repeating: "A", count: 70_000)) == nil)
+        #expect(SharedBoost.from(link: "openbrowser-boost:" + String(repeating: "A", count: 70_000)) == nil)
         #expect(SharedBoost.from(link: "https://example.com/boost#abc") == nil)
     }
 

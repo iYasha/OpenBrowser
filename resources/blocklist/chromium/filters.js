@@ -172,7 +172,7 @@ async function applyHeaderRules(headerRules, keepSentinel = false) {
 
 function connect() {
     if (port) return;
-    const connection = chrome.runtime.connectNative('dk.kildahl.cra.filters');
+    const connection = chrome.runtime.connectNative('io.github.iyasha.openbrowser.filters');
     port = connection;
     let revision;
     let decoder;

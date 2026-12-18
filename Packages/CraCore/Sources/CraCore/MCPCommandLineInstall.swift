@@ -6,16 +6,16 @@ import Foundation
 /// same way. Files someone else wrote, with no marker of ours, are left alone.
 public enum MCPCommandLineInstall {
     /// The script's second line: ours, so Cra may rewrite it.
-    public static let scriptMarker = "# Written by Cra (Settings ▸ Agents ▸ Command line). Cra rewrites this file."
+    public static let scriptMarker = "# Written by OpenBrowser (Settings ▸ Agents ▸ Command line). OpenBrowser rewrites this file."
     /// The skill's first line after its front matter.
-    public static let skillMarker = "<!-- Written by Cra."
+    public static let skillMarker = "<!-- Written by OpenBrowser."
 
     /// The folder the command goes in, under the home folder.
     public static let binFolder = ".local/bin"
 
     /// cra, or cra-dev for the development build, so the two never replace each other.
     public static func commandName(bundleIdentifier: String?) -> String {
-        bundleIdentifier?.hasSuffix(".dev") == true ? "cra-dev" : "cra"
+        bundleIdentifier?.hasSuffix(".dev") == true ? "openbrowser-dev" : "openbrowser"
     }
 
     public static func script(executable: String) -> String {

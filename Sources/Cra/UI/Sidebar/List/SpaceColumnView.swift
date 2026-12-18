@@ -878,7 +878,7 @@ final class FavoritesGridView: NSView {
         let card = grid.card
         func centre(_ v: NSView) -> NSPoint { v.convert(NSPoint(x: v.bounds.midX, y: v.bounds.midY), to: nil) }
         let info = debugDrag ?? {
-            let pb = NSPasteboard(name: .init("dk.kildahl.cra.test-sidebar-drag"))
+            let pb = NSPasteboard(name: .init("io.github.iyasha.openbrowser.test-sidebar-drag"))
             pb.clearContents()
             pb.setData(data, forType: .craSidebarItem)
             let writer = NSPasteboardItem()

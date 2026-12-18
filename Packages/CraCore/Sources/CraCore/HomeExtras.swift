@@ -52,11 +52,11 @@ public enum HomeDefaultBrowser {
     /// When a × pressed at `now` lets it ask again.
     public static func snooze(from now: Date) -> Date { now.addingTimeInterval(TimeInterval(snoozeDays) * 24 * 60 * 60) }
 
-    public static let askText = "Cra works best as your default browser"
+    public static let askText = "OpenBrowser works best as your default browser"
     public static let tryLabel = "Try It for a Week"
-    public static let setLabel = "Set Cra as Default"
+    public static let setLabel = "Set OpenBrowser as Default"
 
-    public static func endedText(previous: String?) -> String { "You've had Cra as your default browser for a week" }
+    public static func endedText(previous: String?) -> String { "You've had OpenBrowser as your default browser for a week" }
 
     /// The button that goes back to the other browser, by its short name ("Google Chrome" is "Chrome").
     public static func switchBackLabel(previous: String?) -> String {
@@ -66,7 +66,7 @@ public enum HomeDefaultBrowser {
         return name.isEmpty ? "Switch Back" : "Switch Back to \(name)"
     }
 
-    public static let keepLabel = "Keep Cra"
+    public static let keepLabel = "Keep OpenBrowser"
 }
 
 /// The greeting over the mark.
@@ -236,7 +236,7 @@ public enum HomeSites {
 /// (or the sites), the version, then See What's New in the space's colour, and a ×.
 public enum HomeWhatsNew {
     /// What the line says for `version`.
-    public static func text(version: String) -> String { "Cra \(version) is here" }
+    public static func text(version: String) -> String { "OpenBrowser \(version) is here" }
 
     /// The link that opens the release notes.
     public static let seeLabel = "See What's New"

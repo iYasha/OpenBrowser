@@ -27,7 +27,7 @@ final class FaviconCache {
 }
 
 extension FaviconCache {
-    private static let persistenceQueue = DispatchQueue(label: "dk.kildahl.cra.favicons", qos: .utility)
+    private static let persistenceQueue = DispatchQueue(label: "io.github.iyasha.openbrowser.favicons", qos: .utility)
 
     /// FaviconKey.key(for:), for code written before it moved to CraCore (#51).
     static func key(for urlString: String) -> String? { FaviconKey.key(for: urlString) }

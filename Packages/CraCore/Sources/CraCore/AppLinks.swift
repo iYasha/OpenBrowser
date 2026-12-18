@@ -25,7 +25,7 @@ public enum AppLinks {
     /// The rest of Chrome's kDeniedSchemes (external_protocol_handler.cc), plus cra:.
     static let refusedSchemes: Set<String> = [
         "afp", "disk", "disks", "hcp", "ie.http", "login", "mk", "ms-help", "nntp", "res", "shell",
-        "vbscript", "vnd.ms.radio", "cra",
+        "vbscript", "vnd.ms.radio", "cra", "openbrowser",
     ]
     /// Chrome's kAllowedSchemes.
     static let openedSchemes: Set<String> = ["mailto", "news", "snews"]

@@ -6,7 +6,7 @@ import Foundation
 /// what goes on the wire and what comes out.
 public enum MCPCommandLine {
     /// The name the approval prompt shows ("Let “Cra CLI” use Cra?").
-    public static let clientName = "Cra CLI"
+    public static let clientName = "OpenBrowser CLI"
 
     public enum Command: Equatable {
         case help
@@ -70,7 +70,7 @@ public enum MCPCommandLine {
         case file(String)
     }
 
-    public static let unreachable = "Cra isn't reachable and couldn't be opened. Open Cra and check Settings ▸ AI ▸ Agents ▸ Allow local agents to control Cra."
+    public static let unreachable = "OpenBrowser isn't reachable and couldn't be opened. Open OpenBrowser and check Settings ▸ AI ▸ Agents ▸ Allow local agents to control OpenBrowser."
 
     public struct Failure: Error, Equatable {
         public let message: String
@@ -85,33 +85,33 @@ public enum MCPCommandLine {
     }
 
     public static let help = """
-        Usage: cra [options] <tool> [name=value ...]
-               cra <tool> '{"name": "value"}'
-               cra <tool> -               the arguments as one JSON object on stdin
-               cra tools          every tool the running Cra offers
-               cra help <tool>    one tool's arguments
-               cra schema <tool>  one tool's full JSON schema: each argument's description, choices and limits
-               cra doctor --mcp   passive local MCP preflight without connecting or opening Cra
-               cra sessions       list kept or active sessions for this agent
-               cra keepalive [name] <s>  extend keepalive TTL for a session (max 1800)
-               cra close [name]   end an idle kept session for this agent
-               cra skill          how an agent uses cra, as a skill
-               cra install        cra on your PATH (~/.local/bin) and its skill where agents find it
+        Usage: openbrowser [options] <tool> [name=value ...]
+               openbrowser <tool> '{"name": "value"}'
+               openbrowser <tool> -               the arguments as one JSON object on stdin
+               openbrowser tools          every tool the running OpenBrowser offers
+               openbrowser help <tool>    one tool's arguments
+               openbrowser schema <tool>  one tool's full JSON schema: each argument's description, choices and limits
+               openbrowser doctor --mcp   passive local MCP preflight without connecting or opening OpenBrowser
+               openbrowser sessions       list kept or active sessions for this agent
+               openbrowser keepalive [name] <s>  extend keepalive TTL for a session (max 1800)
+               openbrowser close [name]   end an idle kept session for this agent
+               openbrowser skill          how an agent uses openbrowser, as a skill
+               openbrowser install        openbrowser on your PATH (~/.local/bin) and its skill where agents find it
 
-        cra is Cra --cli (/Applications/Cra.app/Contents/MacOS/Cra --cli) until Settings ▸ AI ▸ Agents ▸ Command line installs it.
-        It uses the running Cra, with Settings ▸ AI ▸ Agents ▸ "Allow local agents to control Cra" on.
+        openbrowser is OpenBrowser --cli (/Applications/OpenBrowser.app/Contents/MacOS/OpenBrowser --cli) until Settings ▸ AI ▸ Agents ▸ Command line installs it.
+        It uses the running OpenBrowser, with Settings ▸ AI ▸ Agents ▸ "Allow local agents to control OpenBrowser" on.
         Numbers, true/false and JSON arrays are read by the tool's argument types.
-        Example: cra tab_open url=https://example.com
-                 cra page_read tabId=<id from tab_open>
+        Example: openbrowser tab_open url=https://example.com
+                 openbrowser page_read tabId=<id from tab_open>
         Commands one after another share a session for 30 seconds: the windowless pages, split panes and console logs
         they started stay. --session NAME (or CRA_SESSION) keeps independent work apart.
         Options: --json          one JSON object: {"ok": true, "result", "images"} or {"ok": false, "code", "error"}
                  --session NAME  a session of its own (or CRA_SESSION)
                  --keep S        keep session alive S seconds after command exits (default 30, max 1800; or CRA_SESSION_KEEP)
-                 --timeout S     seconds to wait for Cra's answer (default 630)
-                 --no-wait       fail at once while Cra asks the user to allow cra (it waits up to 90 s)
-                 --version       this Cra's version
-        Exit status: 0 done, 1 the tool failed or Cra refused, 2 a mistake in the command, 3 Cra isn't reachable.
+                 --timeout S     seconds to wait for OpenBrowser's answer (default 630)
+                 --no-wait       fail at once while OpenBrowser asks the user to allow openbrowser (it waits up to 90 s)
+                 --version       this OpenBrowser's version
+        Exit status: 0 done, 1 the tool failed or OpenBrowser refused, 2 a mistake in the command, 3 OpenBrowser isn't reachable.
         """
 
     /// The options before the tool, then the command. CRA_SESSION names the session when `--session` doesn't.
@@ -144,7 +144,7 @@ public enum MCPCommandLine {
             if word == "--session" || word.hasPrefix("--session=") {
                 let name = word == "--session" ? rest.first : String(word.dropFirst("--session=".count))
                 if word == "--session" { rest = rest.dropFirst() }
-                guard let name, !name.isEmpty else { return .failure(Failure(message: "--session needs a name: cra --session research <tool> ...")) }
+                guard let name, !name.isEmpty else { return .failure(Failure(message: "--session needs a name: openbrowser --session research <tool> ...")) }
                 session = name
                 continue
             }
@@ -157,7 +157,7 @@ public enum MCPCommandLine {
                 keep = seconds
                 continue
             }
-            return .failure(Failure(message: "cra has no option \(word). Options go before the tool: --json, --session NAME, --keep S, --timeout S, --no-wait, --version."))
+            return .failure(Failure(message: "openbrowser has no option \(word). Options go before the tool: --json, --session NAME, --keep S, --timeout S, --no-wait, --version."))
         }
         guard session.isEmpty || MCPSessionKeeper.isValidName(session) else {
             return .failure(Failure(message: "A session name is letters, digits, '.', '_' and '-', up to 64, starting with a letter or digit: \(session)"))
@@ -177,17 +177,17 @@ public enum MCPCommandLine {
         if first == "tools", words.count == 1 { return .success(.tools) }
         if first == "skill", words.count == 1 { return .success(.skill) }
         if first == "schema" {
-            guard words.count == 2 else { return .failure(Failure(message: "Usage: cra [--json] schema <tool>")) }
+            guard words.count == 2 else { return .failure(Failure(message: "Usage: openbrowser [--json] schema <tool>")) }
             let name = words[1]
             return schema(name) == nil ? .failure(unknown(name)) : .success(.schema(name))
         }
         if first == "install", words.count == 1 { return .success(.install) }
         if first == "sessions" {
-            guard words.count == 1 else { return .failure(Failure(message: "Usage: cra sessions")) }
+            guard words.count == 1 else { return .failure(Failure(message: "Usage: openbrowser sessions")) }
             return .success(.sessions)
         }
         if first == "close" {
-            guard words.count <= 2 else { return .failure(Failure(message: "Usage: cra close [session]")) }
+            guard words.count <= 2 else { return .failure(Failure(message: "Usage: openbrowser close [session]")) }
             if words.count == 2 {
                 let target = words[1]
                 guard MCPSessionKeeper.isValidName(target) else {
@@ -210,7 +210,7 @@ public enum MCPCommandLine {
                 target = words[1]
                 rawSeconds = words[2]
             } else {
-                return .failure(Failure(message: "Usage: cra keepalive [session] <seconds>"))
+                return .failure(Failure(message: "Usage: openbrowser keepalive [session] <seconds>"))
             }
             guard let seconds = rawSeconds.flatMap(TimeInterval.init), seconds.isFinite, seconds > 0 else {
                 return .failure(Failure(message: "keepalive seconds must be more than 0: \(rawSeconds ?? "")"))
@@ -218,7 +218,7 @@ public enum MCPCommandLine {
             return .success(.keepalive(session: target, seconds: seconds))
         }
         if first == "doctor" {
-            return words == ["doctor", "--mcp"] ? .success(.doctorMCP) : .failure(Failure(message: "Usage: cra [--json] doctor --mcp"))
+            return words == ["doctor", "--mcp"] ? .success(.doctorMCP) : .failure(Failure(message: "Usage: openbrowser [--json] doctor --mcp"))
         }
         guard let schema = schema(first) else { return .failure(unknown(first)) }
         var rest = Array(words.dropFirst())
@@ -227,7 +227,7 @@ public enum MCPCommandLine {
         // `-`: one JSON object on stdin, for long text and JSON a shell would mangle.
         if rest == ["-"] {
             guard let input = stdin(), !input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                return .failure(Failure(message: "No arguments on stdin. `-` reads one JSON object: echo '{\"tabId\": \"…\"}' | cra \(first) -"))
+                return .failure(Failure(message: "No arguments on stdin. `-` reads one JSON object: echo '{\"tabId\": \"…\"}' | openbrowser \(first) -"))
             }
             rest = [input.trimmingCharacters(in: .whitespacesAndNewlines)]
         }
@@ -263,7 +263,7 @@ public enum MCPCommandLine {
         }
         // Cra reads at most messageLimit a line and would end the connection: say so here, where nothing has run.
         guard data.count <= MCPProtocol.messageLimit - 1024 else {
-            return .failure(Failure(message: "The arguments are over 1 MB, more than Cra takes in one call. Send long text in parts."))
+            return .failure(Failure(message: "The arguments are over 1 MB, more than OpenBrowser takes in one call. Send long text in parts."))
         }
         return .success(.call(first, arguments: json))
     }
@@ -315,10 +315,10 @@ public enum MCPCommandLine {
     /// What to print for the reply, and whether the command failed (exit status 1).
     public static func output(for line: Data, command: Command, json: Bool = false) -> (outputs: [Output], failed: Bool) {
         guard let reply = (try? JSONSerialization.jsonObject(with: line)) as? [String: Any] else {
-            return ([.text("Cra sent an answer that isn't JSON.")], true)
+            return ([.text("OpenBrowser sent an answer that isn't JSON.")], true)
         }
         if let error = reply["error"] as? [String: Any] {
-            return ([.text(error["message"] as? String ?? "Cra refused the request.")], true)
+            return ([.text(error["message"] as? String ?? "OpenBrowser refused the request.")], true)
         }
         let result = reply["result"] as? [String: Any] ?? [:]
         if command == .tools {
@@ -360,7 +360,7 @@ public enum MCPCommandLine {
             let choices = (properties[key]?["enum"] as? [String]).map { ": " + $0.joined(separator: "|") } ?? ""
             return "  \(key)=<\(type)\(choices)>" + (required.contains(key) ? " (required)" : "")
         }
-        return (["cra \(name)", "  " + (tool["description"] as? String ?? "")] + (arguments.isEmpty ? [] : [""] + arguments))
+        return (["openbrowser \(name)", "  " + (tool["description"] as? String ?? "")] + (arguments.isEmpty ? [] : [""] + arguments))
             .joined(separator: "\n")
     }
 
@@ -371,7 +371,7 @@ public enum MCPCommandLine {
     private static func unknown(_ name: String) -> Failure {
         let names = MCPProtocol.tools.compactMap { $0["name"] as? String } + ["tools", "help", "schema", "doctor", "sessions", "close", "keepalive", "skill", "install"]
         let guess = nearest(name, among: names).map { " Did you mean \($0)?" } ?? ""
-        return Failure(message: "Cra has no tool \(name).\(guess) `cra tools` lists them.")
+        return Failure(message: "OpenBrowser has no tool \(name).\(guess) `openbrowser tools` lists them.")
     }
 
     /// The closest name to a mistyped one, when it is close: at most a third of its letters apart, or two.
@@ -552,57 +552,57 @@ public enum MCPCommandLine {
             case .missing:
                 if agentsOn == false {
                     let detail = copies == .thisFolder
-                        ? "Cra is running on this data folder, but Allow local agents to control Cra is off in saved settings and no MCP socket file exists."
+                        ? "OpenBrowser is running on this data folder, but Allow local agents to control OpenBrowser is off in saved settings and no MCP socket file exists."
                         : MCPAgentLaunch.agentsOffMessage
                     return Report(
                         status: "disabled", exit: .unreachable, summary: detail,
-                        next: "Open Cra and turn on Settings ▸ AI ▸ Agents ▸ Allow local agents to control Cra.")
+                        next: "Open OpenBrowser and turn on Settings ▸ AI ▸ Agents ▸ Allow local agents to control OpenBrowser.")
                 }
                 if copies == .thisFolder {
                     return Report(
                         status: "no_socket", exit: .unreachable,
-                        summary: "Cra is running on this data folder, but no MCP socket file exists yet.",
-                        next: "Wait if Cra is still starting, or check Settings ▸ AI ▸ Agents ▸ Allow local agents to control Cra for that run.")
+                        summary: "OpenBrowser is running on this data folder, but no MCP socket file exists yet.",
+                        next: "Wait if OpenBrowser is still starting, or check Settings ▸ AI ▸ Agents ▸ Allow local agents to control OpenBrowser for that run.")
                 }
                 if let copies {
                     let detail = copies == .otherFoldersOnly
-                        ? "Cra is not running on this data folder (another Cra instance is using a different data folder; doctor did not launch Cra)."
-                        : "Cra is not running on this data folder (doctor did not launch Cra)."
+                        ? "OpenBrowser is not running on this data folder (another OpenBrowser instance is using a different data folder; doctor did not launch OpenBrowser)."
+                        : "OpenBrowser is not running on this data folder (doctor did not launch OpenBrowser)."
                     let next = noOpen
-                        ? "CRA_MCP_NO_OPEN=1 disables automatic launch; open Cra manually on this data folder or unset CRA_MCP_NO_OPEN."
-                        : "Open Cra, or run a normal `cra` / `Cra --mcp` command to launch Cra hidden on demand."
+                        ? "CRA_MCP_NO_OPEN=1 disables automatic launch; open OpenBrowser manually on this data folder or unset CRA_MCP_NO_OPEN."
+                        : "Open OpenBrowser, or run a normal `openbrowser` / `OpenBrowser --mcp` command to launch OpenBrowser hidden on demand."
                     return Report(status: "not_running", exit: .unreachable, summary: detail, next: next)
                 }
                 return Report(
                     status: "no_socket", exit: .unreachable,
                     summary: "No MCP socket file exists at the target path.",
-                    next: "Open Cra and turn on Settings ▸ AI ▸ Agents ▸ Allow local agents to control Cra.")
+                    next: "Open OpenBrowser and turn on Settings ▸ AI ▸ Agents ▸ Allow local agents to control OpenBrowser.")
             case .socketPresent:
                 if copies == .thisFolder {
                     return Report(
                         status: "preflight_passed", exit: .ok,
-                        summary: "Local MCP socket file is present and a Cra process is running on this data folder (passive file and process clues only; no socket connection was made).",
-                        next: "Run `cra tools` to verify live MCP connectivity and available tools.")
+                        summary: "Local MCP socket file is present and a OpenBrowser process is running on this data folder (passive file and process clues only; no socket connection was made).",
+                        next: "Run `openbrowser tools` to verify live MCP connectivity and available tools.")
                 }
                 if copies != nil {
                     if agentsOn == false {
                         return Report(
                             status: "disabled", exit: .unreachable,
-                            summary: "Allow local agents to control Cra is off in saved settings and no Cra is running on this data folder (existing socket file left untouched).",
-                            next: "Open Cra and turn on Settings ▸ AI ▸ Agents ▸ Allow local agents to control Cra.")
+                            summary: "Allow local agents to control OpenBrowser is off in saved settings and no OpenBrowser is running on this data folder (existing socket file left untouched).",
+                            next: "Open OpenBrowser and turn on Settings ▸ AI ▸ Agents ▸ Allow local agents to control OpenBrowser.")
                     }
                     let next = noOpen
-                        ? "CRA_MCP_NO_OPEN=1 disables automatic launch; open Cra manually on this data folder or unset CRA_MCP_NO_OPEN."
-                        : "Open Cra, or run a normal `cra` / `Cra --mcp` command (Cra replaces its own stale socket when MCP starts)."
+                        ? "CRA_MCP_NO_OPEN=1 disables automatic launch; open OpenBrowser manually on this data folder or unset CRA_MCP_NO_OPEN."
+                        : "Open OpenBrowser, or run a normal `openbrowser` / `OpenBrowser --mcp` command (OpenBrowser replaces its own stale socket when MCP starts)."
                     return Report(
                         status: "not_running", exit: .unreachable,
-                        summary: "No Cra process is running on this data folder, though a socket file is present (passive check only; doctor did not connect to it, remove it, or launch Cra).",
+                        summary: "No OpenBrowser process is running on this data folder, though a socket file is present (passive check only; doctor did not connect to it, remove it, or launch OpenBrowser).",
                         next: next)
                 }
                 return Report(
                     status: "preflight_passed", exit: .ok,
                     summary: "Local MCP socket file is present (passive file clues only; no socket connection or process check was made).",
-                    next: "Run `cra tools` to verify live MCP connectivity and available tools.")
+                    next: "Run `openbrowser tools` to verify live MCP connectivity and available tools.")
             }
         }
     }
@@ -612,18 +612,18 @@ public enum MCPCommandLine {
     /// How an agent uses the command, as a skill in the open format Claude Code, Codex and Cursor read (SKILL.md).
     /// `cra skill` prints it and `cra install` writes it (MCPCommandLineInstall). `command` is cra, or cra-dev for the
     /// development build. Every example in it is parsed by MCPCommandLineTests.
-    public static func skill(command c: String = "cra") -> String {
+    public static func skill(command c: String = "openbrowser") -> String {
         """
         ---
         name: \(c)
-        description: Drives the user's own Cra browser (their tabs, logins and cookies) from the shell with `\(c)`. Use for any task on a page the user has open or a site they're signed in to - reading pages, filling forms, clicking, extracting data, screenshots - when the user's browser or logins matter.
+        description: Drives the user's own OpenBrowser browser (their tabs, logins and cookies) from the shell with `\(c)`. Use for any task on a page the user has open or a site they're signed in to - reading pages, filling forms, clicking, extracting data, screenshots - when the user's browser or logins matter.
         allowed-tools: Bash(\(c):*)
         ---
         \(MCPCommandLineInstall.skillMarker) Settings ▸ AI ▸ Agents ▸ Command line rewrites this file. -->
 
-        # Cra from the shell
+        # OpenBrowser from the shell
 
-        `\(c)` runs one of Cra's agent tools against the user's running Cra and prints the answer: JSON text, or the path
+        `\(c)` runs one of OpenBrowser's agent tools against the user's running OpenBrowser and prints the answer: JSON text, or the path
         of a saved image. `\(c) tools` lists the tools, `\(c) help <tool>` shows a tool's arguments and
         `\(c) schema <tool>` its full JSON schema. Arguments are
         `name=value` words (numbers, true/false and JSON arrays are typed for you) or one JSON object.
@@ -676,11 +676,11 @@ public enum MCPCommandLine {
 
         ## Answers
 
-        - Exit 0: done, the answer on stdout. 1: the tool failed or Cra refused (the reason on stderr). 2: a mistake in
-          the command. 3: Cra isn't reachable: ask the user to open Cra and turn on Settings ▸ AI ▸ Agents ▸ Allow local
-          agents to control Cra.
-        - The first command asks the user to allow it in Cra and waits up to 90 seconds for their answer. If it then
-          fails with "Cra is asking the user to allow", tell the user and run it again once they have.
+        - Exit 0: done, the answer on stdout. 1: the tool failed or OpenBrowser refused (the reason on stderr). 2: a mistake in
+          the command. 3: OpenBrowser isn't reachable: ask the user to open OpenBrowser and turn on Settings ▸ AI ▸ Agents ▸ Allow local
+          agents to control OpenBrowser.
+        - The first command asks the user to allow it in OpenBrowser and waits up to 90 seconds for their answer. If it then
+          fails with "OpenBrowser is asking the user to allow", tell the user and run it again once they have.
         - `\(c) --json <tool> ...` prints one JSON object: `{"ok": true, "result": ..., "images": [...]}` or
           `{"ok": false, "code": ..., "error": ...}`.
 

@@ -41,8 +41,8 @@ struct MCPCommandLineTests {
     }
 
     @Test func mistakesAreCaughtBeforeConnecting() {
-        #expect(failure(["tab_opne"]) == "Cra has no tool tab_opne. Did you mean tab_open? `cra tools` lists them.")
-        #expect(failure(["frobnicate"]) == "Cra has no tool frobnicate. `cra tools` lists them.")
+        #expect(failure(["tab_opne"]) == "OpenBrowser has no tool tab_opne. Did you mean tab_open? `openbrowser tools` lists them.")
+        #expect(failure(["frobnicate"]) == "OpenBrowser has no tool frobnicate. `openbrowser tools` lists them.")
         #expect(failure(["page_read"])?.hasPrefix("page_read needs tabId.") == true)
         #expect(failure(["page_read", "tab=1"])?.hasPrefix("page_read has no argument tab. Did you mean tabId?") == true)
         #expect(failure(["page_read", "zzzzzz=1"])?.hasPrefix("page_read has no argument zzzzzz.\n") == true)
@@ -57,7 +57,7 @@ struct MCPCommandLineTests {
         #expect(MCPCommandLine.parse(["tools"]) == .success(.tools))
         #expect(MCPCommandLine.parse(["help", "page_read"]) == .success(.usage("page_read")))
         let usage = MCPCommandLine.usage("page_read")
-        #expect(usage.hasPrefix("cra page_read\n"))
+        #expect(usage.hasPrefix("openbrowser page_read\n"))
         // Required arguments first.
         #expect(usage.components(separatedBy: "\n").filter { $0.hasPrefix("  ") && $0.contains("=<") }.first == "  tabId=<string> (required)")
         #expect(usage.contains("  selector=<string>"))
@@ -70,7 +70,7 @@ struct MCPCommandLineTests {
         let messages = try lines.map { try #require(JSONSerialization.jsonObject(with: $0) as? [String: Any]) }
         #expect(messages.map { $0["method"] as? String } == ["initialize", "notifications/initialized", "tools/call"])
         let client = (messages[0]["params"] as? [String: Any])?["clientInfo"] as? [String: Any]
-        #expect(client?["name"] as? String == "Cra CLI")
+        #expect(client?["name"] as? String == "OpenBrowser CLI")
         #expect(messages[1]["id"] == nil)
         #expect(messages[2]["id"] as? Int == 2)
         let params = messages[2]["params"] as? [String: Any]
@@ -96,7 +96,7 @@ struct MCPCommandLineTests {
         #expect(!printed.failed)
 
         // Waiting for the user's Allow is a failure the agent can read and retry.
-        let asking = Data(#"{"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"Cra is asking the user to allow Cra CLI."}],"isError":true}}"#.utf8)
+        let asking = Data(#"{"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"OpenBrowser is asking the user to allow OpenBrowser CLI."}],"isError":true}}"#.utf8)
         #expect(MCPCommandLine.output(for: asking, command: .call("tabs_list", arguments: "{}")).failed)
 
         let png = Data([0x89, 0x50, 0x4E, 0x47])
@@ -183,56 +183,56 @@ struct MCPCommandLineTests {
     }
 
     @Test func theSkillTeachesWhatTheCommandDoes() throws {
-        let skill = MCPCommandLine.skill(command: "cra")
-        #expect(skill.hasPrefix("---\nname: cra\n"))
+        let skill = MCPCommandLine.skill(command: "openbrowser")
+        #expect(skill.hasPrefix("---\nname: openbrowser\n"))
         #expect(skill.contains(MCPCommandLineInstall.skillMarker))
-        #expect(MCPCommandLine.skill(command: "cra-dev").hasPrefix("---\nname: cra-dev\n"))
-        #expect(!MCPCommandLine.skill(command: "cra-dev").contains("\ncra "))
+        #expect(MCPCommandLine.skill(command: "openbrowser-dev").hasPrefix("---\nname: openbrowser-dev\n"))
+        #expect(!MCPCommandLine.skill(command: "openbrowser-dev").contains("\nopenbrowser "))
         // Every example in it runs: its tool exists and its arguments parse (Ardia tests its skill's examples the same way).
-        let examples = MCPCommandLine.examples(in: skill, command: "cra")
+        let examples = MCPCommandLine.examples(in: skill, command: "openbrowser")
         #expect(examples.count >= 8)
         for words in examples {
             let words = words.map { $0.replacingOccurrences(of: "<id>", with: "8D4C0A4E-2B1F-4E43-9E1E-0A9C1C3B2A11") }
             guard case .success = MCPCommandLine.invocation(words, environment: [:]) else {
-                Issue.record("doesn't parse: cra \(words.joined(separator: " "))"); continue
+                Issue.record("doesn't parse: openbrowser \(words.joined(separator: " "))"); continue
             }
         }
     }
 
     @Test func installWritesACommandThatRunsThisCra() {
-        let script = MCPCommandLineInstall.script(executable: "/Applications/Cra.app/Contents/MacOS/Cra")
+        let script = MCPCommandLineInstall.script(executable: "/Applications/OpenBrowser.app/Contents/MacOS/OpenBrowser")
         #expect(script.hasPrefix("#!/bin/sh\n"))
-        #expect(script.contains("exec '/Applications/Cra.app/Contents/MacOS/Cra' --cli \"$@\"\n"))
-        #expect(MCPCommandLineInstall.script(executable: "/Users/o'neil/Cra.app/Contents/MacOS/Cra").contains(#"exec '/Users/o'\''neil/Cra.app/Contents/MacOS/Cra'"#))
-        let exe = "/Applications/Cra.app/Contents/MacOS/Cra"
+        #expect(script.contains("exec '/Applications/OpenBrowser.app/Contents/MacOS/OpenBrowser' --cli \"$@\"\n"))
+        #expect(MCPCommandLineInstall.script(executable: "/Users/o'neil/OpenBrowser.app/Contents/MacOS/OpenBrowser").contains(#"exec '/Users/o'\''neil/OpenBrowser.app/Contents/MacOS/OpenBrowser'"#))
+        let exe = "/Applications/OpenBrowser.app/Contents/MacOS/OpenBrowser"
         #expect(MCPCommandLineInstall.scriptState(nil, executable: exe) == .absent)
         #expect(MCPCommandLineInstall.scriptState(Data(script.utf8), executable: exe) == .current)
-        #expect(MCPCommandLineInstall.scriptState(Data(MCPCommandLineInstall.script(executable: "/Volumes/Cra/Cra.app/Contents/MacOS/Cra").utf8), executable: exe) == .outdated)
+        #expect(MCPCommandLineInstall.scriptState(Data(MCPCommandLineInstall.script(executable: "/Volumes/OpenBrowser/OpenBrowser.app/Contents/MacOS/OpenBrowser").utf8), executable: exe) == .outdated)
         // Someone else's cra stays.
         #expect(MCPCommandLineInstall.scriptState(Data("#!/bin/sh\necho mine\n".utf8), executable: exe) == .unreadable)
-        #expect(MCPCommandLineInstall.commandName(bundleIdentifier: "dk.kildahl.cra") == "cra")
-        #expect(MCPCommandLineInstall.commandName(bundleIdentifier: "dk.kildahl.cra.dev") == "cra-dev")
+        #expect(MCPCommandLineInstall.commandName(bundleIdentifier: "io.github.iyasha.openbrowser") == "openbrowser")
+        #expect(MCPCommandLineInstall.commandName(bundleIdentifier: "io.github.iyasha.openbrowser.dev") == "openbrowser-dev")
     }
 
     @Test func theSkillGoesWhereEachAgentLooks() {
-        let folders = MCPCommandLineInstall.skillFolders(command: "cra") { [".claude", ".cursor"].contains($0) }
-        #expect(folders.map(\.path) == [".claude/skills/cra", ".cursor/skills/cra"])
+        let folders = MCPCommandLineInstall.skillFolders(command: "openbrowser") { [".claude", ".cursor"].contains($0) }
+        #expect(folders.map(\.path) == [".claude/skills/openbrowser", ".cursor/skills/openbrowser"])
         #expect(folders.map(\.agent) == ["Claude Code", "Cursor"])
         // Codex reads ~/.agents/skills, as other agents of the open skills format do.
-        #expect(MCPCommandLineInstall.skillFolders(command: "cra") { [".codex", ".agents"].contains($0) }.map(\.path) == [".agents/skills/cra"])
+        #expect(MCPCommandLineInstall.skillFolders(command: "openbrowser") { [".codex", ".agents"].contains($0) }.map(\.path) == [".agents/skills/openbrowser"])
         // No agent found: the shared folder.
-        #expect(MCPCommandLineInstall.skillFolders(command: "cra-dev") { _ in false }.map(\.path) == [".agents/skills/cra-dev"])
-        let skill = MCPCommandLine.skill(command: "cra")
+        #expect(MCPCommandLineInstall.skillFolders(command: "openbrowser-dev") { _ in false }.map(\.path) == [".agents/skills/openbrowser-dev"])
+        let skill = MCPCommandLine.skill(command: "openbrowser")
         #expect(MCPCommandLineInstall.skillState(nil, skill: skill) == .absent)
         #expect(MCPCommandLineInstall.skillState(Data(skill.utf8), skill: skill) == .current)
         #expect(MCPCommandLineInstall.skillState(Data((skill + "older").utf8), skill: skill) == .outdated)
-        #expect(MCPCommandLineInstall.skillState(Data("---\nname: cra\n---\nmine".utf8), skill: skill) == .unreadable)
+        #expect(MCPCommandLineInstall.skillState(Data("---\nname: openbrowser\n---\nmine".utf8), skill: skill) == .unreadable)
     }
 
     @Test func thePillNamesTheAgentThatRunsTheCommand() {
         typealias P = MCPCommandLine.Process
         // Claude Code's binary is a version number; argv[0] says claude.
-        #expect(MCPCommandLine.agentName([P(path: "/bin/zsh", arguments: ["/bin/zsh", "-c", "cra tabs_list"]),
+        #expect(MCPCommandLine.agentName([P(path: "/bin/zsh", arguments: ["/bin/zsh", "-c", "openbrowser tabs_list"]),
                                           P(path: "/Users/me/.local/share/claude/versions/2.1.30", arguments: ["claude"])]) == "Claude Code")
         #expect(MCPCommandLine.agentName([P(path: "/opt/homebrew/bin/codex", arguments: ["codex"])]) == "Codex")
         // A script an interpreter runs: its file or its package.
@@ -246,7 +246,7 @@ struct MCPCommandLineTests {
                                           P(path: "/Users/me/.local/share/claude/versions/2.1.30", arguments: ["claude"])]) == "Codex")
         #expect(MCPCommandLine.agentName([P(path: "/usr/bin/login", arguments: ["login", "-pf", "me"]),
                                           P(path: "/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal", arguments: ["Terminal"])]) == nil)
-        #expect(MCPCommandLine.pillName(agent: "Claude Code") == "Claude Code" && MCPCommandLine.pillName(agent: nil) == "Cra CLI")
+        #expect(MCPCommandLine.pillName(agent: "Claude Code") == "Claude Code" && MCPCommandLine.pillName(agent: nil) == "OpenBrowser CLI")
     }
 
     // MARK: Holes found by probing a live Cra (6 Dec 2026, night)
@@ -304,15 +304,15 @@ struct MCPCommandLineTests {
     }
 
     @Test func waitingForTheUsersAllowIsTold() {
-        let asking = MCPProtocol.askingMessage("Cra CLI")
-        #expect(asking.hasPrefix("Cra is asking the user to allow Cra CLI."))
+        let asking = MCPProtocol.askingMessage("OpenBrowser CLI")
+        #expect(asking.hasPrefix("OpenBrowser is asking the user to allow OpenBrowser CLI."))
         // cra waits on the answer's mark, not its words: a page's error can say anything.
         func line(_ result: [String: Any]) -> Data {
             (try? JSONSerialization.data(withJSONObject: ["jsonrpc": "2.0", "id": 2, "result": result])) ?? Data()
         }
-        #expect(MCPProtocol.isAsking(reply: line(MCPProtocol.asking("Cra CLI"))))
+        #expect(MCPProtocol.isAsking(reply: line(MCPProtocol.asking("OpenBrowser CLI"))))
         #expect(!MCPProtocol.isAsking(reply: line(MCPProtocol.content(asking, failed: true))))
-        #expect(!MCPProtocol.isAsking(reply: line(MCPProtocol.content("The user didn't allow Cra CLI to use Cra.", failed: true))))
+        #expect(!MCPProtocol.isAsking(reply: line(MCPProtocol.content("The user didn't allow OpenBrowser CLI to use OpenBrowser.", failed: true))))
     }
 
     @Test func toolsAsJSON() throws {
@@ -324,9 +324,9 @@ struct MCPCommandLineTests {
     }
 
     @Test func launchRefreshesOnlyWhatIsSafe() {
-        let here = "/Applications/Cra.app/Contents/MacOS/Cra"
-        let gone = Data(MCPCommandLineInstall.script(executable: "/Volumes/Old/Cra.app/Contents/MacOS/Cra").utf8)
-        #expect(MCPCommandLineInstall.target(of: gone) == "/Volumes/Old/Cra.app/Contents/MacOS/Cra")
+        let here = "/Applications/OpenBrowser.app/Contents/MacOS/OpenBrowser"
+        let gone = Data(MCPCommandLineInstall.script(executable: "/Volumes/Old/OpenBrowser.app/Contents/MacOS/OpenBrowser").utf8)
+        #expect(MCPCommandLineInstall.target(of: gone) == "/Volumes/Old/OpenBrowser.app/Contents/MacOS/OpenBrowser")
         #expect(MCPCommandLineInstall.target(of: Data("#!/bin/sh\necho mine\n".utf8)) == nil)
         // The Cra the command ran is gone (moved, renamed): this one takes over.
         #expect(MCPCommandLineInstall.repoints(gone, executable: here) { _ in false })
@@ -380,18 +380,18 @@ struct MCPCommandLineTests {
         let asJSON = try MCPCommandLine.invocation(["--json", "doctor", "--mcp"], environment: [:]).get()
         #expect(asJSON.command == .doctorMCP && asJSON.json)
         #expect(MCPCommandLine.requests(for: .doctorMCP).isEmpty)
-        #expect(MCPCommandLine.help.contains("cra doctor --mcp"))
+        #expect(MCPCommandLine.help.contains("openbrowser doctor --mcp"))
         #expect(failure(["doctro"])?.contains("Did you mean doctor?") == true)
         for bad in [["doctor"], ["doctor", "--bad"], ["doctor", "--mcp", "extra"], ["doctor", "--json", "--mcp"]] {
             guard case .failure(let err) = MCPCommandLine.invocation(bad, environment: [:]) else {
                 Issue.record("accepted \(bad)"); continue
             }
-            #expect(err.message == "Usage: cra [--json] doctor --mcp")
+            #expect(err.message == "Usage: openbrowser [--json] doctor --mcp")
         }
         guard case .failure(let badFlag) = MCPCommandLine.invocation(["--nope", "doctor", "--mcp"], environment: [:]) else {
             Issue.record("accepted --nope"); return
         }
-        #expect(badFlag.message.hasPrefix("cra has no option --nope."))
+        #expect(badFlag.message.hasPrefix("openbrowser has no option --nope."))
     }
 
     @Test func doctorDiagnosesPassivePreflightStates() throws {
@@ -428,7 +428,7 @@ struct MCPCommandLineTests {
 
         let notRunning = D.diagnose(probe: .missing, agentsOn: true, copies: MCPAgentLaunch.Copies.none)
         #expect(notRunning.status == "not_running" && notRunning.exit == .unreachable)
-        #expect(notRunning.next.contains("launch Cra hidden"))
+        #expect(notRunning.next.contains("launch OpenBrowser hidden"))
 
         let notRunningOther = D.diagnose(probe: .missing, agentsOn: true, copies: .otherFoldersOnly, noOpen: true)
         #expect(notRunningOther.status == "not_running" && notRunningOther.summary.contains("different data folder"))
@@ -463,8 +463,8 @@ struct MCPCommandLineTests {
     /// `cra schema <tool>` prints what `cra help` leaves out: each argument's description, choices and limits.
     @Test func schemaPrintsEachToolsFullSchema() throws {
         #expect(MCPCommandLine.parse(["schema", "page_click"]) == .success(.schema("page_click")))
-        #expect(MCPCommandLine.parse(["schema"]) == .failure(.init(message: "Usage: cra [--json] schema <tool>")))
-        #expect(MCPCommandLine.parse(["schema", "page_clik"]) == .failure(.init(message: "Cra has no tool page_clik. Did you mean page_click? `cra tools` lists them.")))
+        #expect(MCPCommandLine.parse(["schema"]) == .failure(.init(message: "Usage: openbrowser [--json] schema <tool>")))
+        #expect(MCPCommandLine.parse(["schema", "page_clik"]) == .failure(.init(message: "OpenBrowser has no tool page_clik. Did you mean page_click? `openbrowser tools` lists them.")))
         #expect(MCPCommandLine.requests(for: .schema("page_click")).isEmpty)
         for tool in MCPProtocol.tools {
             let name = try #require(tool["name"] as? String)
@@ -475,7 +475,7 @@ struct MCPCommandLineTests {
         let upload = try #require(JSONSerialization.jsonObject(with: Data(MCPCommandLine.schemaText(for: "page_upload", pretty: true).utf8)) as? [String: Any])
         let paths = try #require(((upload["inputSchema"] as? [String: Any])?["properties"] as? [String: Any])?["paths"] as? [String: Any])
         #expect(paths["maxItems"] as? Int == 8 && !MCPCommandLine.usage("page_upload").contains("maxItems"))
-        #expect(MCPCommandLine.skill(command: "cra").contains("`cra schema <tool>`"))
+        #expect(MCPCommandLine.skill(command: "openbrowser").contains("`openbrowser schema <tool>`"))
     }
 
     @Test @MainActor func keepOptionAndEnvParseAndPropagateInInitialize() throws {
@@ -496,8 +496,8 @@ struct MCPCommandLineTests {
         let initObj = try #require(JSONSerialization.jsonObject(with: reqs[0]) as? [String: Any])
         let meta = try #require((initObj["params"] as? [String: Any])?["_meta"] as? [String: Any])
         #expect(meta["craSession"] as? String == "work" && meta["craSessionKeep"] as? Double == 300)
-        #expect(MCPCommandLine.skill(command: "cra").contains("--keep S"))
-        #expect(MCPCommandLine.skill(command: "cra").contains("cra sessions"))
+        #expect(MCPCommandLine.skill(command: "openbrowser").contains("--keep S"))
+        #expect(MCPCommandLine.skill(command: "openbrowser").contains("openbrowser sessions"))
     }
 
     @Test @MainActor func sessionControlCommandsParseAndDispatchOverPrivateControl() throws {

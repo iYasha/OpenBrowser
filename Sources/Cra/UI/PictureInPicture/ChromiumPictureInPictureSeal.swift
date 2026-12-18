@@ -115,7 +115,7 @@ enum ChromiumPictureInPictureSeal {
 
     private static func noteDropped(_ type: NSEvent.EventType) {
         if dropped.insert(type.rawValue).inserted {
-            CraLog.note("pip: Chromium's window got event type \(type.rawValue), dropped (Cra \(NSApp.isActive ? "active" : "inactive"))")
+            CraLog.note("pip: Chromium's window got event type \(type.rawValue), dropped (OpenBrowser \(NSApp.isActive ? "active" : "inactive"))")
         }
     }
 }

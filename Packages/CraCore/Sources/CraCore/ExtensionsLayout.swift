@@ -64,7 +64,7 @@ public enum ExtensionsLayout {
         }
         let copies = sorted.filter { !$0.installedByChrome && !shares.isShared($0.id) }
         if !copies.isEmpty {
-            result.append(Section(kind: .craCopies, title: "Added to Cra", rows: copies.map { Row(id: $0.id, profile: nil) }))
+            result.append(Section(kind: .craCopies, title: "Added to OpenBrowser", rows: copies.map { Row(id: $0.id, profile: nil) }))
         }
         return result
     }

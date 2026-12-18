@@ -14,7 +14,7 @@ enum TestGesture {
 
     static func scroll(by dy: CGFloat, steps: Int, at point: NSPoint, in window: NSWindow, interval: TimeInterval = 1.0 / 120) {
         guard let root = window.contentView?.superview,
-              let sv = root.hitTest(point)?.enclosingScrollView else { NSLog("Cra TestGesture: no scroll view"); return }
+              let sv = root.hitTest(point)?.enclosingScrollView else { NSLog("OpenBrowser TestGesture: no scroll view"); return }
         for i in 1...max(1, steps) {
             DispatchQueue.main.asyncAfter(deadline: .now() + interval * Double(i)) {
                 let clip = sv.contentView
@@ -186,7 +186,7 @@ enum TestGesture {
         func pageView(_ v: NSView) -> NSView? { isPage(v) ? v : v.subviews.lazy.compactMap(pageView).first }
         let focused = (window?.firstResponder as? NSView).flatMap { isPage($0) ? $0 : nil }
         guard let view = roots.lazy.compactMap(pageView).first ?? focused, let target = view.window else {
-            NSLog("Cra TestGesture: no page view")
+            NSLog("OpenBrowser TestGesture: no page view")
             return
         }
         target.makeFirstResponder(view)
@@ -297,7 +297,7 @@ enum TestGesture {
     /// the pointer: the hit view gets the mouse-down, or the nearest view with a menu(for:)
     /// pops its menu. The menu tracks until Esc or a pick, so tests read it through AX.
     static func openMenu(at point: NSPoint, in window: NSWindow, right: Bool) {
-        guard let root = window.contentView?.superview, let hit = root.hitTest(point) else { NSLog("Cra TestGesture: nothing at the point"); return }
+        guard let root = window.contentView?.superview, let hit = root.hitTest(point) else { NSLog("OpenBrowser TestGesture: nothing at the point"); return }
         guard let event = NSEvent.mouseEvent(with: right ? .rightMouseDown : .leftMouseDown, location: point, modifierFlags: [],
                                              timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
                                              context: nil, eventNumber: 0, clickCount: 1, pressure: 1) else { return }
@@ -317,7 +317,7 @@ enum TestGesture {
                 if let menu = v.menu(for: event) { NSMenu.popUpContextMenu(menu, with: event, for: v); return }
                 view = v.superview
             }
-            NSLog("Cra TestGesture: no menu at the point")
+            NSLog("OpenBrowser TestGesture: no menu at the point")
         }
     }
 }

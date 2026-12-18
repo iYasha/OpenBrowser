@@ -68,7 +68,7 @@ compile() {
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleIdentifier</key><string>dk.kildahl.cra.app-icon.$id.$digest</string>
+  <key>CFBundleIdentifier</key><string>io.github.iyasha.openbrowser.app-icon.$id.$digest</string>
   <key>CFBundleIconName</key><string>$name</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
   <key>CFBundlePackageType</key><string>BNDL</string>

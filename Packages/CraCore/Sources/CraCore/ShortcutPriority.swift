@@ -16,7 +16,7 @@ public enum ShortcutPriority: String, CaseIterable, Codable, Hashable, Sendable 
     /// The pop-up's item: Arc's names, with Cra for Arc.
     public var title: String {
         switch self {
-        case .preferCra: "Prefer Cra"
+        case .preferCra: "Prefer OpenBrowser"
         case .useBoth: "Use Both"
         case .preferWebsites: "Prefer Websites"
         }
@@ -25,8 +25,8 @@ public enum ShortcutPriority: String, CaseIterable, Codable, Hashable, Sendable 
     /// The line under the pop-up: Arc's wording, with Cra for Arc.
     public var subtitle: String {
         switch self {
-        case .preferCra: "When shortcuts conflict, Cra wins."
-        case .useBoth: "Press this shortcut once to use the website’s shortcut. Press it twice to use Cra’s shortcut."
+        case .preferCra: "When shortcuts conflict, OpenBrowser wins."
+        case .useBoth: "Press this shortcut once to use the website’s shortcut. Press it twice to use OpenBrowser’s shortcut."
         case .preferWebsites: "When shortcuts conflict, the website wins."
         }
     }

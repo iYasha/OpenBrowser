@@ -39,7 +39,7 @@ enum SafeStorage {
         if FileManager.default.fileExists(atPath: marker.path) {
             usesKeychain = true
             key = keychainSecret().map(ChromiumCrypto.key(fromSecret:))
-            if key == nil { NSLog("Cra: no secret from the \(service) Keychain item") }
+            if key == nil { NSLog("OpenBrowser: no secret from the \(service) Keychain item") }
             return
         }
         key = mockKey
@@ -62,7 +62,7 @@ enum SafeStorage {
         let status = SecItemCopyMatching(query as CFDictionary, &result)
         if status == errSecSuccess, let data = result as? Data { return String(data: data, encoding: .utf8) }
         guard status == errSecItemNotFound else {
-            NSLog("Cra: reading the \(service) Keychain item failed (\(status))")
+            NSLog("OpenBrowser: reading the \(service) Keychain item failed (\(status))")
             return nil
         }
         var bytes = [UInt8](repeating: 0, count: 16)
@@ -73,7 +73,7 @@ enum SafeStorage {
                                    kSecValueData as String: Data(secret.utf8)]
         let added = SecItemAdd(item as CFDictionary, nil)
         guard added == errSecSuccess else {
-            NSLog("Cra: creating the \(service) Keychain item failed (\(added))")
+            NSLog("OpenBrowser: creating the \(service) Keychain item failed (\(added))")
             return nil
         }
         return secret
@@ -98,7 +98,7 @@ enum SafeStorage {
               let data = try? Data(contentsOf: url, options: .alwaysMapped) else { return false }
         let name = Array("\(service)\0".utf8)
         let found = data.withUnsafeBytes { memmem($0.baseAddress, $0.count, name, name.count) != nil }
-        if !found { NSLog("Cra: \(url.lastPathComponent) does not use \(service); run scripts/fetch-engine.sh") }
+        if !found { NSLog("OpenBrowser: \(url.lastPathComponent) does not use \(service); run scripts/fetch-engine.sh") }
         return found
     }
 
@@ -121,7 +121,7 @@ enum SafeStorage {
                 var db: OpaquePointer?
                 guard sqlite3_open_v2(path, &db, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK, let db else {
                     sqlite3_close(db)
-                    NSLog("Cra: could not open \(profile)/\(name) to re-encrypt it")
+                    NSLog("OpenBrowser: could not open \(profile)/\(name) to re-encrypt it")
                     return false
                 }
                 sqlite3_busy_timeout(db, 500)
@@ -134,7 +134,7 @@ enum SafeStorage {
                 guard sqlite3_exec(db, "BEGIN IMMEDIATE", nil, nil, nil) == SQLITE_OK,
                       let n = reencrypt(db, from: mockKey, to: newKey),
                       !hasMeta || sqlite3_exec(db, "INSERT INTO meta (key, value) VALUES ('\(metaKey)', 'keychain')", nil, nil, nil) == SQLITE_OK else {
-                    NSLog("Cra: could not re-encrypt \(profile)/\(name)")
+                    NSLog("OpenBrowser: could not re-encrypt \(profile)/\(name)")
                     open.forEach { sqlite3_exec($0, "ROLLBACK", nil, nil, nil) }
                     return false
                 }
@@ -146,10 +146,10 @@ enum SafeStorage {
             return false
         }
         for db in open where sqlite3_exec(db, "COMMIT", nil, nil, nil) != SQLITE_OK {
-            NSLog("Cra: committing re-encrypted values failed: \(String(cString: sqlite3_errmsg(db)))")
+            NSLog("OpenBrowser: committing re-encrypted values failed: \(String(cString: sqlite3_errmsg(db)))")
             return false
         }
-        NSLog("Cra: moved \(count) encrypted values to the \(service) Keychain item")
+        NSLog("OpenBrowser: moved \(count) encrypted values to the \(service) Keychain item")
         return true
     }
 

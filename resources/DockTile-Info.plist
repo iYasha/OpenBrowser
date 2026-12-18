@@ -7,11 +7,11 @@
 	<key>CFBundleExecutable</key>
 	<string>CraDockTile</string>
 	<key>CFBundleIdentifier</key>
-	<string>dk.kildahl.cra.docktile</string>
+	<string>io.github.iyasha.openbrowser.docktile</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>CraDockTile</string>
+	<string>OpenBrowser Dock Tile</string>
 	<key>CFBundlePackageType</key>
 	<string>BNDL</string>
 	<key>CFBundleShortVersionString</key>

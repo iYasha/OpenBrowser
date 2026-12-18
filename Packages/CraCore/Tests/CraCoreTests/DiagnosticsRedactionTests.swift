@@ -34,7 +34,8 @@ struct DiagnosticsRedactionTests {
     }
 
     @Test(arguments: [
-        ("Cra-2026-11-01-120000.ips", true),
+        ("OpenBrowser-2026-11-01-120000.ips", true),
+        ("Cra-2026-11-01-120000.ips", false),
         ("Cra Helper (Renderer)-2026-11-01-120000.ips", true),
         ("Craft-2026-11-01-120000.ips", false),
         ("CraClip-2026-11-01-120000.ips", false),

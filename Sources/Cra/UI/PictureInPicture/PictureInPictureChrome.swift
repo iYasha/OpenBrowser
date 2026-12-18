@@ -97,7 +97,7 @@ final class PictureInPictureChrome {
             overlay.takePlaybackFocus()
             return
         case .stayBehind:
-            CraLog.note("pip: a press on the window leaves Cra behind: a browser window is on another Space (#1275)")
+            CraLog.note("pip: a press on the window leaves OpenBrowser behind: a browser window is on another Space (#1275)")
             // Give the non-activating panel a gesture responder after an explicit click.
             // Unlike bringing Cra forward, this does not ask macOS to bring the browser
             // window from its other desktop. Nothing happens on hover or on a right-click.
@@ -109,7 +109,7 @@ final class PictureInPictureChrome {
         case .comeForward:
             break
         }
-        CraLog.note("pip: a press on the window brings Cra forward (#741)")
+        CraLog.note("pip: a press on the window brings OpenBrowser forward (#741)")
         // The overlay is made key only after the activation: a panel made key before made AppKit count Cra as active
         // while the window server didn't, and the activation did nothing.
         let landed = windowsComingForward?()
@@ -357,7 +357,7 @@ final class PictureInPictureChrome {
         let prevented = Self.preventsKey(window)
         Self.keepFromKey(window)
         let other = NSApp.orderedWindows.first { $0 !== window && !($0 is PictureInPictureOverlay) && $0.isVisible && $0.canBecomeKey }
-        CraLog.note("pip: Chromium's window became key (preventKeyWindow \(prevented ? 1 : 0), Cra \(NSApp.isActive ? "active" : "inactive")); key to \(other.map { NSStringFromClass(type(of: $0)) } ?? "the app before Cra")")
+        CraLog.note("pip: Chromium's window became key (preventKeyWindow \(prevented ? 1 : 0), OpenBrowser \(NSApp.isActive ? "active" : "inactive")); key to \(other.map { NSStringFromClass(type(of: $0)) } ?? "the app before OpenBrowser")")
         if let other { other.makeKey() } else if NSApp.isActive { NSApp.deactivate() }
     }
 

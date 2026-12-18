@@ -36,7 +36,7 @@ enum AppLinkPrompt {
     private static func handOver(_ target: URL, original: String) {
         if let scheme = target.scheme?.lowercased(), debugSchemesOwnedByCra.contains(scheme) {
             debugHandedBack += 1
-            CraLog.note("macOS hands \(scheme): back to Cra (\(debugHandedBack))")
+            CraLog.note("macOS hands \(scheme): back to OpenBrowser (\(debugHandedBack))")
             guard debugHandedBack <= 5 else { return }
             DispatchQueue.main.async { (NSApp.delegate as? AppDelegate)?.openExternalURL(target.absoluteString) }
             return
@@ -80,7 +80,7 @@ enum AppLinkPrompt {
             let name = app.map { FileManager.default.displayName(atPath: $0.path).replacingOccurrences(of: ".app", with: "") } ?? "?"
             CraLog.note("command bar opens \(name) for \(scheme)")
             if let target { handOver(target, original: url) }
-        case .search: CraLog.note("command bar: no app opens \(scheme)\(app.map(isCra) == true ? " but Cra" : ""), searched")
+        case .search: CraLog.note("command bar: no app opens \(scheme)\(app.map(isCra) == true ? " but OpenBrowser" : ""), searched")
         case .refuse: CraLog.note("command bar can't open \(scheme) (refused)")
         }
         return typed
@@ -125,7 +125,7 @@ enum AppLinkPrompt {
         if BoostInstall.isBoostLink(url) {
             let page = browser.isIncognito ? "(incognito)" : CraLog.host(browser.currentURL)
             if nobodyClicks(browser) {
-                let blockedScheme = AppLinks.agentBlockedScheme(for: url) ?? "cra:"
+                let blockedScheme = AppLinks.agentBlockedScheme(for: url) ?? "openbrowser:"
                 CraLog.note("agent page \(page) blocked boost link \(blockedScheme)")
                 MCPPage.noteBlocker(MCPBlocker(kind: .externalApp, state: .blocked, scheme: blockedScheme), for: browser)
             } else if userGesture { BoostInstall.offer(url, over: browser.containerView.window, from: page) }
@@ -136,7 +136,7 @@ enum AppLinkPrompt {
         if EaselShare.isEaselLink(url) {
             let page = browser.isIncognito ? "(incognito)" : CraLog.host(browser.currentURL)
             if nobodyClicks(browser) {
-                let blockedScheme = AppLinks.agentBlockedScheme(for: url) ?? "cra:"
+                let blockedScheme = AppLinks.agentBlockedScheme(for: url) ?? "openbrowser:"
                 CraLog.note("agent page \(page) blocked easel link \(blockedScheme)")
                 MCPPage.noteBlocker(MCPBlocker(kind: .externalApp, state: .blocked, scheme: blockedScheme), for: browser)
             } else if userGesture { EaselShare.offer(url, over: browser.containerView.window, from: page) }
@@ -167,7 +167,7 @@ enum AppLinkPrompt {
         // Cra is the Mac's app for it (made the mail app): macOS would hand it straight back, to a Little Window
         // that hands it over again, without end (#821). Nothing opens, as in Chrome.
         if isCra(app) {
-            CraLog.note("page \(page) wants \(scheme), Cra is the app for it: not handed back to itself")
+            CraLog.note("page \(page) wants \(scheme), OpenBrowser is the app for it: not handed back to itself")
             closeIfBlank(browser, scheme: scheme, appOpens: false)
             return true
         }

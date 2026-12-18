@@ -34,7 +34,7 @@ final class TabStore {
 
     static var defaultDirectory: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return base.appendingPathComponent("Cra", isDirectory: true)
+        return base.appendingPathComponent("OpenBrowser", isDirectory: true)
     }
 
     var tabs: [MobileTab] { document.tabs }

@@ -123,12 +123,12 @@ MainActor.assumeIsolated {
     // Chromium didn't start: another Cra is running and got our command line (just activate it), or it failed.
     @MainActor func didNotStart() -> Never {
         if CraCEFRuntime.anotherInstanceWasNotified() {
-            NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "dk.kildahl.cra")
+            NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "io.github.iyasha.openbrowser")
                 .first { $0.processIdentifier != ProcessInfo.processInfo.processIdentifier }?
                 .activate()
             exit(0)
         }
-        let alert = AppDialog(title: "Cra could not start Chromium",
+        let alert = AppDialog(title: "OpenBrowser could not start Chromium",
                               message: "Chromium failed to initialize. See \(AppPaths.log.path).")
         alert.runModal()
         exit(1)
@@ -180,13 +180,13 @@ MainActor.assumeIsolated {
     // Page banners on UNUserNotificationCenter only where macOS can name the app: elsewhere it raises and Cra ends.
     let notificationsUsable = ChromiumStartFeatures.notificationCenterUsable(bundleIdentifier: Bundle.main.bundleIdentifier,
                                                                              bundlePath: Bundle.main.bundlePath)
-    if !notificationsUsable { CraLog.note("Notifications: macOS can't read Cra's bundle identifier; page banners are off") }
+    if !notificationsUsable { CraLog.note("Notifications: macOS can't read OpenBrowser's bundle identifier; page banners are off") }
     CraCEFRuntime.setEnabledFeatures(ChromiumStartFeatures.atStart(macOSMajor: macOS, notificationCenterUsable: notificationsUsable))
     CraCEFRuntime.runMessageLoop()
     if !ready { didNotStart() }
     PerfRecorder.quit()
     // A log that ends without this line ended in a crash or a forced quit.
-    CraLog.note("Cra quits")
+    CraLog.note("OpenBrowser quits")
     CraLog.flush()
     delegate.applicationWillShutdown()
     CraCEFRuntime.shutdown()

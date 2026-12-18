@@ -1,25 +1,16 @@
 import Foundation
 
-/// The rows of the sidebar's "Cra updated!" card (Arc's SidebarBanner `updateSummary`). Arc's had
-/// its release notes, a referral row and a video row; Cra's has What's new, Sponsor Cra (Arc's Gift
-/// Arc), and last a Star on GitHub row in the referral's place (an open-source app's word of mouth).
+/// Links on the sidebar's update card.
 public enum UpdatedCardRow: String, CaseIterable, Sendable {
     case whatsNew
-    case sponsor
+    case issues
     case star
 
-    /// The site's redirects to GitHub (cra-website `go/[link]`): each click on the way to the repository or the
-    /// sponsors page is counted there (by the button's tag, nothing about the person), which a link straight to
-    /// GitHub can't be.
-    public static let starLink = "https://crabrowser.app/go/star"
-    public static let sponsorLink = "https://crabrowser.app/go/sponsor"
-
-    /// Where the row goes, tagged with the card as its button.
     public var url: String {
         switch self {
-        case .whatsNew: SiteLinks.tagged("https://crabrowser.app/release-notes", from: .whatsNew)
-        case .sponsor: SiteLinks.tagged(Self.sponsorLink, from: .updatedCard)
-        case .star: SiteLinks.tagged(Self.starLink, from: .updatedCard)
+        case .whatsNew: SiteLinks.releases
+        case .issues: SiteLinks.issues
+        case .star: SiteLinks.repository
         }
     }
 
@@ -33,7 +24,7 @@ public enum UpdatedCardRow: String, CaseIterable, Sendable {
         switch self {
         case .whatsNew: "What’s new"
         case .star: "Star on GitHub"
-        case .sponsor: "Sponsor Cra"
+        case .issues: "Report an Issue"
         }
     }
 
@@ -42,13 +33,11 @@ public enum UpdatedCardRow: String, CaseIterable, Sendable {
         switch self {
         case .whatsNew: "heart"
         case .star: "star"
-        case .sponsor: "gift"
+        case .issues: "exclamationmark.bubble"
         }
     }
 
-    /// The space the row's page opens in (#1334): Air Traffic Control as for a URL typed in ⌘T (#421), so a route
-    /// to a space that matches the row's address takes it there. Nil opens it in the space in use, where a
-    /// redirect to a routed address (crabrowser.app/go/star to GitHub) still moves it, as a link from another app.
+    /// Route card links in the same way as addresses typed into the command bar.
     public func routedSpace(_ settings: AppSettings) -> UUID? {
         settings.space(forTypedURL: url)
     }

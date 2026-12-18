@@ -136,12 +136,12 @@ extension MainWindowController {
     /// For `cra://debug?linkPreviewPlace=<label>`: which pane's page the link preview sits on, counted from the left, of
     /// how many (#1771: in a split it sat on the focused pane, whichever pane had the link).
     func linkPreviewPlaceReadout(_ label: String) -> String {
-        guard let bubble = statusBubble, let bw = bubble.window, let window else { return "Cra link preview place \(label): none" }
+        guard let bubble = statusBubble, let bw = bubble.window, let window else { return "OpenBrowser link preview place \(label): none" }
         let corner = bw.convertToScreen(bubble.convert(bubble.bounds, to: nil)).origin
         let pages = shell.paneCards.filter { $0.tabID != ShellView.noTabID }
             .map { window.convertToScreen($0.webArea.convert($0.webArea.bounds, to: nil)) }.sorted { $0.minX < $1.minX }
         let pane = pages.firstIndex { $0.insetBy(dx: -1, dy: -1).contains(corner) }
-        return "Cra link preview place \(label): pane=\(pane.map { String($0 + 1) } ?? "-") of \(pages.count)"
+        return "OpenBrowser link preview place \(label): pane=\(pane.map { String($0 + 1) } ?? "-") of \(pages.count)"
     }
 
     /// The find bar's screen frame: the top trailing corner of the focused page, of the part the
@@ -1252,7 +1252,7 @@ extension MainWindowController {
     /// behind the page, as Arc 1.178 does (SplitPaneLimit.link, #1771).
     func browserManagerOpenLinkInSplit(_ url: String, fromTab tabID: UUID) {
         // cra:// is Cra's scripting scheme; a page must not drive it.
-        if url.isEmpty || url.lowercased().hasPrefix("cra:") || store.item(tabID) == nil { return }
+        if url.isEmpty || url.lowercased().hasPrefix("openbrowser:") || store.item(tabID) == nil { return }
         if SplitPaneLimit.link(into: store.paneTabIDs(for: tabID).count, morePanes: store.settings.splitMorePanes) == .tabBehind {
             CraLog.note("split full: link in a tab behind")
             browsers.openLinkTab(url, from: tabID, inBackground: true, pagesNewTab: true)
@@ -1501,10 +1501,10 @@ extension MainWindowController {
         }
         func shown() -> CGFloat { content.layer.map { CATransform3DGetAffineTransform(($0.presentation() ?? $0).sublayerTransform).a } ?? 1 }
         DispatchQueue.main.asyncAfter(deadline: .now() + PeekLayout.expandPopPeak) {
-            CraLog.note(String(format: "Cra peek expand pop: peak=%.3f", shown()))
+            CraLog.note(String(format: "OpenBrowser peek expand pop: peak=%.3f", shown()))
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + PeekLayout.expandPopDuration + 0.2) {
-            CraLog.note(String(format: "Cra peek expand pop: settled=%.3f", shown()))
+            CraLog.note(String(format: "OpenBrowser peek expand pop: settled=%.3f", shown()))
         }
     }
 

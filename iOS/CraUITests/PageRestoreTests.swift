@@ -8,7 +8,7 @@ final class PageRestoreTests: BrowserTestCase {
     /// Arc Search reopens a long article scrolled where it was after a force quit. Cra loaded the page
     /// again from its top.
     func testAScrolledPageOpensWhereItWasAfterTheAppIsClosed() {
-        let data = FileManager.default.temporaryDirectory.appendingPathComponent("Cra-\(UUID().uuidString)", isDirectory: true)
+        let data = FileManager.default.temporaryDirectory.appendingPathComponent("OpenBrowser-\(UUID().uuidString)", isDirectory: true)
         app.launchArguments = ["-CraDataDir", data.path, "-CraOpenURL", base + "/long-article", "-CraSearch", "NO"]
         app.launch()
         waitForPage("Long Article")
@@ -36,7 +36,7 @@ final class PageRestoreTests: BrowserTestCase {
     // promise: #656
     /// A page nudged by less than 100 pt opens at its top, not where the nudge left it.
     func testASmallScrollComesBackAtTheTop() {
-        let data = FileManager.default.temporaryDirectory.appendingPathComponent("Cra-\(UUID().uuidString)", isDirectory: true)
+        let data = FileManager.default.temporaryDirectory.appendingPathComponent("OpenBrowser-\(UUID().uuidString)", isDirectory: true)
         app.launchArguments = ["-CraDataDir", data.path, "-CraOpenURL", base + "/long-article", "-CraSearch", "NO"]
         app.launch()
         waitForPage("Long Article")

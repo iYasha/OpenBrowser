@@ -64,7 +64,7 @@ public enum CloudSyncAvailability: Equatable, Sendable {
         case .available: return .cloudKit
         case .noAccount: return .unavailable("Sign in to iCloud in System Settings to sync this way.")
         case .restricted: return .unavailable("iCloud is restricted on this Mac, by its administrator or Screen Time.")
-        case .temporarilyUnavailable, .couldNotDetermine: return .unavailable("iCloud can't be reached right now. Cra tries again by itself.")
+        case .temporarilyUnavailable, .couldNotDetermine: return .unavailable("iCloud can't be reached right now. OpenBrowser tries again by itself.")
         }
     }
 }
@@ -107,11 +107,11 @@ public struct CloudKitSwitch: Equatable, Sendable {
     /// The line under the switch's description when it can't be flipped, or nil.
     public var note: String? {
         if !signed { return Self.unsignedLine }
-        if forced { return "On for this copy of Cra, which was opened with \(Self.environmentKey)=1." }
+        if forced { return "On for this copy of OpenBrowser, which was opened with \(Self.environmentKey)=1." }
         return nil
     }
 
-    public static let unsignedLine = "This build of Cra isn't signed for CloudKit, so it can't sync this way. The signed release can."
+    public static let unsignedLine = "This build of OpenBrowser isn't signed for CloudKit, so it can't sync this way. The signed release can."
 
     /// The line under "Sync with iCloud" when it can't turn on (ICloudSyncUnavailable). With iCloud Drive off (or nobody
     /// signed in: macOS doesn't tell the two apart) and this switch off but there to turn on, it points at the switch,
@@ -332,7 +332,7 @@ public struct CloudSyncDownloadPlan: Equatable, Sendable {
 
 public enum CloudSync {
     /// The CloudKit container: the same identifier as the iCloud Documents container, so one App ID capability holds both.
-    public static let containerID = "iCloud.dk.kildahl.cra"
+    public static let containerID = "iCloud.io.github.iyasha.openbrowser"
     /// The custom zone in the private database. Custom, for atomic saves and change tokens. A test copy uses another
     /// (CloudSyncZone).
     public static let zoneName = "CraSync"
@@ -563,9 +563,9 @@ public enum CloudSyncFailure: Equatable, Sendable {
         case .storageFull:
             return "Your iCloud storage is full, so Sync with iCloud can't save. Free up space or get more in System Settings ▸ Apple Account ▸ iCloud."
         case .notSignedIn:
-            return "iCloud didn't let Cra in, so Sync with iCloud can't save. Check that you're signed in to iCloud in System Settings."
+            return "iCloud didn't let OpenBrowser in, so Sync with iCloud can't save. Check that you're signed in to iCloud in System Settings."
         case .rateLimited:
-            return "iCloud asked Cra to wait a little, so Sync with iCloud tries again in a few minutes by itself."
+            return "iCloud asked OpenBrowser to wait a little, so Sync with iCloud tries again in a few minutes by itself."
         case .tooMuchAtOnce:
             return "So much changed at once that iCloud can't take it in one go, so Sync with iCloud can't send it."
         case .transient, .onThisMac:
@@ -577,7 +577,7 @@ public enum CloudSyncFailure: Equatable, Sendable {
     public var detail: String {
         switch self {
         case .transient: return "iCloud couldn't be reached. The next round tries again."
-        case .onThisMac: return "Cra couldn't read or write its copy of the bundle on this Mac. The next round tries again."
+        case .onThisMac: return "OpenBrowser couldn't read or write its copy of the bundle on this Mac. The next round tries again."
         default: return line ?? ""
         }
     }
@@ -625,12 +625,12 @@ public struct CloudSyncDetails: Equatable, Sendable {
          Row(label: "Waiting to send", value: Self.records(waiting)),
          Row(label: "Last error", value: lastFailure?.detail ?? "None"),
          Row(label: "iCloud account", value: account.map(Self.describe) ?? "Not checked yet"),
-         Row(label: "Push", value: push ? "On: changes from other Macs arrive right away" : "Off: Cra checks every 30 seconds")]
+         Row(label: "Push", value: push ? "On: changes from other Macs arrive right away" : "Off: OpenBrowser checks every 30 seconds")]
     }
 
     /// Copy Report: the rows as plain text, one per line.
     public func report(date: (Date) -> String) -> String {
-        (["Cra: Sync with iCloud (CloudKit)"] + rows(date: date).map { "\($0.label): \($0.value)" }).joined(separator: "\n") + "\n"
+        (["OpenBrowser: Sync with iCloud (CloudKit)"] + rows(date: date).map { "\($0.label): \($0.value)" }).joined(separator: "\n") + "\n"
     }
 
     /// The same fields for `cra://debug?sync=`: one word each, dates as seconds since 1970.
@@ -650,7 +650,7 @@ public struct CloudSyncDetails: Equatable, Sendable {
         case .idle: return "Nothing to send or get"
         case .waiting: return "Waited for a bundle still being written or fetched"
         case .failed: return "Failed"
-        case .rateLimited: return "iCloud asked Cra to wait"
+        case .rateLimited: return "iCloud asked OpenBrowser to wait"
         }
     }
 

@@ -1,16 +1,14 @@
-# Developing Cra
+# Developing OpenBrowser
 
-Notes for working on the code. How to send a change is in
-[CONTRIBUTING.md](../CONTRIBUTING.md); user-facing docs live in the help centre at
-[crabrowser.app/help](https://crabrowser.app/help).
+See the [project README](../README.md) for local build instructions and the current limitations. The engineering notes below come from Cra and retain the original names for internal components and historical releases.
 
 ## Build
 
-    scripts/build.sh          # fetches the engine on first run, builds build/Cra.app
+    scripts/build.sh          # fetches the engine on first run, builds build/OpenBrowser.app
     scripts/build.sh debug    # debug build
     scripts/run.sh            # build if needed, then open; --rebuild [debug] forces a build
-    scripts/dev.sh            # dev loop: debug CraDev.app, rebuilds + relaunches on save (~4 s)
-    scripts/dev.sh --once     # build and launch CraDev.app once, logs in this terminal
+    scripts/dev.sh            # dev loop: debug OpenBrowserDev.app, rebuilds + relaunches on save (~4 s)
+    scripts/dev.sh --once     # build and launch OpenBrowserDev.app once, logs in this terminal
 
 `just` lists all of the scripts below with what each does (`brew install just`; the
 [justfile](../justfile) is one recipe per script). A recipe passes its arguments on, so
@@ -19,7 +17,7 @@ you.
 
 Requirements: macOS 14+ on Apple silicon, Xcode 16+, about 1 GB of disk for the engine and the
 build products. `CRA_ARCH=x86_64 scripts/build.sh` cross-compiles the
-Intel app into `build/x86_64/Cra.app` (another ~1 GB); every release ships both.
+Intel app into `build/x86_64/OpenBrowser.app` (another ~1 GB). Each CPU uses its own engine build.
 
 Cra runs on Chrome's own framework with a thin layer of Cra's code built into it: the engine
 ([chromium-engine.md](chromium-engine.md)). `scripts/fetch-engine.sh` pins its version and downloads it into
@@ -57,7 +55,7 @@ module and header keep the name `CraCEF`.
 - `docs/release.md` — signing, notarization and the release workflow
 - `vendor/engine` — the engine (fetched, not committed)
 
-Data lives in `~/Library/Application Support/Cra`: the sidebar and archive as JSON,
+Data lives in `~/Library/Application Support/OpenBrowser`: the sidebar and archive as JSON,
 `keybindings.json`, `page-watches.json` (Max ▸ Notify Me's watched pages and their last snapshots, not synced), each tab's
 back and forward list in `PageHistory/`, cached favicons, the logs
 and a Chromium profile folder. Delete it to
@@ -65,7 +63,7 @@ start over.
 
 Settings ▸ General ▸ Sync keeps `sidebar.json`, `settings.json` (minus each Mac's own fields,
 `AppSettings.forSync`), `keybindings.json` and the easels the same on the user's Macs, through iCloud
-(`Documents/Cra` in the app's iCloud Documents container; docs/release.md says how the signed
+(`Documents/OpenBrowser` in the app's iCloud Documents container; docs/release.md says how the signed
 build gets the entitlement) or through a folder a file provider syncs: `SettingsSyncService`
 writes them with a `manifest.json` into a `Cra` folder there and applies a newer bundle another
 Mac wrote (`SettingsSync` in CraCore decides). A file still downloading is waited for; files
@@ -103,13 +101,13 @@ folder, requests to pin or unpin (`PhonePins` in CraCore, #829). A Mac whose sid
 out the requests it hasn't handled at each look (`PhonePins.plan`, `SidebarStore.applyPhonePins`), remembers them in
 `sync.json` and lists them in its next manifest (`phonePins`), written at once when the folder's manifest doesn't list
 them yet. A pinned tab takes the request's id, so two Macs that carry out the same request make one tab.
-`cra://debug?sync=<label>` logs what the last look found. `sync.json` in the data
+`openbrowser://debug?sync=<label>` logs what the last look found. `sync.json` in the data
 folder holds the location, the last bundle written or applied and the phone requests handled. To try it on one Mac, run a second instance on another
 `CRA_DATA_DIR` with `CRA_SYNC_DEVICE=<name>` (a Mac is known in the folder by a hash of its
 hardware UUID and the macOS user, which two instances run by one user share; two users of one Mac are two Macs);
 `CRA_SYNC_ICLOUD_DIR=<folder>` makes both treat that folder as the iCloud container.
 
-`cra.log` is Cra's own log: each tab's page opening, showing, loading, failing to load (with
+`openbrowser.log` is OpenBrowser's own log: each tab's page opening, showing, loading, failing to load (with
 the net error and the extension that set the proxy) and closing, and three seconds after a tab
 comes on screen and its page has loaded, what the page holds (`blank`, `visibility`, element
 and body child counts, `painted` for a first contentful paint, `frameRate` for the animation
@@ -119,7 +117,7 @@ window hides it, `display=` the refresh rate of the display it is on). A visible
 failed page loads and crashed renderers. Each launch keeps the last one's as `*.previous.log`.
 Logs name sites by host only. Help ▸ Export Diagnostics… zips both with the GPU report,
 the displays and their refresh rates, whether Stage Manager is on, the on-screen pages' state, settings, extensions and the last week's crash reports, with
-addresses cut to their host; `cra://debug?exportDiagnostics=<path>` does the same without
+addresses cut to their host; `openbrowser://debug?exportDiagnostics=<path>` does the same without
 the save panel.
 
 ## Tests
@@ -128,8 +126,8 @@ the save panel.
     scripts/test.sh core             # only Packages/CraCore
     scripts/test-scenario-files.sh   # snapshot and crash-report filenames with spaces and newlines
     scripts/test-folder-glyph.sh      # folder emblems: layer projection, colors and Retina resolution
-    Tests/smoke-launch.sh            # launches build/Cra.app three times, about 30 s
-    scripts/scenario.sh all          # user journeys in build/Cra.app, about 6 minutes
+    Tests/smoke-launch.sh            # launches build/OpenBrowser.app three times, about 30 s
+    scripts/scenario.sh all          # user journeys in build/OpenBrowser.app, about 6 minutes
     scripts/scenario.sh sleep-tabs   # one of them (Tests/Scenarios/<name>.scenario)
     scripts/coverage.py              # line coverage, and the changed-lines gate against origin/main
     scripts/coverage.py --base <ref> # the same against another base (CI passes the PR's)
@@ -178,7 +176,7 @@ imports the executable's module. The binary is the same: only that one job chang
 change in a typical file builds in about half the time. CraCore's tests build with the same toolchain (`scripts/test.sh`,
 `scripts/coverage.py`): nothing imports their module either, and its emit-module job was 24 of the 35 s their build took
 on CI's fresh clone. A big file's own compile job is then the long pole, so
-cra://debug's commands, 4,000 lines that once sat in `AppDelegate.handleInternalURL`, live in
+openbrowser://debug's commands, 4,000 lines that once sat in `AppDelegate.handleInternalURL`, live in
 `App/AppDelegate+DebugURL1.swift` to `…6.swift`, which the case runs in order (lint's `debug-url-part-not-called` keeps
 each one called): an edit there compiles about a quarter of what it did, and one elsewhere in `AppDelegate.swift` less
 than half. A new command goes in any part; split one that grows past about 1,000 lines.
@@ -346,7 +344,7 @@ what one look costs (one claim on the file coordinator, about a millisecond) is 
   an sRGB bitmap and its pixels compared with Arc's colours. Then `EaselBrowser` against a stub
   `CraBrowser`: Peek's opaque canvas, the clear page and dark bar it reports to the tab that takes
   it over with ⤢, and the capture menu's New Easel and Send To… writing their easel files.
-  `Tests/Scenarios/easel.scenario` checks the rest in the app: `cra://debug?easelLive=<s>` (a
+  `Tests/Scenarios/easel.scenario` checks the rest in the app: `openbrowser://debug?easelLive=<s>` (a
   capture's live page draws onto its card), `easelLink=<url>` (a link card reads its page),
   `easelDraw=1` and `easelPick=<n>` (the picker and the object menu).
 - `scripts/test-perf.sh`: the performance recorder on a real main run loop: injected stalls,
@@ -366,7 +364,7 @@ what one look costs (one claim on the file coordinator, about a millisecond) is 
 - `Tests/smoke-launch.sh [app]`: starts the app on a throwaway data folder with no pages,
   with a page opened, then with it restored, and quits it like ⌘Q after a settings write.
   It fails on a crash, a hang, an error exit or a new crash report, which is how a `CHECK`
-  inside Chromium shows up. Its own data folder lets it run next to your daily Cra. A quit that
+  inside Chromium shows up. Its own data folder lets it run next to your daily OpenBrowser. A quit that
   Chromium's shutdown watchdog ends after 10 s (exit status 2) starts the launches over, up to three
   times: with every core busy (another build), Chromium's shutdown waits on background threads
   macOS hardly runs. Three in a row fail.
@@ -374,10 +372,10 @@ what one look costs (one claim on the file coordinator, about a millisecond) is 
 What none of these see: compositing (the sidebar blur), fullscreen spaces, and how real sites
 behave. Check those by hand, and say how in the PR.
 
-Scenario hooks for a command file (`cra://debug?…`): `checkStore=1` logs a fault per broken
+Scenario hooks for a command file (`openbrowser://debug?…`): `checkStore=1` logs a fault per broken
 sidebar link, `pageJS=<js>` runs script in the focused page (as its own, no click, in either engine), `installExtension=<folder>` and
 `removeExtension=<id>`, `extensionAction=<id>`, `sidePanelJS=<js>` (the value in the extension side panel's
-page, to cra.log), `sidePanelHeaderAboveOn=1|0` (Settings ▸ Extensions ▸ Side panels ▸ "Show the side panel's name
+page, to openbrowser.log), `sidePanelHeaderAboveOn=1|0` (Settings ▸ Extensions ▸ Side panels ▸ "Show the side panel's name
 above its page" switched), `sidePanelLook=<label>` (the panel's look and parts in the content area from its top left:
 `side panel look <label>: setting=… look=… panel=… header=… card=… page=… round=… gap=…`),
 `extensionPopupsAttachedOn=1|0` (Settings ▸ Extensions ▸ Popups ▸ "Attach popups to their icon" switched, #1379; a
@@ -388,7 +386,7 @@ Cra were in front or behind, e.g. the download bin's dimming), `windowSize=1280x
 `snapshot=<ViewClass[,n]>&out=<png>`, `sleepTabs=<seconds>` (the 10 tabs used last too), `memoryPressure=warning|critical` (one
 memory-pressure sweep at that level, if Settings ▸ Tabs has it on), `sleep=1` (what the Mac going to
 sleep does: notes Chromium's audio service), `wake=1` (what waking the Mac does: the now-playing cards
-re-read their tabs' sound, a tab-sleeping pass runs and cra.log says whether the audio service lived), `todayClear=<label>` (`today clear <label>: sidebar=shown|hidden|no line cards=<shown>/<lines>`, whether the line above Today shows ↓ Clear in the shown space and on the Library ▸ Spaces cards; `sidebarHover=1|0` moves the pointer in and out), `todayClearLook=<label>[&hover=1|0]` (`today clear look <label>: arrow=0|1 ink=rest|primary tip=<text> keys=<keys> arrowInk=rest|primary`, the shown space's ↓ Clear as drawn, the pointer put on it or off it first; `rest` is Arc's grey at rest), `stall=<ms>` (blocks the main
+re-read their tabs' sound, a tab-sleeping pass runs and openbrowser.log says whether the audio service lived), `todayClear=<label>` (`today clear <label>: sidebar=shown|hidden|no line cards=<shown>/<lines>`, whether the line above Today shows ↓ Clear in the shown space and on the Library ▸ Spaces cards; `sidebarHover=1|0` moves the pointer in and out), `todayClearLook=<label>[&hover=1|0]` (`today clear look <label>: arrow=0|1 ink=rest|primary tip=<text> keys=<keys> arrowInk=rest|primary`, the shown space's ↓ Clear as drawn, the pointer put on it or off it first; `rest` is Arc's grey at rest), `stall=<ms>` (blocks the main
 thread), `perfReport=<path>` (the recorder's perf.json now), `systemAppearance=light|dark|system`
 (the appearance Auto space themes follow, without changing the Mac's), `themeEditor=1` (Edit
 Theme Color… for the focused space), `themeEditorShown=<label>` (whether it is open, and for which space: `theme editor shown <label>: yes <space title>|no`), `glyphs=<View[,n]>&click=1` (the first sidebar glyph button in that view clicked at its middle through the event queue, as `clickAt` clicks, so mouse-down monitors see it: a Spaces page card's brush), `toolbar=out|in|sample|focus|blur|at:<x>,<y>|<label>` (the floating toolbar of Settings ▸ Design ▸ Pages ▸ "Hide the toolbar until you need it": put it out or in, look at the pointer once, put the keyboard focus on its first button as Tab does with Full Keyboard Access or take it away, or take a fresh pointer sample at a point from the window's top left, then log `toolbar <command>: floats=… out=… inset=… page=… hangs=… focus=…`; `littleToolbar=` takes the same for a Little Window's or Peek's bar, and `away` for one pointer sample off its bar), `findBar=<label>` (whether the find bar shows and how far its panel is from the focused page's top and trailing edges: `findBar <label>: visible=… top=… trailing=… size=…`), `littleFind=<label>` (the newest Little Window's or Peek's own find bar, #577: `little find <label>: visible=… top=… trailing=… child=… focused=… count=… active=… query=…`; `littleFindQuery=<text>` types into it, `key=…&target=littleFind` sends it a key), `littleRow=<text in an address>&typed=<text>` (the newest Little Window's ⌘L bar types `typed`, logs the row for that page, `little row <text>: kind=history|tab|archived trailing=…`, and picks it, #599), `littleKey=<n>` (the nth Little Window, oldest first, picked as Mission Control or App Exposé picks one: brought forward, made key, its page focused, #581), `littleOrder=<label>` (Cra's browser and Little Windows front to back as the window server has them: `little order <label>: little1 little0 main0`), `littleActivation=<label>` (whether the newest Little Window is a non-activating panel, its style and AppKit's own flag, and the kind of Space it is on: `little activation <label>: nonactivating=0 prevents=0 space=desktop`, #581), `appActivated=1` (AppKit's didBecomeActive, as when Cra comes forward; a background copy is refused the real thing), `sidebarShown=<label>` (whether the window shows its sidebar,
@@ -399,12 +397,12 @@ on stdout; `&label=` tells checks apart).
 
 ## Running a test instance
 
-`scripts/dev.sh` builds a separate `CraDev.app` on the same engine as `scripts/build.sh` (Chrome's
+`scripts/dev.sh` builds a separate `OpenBrowserDev.app` on the same engine as `scripts/build.sh` (Chrome's
 framework from `vendor/engine`), including Sparkle, without a production
 update feed or URL registrations. `scripts/dev.sh --bundle` builds it without launching it;
 `scripts/test-dev-app.sh` checks how it is put together. The script runs it on `build/dev-data` (set `CRA_DATA_DIR`
-for another profile); opened directly from Finder, CraDev uses `~/Library/Application
-Support/CraDev`, never the installed Cra's profile. Ad-hoc development builds use a mock
+for another profile); opened directly from Finder, OpenBrowserDev uses `~/Library/Application
+Support/OpenBrowserDev`, never the installed Cra's profile. Ad-hoc development builds use a mock
 encryption key for fresh profiles; use test data and do not copy a daily browser profile
 or real credentials into them.
 
@@ -412,16 +410,16 @@ The dev bundle records the engine download source and Sparkle version. Changing 
 pin refreshes the bundled frameworks, including an engine rebuild with the same Chrome
 version but a new release suffix. The watcher notices changes to both fetch scripts.
 Compilation happens before the running dev instance stops; bundle replacement happens
-only after it has quit. Quit any separately launched CraDev before starting another dev
+only after it has quit. Quit any separately launched OpenBrowserDev before starting another dev
 script, so it cannot overwrite a framework still in use.
 
-Cra is single-instance and the installed copy receives every `cra://` URL, so test a
+Cra is single-instance and the installed copy receives every `openbrowser://` URL, so test a
 build next to your daily Cra with its own data folder and a command file:
 
-    CRA_DATA_DIR=/tmp/cra-test CRA_COMMAND_FILE=/tmp/cra-test.cmd build/Cra.app/Contents/MacOS/Cra &
-    echo "cra://action/newTab" >> /tmp/cra-test.cmd
+    CRA_DATA_DIR=/tmp/cra-test CRA_COMMAND_FILE=/tmp/cra-test.cmd build/OpenBrowser.app/Contents/MacOS/OpenBrowser &
+    echo "openbrowser://action/newTab" >> /tmp/cra-test.cmd
 
-Every line appended to `CRA_COMMAND_FILE` is handled like a `cra://` URL, including the
+Every line appended to `CRA_COMMAND_FILE` is handled like a `openbrowser://` URL, including the
 scripting hosts below.
 
 To measure smoothness, add `CRA_HITCH_LOG=/tmp/cra-hitch.log`: every main-thread stall of
@@ -433,8 +431,8 @@ script against each.
 `CRA_TEST_BACKGROUND=1` keeps a test instance behind whatever you are using: its windows
 open at the back and it ignores every request to activate (Chromium's included). Launch it
 with `open -g -n --env …` so macOS doesn't bring it forward either. Two command-file hooks
-drive the sidebar without touching the pointer: `cra://debug?swipe=-14,22` plays a space
-swipe (22 trackpad samples of 14 pt) and `cra://debug?scroll=30,30,150,700` scrolls the
+drive the sidebar without touching the pointer: `openbrowser://debug?swipe=-14,22` plays a space
+swipe (22 trackpad samples of 14 pt) and `openbrowser://debug?scroll=30,30,150,700` scrolls the
 scroll view at x 150, y 700 of the window (from its top left) 30 pt a frame for 30 frames.
 Measure them with `sample <pid> 6 1` and compare the main thread's busy time between builds.
 
@@ -455,8 +453,8 @@ groups, Tidy Tab Titles names a pinned tab after its title's first part, Tidy Gr
 first tab's, Add color to new tab groups picks a group's last candidate color (a fallback gives the first), and Tidy
 Downloads tidies a
 download's file name by hand; `CRA_TIDY_FAKE_MODEL=off` (or `preparing`, `ineligible`, `not-offered`) shows Settings ▸ AI ▸ Max as a Mac
-without Apple Intelligence would. `cra://debug?tidy=1` runs Tidy on the window's space without
-hovering the divider, `cra://debug?undoTidy=1` is ⌘Z's undo and `cra://debug?settingsPane=max`
+without Apple Intelligence would. `openbrowser://debug?tidy=1` runs Tidy on the window's space without
+hovering the divider, `openbrowser://debug?undoTidy=1` is ⌘Z's undo and `openbrowser://debug?settingsPane=max`
 opens Settings on a pane.
 
 Opening ⌘T with Instant Links on prewarms a model session, kept until the next Instant Links run. Instant Links (#407) uses the same test model: its plan is `InstantLinks.plainPlan`, the phrase as
@@ -464,12 +462,12 @@ one search, after the 1.6 s pause. `CRA_INSTANT_LINKS_SEARCH=<url with {searchTe
 search page and reads it with Google's script, as if it were Google (`Tests/Fixtures/Pages/instant-links.html` is
 shaped like Google's results). `CRA_INSTANT_LINKS_FAIL=1` makes the model and the fallback both give no plan,
 so the row shows its error, and `CRA_INSTANT_LINKS_MODEL_FAIL=1` makes the test model throw, so the fallback runs.
-While a scenario runs, `cra://debug?instantLinksFail=none|plan|model` changes both,
-`cra://debug?instantLinksSetting=on|off` is Settings ▸ AI ▸ Max ▸ Instant Links and `cra://debug?instantLinksDismiss=1` is
-the error row's ✕. `cra://debug?instantLinks=<label>` logs the row and the last run: rows, status, current (the
+While a scenario runs, `openbrowser://debug?instantLinksFail=none|plan|model` changes both,
+`openbrowser://debug?instantLinksSetting=on|off` is Settings ▸ AI ▸ Max ▸ Instant Links and `openbrowser://debug?instantLinksDismiss=1` is
+the error row's ✕. `openbrowser://debug?instantLinks=<label>` logs the row and the last run: rows, status, current (the
 selected-row fill), plan (format/searches/counts), opened, fellback, and Today's and Pinned's items in order (a page's
 `result=` number, `+` between a split's panes, `"title"{…}` for a folder, `*` on the selected tab).
-`cra://debug?pageWatch=<step>&label=<label>` drives Max ▸ Notify Me for `Tests/Scenarios/page-watch.scenario` (`NotifyMeDebug.swift`
+`openbrowser://debug?pageWatch=<step>&label=<label>` drives Max ▸ Notify Me for `Tests/Scenarios/page-watch.scenario` (`NotifyMeDebug.swift`
 lists the steps): `setting:on|off`, `open` (the popover for the front tab), `type:<text>`, `choose:hourly|daily|weekly`,
 `confirm` and `stop` (the popover's own controls), `watch:<url>` and `forget:<url>` (a watch on an address no tab shows, one
 that redirects), `checkNow`, `settled` (waits for the check under way) and `state`, which logs
@@ -477,29 +475,29 @@ whether the command is offered, the popover, and each watch's outcome, summary, 
 match's notification said. The scenario watches `${WATCHED}` (`http://watch.example:<port>`, mapped to the fixture server with
 `arg --host-resolver-rules=`), as the policy refuses 127.0.0.1, and changes `Tests/Fixtures/Pages/page-watch.html` between
 checks through its `pw` cookie.
-`cra://debug?key=` now sends the key to the ⌘T bar's panel while it is open, so a scenario can press Shift-Return.
+`openbrowser://debug?key=` now sends the key to the ⌘T bar's panel while it is open, so a scenario can press Shift-Return.
 
-`cra://debug?dragEnd=<text>` ends a drag of the window's tab whose URL holds the text, let go
+`openbrowser://debug?dragEnd=<text>` ends a drag of the window's tab whose URL holds the text, let go
 with nothing taking it, the way a drag out of the sidebar ends: outside every Cra window it opens
 in a new Blank Window (`&at=x,y` picks the point, from the screen's top left).
-`cra://debug?blankMoveTo=<n>` picks the nth space in the Blank Window's "Move to…".
-`cra://debug?extensionInstallAsk=<name>` offers Cra's extension install sheet (#998) a made-up prompt, built as the
+`openbrowser://debug?blankMoveTo=<n>` picks the nth space in the Blank Window's "Move to…".
+`openbrowser://debug?extensionInstallAsk=<name>` offers Cra's extension install sheet (#998) a made-up prompt, built as the
 engine's dictionary (`ExtensionInstallAsk.Key`) and shown over the front window by `AppDelegate.askExtensionInstall`,
 the same way as Chromium's own prompt from an engine with `cra-extension-install-prompt.patch` (CraCEF.h's
 `browser:asksExtensionInstall:…`, which the page's window answers):
 `&lines=<line>|<line>` are what it can do, `&type=<kind>` and `&extras=<a>,<b>` try a prompt that stays Chromium's,
 and `&icon=<png>` is the extension's icon. Both log `extension install asked <name>: <state>` (or `left to Chromium`),
-and `extension install <name> answered true|false` once `cra://debug?answerDialog=Add Extension` (or `Cancel`) answers.
-`cra://debug?extensionInstall=<label>` logs the sheet up now: its title, Arc's line or `heading=It can: lines=<n>`,
+and `extension install <name> answered true|false` once `openbrowser://debug?answerDialog=Add Extension` (or `Cancel`) answers.
+`openbrowser://debug?extensionInstall=<label>` logs the sheet up now: its title, Arc's line or `heading=It can: lines=<n>`,
 `add=on|off` (off for the first half second), its frame and `onScreen=`, or `none`.
-`cra://debug?browserWindows=<label>` logs each browser window's kind (normal, blank, incognito),
-space, tabs, open tab and frame; cra.log gets the kinds and counts only.
-`cra://debug?key=%1B,53,0&target=sheet` sends Escape to the sheet over the window in use, and
-`cra://debug?windowClose=<label>` closes that window at once (`NSWindow.close()`, no `windowShouldClose:`) after it
+`openbrowser://debug?browserWindows=<label>` logs each browser window's kind (normal, blank, incognito),
+space, tabs, open tab and frame; openbrowser.log gets the kinds and counts only.
+`openbrowser://debug?key=%1B,53,0&target=sheet` sends Escape to the sheet over the window in use, and
+`openbrowser://debug?windowClose=<label>` closes that window at once (`NSWindow.close()`, no `windowShouldClose:`) after it
 logs `window close <label>: sheet=1|0`; scenario `extension-install-engine-prompt-escape-close` answers the sheet with
 both.
 
-`cra://debug?menuAt=315,24` opens the menu a click at that window point would open (the
+`openbrowser://debug?menuAt=315,24` opens the menu a click at that window point would open (the
 developer-mode ⌄ here), and `&button=right` the context menu, a tab row's for instance.
 `&target=little` aims at the newest Little Window instead (its profile chip, for one).
 Posted mouse events don't reach Cra's views and the rows have no AX menu action, so this is
@@ -507,9 +505,9 @@ the way to check a menu without the pointer. The menu shows up on screen. While 
 it is an AXMenu child of the app: each item's `AXMenuItemCmdChar`, `AXMenuItemCmdModifiers`
 and `AXMenuItemMarkChar` give its shortcut and checkmark, and AXCancel closes it (a posted
 Esc doesn't). The first menu after a launch can close before AX sees it, so open it again.
-`cra://debug?spaceMenu=<label>` logs the rows of the open space's header menu without showing
-it (`&window=incognito` for the newest incognito window's), and `cra://debug?listMenu=<label>` those of
-the menu a right-click under its rows opens (`&run=<row>` picks one). `cra://debug?dialogField=<label>`
+`openbrowser://debug?spaceMenu=<label>` logs the rows of the open space's header menu without showing
+it (`&window=incognito` for the newest incognito window's), and `openbrowser://debug?listMenu=<label>` those of
+the menu a right-click under its rows opens (`&run=<row>` picks one). `openbrowser://debug?dialogField=<label>`
 logs the open dialog's title, field text and selection; `answerDialog=<button>&input=<text>` types into
 its field before pressing the button. `dialogMark=<text>` marks an input method's unconfirmed text in that field,
 and `dialogMark=commit&text=<text>` confirms it, as Japanese typing does.
@@ -522,15 +520,15 @@ space header, top bar and dock.
 Pages are embedded in their pane cards (`EmbeddedPages.swift`): Chromium's page views move
 from their Chrome window into the card, like Arc and Dia, and the Chrome window stays behind
 empty, click-through and never key. Pages go back into their window while DevTools is open.
-`CRA_EMBED_PAGES=0` (or `defaults write dk.kildahl.cra embedPages -bool NO`) keeps pages in
+`CRA_EMBED_PAGES=0` (or `defaults write io.github.iyasha.openbrowser embedPages -bool NO`) keeps pages in
 their own child windows, the hosting before 0.1.17, for comparing the two.
 
 DevTools are a Chromium window too, made 10 pt square in a corner of the screen. Whoever owns
 the page hangs it over the page's area and lays the page's window over the room the docked
 frontend leaves (`DevToolsPlaceholder` in CraCore, `DevToolsWindowChrome`): `MainWindowController`
 for a pane, `LittleWindowController` for a Little Window and a Peek (#348).
-`cra://debug?inspectAt=x,y` is Inspect in the page's right-click menu (`&target=little` for the
-newest Little Window or Peek) and `cra://debug?devToolsShown=<label>` logs where each Little
+`openbrowser://debug?inspectAt=x,y` is Inspect in the page's right-click menu (`&target=little` for the
+newest Little Window or Peek) and `openbrowser://debug?devToolsShown=<label>` logs where each Little
 Window's DevTools are.
 
 ### Cleaning up after test copies
@@ -538,7 +536,7 @@ Window's DevTools are.
 A renamed test copy leaves files outside its own folder: a 300 MB–1 GB code sign clone in
 the per-user temp folder when it's killed instead of quit, plus caches, preferences and
 LaunchServices entries under its bundle id. Dozens of them filled a 460 GB disk. Give a
-copy a bundle id starting with `dk.kildahl.cra.test.` (or another `dk.kildahl.cra`,
+copy a bundle id starting with `io.github.iyasha.openbrowser.test.` (or another `io.github.iyasha.openbrowser`,
 `dk.kildahl.test.`, `app.crabrowser.` or `dev.cra.` id), quit it through its menu rather
 than killing it, and delete it when you're done.
 
@@ -552,25 +550,25 @@ the installed Cra's ids, CraClip, a running app or anything changed in the last 
 
 ## Scripting hooks
 
-Cra registers the `cra://` scheme so it can be driven from a shell:
+Cra registers the `openbrowser://` scheme so it can be driven from a shell:
 
-    open "cra://action/newTab"              # any action id from KeyBindings.swift
-    open "cra://commandbar?query=github"    # open the command bar with text
-    open "cra://open?url=https://example.com&background=1"   # a tab behind; Cra stays where it is
-    open "cra://open?url=https://example.com&little=1"   # in a Little Window
-    open "cra://open?url=https://example.com&space=<space id>"   # in that space (its id in sidebar.json)
-    open "cra://import?source=arc&archive=1&settings=1"  # headless import
-    open "cra://dismiss"                    # close sheets, command bar, find bar
+    open "openbrowser://action/newTab"              # any action id from KeyBindings.swift
+    open "openbrowser://commandbar?query=github"    # open the command bar with text
+    open "openbrowser://open?url=https://example.com&background=1"   # a tab behind; Cra stays where it is
+    open "openbrowser://open?url=https://example.com&little=1"   # in a Little Window
+    open "openbrowser://open?url=https://example.com&space=<space id>"   # in that space (its id in sidebar.json)
+    open "openbrowser://import?source=arc&archive=1&settings=1"  # headless import
+    open "openbrowser://dismiss"                    # close sheets, command bar, find bar
 
 Links from other apps and browsers only reach `commandbar`, `dismiss` and `open` with an
 http(s) URL; pages inside Cra reach none of them. The rest (`action`, `navigate`, `key`,
 `import`, `debug`) run scripts and DevTools Protocol commands, so they need either
-`defaults write dk.kildahl.cra scriptingURLs -bool YES` or a test instance's
+`defaults write io.github.iyasha.openbrowser scriptingURLs -bool YES` or a test instance's
 `CRA_COMMAND_FILE`. See `AppDelegate.isUserFacing` before adding a host.
 
 ## Rendering calibration
 
-`open "cra://debug?lift=0&liftInactive=0.75&alpha=1&material=13&state=follows&appearance=dark"`
+`open "openbrowser://debug?lift=0&liftInactive=0.75&alpha=1&material=13&state=follows&appearance=dark"`
 changes the vibrancy parameters live (see `Sources/Cra/UI/Tuning.swift`). `material` is the
 raw `NSVisualEffectView.Material` value, `alpha` scales the gradient opacity.
 

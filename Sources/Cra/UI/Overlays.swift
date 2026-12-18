@@ -200,13 +200,13 @@ final class StatusBubbleView: NSView {
     private var appeared = 0, hid = 0
     func resetCounts() { appeared = 0; hid = 0 }
     func sweepReadout(_ label: String) -> String {
-        "Cra link preview sweep \(label): appeared=\(appeared) hid=\(hid) shown=\(fade.isOnScreen ? "yes" : "no")"
+        "OpenBrowser link preview sweep \(label): appeared=\(appeared) hid=\(hid) shown=\(fade.isOnScreen ? "yes" : "no")"
     }
 
     /// For scenarios (#689): what the preview shows, its parts and its capsule.
     func readout(_ label: String) -> String {
         let shown = fade.isOnScreen && !shownStatus.isEmpty
-        return "Cra link preview \(label): shown=\(shown ? "yes" : "no") text=\(text.string) bright=\(text.emphasis.isEmpty ? "-" : text.emphasis)"
+        return "OpenBrowser link preview \(label): shown=\(shown ? "yes" : "no") text=\(text.string) bright=\(text.emphasis.isEmpty ? "-" : text.emphasis)"
             + " height=\(Int(bubble.frame.height)) radius=\(Int(bubble.layer?.cornerRadius ?? 0)) fill=\(String(format: "#%02X%02X%02X", Int((fill.r * 255).rounded()), Int((fill.g * 255).rounded()), Int((fill.b * 255).rounded())))"
     }
 }

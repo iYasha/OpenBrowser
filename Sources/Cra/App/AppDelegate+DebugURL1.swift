@@ -598,7 +598,7 @@ extension AppDelegate {
                 }
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(links) * step + 0.6) {
-                CraLog.note(target.statusBubble?.sweepReadout(label) ?? "Cra link preview sweep \(label): none")
+                CraLog.note(target.statusBubble?.sweepReadout(label) ?? "OpenBrowser link preview sweep \(label): none")
             }
             return true
         }
@@ -609,11 +609,11 @@ extension AppDelegate {
         let little = dict["target"] == "little"
         if let label = dict["linkPreview"] {
             let preview = little ? littleWindows.last?.linkPreview.view : main.statusBubble
-            CraLog.note(preview?.readout(label) ?? "Cra link preview \(label): none")
+            CraLog.note(preview?.readout(label) ?? "OpenBrowser link preview \(label): none")
             return true
         }
         if let label = dict["linkPreviewPlace"] {
-            CraLog.note(little ? littleWindows.last?.linkPreview.placeReadout(label) ?? "Cra link preview place \(label): none"
+            CraLog.note(little ? littleWindows.last?.linkPreview.placeReadout(label) ?? "OpenBrowser link preview place \(label): none"
                                : main.linkPreviewPlaceReadout(label))
             return true
         }
@@ -642,7 +642,7 @@ extension AppDelegate {
             let flags = NSEvent.ModifierFlags(rawValue: mods)
             if dict["page"] == "1" {
                 let little = dict["target"] == "little" ? littleWindows.last : nil
-                guard let page = little != nil ? little?.browser : main.currentBrowser else { NSLog("Cra TestGesture: no page"); return true }
+                guard let page = little != nil ? little?.browser : main.currentBrowser else { NSLog("OpenBrowser TestGesture: no page"); return true }
                 // target=videoSpace: the page is full screen in its own Space (MainWindowController+VideoSpaces).
                 let w = little?.window ?? (dict["target"] == "videoSpace" ? main.videoSpaceWindows.values.first?.window : nil) ?? w
                 // devtools=1: the page's DevTools frontend has the keyboard (docked in the card, or its window).
@@ -726,7 +726,7 @@ extension AppDelegate {
             let kind = key == nil ? "none" : key === main.window ? "window"
                 : key === main.floatingSidebar?.panelWindow ? "floating sidebar" : "other"
             let to = key?.firstResponder.map { NSStringFromClass(type(of: $0)) } ?? "nothing"
-            CraLog.note("keys \(label): \(kind), to \(to)\(NSApp.isActive ? "" : " (Cra inactive)")")
+            CraLog.note("keys \(label): \(kind), to \(to)\(NSApp.isActive ? "" : " (OpenBrowser inactive)")")
             return true
         }
         // zoomBubble=<label>: whether Chrome's own zoom bubble is up over the focused page (#964).
@@ -1083,7 +1083,7 @@ extension AppDelegate {
         }
         if dict["instantLinksDismiss"] != nil { InstantLinksService.shared.dismissFailed(); return true }
         if let label = dict["instantLinks"] {
-            CraLog.note("Cra " + InstantLinksService.shared.readout(label, store: store, space: store.focusedSpaceID(window: main.windowID)))
+            CraLog.note("OpenBrowser " + InstantLinksService.shared.readout(label, store: store, space: store.focusedSpaceID(window: main.windowID)))
             return true
         }
         if let n = dict["askFindQuote"].flatMap(Int.init) { main.askOnPage.debugFindQuote(n); return true }
@@ -1098,7 +1098,7 @@ extension AppDelegate {
             Thread.detachNewThread {
                 var error: NSDictionary?
                 let result = NSAppleScript(source: source)?.executeAndReturnError(&error)
-                NSLog("Cra applescript → %@", result?.stringValue ?? result.map { "\($0)" } ?? "error \(error?[NSAppleScript.errorNumber] ?? "") \(error?[NSAppleScript.errorMessage] ?? "")")
+                NSLog("OpenBrowser applescript → %@", result?.stringValue ?? result.map { "\($0)" } ?? "error \(error?[NSAppleScript.errorNumber] ?? "") \(error?[NSAppleScript.errorMessage] ?? "")")
             }
             return true
         }
@@ -1116,10 +1116,10 @@ extension AppDelegate {
         if let url = dict["hiddenPageSignIn"] {
             var page: HiddenPage?
             page = HiddenPage(url: url, profilePath: nil, watch: { _, _ in nil }, isSignIn: { $0.contains("sign-in") }) { answer in
-                NSLog("Cra hidden page answered %@", answer ?? "nothing")
+                NSLog("OpenBrowser hidden page answered %@", answer ?? "nothing")
                 page?.close()
                 page = nil
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { NSLog("Cra hidden page closed") }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { NSLog("OpenBrowser hidden page closed") }
             }
             return true
         }

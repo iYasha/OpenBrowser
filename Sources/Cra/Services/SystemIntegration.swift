@@ -104,7 +104,7 @@ final class SystemIntegration {
                 try await NSWorkspace.shared.setDefaultApplication(at: app, toOpenURLsWithScheme: "https")
             }
         } catch {
-            NSLog("Cra: default browser not changed: \(error.localizedDescription)")
+            NSLog("OpenBrowser: default browser not changed: \(error.localizedDescription)")
         }
         refresh()
         return isDefaultBrowser
@@ -119,7 +119,7 @@ final class SystemIntegration {
                 try await NSWorkspace.shared.setDefaultApplication(at: app, toOpenURLsWithScheme: "https")
             }
         } catch {
-            NSLog("Cra: default browser not given back: \(error.localizedDescription)")
+            NSLog("OpenBrowser: default browser not given back: \(error.localizedDescription)")
         }
         refresh()
         return !isDefaultBrowser
@@ -146,7 +146,7 @@ final class SystemIntegration {
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
             if on && SMAppService.mainApp.status == .requiresApproval {
-                return "Allow Cra in System Settings ▸ General ▸ Login Items."
+                return "Allow OpenBrowser in System Settings ▸ General ▸ Login Items."
             }
             return nil
         } catch {

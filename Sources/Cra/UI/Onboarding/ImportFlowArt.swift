@@ -153,9 +153,9 @@ private struct DockArt: View {
         let fallbacks = ImportSource.allCases.map(\.bundleID)  // Arc, Dia, then the rest
         let defaultID = defaultBrowser.flatMap { Bundle(url: $0)?.bundleIdentifier }
         let installed = Set((fallbacks + [defaultID].compactMap { $0 }).filter { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) != nil })
-        let own = Bundle.main.bundleIdentifier ?? "dk.kildahl.cra"
+        let own = Bundle.main.bundleIdentifier ?? "io.github.iyasha.openbrowser"
         return ImportSourceList.dockNeighbours(defaultBrowser: defaultID, installed: installed,
-                                               isCra: { $0 == own || $0.hasPrefix("dk.kildahl.cra") }, fallbacks: fallbacks)
+                                               isCra: { $0 == own || $0.hasPrefix("io.github.iyasha.openbrowser") }, fallbacks: fallbacks)
     }
 
     private static func icon(bundleID: String) -> NSImage? {
@@ -446,7 +446,7 @@ private struct AddressPreview: View {
             RoundedRectangle(cornerRadius: 9, style: .continuous).fill(p.pillFill)
                 .frame(height: 34)
                 .overlay(alignment: .leading) {
-                    Text("crabrowser.app").font(.system(size: 12.5)).foregroundStyle(p.textPrimary).padding(.leading, 11)
+                    Text("github.com").font(.system(size: 12.5)).foregroundStyle(p.textPrimary).padding(.leading, 11)
                 }
                 .padding(.horizontal, 8)
         } else {
@@ -455,7 +455,7 @@ private struct AddressPreview: View {
                 HStack(spacing: 8) {
                     Image(systemName: "sidebar.left").font(.system(size: 11)).foregroundStyle(ink.opacity(0.45))
                     navButtons(p, ink: ink)
-                    Text("crabrowser.app").font(.system(size: 10.5)).foregroundStyle(ink.opacity(0.6))
+                    Text("github.com").font(.system(size: 10.5)).foregroundStyle(ink.opacity(0.6))
                     Spacer()
                 }
                 .padding(.horizontal, 10)

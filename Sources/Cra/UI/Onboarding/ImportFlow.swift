@@ -224,7 +224,7 @@ extension ImportFlowModel {
                 applyingSystemOptions = true
                 systemError = nil
                 if setAsDefault && !system.isDefaultBrowser { await system.makeDefaultBrowser() }
-                if addToDock && !system.isInDock && !system.addToDock() { systemError = "Cra could not be added to the Dock." }
+                if addToDock && !system.isInDock && !system.addToDock() { systemError = "OpenBrowser could not be added to the Dock." }
                 if launchAtLogin != system.launchesAtLogin, let err = system.setLaunchAtLogin(launchAtLogin) { systemError = err }
                 applyingSystemOptions = false
                 // A refusal is worth reading before the step goes away.
@@ -411,8 +411,8 @@ extension ImportFlowModel {
             case .failure(let error)?:
                 // Dia's older files no longer match its sidebar: stay here rather than import them.
                 unlockError = error is CredentialImportError
-                    ? "macOS didn't unlock Dia's data. Dia encrypts your spaces and tabs, so Cra needs your computer password to bring them over."
-                    : "Cra couldn't read your Dia spaces and tabs. This version of Dia may store them differently."
+                    ? "macOS didn't unlock Dia's data. Dia encrypts your spaces and tabs, so OpenBrowser needs your computer password to bring them over."
+                    : "OpenBrowser couldn't read your Dia spaces and tabs. This version of Dia may store them differently."
                 return
             case nil: break
             }
@@ -586,7 +586,7 @@ extension ImportFlowModel {
                     if !credentialsStaged && credentialError == nil {
                         let ok = await Task.detached(priority: .userInitiated) { CredentialImport.stage(creds, profiles: profiles) }.value
                         credentialsStaged = ok
-                        if !ok { credentialError = "Cra could not save the imported passwords and cookies." }
+                        if !ok { credentialError = "OpenBrowser could not save the imported passwords and cookies." }
                     }
                     try? await Task.sleep(nanoseconds: 420_000_000)
                     categories[i].state = credentialsStaged ? .done : .failed
@@ -753,7 +753,7 @@ final class ImportWindowController: NSWindowController, NSWindowDelegate {
                               backing: .buffered, defer: false)
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
-        window.title = firstRun ? "Welcome to Cra" : "Import"
+        window.title = firstRun ? "Welcome to OpenBrowser" : "Import"
         window.isMovableByWindowBackground = true
         window.isReleasedWhenClosed = false
         for b in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] { window.standardWindowButton(b)?.isHidden = true }

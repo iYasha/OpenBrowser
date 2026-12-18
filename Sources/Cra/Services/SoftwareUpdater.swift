@@ -164,7 +164,7 @@ extension SoftwareUpdater {
     /// What's new on the "Cra updated!" card, tagged so the site can count visits from it.
     static let releaseNotesURL = UpdatedCardRow.whatsNew.url
 
-    static let downloadURL = "https://github.com/VictorKildahl/cra/releases/latest"
+    static let downloadURL = "https://github.com/iYasha/openbrowser/releases/latest"
 
     private enum Keys {
         static let pendingBuild = "updateSummaryPendingBuild"
@@ -220,7 +220,7 @@ extension SoftwareUpdater {
         do {
             try u.start()
         } catch {
-            NSLog("Cra: software updater did not start: %@", error.localizedDescription)
+            NSLog("OpenBrowser: software updater did not start: %@", error.localizedDescription)
             return
         }
         updater = u
@@ -258,7 +258,7 @@ extension SoftwareUpdater {
         guard version != replacedBy else { return }
         replacedBy = version
         if let version {
-            CraLog.note("updater: Cra.app on disk is \(version) (\(onDisk?.build ?? "")), not this copy; restart offered")
+            CraLog.note("updater: OpenBrowser.app on disk is \(version) (\(onDisk?.build ?? "")), not this copy; restart offered")
         }
     }
 
@@ -353,8 +353,8 @@ extension SoftwareUpdater {
     }
 
     /// The updated banner's "Sponsor Cra" row (Arc's "Gift Arc").
-    func openSponsors() {
-        openCardRow(.sponsor)
+    func openIssues() {
+        openCardRow(.issues)
     }
 
     /// The updated banner's "Star on GitHub" row (in Arc's referral row's place). Once clicked
@@ -492,10 +492,10 @@ extension SoftwareUpdater {
         let q = quickRestart
         guard (background >= q ?? 600 && idle >= q ?? 120) || idle >= q ?? 1800 else { return }
         if let reason = app.autoUpdateBlocker() ?? (Self.holdsPowerAssertion ? "a page is playing media" : nil) {
-            NSLog("Cra: automatic update waits: %@", reason)
+            NSLog("OpenBrowser: automatic update waits: %@", reason)
             return
         }
-        NSLog("Cra: restarting to install the downloaded update")
+        NSLog("OpenBrowser: restarting to install the downloaded update")
         UserDefaults.standard.set(true, forKey: Keys.autoRelaunch)
         installAndRelaunch()
     }
@@ -534,7 +534,7 @@ extension SoftwareUpdater: SPUUpdaterDelegate {
     }
 
     func updater(_ updater: SPUUpdater, didAbortWithError error: Error) {
-        NSLog("Cra: software update stopped: %@", error.localizedDescription)
+        NSLog("OpenBrowser: software update stopped: %@", error.localizedDescription)
     }
 }
 
@@ -587,7 +587,7 @@ extension SoftwareUpdater: SPUUserDriver {
     }
 
     func showUpdaterError(_ error: Error, acknowledgement: @escaping () -> Void) {
-        NSLog("Cra: software update error: %@", error.localizedDescription)
+        NSLog("OpenBrowser: software update error: %@", error.localizedDescription)
         cancellation = nil
         // Background checks fail quietly (offline, GitHub down); only a window the user
         // is looking at reports it.

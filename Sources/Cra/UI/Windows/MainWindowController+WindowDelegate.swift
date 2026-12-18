@@ -142,14 +142,14 @@ extension MainWindowController {
         let click = NSApp.currentEvent.map { [.leftMouseDown, .rightMouseDown, .otherMouseDown].contains($0.type) && $0.window !== commandPanel } ?? false
         let open = Date().timeIntervalSince(commandBarOpenedAt)
         CraLog.note(String(format: "command bar lost the keys %.2f s after opening%@%@", open, click ? " to a click" : "",
-                           NSApp.isActive ? "" : ", Cra not active"))
+                           NSApp.isActive ? "" : ", OpenBrowser not active"))
         if CommandBarClosing.takesKeysBack(secondsOpen: open, byClick: click) {
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.commandBar.isOpen else { return }
                 // ⌘T, then ⌘Tab away: by now Cra isn't the active app, and the other app keeps the keys. The
                 // non-activating panel would take them from it, and what's typed there went into the bar (#1427).
                 guard CommandBarClosing.takesKeysBack(secondsOpen: open, byClick: click, craActive: NSApp.isActive) else {
-                    CraLog.note("command bar: another app took the keys as it opened; it waits for Cra")
+                    CraLog.note("command bar: another app took the keys as it opened; it waits for OpenBrowser")
                     self.commandBarLostTheKeys()
                     return
                 }
@@ -394,7 +394,7 @@ extension MainWindowController {
         let coverage = Self.coverage(of: window)
         let leaves = WindowCoverage.Recheck.leaves(key: window.isKeyWindow, screenLocked: Self.screenIsLocked, appHidden: NSApp.isHidden,
                                                    covered: coverage.covered)
-        CraLog.note("window coverage look \(coverageRecheck.attempt): \(leaves ? "out of sight" : NSApp.isHidden ? "Cra hidden" : "in sight"), \(coverage.summary)")
+        CraLog.note("window coverage look \(coverageRecheck.attempt): \(leaves ? "out of sight" : NSApp.isHidden ? "OpenBrowser hidden" : "in sight"), \(coverage.summary)")
         // Which part is still in sight, and where the windows over it lie (#1043 came back with "over it: Orca@0" yet in sight).
         if !leaves, coverage.onScreen, !coverage.covered { CraLog.note("window coverage look \(coverageRecheck.attempt) detail: \(Self.coverageDetail(of: window))") }
         guard leaves else { return scheduleCoverageRecheck() }
@@ -636,10 +636,10 @@ extension MainWindowController {
         case "minimise":
             window.miniaturize(nil)
         case "hide":
-            CraLog.note("cover window: hiding Cra, \(NSApp.isActive ? "active" : "not active"), this window \(window.isKeyWindow ? "key" : "not key")")
+            CraLog.note("cover window: hiding OpenBrowser, \(NSApp.isActive ? "active" : "not active"), this window \(window.isKeyWindow ? "key" : "not key")")
             NSApp.hide(nil)
             // AppKit hides the app after this returns: said once it has, for the scenario.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { CraLog.note("cover window: Cra \(NSApp.isHidden ? "hidden" : "not hidden")") }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { CraLog.note("cover window: OpenBrowser \(NSApp.isHidden ? "hidden" : "not hidden")") }
         default:
             if NSApp.isHidden { NSApp.unhide(nil) }
             if window.isMiniaturized { window.deminiaturize(nil) }

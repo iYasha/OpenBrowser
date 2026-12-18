@@ -30,7 +30,7 @@ struct MCPProtocolTests {
         #expect(MCPProtocol.validate(name: "tabs_search", arguments: ["query": "example", "section": "TODAY"]))
         #expect(MCPProtocol.problem(name: "tabs_search", arguments: ["query": "   "]) == "query must not be empty.")
         // A string that is too long says so, not that it isn't a string.
-        #expect(MCPProtocol.problem(name: "tab_update", arguments: ["tabId": "id", "title": String(repeating: "a", count: 200_000)]) == "title is over 100 KB, more than Cra takes in one argument.")
+        #expect(MCPProtocol.problem(name: "tab_update", arguments: ["tabId": "id", "title": String(repeating: "a", count: 200_000)]) == "title is over 100 KB, more than OpenBrowser takes in one argument.")
         #expect(MCPProtocol.problem(name: "tab_update", arguments: ["tabId": "id", "title": 5]) == "title must be a string.")
         // Names agents give the sidebar are one plain line.
         #expect(MCPProtocol.label("\u{202E}\u{1B}[2Jevil\nname\u{2066}") == "[2Jevil name")
@@ -297,7 +297,7 @@ struct MCPProtocolTests {
         for url in ["https://example.com/a", "http://localhost:8080", "HTTPS://example.com"] {
             #expect(MCPProtocol.navigable(url))
         }
-        for url in ["javascript:alert(1)", "file:///etc/passwd", "cra://action/quit", "/relative", "https:missing-host"] {
+        for url in ["javascript:alert(1)", "file:///etc/passwd", "openbrowser://action/quit", "/relative", "https:missing-host"] {
             #expect(!MCPProtocol.navigable(url))
         }
     }

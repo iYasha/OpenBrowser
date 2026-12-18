@@ -24,7 +24,7 @@ public enum MobileExternalLinks {
 
     /// The app's own addresses: `cra://` is what its widgets open, and a page never drives the app
     /// through it (Cra for Mac's rule for cra://, pages never).
-    public static let ownSchemes: Set<String> = ["cra", "cra-edit", "cra-browse"]
+    public static let ownSchemes: Set<String> = ["openbrowser", "cra", "cra-edit", "cra-browse"]
 
     /// iOS asks before a call itself when one of these is opened, so the app adds no question.
     public static let systemAsks: Set<String> = ["tel", "telprompt", "facetime", "facetime-audio"]

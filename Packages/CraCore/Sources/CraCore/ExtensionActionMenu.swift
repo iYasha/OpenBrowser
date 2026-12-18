@@ -32,7 +32,7 @@ public enum ExtensionActionMenu {
             case .name(let name, _): name
             case .separator, .ownItems, .siteAccess: ""
             case .options: "Options"
-            case .remove: "Remove from Cra"
+            case .remove: "Remove from OpenBrowser"
             case .unpin: "Unpin"
             case .pin: "Pin"
             case .manage: "Manage Extension"

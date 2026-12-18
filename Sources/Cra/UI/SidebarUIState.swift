@@ -483,7 +483,7 @@ extension EnvironmentValues {
 }
 
 extension UTType {
-    static let craSidebarItem = UTType(exportedAs: "dk.kildahl.cra.sidebar-item")
+    static let craSidebarItem = UTType(exportedAs: "io.github.iyasha.openbrowser.sidebar-item")
 }
 
 struct SidebarDragItem: Codable, Transferable {

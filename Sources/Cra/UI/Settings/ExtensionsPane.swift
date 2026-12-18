@@ -60,7 +60,7 @@ struct ExtensionsPane: View {
             .padding(.top, 7.5)
             if let error { SettingsFootnote(error).foregroundStyle(.red) }
             SettingsFootnote(store.settings.chromeEngine
-                             ? (extensions.needsRestart ? "Restart Cra to apply the change." : "Extensions load when Cra starts.")
+                             ? (extensions.needsRestart ? "Restart OpenBrowser to apply the change." : "Extensions load when OpenBrowser starts.")
                              : "Extensions need System ▸ Environment ▸ Chrome extensions and DevTools.")
             popups
             sidePanels
@@ -216,8 +216,8 @@ struct ExtensionsPane: View {
     private func confirmShare(_ e: ExtensionStore.Entry) {
         guard let window = AppDialog.parentWindow else { return }
         AppDialog(title: "Share “\(e.name)” with every profile?",
-                  message: "Cra installs it from the Chrome Web Store in each of your profiles, and in profiles you make later. "
-                    + "Each profile keeps its own settings for it.\n\nChrome’s extension manager then shows it as managed by Cra: "
+                  message: "OpenBrowser installs it from the Chrome Web Store in each of your profiles, and in profiles you make later. "
+                    + "Each profile keeps its own settings for it.\n\nChrome’s extension manager then shows it as managed by OpenBrowser: "
                     + "choose its profiles or remove it here, in Settings.",
                   actions: [DialogAction("Share"), .cancel]).present(over: window) { response in
             if response == .alertFirstButtonReturn { extensions.share(e) }
@@ -290,7 +290,7 @@ struct ExtensionsPane: View {
         panel.allowsMultipleSelection = false
         if let crx = UTType(filenameExtension: "crx") { panel.allowedContentTypes = [crx] }
         panel.prompt = "Install"
-        panel.message = "Choose a signed extension package (.crx). Cra asks before adding it."
+        panel.message = "Choose a signed extension package (.crx). OpenBrowser asks before adding it."
         if panel.runModal() == .OK, let url = panel.url { error = actions.installCrx(url) }
     }
 
