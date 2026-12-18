@@ -504,7 +504,10 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
             Task { @MainActor in self?.refreshMaterialActive(); self?.sidebarUI.appActive = true }
         }
         NotificationCenter.default.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.commandBarOpenBrowserLeft() }
+            MainActor.assumeIsolated {
+                self?.shell.cancelPaneMove()
+                self?.commandBarOpenBrowserLeft()
+            }
             Task { @MainActor in
                 self?.refreshMaterialActive()
                 self?.sidebarUI.appActive = false
@@ -955,7 +958,13 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
         sidebarActions.separatePane = { [weak self] id in self?.separatePane(id) }
         sidebarActions.applySplitLayout = { [weak self] preset, id in self?.applySplitLayout(preset, main: id) }
         sidebarActions.swapPanes = { [weak self] a, b in self?.swapSplitPanes(a, b) }
-        sidebarActions.movePane = { [weak self] id, point in self?.movePane(id, toScreen: point) }
+        sidebarActions.movePane = { [weak self] id, phase in
+            self?.shell.movePane(id, phase: phase) { drag, order in
+                guard let self, self.store.reorderSplitPanes(drag, order: order) else { return }
+                // Lay out the new order before the lifted pane settles into its place.
+                self.refresh(focusPageOnSelectionChange: false)
+            }
+        }
         sidebarActions.refreshIgnoresCache = { [weak self] in
             guard let self, let url = self.selectedTabID.flatMap({ self.store.item($0)?.tab?.url }) else { return false }
             return self.store.settings.refreshesIgnoringCache(url: url)
@@ -1381,16 +1390,6 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
     func swapSplitPanes(_ a: UUID, _ b: UUID) {
         guard store.swapSplitPanes(a, b) else { return }
         OpenBrowserLog.note("swap panes: \(store.item(a)?.displayTitle ?? "?") <> \(store.item(b)?.displayTitle ?? "?")")
-    }
-
-    /// A pane dragged by its bar to `point` (screen): over another pane, the two trade places (#1417). The dragged pane
-    /// lands under the pointer, so it stays put until the pointer crosses into another pane.
-    func movePane(_ id: UUID, toScreen point: NSPoint) {
-        guard let window, let shell else { return }
-        let local = shell.contentContainer.convert(window.convertPoint(fromScreen: point), from: nil)
-        let frames = shell.paneCards.reduce(into: [UUID: CGRect]()) { $0[$1.tabID] = $1.frame }
-        guard let target = SplitPaneSwap.dropTarget(at: local, dragged: id, frames: frames), target != ShellView.noTabID else { return }
-        swapSplitPanes(id, target)
     }
 
     /// Arc's View ▸ Expand Current Split: the pane takes the window and the other panes keep the

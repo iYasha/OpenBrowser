@@ -98,6 +98,20 @@ struct ToolbarCompositionTests {
         #expect(bar(.developer, sidebar: true).left.isEmpty)
     }
 
+    @Test func theGripOnlyTakesSpaceInASplitAndStaysWhenFocusMoves() {
+        for kind in [T.Kind.normal, .emptyPane] {
+            for focused in [true, false] {
+                let pane = bar(kind, split: true, focused: focused)
+                #expect(pane.gripWidth == 27)
+                #expect(pane.gripWidth + 3 * pane.navigationWidth == 3 * bar(.normal).navigationWidth)
+            }
+        }
+        for kind in [T.Kind.noTab, .normal, .developer] {
+            #expect(bar(kind).gripWidth == 0)
+            #expect(bar(kind).navigationWidth == 37)
+        }
+    }
+
     @Test(Upstream.issue(178)) func theFocusedPaneHasEverythingButTheToggleAndSplitView() {
         // Arc 1.171 (#178): ← → ↻ · address · pinned extensions · Extensions · options · close.
         let pane = bar(.normal, split: true, back: true, loading: true, pinned: ["a"])

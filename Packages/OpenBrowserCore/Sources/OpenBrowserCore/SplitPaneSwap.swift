@@ -1,8 +1,7 @@
 import CoreGraphics
 import Foundation
 
-/// Two panes of a split trade places: the pane menu's "Swap Panes" (two panes) or "Swap With ▸" (more), and a pane
-/// dragged by its toolbar onto another pane (Arc reorders panes that way: `SplitViewController.DragSourceState`).
+/// Two panes trade places from the pane menu’s "Swap Panes" (two panes) or "Swap With ▸" (more).
 /// The places keep their sizes and the panes move between them, so a 70 | 30 split swapped is still 70 | 30 with the
 /// pages the other way round (Discord, nvestor 8 Dec 2026: "how do I swap the position when in split view?").
 public enum SplitPaneSwap {
@@ -12,21 +11,8 @@ public enum SplitPaneSwap {
         guard a != b, let i = children.firstIndex(of: a), let j = children.firstIndex(of: b) else { return nil }
         var order = children
         order.swapAt(i, j)
-        var out = data
-        swapValues(&out.widthFactors, a, b)
-        if var stacks = out.stacks {
-            stacks.lines = stacks.lines.map { line in line.map { $0 == a ? b : $0 == b ? a : $0 } }
-            swapValues(&stacks.paneFactors, a, b)
-            out.stacks = stacks
-        }
-        // A grid keeps its column and row sizes: they belong to the places already.
+        guard let out = SplitPaneDrag.reordered(data, children: children, order: order) else { return nil }
         return (order, out)
-    }
-
-    private static func swapValues(_ dict: inout [UUID: Double], _ a: UUID, _ b: UUID) {
-        let va = dict[a], vb = dict[b]
-        dict[a] = vb
-        dict[b] = va
     }
 
     /// What the pane menu of `pane` offers: one "Swap Panes" row for a split of two (with the other pane), else a
