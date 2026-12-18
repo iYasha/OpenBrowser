@@ -266,9 +266,9 @@ test('pausing header rules clears active session rules while keeping sentinel wa
 
 test('tab probe command replies with the extension tab id', async () => {
     const state = worker();
-    assert.deepEqual(state.triggerCommand('cra-tab-probe:abc', { id: 77 }), { tabProbe: 'cra-tab-probe:abc', tabId: 77 });
+    assert.deepEqual(state.triggerCommand('openbrowser-tab-probe:abc', { id: 77 }), { tabProbe: 'openbrowser-tab-probe:abc', tabId: 77 });
     state.triggerCommand('unrelated-command', { id: 88 });
-    assert.deepEqual(state.replies, [{ tabProbe: 'cra-tab-probe:abc', tabId: 77 }]);
+    assert.deepEqual(state.replies, [{ tabProbe: 'openbrowser-tab-probe:abc', tabId: 77 }]);
 });
 
 test('a header rule without tab IDs is refused and changes nothing (PR #1721)', async () => {

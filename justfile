@@ -31,7 +31,7 @@ run *args:
 dev *args:
     scripts/dev.sh "$@"
 
-# What CI runs on every pull request, in seconds, no engine needed; `core` for CraCore only
+# What CI runs on every pull request, in seconds, no engine needed; `core` for OpenBrowserCore only
 [group('test')]
 test *args:
     scripts/test.sh "$@"
@@ -84,4 +84,4 @@ appcast *args:
 # Build, sign, notarize, package and appcast as <version>; tags run this in CI
 [group('release')]
 release version:
-    CRA_VERSION="$1" scripts/release.sh
+    OPENBROWSER_VERSION="$1" scripts/release.sh

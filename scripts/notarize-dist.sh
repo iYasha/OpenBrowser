@@ -7,15 +7,15 @@
 # A run that stopped while Apple was checking resumes from either (keep-pending.sh keeps the app, the DMG and the
 # submission id): a stapled app means the pending submission is the second DMG's.
 #   scripts/notarize-dist.sh <path/to/OpenBrowser.app> <build/dist/OpenBrowser[-Intel].dmg>
-# CRA_NOTARIZE, CRA_PACKAGE and CRA_STAPLER stand in for notarize.sh, package.sh and `xcrun stapler` in
+# OPENBROWSER_NOTARIZE, OPENBROWSER_PACKAGE and OPENBROWSER_STAPLER stand in for notarize.sh, package.sh and `xcrun stapler` in
 # scripts/test-notarize-dist.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 APP="${1:?usage: notarize-dist.sh <OpenBrowser.app> <dmg>}"
 DMG="${2:?usage: notarize-dist.sh <OpenBrowser.app> <dmg>}"
-NOTARIZE="${CRA_NOTARIZE:-scripts/notarize.sh}"
-PACKAGE="${CRA_PACKAGE:-scripts/package.sh}"
-read -r -a STAPLER <<< "${CRA_STAPLER:-xcrun stapler}"
+NOTARIZE="${OPENBROWSER_NOTARIZE:-scripts/notarize.sh}"
+PACKAGE="${OPENBROWSER_PACKAGE:-scripts/package.sh}"
+read -r -a STAPLER <<< "${OPENBROWSER_STAPLER:-xcrun stapler}"
 
 if "${STAPLER[@]}" validate -q "$APP" >/dev/null 2>&1; then
   echo "$(basename "$APP") is stapled: waiting for the DMG that holds it"

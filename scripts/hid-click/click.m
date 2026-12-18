@@ -1,5 +1,5 @@
 // click: a real left click, through the window server as a mouse sends it, for scenarios about what a click on
-// an app that isn't in front does (#659: Cra comes forward for it before AppKit makes it active).
+// an app that isn't in front does (#659: OpenBrowser comes forward for it before AppKit makes it active).
 //   click <pid> <x> <y> drag <x2> <y2>   a real drag from the first point to the second: pressed, held 250 ms, moved in
 //                         2 pt steps at 60 Hz, held, let go, as a hand drags a sidebar row (#831); both points must be <pid>'s
 //   click <pid> <x> <y> [n]   top-left screen points, n clicks (2 a double click, as a mouse sends it: click states 1

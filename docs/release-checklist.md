@@ -3,7 +3,7 @@
 Most closed issues are pinned by a locked test (rule 8 in [testing.md](testing.md),
 `Tests/promises.lock`). This page covers the rest: what only a person can check in a real
 window (a real site, the GPU, full-screen Spaces, how something feels), and the issues still
-waiting for a hook or a move into CraCore before a test can pin them.
+waiting for a hook or a move into OpenBrowserCore before a test can pin them.
 
 Before tagging a release, run through the checks for every area the release touched, on the
 built release app with a test profile. Note anything that fails in the release's issue or PR.
@@ -18,9 +18,9 @@ built release app with a test profile. Note anything that fails in the release's
   (a colourful icon's own colours, soft white otherwise) follows its edge. The `clear-glass-tile-sizes` scenario pins the
   sizes the views take; how the glass draws needs the eye.
 
-- **#739:** with Settings ▸ Icon on Segments (check `defaults read dk.kildahl.cra appIcon`: a ready-made pick is
+- **#739:** with Settings ▸ Icon on Segments (check `defaults read io.github.iyasha.openbrowser appIcon`: a ready-made pick is
   drawn as it is, by design; a mark on another background follows the style as Segments does, #1399), System Settings ▸ Appearance ▸ Icon & widget style set to Dark, then Clear and Tinted,
-  turns Cra's Dock icon dark, glassy and tinted like the other apps' (the Icon Composer icon, resources/AppIcon.icon,
+  turns OpenBrowser's Dock icon dark, glassy and tinted like the other apps' (the Icon Composer icon, resources/AppIcon.icon,
   compiled into Assets.car; AppIconCatalogTests). Default is Gilad's white glass tile, with the white border round the
   C in every style (PR #935). On macOS 14 or 15 the .icns rendered from the same icon shows. Built on Xcode 27, check it on macOS 26 too, not only 27.
 - **#1321 (was #1107):** the traffic lights are drawn as in Apple's apps (Victor, 7 Dec 2026): red, yellow and green
@@ -29,19 +29,19 @@ built release app with a test profile. Note anything that fails in the release's
   any click, and an empty click in it changes nothing. Hovering grey ones shows the colours and ×, − and the arrows. On
   macOS 26 and later as on 14 and 15. The `window-buttons-colour` scenario and FloatingSidebarTests check what the
   buttons ask their window; this is how they look.
-- **#372:** Settings opens at 684 × 650 pt on the first tab (your first name, "Cra" without one) every time, whatever tab it was closed on, and ⌘W closes it. Go through the
+- **#372:** Settings opens at 684 × 650 pt on the first tab (your first name, "OpenBrowser" without one) every time, whatever tab it was closed on, and ⌘W closes it. Go through the
   ten tabs in dark and in light: the window is the system's window colour (not Arc's navy, Victor 12 Nov 2026), the chosen tab's pill
-  (white 10 % with a hairline in dark, white with a shadow in light), 36 × 16 pt switches, the cards, Max's banner (Cra's mark and "Max"),
+  (white 10 % with a hairline in dark, white with a shadow in light), 36 × 16 pt switches, the cards, Max's banner (OpenBrowser's mark and "Max"),
   Links' picture, Shortcuts' key caps and search ("command e"), Icon's preview beside its mark and background rows, over the ready-made row (each tile's blue ring on the one in use, none on a ready-made pick's mark and background), Profiles' list beside its cards. Switching tabs is
-  instant: nothing fades or resizes. The first tab: the default-browser banner (only while Cra isn't the default), the member card (your macOS
+  instant: nothing fades or resizes. The first tab: the default-browser banner (only while OpenBrowser isn't the default), the member card (your macOS
   name, its colour and nickname, EARLY '26, a months stamp after a month), Share / Save / Copy under it (the saved PNG is the card at 2x),
-  and Share Cra: the sheet's COPY LINK puts the tagged crabrowser.app/move-from-arc link on the clipboard and Share… offers Messages and Mail
-  (Cra ▸ Share Cra and the command bar's Share Cra open the same sheet on the browser window). (The scenario checks the
+  and Share OpenBrowser: the sheet's COPY LINK puts the tagged example.org/move-from-arc link on the clipboard and Share… offers Messages and Mail
+  (OpenBrowser ▸ Share OpenBrowser and the command bar's Share OpenBrowser open the same sheet on the browser window). (The scenario checks the
   size, the tab order and the first tab; this is how it looks.)
 - **Displays:** On a Mac with two displays of different scale (a 2x and a 1x), drag the window from one display to the other and
   back, several times, by the strip above the toolbar, by the toolbar's URL and by the sidebar's top next to the traffic lights:
   the window stays under the pointer the whole way, with no jump at the crossing and no flicker. AppKit's screen-layout adjustment
-  ran mid-drag for a window a window controller owns (16 Nov 2026); `CraWindow` skips it for moves the window server reports. The
+  ran mid-drag for a window a window controller owns (16 Nov 2026); `OpenBrowserWindow` skips it for moves the window server reports. The
   `window-frame-adjust` scenario only checks that answer is in place; a test copy never crosses a display. After the drag, open a
   `<select>` on a page: its menu opens on the control, not a display's width away (21 Nov 2026). The
   `window-frame-after-move` scenario sends the window the server's report of such a move, not a real drag.
@@ -86,32 +86,32 @@ built release app with a test profile. Note anything that fails in the release's
   sits inside the window's thin border on both sides and the bottom, and its bottom corners follow the window's
   rounded ones (no square corner past the border). The scenario checks the geometry and the mask; the pixels need an eye.
 - **#701, Inspect:** right-click inside an extension's popup (Bitwarden, 1Password) and choose Inspect: Chromium's
-  DevTools window opens on the popup and the popup stays open while you click around DevTools; a click in a Cra
+  DevTools window opens on the popup and the popup stays open while you click around DevTools; a click in a OpenBrowser
   window then closes it. The harness covers the focus rule with a stand-in window; the real Inspect needs a hand.
 - **#400 (macOS 27 only):** a white page with DevTools docked right and set to dark, toolbar shown,
   Edge to edge on and off: no white shows at any corner of the page or DevTools. This Mac runs
   macOS 26, where the test stands in for 27 with AppKit's own window radius; ask the reporter to confirm.
-- **#1819 (macOS 27, PROLED MacBook Pro only):** push a Cra window into the screen's bottom-right corner, then the
+- **#1819 (macOS 27, PROLED MacBook Pro only):** push a OpenBrowser window into the screen's bottom-right corner, then the
   bottom-left, at Arc's margin, a 3 pt margin and Edge to edge (with and without Rounded corners): the page's corner
   there rounds with the window's, concentric with it, and the other three keep their round; nothing shows past the
   window's corner, also in a split and with the sidebar docked (its card corner beside the sidebar stays as it was).
-  `cra://debug?windowState` adds `pageCorners=` and `windowCorners=` (top-left, top-right, bottom-left, bottom-right)
+  `openbrowser://debug?windowState` adds `pageCorners=` and `windowCorners=` (top-left, top-right, bottom-left, bottom-right)
   there. `WindowCornersTests` pins the decision; no Mac here runs macOS 27 or has those screen corners, so ask the
   reporter (cryptoAlgorithm) to check it.
-- **#533 (macOS 27 only):** Cra alone on a second display playing a YouTube video with sound; click
-  another app on the first display: the video keeps playing in its tab. Cover Cra's window with
+- **#533 (macOS 27 only):** OpenBrowser alone on a second display playing a YouTube video with sound; click
+  another app on the first display: the video keeps playing in its tab. Cover OpenBrowser's window with
   another app, or minimise it: the video goes to Picture in Picture. macOS 26 never called the window
   not visible here, so WindowCoverageTests and `window-coverage-own-parts` stand in; ask the reporter.
 - **#550 (macOS 27 only):** in macOS full screen with the sidebar hidden, bring it out over a white
   page and a pink one: its top rests 5 pt below the screen's edge and its shadow touches it all round,
   with no strip of page colour above it. macOS 26 places the panels right without the fix, so
   FloatingSidebarTests (AppKit's own constraint) and `floating-sidebar-shadow` stand in; ask the reporter.
-- **#1672 (macOS 27 only):** two Cra windows with a see-through theme over a busy wallpaper, one key: under each the
+- **#1672 (macOS 27 only):** two OpenBrowser windows with a see-through theme over a busy wallpaper, one key: under each the
   shadow is a soft dark fade, as under the other apps' windows, never a light box with hard edges. On 27 the window keeps
   the system's shadow (WindowShadow.drawsShadow); the `window-shadow-macos27` scenario checks which shadow it picks with
   the macOS 27 way forced, this is how it looks. Ask the reporter.
-- **#1693 (macOS 26 and 27):** a Cra window with a see-through theme and another app's window, then Mission Control: hovered,
-  the blue outline hugs the Cra window as it does the other one, and no separate shadow thumbnail shows. Then drag the
+- **#1693 (macOS 26 and 27):** a OpenBrowser window with a see-through theme and another app's window, then Mission Control: hovered,
+  the blue outline hugs the OpenBrowser window as it does the other one, and no separate shadow thumbnail shows. Then drag the
   window (the shadow moves with it, no trail), swipe to another desktop and back (the shadow goes and comes with the
   window), minimize and bring it back. The outline is the Dock's, so `window-outline-macos26` and `window-outline-macos27`
   check what it is drawn round (no attached window reaches outside).
@@ -131,18 +131,18 @@ built release app with a test profile. Note anything that fails in the release's
   away from the big one: only the small handle moves, dark pixels change hue and light ones keep the
   big handle's hue. Drag the big handle afterwards: the offset between them stays. The connector
   follows the orbit and keeps its direction past half a turn. Either dot has three sizes: at rest,
-  larger under the pointer, and largest while held and hovered, with no pointer change. CraCore pins
+  larger under the pointer, and largest while held and hovered, with no pointer change. OpenBrowserCore pins
   the geometry and the colourize; only the gesture and the hover animation need a person to watch them.
 - **PR #889:** open the Boost editor beside Arc's on the same site, untinted and then tinted: the frame's
   width and corners, the ring's colours, the dot grid, the faint colour wash on the face and the hairline
-  round each handle look the same. CraCore pins the ring's colour stops; the drawing needs an eye.
+  round each handle look the same. OpenBrowserCore pins the ring's colour stops; the drawing needs an eye.
 - **The Web Store Boost:** on a new test profile, open an extension's page on chromewebstore.google.com (uBlock
-  Origin Lite): the install button reads "Add to Cra", and no "Switch to Chrome to install extensions and themes"
+  Origin Lite): the install button reads "Add to OpenBrowser", and no "Switch to Chrome to install extensions and themes"
   banner shows, as in Arc 1.176.0. Nor does Google's newer "Switch to Chrome?" popup under the account bar, which Arc
   still shows (Google shows it to a new visitor: clear the test profile's cookies first; turned off, it comes back).
-  Library ▸ Boosts lists "Add to Cra" for the store; its right-click menu has Turn
+  Library ▸ Boosts lists "Add to OpenBrowser" for the store; its right-click menu has Turn
   Off and no Rename or Delete, and the Site Control Center's row has no chevron. Turned off, a reload brings the banner
-  and "Add to Chrome" back. CraCore pins the merge, the switch and the script on a stand-in page (BuiltInBoostsTests);
+  and "Add to Chrome" back. OpenBrowserCore pins the merge, the switch and the script on a stand-in page (BuiltInBoostsTests);
   google.com's HSTS keeps the store off the scenarios' plain-HTTP server, so the real page needs a person.
 
 ### Sidebar, tabs and the command bar
@@ -151,7 +151,7 @@ built release app with a test profile. Note anything that fails in the release's
   pinned folders, a split, a tab playing sound, developer-mode rows with their host line) looks tidy: titles, favicons, the
   close button and the speaker are centred and not clipped, and dragging either slider changes every open window at once.
 - **#794:** with Japanese (Romaji) input on, the Kana key (or Karabiner's ⌘ tap that sends it) switches to Japanese and Eisu back,
-  in the command bar, a tab's rename field and the find bar as on a web page (kana-key-cra-fields checks the routing).
+  in the command bar, a tab's rename field and the find bar as on a web page (kana-key-openbrowser-fields checks the routing).
 - **#483:** with no selected tab and the sidebar saved hidden, it comes straight out floating and
   stays visible when the pointer leaves and when another app comes to the front. Its button switches
   between docked and floating. Open a page: it remains while the pointer is over it, then slides away
@@ -196,7 +196,7 @@ built release app with a test profile. Note anything that fails in the release's
   salvador succeed?"), then "Summarize the key points of this article in bullet points": the second answer
   is a summary, not the first answer again, and no answer starts with "BEGIN DIALOGUE", "Human:" or a made-up
   question. Then a factual follow-up gets its own quote. The model is on-device and varies, so ask a few times.
-  On a release-notes page (crabrowser.app's 0.1.43 notes), ask "summarize the top features", then "list out
+  On a release-notes page (example.org's 0.1.43 notes), ask "summarize the top features", then "list out
   all the features released today": each answer is a list of at most eight short points, one per line, with
   no quotes and no Find on Page, naming more than the first feature and no point twice. "Summarize it with
   quotes" still quotes the page.
@@ -259,14 +259,14 @@ built release app with a test profile. Note anything that fails in the release's
   forward to the next, docked and in the hidden sidebar (⌘S); over a page they still go back and
   forward in the tab's history. A mouse that emits button 3/4 does this on mouse-up. An MX Master
   with Logi Options+ does not: set Back/Forward to the keystrokes ⌥← and ⌥→ (a plain shortcut, not
-  the smart Back gesture) on the Cra profile. Console should log `Cra: mouse key back:`. The
+  the smart Back gesture) on the OpenBrowser profile. Console should log `OpenBrowser: mouse key back:`. The
   scenario never sees a real button or that key, so only this check proves the monitor does.
   With Options+'s own Back and Forward assignments (the gesture, an MX Ergo's default) the same
-  holds: Console logs `Cra: mouse swipe back:`. In Split View the pane under the pointer goes back,
+  holds: Console logs `OpenBrowser: mouse swipe back:`. In Split View the pane under the pointer goes back,
   not the focused one, and a tab a link opened closes back to its opener. A test can't make a swipe
   event, so only this check proves the swipe monitor.
 - **#714:** ⌥← / ⌥→ typed on the keyboard reach the page: on a YouTube video with chapters they skip to the
-  previous and next chapter, and the tab stays (Console: `Cra: mouse key back: left for the page, typed on the
+  previous and next chapter, and the tab stays (Console: `OpenBrowser: mouse key back: left for the page, typed on the
   keyboard`). Then the #233 check above with Logi Options+'s ⌥← / ⌥→ keystrokes: they must still go back and
   forward, which proves Options+ posts them from its own process (an event from the keyboard has source process 0).
   If Options+ types them as a keyboard does, they reach the page instead and #233's keystroke assignment needs
@@ -282,14 +282,14 @@ built release app with a test profile. Note anything that fails in the release's
   fingers over its page: Chromium's back arrow shows, and letting go closes the tab and shows the
   one the link was clicked in, as the Back button does. On a pinned tab or a split pane with no
   history the arrow never shows; a tab with pages behind it swipes through those first. The
-  `swipe-back` scenario asks the swipe's two questions (`cra://debug?swipeBack=`); only a finger
+  `swipe-back` scenario asks the swipe's two questions (`openbrowser://debug?swipeBack=`); only a finger
   makes the gesture.
 - **#495:** open a Little Window (⌥⌘N, then a page, or a link from another app) and swipe back with
   two fingers over its page: Chromium's back arrow shows, and letting go closes the window, as ⌘[
   does. A page it went on to comes first; a Peek never closes this way. The
-  `little-window-swipe-back` scenario asks the swipe's questions (`cra://debug?littleSwipeBack=`).
+  `little-window-swipe-back` scenario asks the swipe's questions (`openbrowser://debug?littleSwipeBack=`).
   The same swipe over the window's address bar does the same, and a swipe to the left there goes
-  forward (`little-window-bar-swipe` feeds the bar trackpad events, `cra://debug?littleBarSwipe=`).
+  forward (`little-window-bar-swipe` feeds the bar trackpad events, `openbrowser://debug?littleBarSwipe=`).
 - **#12:** a two-finger swipe in the hidden sidebar (⌘S) switches spaces, and the next space
   draws mid-swipe. There is one link bubble only, and the dashed ring shows only on a
   cross-space keyboard switch.
@@ -319,16 +319,16 @@ built release app with a test profile. Note anything that fails in the release's
 ### Peek, Little Window, Picture in Picture, split view, Capture
 
 - **#741:** with a video in Picture in Picture and another app in front, pinch over the window: nothing happens, as in
-  Arc (macOS gives a pinch only to the app in front). Click the window once: Cra comes forward (its menu bar), no
+  Arc (macOS gives a pinch only to the app in front). Click the window once: OpenBrowser comes forward (its menu bar), no
   browser window shows even for a moment, and a pinch now resizes it, again and again. The other app's windows stay
-  in front of Cra's browser window. Do it once from another app's full-screen Space too (#206): you stay on that Space.
+  in front of OpenBrowser's browser window. Do it once from another app's full-screen Space too (#206): you stay on that Space.
   (`pip-pinch-background` checks the click's decision in a test copy, which never comes forward.)
 - **#1061:** play a YouTube video aloud, then switch away and back quickly a dozen times (about 1.5 s on the other tab,
   sometimes right after switching to another video). Every return puts the video back in the page, never "Playing in
   picture-in-picture" over a black player; if one ever sticks, `document.exitPictureInPicture()` in DevTools settles at
   once and the video comes home. Needs YouTube: a plain video passes 12 fast returns, and the stuck state (the page
   keeps its video in Picture in Picture after the browser's session is gone) was never reached in a test copy. The fix is
-  in the engine (`cra-pip-session-gone.patch`: a session the browser drops ends Picture in Picture in the page).
+  in the engine (`openbrowser-pip-session-gone.patch`: a session the browser drops ends Picture in Picture in the page).
 - **#373:** with Settings ▸ Links ▸ "⌥⌘-click opens a Little Window" on (on by default since #1771), hold ⌥ and ⌘ and
   click a link on a page with the pointer: the link opens in a Little Window and the page stays where it is, from
   a normal tab, a pinned tab, a target=_blank link and a WebKit tab (a DRM site, whose page gets no posted click). With the switch off, ⌥⌘-click opens Split View (#298);
@@ -338,12 +338,12 @@ built release app with a test profile. Note anything that fails in the release's
   over another app and rest the pointer at its top edge: the bar and the traffic lights slide in over the page,
   which doesn't move; move down past the bar and they go. Open "Open in"'s list and the command bar from the bar:
   it stays out while they are open. (`little-window-toolbar-auto-hide` checks the layout, the strip and the keep
-  zone through `cra://debug`; the real pointer's events over the page's view are this line.)
+  zone through `openbrowser://debug`; the real pointer's events over the page's view are this line.)
 - **#493:** with Settings ▸ Links ▸ "Hide the Peek toolbar until you need it" on, Shift-click a link: the Peek's
   page fills the card. Rest the pointer at the card's top edge: its bar slides in over the page, which doesn't move;
   move down past the bar and it goes. ⌘L opens the address with the bar away, and ✕, Expand and Add to Split beside
   the card still work. (`peek-toolbar-auto-hide` checks the layout, the strip and the keep zone through
-  `cra://debug`; the real pointer's events over the card are this line.)
+  `openbrowser://debug`; the real pointer's events over the card are this line.)
 - **#520:** open Gmail in a Peek (Shift-click a mail.google.com link, signed in) and press Escape: Close turns
   into the red Confirm pill, and a second Escape closes the Peek. A quick double Escape closes it at once. Then a
   plain site (github.com) in a Peek: one Escape closes it. (`peek-escape-closes` and `peek-escape-page-uses-it`
@@ -364,16 +364,16 @@ built release app with a test profile. Note anything that fails in the release's
 - **#585:** signed in to Netflix (it plays in WebKit, docs/protected-media.md), play a film and choose
   View ▸ Picture in Picture: the film opens in the system's Picture in Picture window, and choosing it
   again puts it back. Switch tabs while it plays: it opens by itself, and comes home when you go back; press the
-  window's ↖ instead and Cra switches to Netflix's tab, where the film plays on (the button is PIPAgent's, which a
+  window's ↖ instead and OpenBrowser switches to Netflix's tab, where the film plays on (the button is PIPAgent's, which a
   scenario can't press); ✕ pauses it without switching. Netflix's
   player makes its video with `disablePictureInPicture`; the `webkit-pip-opted-out` scenario covers such
   a video on a fixture, this checks the real player and its FairPlay video.
 - **#357:** play an embedded YouTube video aloud on a blog (the player in an iframe), switch tabs:
   it goes into Picture in Picture. A background test copy can't hand the iframe its key press,
   before or after #357; the pip-leave-tab scenario covers a player in the page itself.
-- **#357:** on crabrowser.app/folder with a 4-tab folder, Open All opens one tab and the toolbar's
+- **#357:** on example.org/folder with a 4-tab folder, Open All opens one tab and the toolbar's
   crossed-out windows button (or "Pop-ups Blocked" under the sidebar's address) shows; its menu
-  opens the rest, and Always Allow Pop-ups from crabrowser.app lets the next Open All open all.
+  opens the rest, and Always Allow Pop-ups from example.org lets the next Open All open all.
 - **#202:** in a Peek, ⌘-click a `target=_blank` link: a background tab opens and the Peek
   stays. A plain click on it takes the Peek away and selects the new tab below the source tab.
 - **#242:** Peek a link from a pinned tab, scroll the Peek, click a `target=_blank` link in it: the
@@ -388,26 +388,26 @@ built release app with a test profile. Note anything that fails in the release's
   the window closes it.
 - **#186:** send a link from a full-screen app. The Little Window opens centred on that Space
   with no switch to the desktop, and a video in it can still go full screen.
-- **#354:** on two displays, with another app full screen on the primary one and Cra on the
+- **#354:** on two displays, with another app full screen on the primary one and OpenBrowser on the
   other: a link that opens a tab, a ⌘-click that opens one behind, a tab whose page has to load,
   a Peek and DevTools all leave the primary display on its full-screen Space.
 - **#774:** the same two displays: a click on a link that downloads (with and without Ask Where to
   Save), a page's file picker and an alert leave the primary display on its full-screen Space,
-  and only Cra's download flight shows, no arrow of Chromium's.
-- **#231:** with Keep Cra in the menu bar on, the C shows in the menu bar in light and dark.
+  and only OpenBrowser's download flight shows, no arrow of Chromium's.
+- **#231:** with Keep OpenBrowser in the menu bar on, the C shows in the menu bar in light and dark.
   ⌘Q takes the windows and the Dock icon away, and focus goes to the app behind. A full-screen
   window leaves its Space first. ⌥⌘N from another app opens a Little Window at once, with the
   Dock icon. Closing it takes the icon away again. New Window in the item's menu brings the
-  windows back, and Quit Cra there quits.
-- **#1399, the Dock tile after Cra quits:** with Midnight picked (Settings ▸ Icon), ⌘Q: Cra's tile in the Dock keeps
+  windows back, and Quit OpenBrowser there quits.
+- **#1399, the Dock tile after OpenBrowser quits:** with Midnight picked (Settings ▸ Icon), ⌘Q: OpenBrowser's tile in the Dock keeps
   Midnight, with its white border, and is never an empty black tile; so too right after the next launch. With Mono on
   Auto picked, ⌘Q: the tile keeps Mono (on sand in Light, on midnight in Dark, also after switching the appearance
-  while Cra is quit), not Segments; check on macOS 14 or 15 too. The Dock's plug-in host can't be reached by a scenario.
-- **#319:** with a custom app icon and Keep Cra in the menu bar on, ⌘Q, then New Window from the
+  while OpenBrowser is quit), not Segments; check on macOS 14 or 15 too. The Dock's plug-in host can't be reached by a scenario.
+- **#319:** with a custom app icon and Keep OpenBrowser in the menu bar on, ⌘Q, then New Window from the
   item's menu: ⌘-Tab and the Dock show the custom icon, not Segments
-  (app-icon-dock-return.scenario only sees that Cra set it again). Then download a file: during
+  (app-icon-dock-return.scenario only sees that OpenBrowser set it again). Then download a file: during
   and after the download, ⌘-Tab and the Dock still show the custom icon, with Chromium's progress
-  badge on it while it runs (app-icon-download.scenario reads what Cra draws, not what the Dock shows).
+  badge on it while it runs (app-icon-download.scenario reads what OpenBrowser draws, not what the Dock shows).
 - **#298:** in a tab on a DRM service (it opens in WebKit, docs/protected-media.md), Option-click a
   link: it opens as a split pane beside the page, as it does in any other tab (that scenario's
   posted click never reaches a WebKit page behind other windows).
@@ -419,13 +419,13 @@ built release app with a test profile. Note anything that fails in the release's
 - **Protected videos on YouTube** (docs/protected-media.md; it takes an account that owns a
   film, which protected-video-prompt.scenario's fixture can't stand in for): signed in to YouTube
   in Chromium, open a bought film. The toast offers Safari's engine with Once and Always. Once: the
-  page opens in WebKit signed in with only `youtube.com`'s cookies copied (cra.log: "copies N cookies
+  page opens in WebKit signed in with only `youtube.com`'s cookies copied (openbrowser.log: "copies N cookies
   of youtube.com"; Google's stay in Chromium), the film goes on from where it was, and its quality menu offers
   more than 480p. An ordinary video opened in that tab is Chromium's again, extensions and all.
   The Chromium session is still signed in afterwards.
 - **Widevine that fails** (docs/protected-media.md; it takes an account, which widevine-fails.scenario's Clear Key
   fixture can't stand in for): signed in in Chromium to a DRM service that isn't listed (Viaplay, Zattoo or RTL+),
-  play a film. Within seconds the tab opens again in WebKit, signed in (cra.log: "Widevine failed on <site>: moves the
+  play a film. Within seconds the tab opens again in WebKit, signed in (openbrowser.log: "Widevine failed on <site>: moves the
   site to Safari's engine", then "copies N cookies"), "<site> plays with Safari's engine" shows, and the film plays.
   The Site Control Center's switch off takes it back to Chromium, and playing there again leaves it there. Shaka
   Player's Widevine demo (shaka-player-demo.appspot.com), which plays in Chromium, doesn't move.
@@ -440,7 +440,7 @@ built release app with a test profile. Note anything that fails in the release's
   orange open padlock on a pale orange tile where the magnifier is; an https page and a blank one
   show the magnifier, and so does a window still waiting for its first response.
 - **#206:** a video's PiP and Meet's PiP stay on top over a full-screen app, and clicking or
-  dragging them doesn't bring Cra forward.
+  dragging them doesn't bring OpenBrowser forward.
 - **#198:** in a Meet call with automatic picture-in-picture on, leaving the tab opens Meet's
   PiP and coming back closes it. The tab shows the recording dot and doesn't sleep.
 - **#1054:** in a real Meet call with automatic picture-in-picture off, switch to another tab: the
@@ -452,13 +452,13 @@ built release app with a test profile. Note anything that fails in the release's
 - **#516:** on a trackpad, swipe the PiP with two fingers hard into each edge of the screen, into
   the menu bar and into the Dock, and keep pushing before you lift. The window stops with the hidden
   pointer still on it, then flies into a corner on the lift, and the pointer shows again there.
-  The CraCore test covers where it stops; only real fingers show that the lift still reaches it.
-- **#534:** on a trackpad, pinch the PiP open and closed, with Cra in front and with another app in
+  The OpenBrowserCore test covers where it stops; only real fingers show that the lift still reaches it.
+- **#534:** on a trackpad, pinch the PiP open and closed, with OpenBrowser in front and with another app in
   front: it follows the fingers smoothly in the video's shape, stops where an edge drag does at its
   smallest and at the screen's edges, a window in a corner grows out of it, and a two-finger swipe
   still throws it. Next to Arc's, check where it grows from. **#573:** rest two fingers on the
-  trackpad first, then pinch: it resizes as well, with Cra in front and with another app in
-  front, and `pip: pinched` shows in cra.log. The overlay harness and the scenario hand AppKit the
+  trackpad first, then pinch: it resizes as well, with OpenBrowser in front and with another app in
+  front, and `pip: pinched` shows in openbrowser.log. The overlay harness and the scenario hand AppKit the
   events in an order a trackpad can send (scroll and magnify that may begin, the pinch, the
   scroll's cancel at the lift) and the magnify through the app's event monitor; synthetic gestures
   posted through the window server didn't reach a background app at all, so only real fingers show
@@ -469,12 +469,12 @@ built release app with a test profile. Note anything that fails in the release's
   right, one even dim layer.
 - **#460:** a YouTube PiP opened from the player's button and by leaving the tab: hover it, click
   it, press keys while it is in front, swipe it, switch apps and Spaces. Only Arc's controls ever
-  show, never Chrome's (Back to Tab, ±10 s, progress bar, captions) under them. If they do, cra.log
+  show, never Chrome's (Back to Tab, ±10 s, progress bar, captions) under them. If they do, openbrowser.log
   has a "pip: Chromium's window got event type N, dropped" or "became key" line saying how.
 - **#262:** hover a YouTube PiP after a drag on its edges, a resize, a trip to another app's
-  full-screen Space and back, and a click on Cra's window: only Cra's controls show (no grey ±10,
+  full-screen Space and back, and a click on OpenBrowser's window: only OpenBrowser's controls show (no grey ±10,
   no second ✕, no scrubber). Play/pause alone in a window under 280 pt wide, with the ±15 pair
-  and a bigger play/pause from 280 pt; `cra.log` has no "Chromium's window became key".
+  and a bigger play/pause from 280 pt; `openbrowser.log` has no "Chromium's window became key".
 - **#178:** in a split, the focused pane's ring shows (also over docked DevTools), and so does
   the card shadow.
 - **#90:** Capture on a second display and behind other windows isn't blank. It goes to the
@@ -496,9 +496,9 @@ built release app with a test profile. Note anything that fails in the release's
   enabled extension…" instead of crashing.
 - **#8:** a Bitwarden popup opens in under 0.5 s and hangs from the button's right edge. A
   dragged popup reopens at the same offset after the window moves.
-- With Cra in native full screen and Bitwarden locked, open its separate vault-unlock window:
-  it appears over Cra on the same macOS Space, accepts the password and closes normally without
-  switching to a desktop. Compare with Arc; also check windowed Cra and a second display.
+- With OpenBrowser in native full screen and Bitwarden locked, open its separate vault-unlock window:
+  it appears over OpenBrowser on the same macOS Space, accepts the password and closes normally without
+  switching to a desktop. Compare with Arc; also check windowed OpenBrowser and a second display.
 - **#38:** in full screen, SwitchyOmega's Options doesn't slide the Space away, and a second
   click selects the open options tab.
 - **#42:** clicking the URL in the developer bar edits it in place with the whole URL selected
@@ -529,8 +529,8 @@ built release app with a test profile. Note anything that fails in the release's
   Widevine CDM 4.10.3112.0, put where the component updater leaves it, made MediaKeys in the plain helper).
   On the notarized release app: a Touch ID passkey sign-in (webauthn.io), camera and microphone on a video call
   (meet.google.com, granted in the site prompt and in System Settings), Shaka Player's Widevine demo playing in
-  Chromium, an extension's popup and options page, a print preview, and `spctl -a -vv /Applications/Cra.app` saying
-  "accepted, source=Notarized Developer ID". Then `codesign -d --entitlements - /Applications/Cra.app` lists no
+  Chromium, an extension's popup and options page, a print preview, and `spctl -a -vv /Applications/OpenBrowser.app` saying
+  "accepted, source=Notarized Developer ID". Then `codesign -d --entitlements - /Applications/OpenBrowser.app` lists no
   `com.apple.security.cs` key.
 
 - **YouTube ads on Standard (X, 7 Dec 2026):** on a test profile with Settings ▸ Privacy on Standard (no Strict lists),
@@ -541,24 +541,24 @@ built release app with a test profile. Note anything that fails in the release's
   win. If next videos stall again, check that uBO's script ran: `ytcfg.data_.INNERTUBE_CONTEXT.client.userAgent` gains
   a "; channel" marker once a stall is detected, and YouTube's `if (window.ytcsi)…js_ld` script starts with uBO's code.
 - **#1595:** signed in to Google, open a site with "Sign in with Google" (FedCM, the box at the page's top right).
-  "Continue as <name>" is blue with white text while Cra is in front, and turns grey only with another app in front.
+  "Continue as <name>" is blue with white text while OpenBrowser is in front, and turns grey only with another app in front.
   `host-paints-active` pins the hidden window painting as active; only Google's real IdP shows the brand colours.
-- **#111:** reset Cra's camera access (`tccutil reset Camera <bundle id>`), open Meet, click "Use
-  microphone and camera" and Allow. One Cra prompt shows, then macOS's own dialog, and nothing
+- **#111:** reset OpenBrowser's camera access (`tccutil reset Camera <bundle id>`), open Meet, click "Use
+  microphone and camera" and Allow. One OpenBrowser prompt shows, then macOS's own dialog, and nothing
   crashes.
 - **#36:** on a new data folder, finish onboarding with an Arc import that brings extensions and
-  passwords, so Cra relaunches. The quitting process leaves no crash report.
-- **#5:** with Cra running, `ps -axo args | grep 'Cra Helper'`: the renderer, GPU, network,
+  passwords, so OpenBrowser relaunches. The quitting process leaves no crash report.
+- **#5:** with OpenBrowser running, `ps -axo args | grep 'OpenBrowser Helper'`: the renderer, GPU, network,
   storage and audio helpers carry `--seatbelt-client`; only video capture runs without it.
 - **#66:** signed in, a Disney+ title and a Prime Video title both play, in Safari's engine.
 - **#705:** signed in to discord.com and web.whatsapp.com in sidebar tabs, close each with ⌘W, open it again
   (and once with ⇧⌘T): still signed in. Discord takes its token out of storage while it thinks DevTools are open,
-  which Cra's sidebar makes it think, and puts it back as the tab closes (`site-saves-on-close` pins the mechanism).
-- **#167:** on a Mac whose first language is Simplified Chinese, cra.log says `chromium locale:
+  which OpenBrowser's sidebar makes it think, and puts it back as the tab closes (`site-saves-on-close` pins the mechanism).
+- **#167:** on a Mac whose first language is Simplified Chinese, openbrowser.log says `chromium locale:
   zh-CN` and chrome://version shows `--lang=zh-CN`.
-- **#133:** pick Google in Settings ▸ Privacy ▸ Secure DNS. Without a relaunch, cra.log says
+- **#133:** pick Google in Settings ▸ Privacy ▸ Secure DNS. Without a relaunch, openbrowser.log says
   `secure dns: secure via dns.google` and chrome://settings/security shows the same choice.
-- **#190:** with Ask Where to Save Each File on, the save panel is a sheet on Cra's window, and
+- **#190:** with Ask Where to Save Each File on, the save panel is a sheet on OpenBrowser's window, and
   Cancel cancels the download.
 - **#574:** what a page shows over itself needs a real site or macOS's own prompts, so the
   scenarios (`page-dialogs`, `page-dialog-sign-in`, …) can't reach these: on meet.google.com,
@@ -566,18 +566,18 @@ built release app with a test profile. Note anything that fails in the release's
   then Touch ID; a site that asks for a client certificate shows the certificate picker over the page.
 - **Web features without a scenario** (docs/web-features.md: macOS's own prompts or a real site; each
   line names its row in Tests/web-features.tsv):
-  - **#1194:** on macOS 15 or later, with Cra not allowed in System Settings ▸ Privacy ▸ Screen Recording, Present
+  - **#1194:** on macOS 15 or later, with OpenBrowser not allowed in System Settings ▸ Privacy ▸ Screen Recording, Present
     now on meet.google.com (or a Slack huddle's share screen) shows macOS's own picker, not Chrome's dialog of
     thumbnails, and asks for no permission; the window or screen picked is shared, and Stop sharing ends it.
     (`page-share-screen-native-picker` shares through Chromium's fake picker: macOS's own needs a human.)
   - extension popup passkey (#1498): on the signed build, a password manager's popup (any that calls
     navigator.credentials.get from its popup) stays up behind macOS's passkey prompt after "Sign in with a passkey";
-    if it closes, cra.log's "extension popup closed by focus:" or "closed by Chrome:" line says which window did it.
+    if it closes, openbrowser.log's "extension popup closed by focus:" or "closed by Chrome:" line says which window did it.
   - web feature: passkey with Touch ID. On webauthn.io, Register and then Authenticate each show the
     passkey sheet over the page and take Touch ID.
   - iCloud Keychain passkeys (web-browser.public-key-credential, Apple approved it 8 Dec 2026;
     scripts/check-entitlements.sh stops a release without it): on webauthn.io, Register offers to save the
-    passkey in iCloud Keychain (macOS asks once to let Cra use passkeys from iCloud Keychain); it then shows in the
+    passkey in iCloud Keychain (macOS asks once to let OpenBrowser use passkeys from iCloud Keychain); it then shows in the
     Passwords app, Authenticate signs in with it, and a site where the Mac already has an iCloud passkey (saved
     from Safari) signs in with that one. Needs Touch ID and the user's iCloud account.
   - Passkey from an extension's popup: in a password manager extension whose popup offers "Sign in with a passkey"
@@ -593,13 +593,13 @@ built release app with a test profile. Note anything that fails in the release's
     6-digit code, then fills a saved password. Needs the user's iCloud account.
   - #1435: a click in a sign-in field that offers passkeys (`autocomplete="username webauthn"` with a conditional
     request, as GitHub's "Username or email address") shows Chrome's dark "Use Passkey from another device" entry
-    under it, as Arc 1.176.1 with no extensions does (docs/arc-reverse-engineering.md). Cra keeps it; a password
+    under it, as Arc 1.176.1 with no extensions does (docs/arc-reverse-engineering.md). OpenBrowser keeps it; a password
     manager extension's own list may open beside it, as in Arc. Needs a real click: Chrome's autofill popup opens only
     for one.
   - web feature: client certificate. On a site that asks for one (badssl.com's client certificate
     page), the certificate picker shows over the page, and Cancel shows the site's error.
   - web feature: Bluetooth chooser. On a Web Bluetooth demo (googlechrome.github.io/samples/web-bluetooth),
-    Scan asks macOS for Bluetooth the first time, then shows Chrome's chooser on Cra's window; Cancel
+    Scan asks macOS for Bluetooth the first time, then shows Chrome's chooser on OpenBrowser's window; Cancel
     tells the page no device was picked.
   - Keyboard lock: on a page that goes full screen and locks the keyboard (keyboard-lock.glitch.me, or Chrome
     Remote Desktop's full screen), a press of Esc stays with the page, and holding Esc for two seconds leaves full
@@ -609,29 +609,29 @@ built release app with a test profile. Note anything that fails in the release's
   - Download a PDF and an image, open the downloads tray at the sidebar's bottom left and drag each row
     onto the tab list: the insertion line shows, and let go it opens as a tab there (the PDF in the PDF
     viewer), behind the page you're on, as in Arc. A .zip dragged the same way is refused. (`drop-file`
-    drops them through `cra://debug`; a scenario can't drive a real drag.)
+    drops them through `openbrowser://debug`; a scenario can't drive a real drag.)
 - **#272:** download a large file. The bin over the Library button keeps a ring that fills as it
   downloads; right-clicking its row in the tray and on Library ▸ Downloads offers Pause Download and
   Cancel Download, and a paused row reads "Paused". ⌘Q while it runs asks "Downloads in progress";
   Keep browsing keeps it going. Once it finishes, a check replaces the arrow, and its row's menu
-  reads Open / Copy <kind>, Show in Finder, Hide from Cra and Move to Trash.
+  reads Open / Copy <kind>, Show in Finder, Hide from OpenBrowser and Move to Trash.
 - **Screenshots in the downloads list:** on a Mac whose screenshots go to the Desktop (the default)
-  and where Cra hasn't been allowed the Desktop yet: launching asks nothing. Open the Library once:
+  and where OpenBrowser hasn't been allowed the Desktop yet: launching asks nothing. Open the Library once:
   macOS asks for Desktop access; allow it. Press ⇧⌘4 and take a screenshot: within a few seconds it is
   the newest row when you hover the Library button, with its picture, and drags onto a page's upload
   field. Unticking Screenshots in the Media button's "Show media" menu takes it out.
   (`downloads-tray-screenshots` covers a screenshot in ~/Pictures; macOS's question needs a person.)
 - **PR #254:** with the release app as the default browser, open a page in Safari on an iPhone
   signed in to the same Apple Account and click the Handoff icon in the Dock. The page opens in
-  Cra, in the space Air Traffic Control picks, and not in Safari.
+  OpenBrowser, in the space Air Traffic Control picks, and not in Safari.
 - **#753, dialog corners on macOS 15:** on a Mac with macOS 15, press ⌘Q (with Ask before quitting on) and open
   New Profile. No white shows in the dialog's corners: the dark card rounds with the sheet. On macOS 26 they
   keep Arc's rounder corners. `DialogCornerTests` pins the radius; only macOS 15's own sheet shows the fit.
 - **#745, Handoff to the iPhone:** with the release app in front on a web page, swipe up to the app
   switcher on an iPhone signed in to the same Apple Account. A Handoff suggestion at the bottom opens
   that page in the iPhone's default browser. Another tab's page replaces it; an incognito window or a
-  chrome:// page offers none. `handoff-offers-page` pins what Cra offers; only a phone shows it arrives.
-- **#261, #195:** with Stage Manager on, use Cra full screen with 20 or more visited tabs for ten
+  chrome:// page offers none. `handoff-offers-page` pins what OpenBrowser offers; only a phone shows it arrives.
+- **#261, #195:** with Stage Manager on, use OpenBrowser full screen with 20 or more visited tabs for ten
   minutes. No grey pane flashes and Stage Manager shows no window coming and going. After a
   minute pass, the GPU helper's footprint (`footprint -p <pid>`) still drops as the hidden tabs
   let go of their tiles (#195: 20 tabs, 386 → about 235 MB).
@@ -643,20 +643,20 @@ built release app with a test profile. Note anything that fails in the release's
   allstate.com show their pages. They stayed white while a blocked request was cancelled instead of
   failed: Adobe Target hides the page until its request ends. (The scenario checks the failure and
   that the blocked host is never asked; this needs the real sites.)
-- **Install count:** within an hour of the release going live, Phantom's "Cra installs" site
+- **Install count:** within an hour of the release going live, Phantom's "OpenBrowser installs" site
   (phantom.kildahl.dk) shows check-ins from the new version under Version, and from Intel too under
   Chip once Intel Macs have updated. None means released copies aren't checking in (docs/sharing.md,
   "Install count"); the `install-checkin` scenario only proves a test copy does.
 
 ### Notify Me
 
-- **Max ▸ Notify Me (Cra's own):** on a release build with Apple Intelligence on, watch a real page (a product page, a
-  status page) for a sentence, and press Check Now in Settings ▸ Max ▸ Watched Pages once the page says it. The macOS notification shows as a banner with the page's name and the page's own line (or the amounts compared), with Cra behind another
-  app, and clicking it brings Cra forward and shows the page (the tab already open, else a new one in the watch's profile).
+- **Max ▸ Notify Me (OpenBrowser's own):** on a release build with Apple Intelligence on, watch a real page (a product page, a
+  status page) for a sentence, and press Check Now in Settings ▸ Max ▸ Watched Pages once the page says it. The macOS notification shows as a banner with the page's name and the page's own line (or the amounts compared), with OpenBrowser behind another
+  app, and clicking it brings OpenBrowser forward and shows the page (the tab already open, else a new one in the watch's profile).
   The `page-watch` scenario checks the unread dot and what was delivered with a fake model; it can't see a banner or a click.
 - **First watch:** the first Notify Me made on a Mac that never answered asks for permission to send notifications, once;
-  allowing it posts banners, and refusing (or System Settings ▸ Notifications turning Cra off) leaves the popover and
-  Settings saying matches show in Cra only, while the dot and the toast still work. A test copy never shows the prompt.
+  allowing it posts banners, and refusing (or System Settings ▸ Notifications turning OpenBrowser off) leaves the popover and
+  Settings saying matches show in OpenBrowser only, while the dot and the toast still work. A test copy never shows the prompt.
 - **Signed-in page:** a page behind a real sign-in (a site you are signed in to in that space's profile) is read as you, and a
   watch on it records a failed check, not a changed page, after you sign out of the site (it redirects to its sign-in page).
 - **A shop's stated price:** watch a real product page whose source has a schema.org offer for "the price drops below" an
@@ -679,9 +679,9 @@ built release app with a test profile. Note anything that fails in the release's
   shows "Synced" on both and never asks which sidebar to keep after the first answer. Needs
   real iCloud: the harness only stands in for a file that is still downloading.
 - **PR #289:** the same with a folder in Dropbox, OneDrive or a similar service instead of iCloud.
-- **#1368:** with the signed release installed over one that showed a "Cra" folder in iCloud Drive, and Sync with iCloud
-  on: Finder's iCloud Drive no longer lists "Cra" (after Cra has launched once), System Settings ▸ Apple Account ▸
-  iCloud ▸ Manage lists Cra, and a tab opened on this Mac still shows on a Mac running the previous release and in the
+- **#1368:** with the signed release installed over one that showed a "OpenBrowser" folder in iCloud Drive, and Sync with iCloud
+  on: Finder's iCloud Drive no longer lists "OpenBrowser" (after OpenBrowser has launched once), System Settings ▸ Apple Account ▸
+  iCloud ▸ Manage lists OpenBrowser, and a tab opened on this Mac still shows on a Mac running the previous release and in the
   iPhone's Spaces from your Mac. Needs real iCloud and the Developer ID profile.
 - **Easels in sync:** with a signed build on two Macs and Sync with iCloud on, an easel with a
   few pictures and captures made on one Mac opens on the other with every picture, within about
@@ -709,11 +709,11 @@ built release app with a test profile. Note anything that fails in the release's
   column's width. The decision is locked by `MobilePageSideScrollTests` (a page beside the rail has no side scroll room,
   #1682); in the Duo simulator an XCUITest drag left the page in place even with that room given back, so no UI test
   can tell the two apart.
-- **#1242, the widget's mic button:** on a TestFlight build on a real iPhone with Cra's small and medium widgets on the
-  home screen, tap the mic, with Cra running in the background and again after quitting it: Cra opens listening. The
-  mic runs the app's Voice Search intent (`openAppWhenRun`, performed in the app), not a `cra://voice` link, which iOS
+- **#1242, the widget's mic button:** on a TestFlight build on a real iPhone with OpenBrowser's small and medium widgets on the
+  home screen, tap the mic, with OpenBrowser running in the background and again after quitting it: OpenBrowser opens listening. The
+  mic runs the app's Voice Search intent (`openAppWhenRun`, performed in the app), not a `openbrowser://voice` link, which iOS
   hands over with no source app; `scripts/lint.py` (`widget-voice-intent`) keeps it so. Widget buttons do nothing in
-  the iOS 26 simulator. Then open `cra://voice` from a note or Safari: Cra opens on the search sheet, not listening.
+  the iOS 26 simulator. Then open `openbrowser://voice` from a note or Safari: OpenBrowser opens on the search sheet, not listening.
 - **#1294, Summarize after a refusal:** on a TestFlight build on a real iPhone with iOS 26 and Apple Intelligence on,
   open a long politics story (https://lite.cnn.com/2026/12/06/politics/chuck-schumer-retires-senator was the report's)
   and Summarize: a summary shows, with the sparkle on its sections when it came from the plain text retry, not "too
@@ -721,7 +721,7 @@ built release app with a test profile. Note anything that fails in the release's
   plain one; the iOS 27.2 simulator's model wrote the typed one, so `testARefusedSummaryIsWrittenAsPlainTextAndADeclinedOneSaysSo`
   checks the retry with the fake model's refusal.
 - **#1241, a page's location:** on a TestFlight build on a real iPhone, open a store finder or weather site that asks
-  for the location: iOS asks for Cra, then the page gets the position. `LocationTests` checks it on the simulator's
+  for the location: iOS asks for OpenBrowser, then the page gets the position. `LocationTests` checks it on the simulator's
   simulated location.
 - **#939, pinch on a page that forbids zooming:** on a TestFlight build on an iPhone with iOS 17 or 18, open a page
   whose viewport says `maximum-scale=1, user-scalable=no` (ads.vk.com was the report's) and pinch out, then turn to
@@ -733,15 +733,15 @@ built release app with a test profile. Note anything that fails in the release's
   fills the screen, as in Safari, not shrunk into part of it with white beside it. The simulators never showed the
   shrink (WebKit zoomed the page back in there, so the stepper seemed to do nothing); `PageZoomTests` measures the
   layout width instead.
-- **#1071, x.com stays in Cra:** on a TestFlight build on a real iPhone with the X app removed, Open App Links in...
-  set to Cra, type x.com in the bar: X's own page loads in the tab, with no "Open this page in another app?" and no
+- **#1071, x.com stays in OpenBrowser:** on a TestFlight build on a real iPhone with the X app removed, Open App Links in...
+  set to OpenBrowser, type x.com in the bar: X's own page loads in the tab, with no "Open this page in another app?" and no
   Safari. Before, x.com took the app's bare WebKit user agent for an in-app web view and redirected it to
-  `x-safari-https://redirect.x.com`. `testAPageThatSendsInAppWebViewsToSafariStaysInCra` checks a page that does the same
+  `x-safari-https://redirect.x.com`. `testAPageThatSendsInAppWebViewsToSafariStaysInOpenBrowser` checks a page that does the same
   check; only the real x.com shows X still uses that check.
-- **#504:** on a TestFlight build with the default-browser entitlement, Settings ▸ Set Cra as
-  Default Browser opens Cra's page in iOS Settings with a "Default Browser App" row; picking Cra
-  there makes a link tapped in Messages open in Cra. Settings ▸ Apps ▸ Default Apps ▸ Browser App
-  lists Cra too. Needs a real iPhone and Apple's signing: the policy test only sees the file.
+- **#504:** on a TestFlight build with the default-browser entitlement, Settings ▸ Set OpenBrowser as
+  Default Browser opens OpenBrowser's page in iOS Settings with a "Default Browser App" row; picking OpenBrowser
+  there makes a link tapped in Messages open in OpenBrowser. Settings ▸ Apps ▸ Default Apps ▸ Browser App
+  lists OpenBrowser too. Needs a real iPhone and Apple's signing: the policy test only sees the file.
 
 - **Opening the search sheet (`MobileSearchMotion`):** on a real iPhone in dark mode beside Arc Search, over a
   page: tap the pill. The sheet moves on the frame after the finger lifts, solid from the start, the plus at the
@@ -829,14 +829,14 @@ built release app with a test profile. Note anything that fails in the release's
   "The file is ready to download" or "Something Amazing Awaits!" overlay, tapping the page opens no
   ad tab, and the page menu counts what was scrubbed. "Reload without ad blockers" brings the ads
   back. Needs the real sites (their ad hosts change every few days) and a network that doesn't
-  filter them: the Mac this was built on resolves both to a DNS sinkhole. CraCore's FilterListTests
+  filter them: the Mac this was built on resolves both to a DNS sinkhole. OpenBrowserCore's FilterListTests
   and the UI test `testAnAdLoaderFromAnUnlistedDomainIsStoppedByItsPath` pin the rules themselves.
 
 - **#570, added lists:** on a real iPhone, add `https://easylist.to/easylist/easylist.txt` under
-  Default Site Settings ▸ Block Lists. Its row says "N rules · M rules Cra can’t use" within a few
+  Default Site Settings ▸ Block Lists. Its row says "N rules · M rules OpenBrowser can’t use" within a few
   seconds of the fetch, the next page load has its rules (a news site loses its ad slots), and a
   relaunch opens the first page without a wait (the compiled lists are looked up, not compiled
-  again). Needs a phone for WebKit's compile time and the real list: CraCore's
+  again). Needs a phone for WebKit's compile time and the real list: OpenBrowserCore's
   `AddedListRulesTests` compile a list of EasyList's shape on the Mac, and
   `testAnAddedListsPathRuleStopsAScriptFromAnUnlistedDomain` pins a served list in the simulator.
 
@@ -851,7 +851,7 @@ built release app with a test profile. Note anything that fails in the release's
   halfway and compare it frame by frame with the reporter's Arc Search recording
   (streamable.com/vbu4dx): let go, the sheet stays put until the keyboard comes, then rises with it
   and rests about 0.28 s after letting go, with no sink towards the bar and no overshoot. The
-  simulator records at a variable rate, so only a phone settles the timing; CraCore's
+  simulator records at a variable rate, so only a phone settles the timing; OpenBrowserCore's
   `aLetGoSheetWaitsForTheKeyboardWhereItWasLeft` pins the hold.
 
 - **Closing the search sheet:** on a real iPhone beside Arc Search, open the sheet over a page and tap
@@ -882,14 +882,14 @@ built release app with a test profile. Note anything that fails in the release's
 ## Not pinned yet
 
 Each of these needs a change to production code before a test can pin it: a move into
-CraCore (rule 1 in CLAUDE.md), or a `cra://debug` hook a scenario can read. Do the one for an
+OpenBrowserCore (rule 1 in CLAUDE.md), or a `openbrowser://debug` hook a scenario can read. Do the one for an
 issue when a change touches that code anyway.
 
 | Issue | What would let a test pin it |
 |---|---|
-| #202 | Move where a link's tab lands (`BrowserManager.openLinkTab`) into CraCore, e.g. a `LinkTabPlacement` value |
+| #202 | Move where a link's tab lands (`BrowserManager.openLinkTab`) into OpenBrowserCore, e.g. a `LinkTabPlacement` value |
 | #172 | Move the Little Window's profile order (opener's page, Peek's tab, target space) out of `LittleWindowController.init`; or a `littleProfile` hook logging its profile folder |
-| #186 | `cra://open?…&little=1` honours `CRA_TEST_BACKGROUND`, and `debug?windows=1` logs `collectionBehavior` |
+| #186 | `openbrowser://open?…&little=1` honours `OPENBROWSER_TEST_BACKGROUND`, and `debug?windows=1` logs `collectionBehavior` |
 | #178 | Split panes keep their bars with the toolbar hidden (`ShellView.barsShown`), and View ▸ Show Toolbar is disabled in a split: both in files no harness compiles |
 | #191 | Move the drop-target rule (a tab over a row's middle splits, never into a folder) out of `SpaceListView` |
 | #47 | Move `SpaceListView.revealActiveRow` (scroll the least that shows the row) |
@@ -903,10 +903,10 @@ issue when a change touches that code anyway.
 | #152 | `spaceTip=<n>` logs the tip's text, profile pill and caps |
 | #40 #170 | `spaceMenu=1` logs the space header menu's items in order, and the list's right-click menu too |
 | #132 #156 | A `windowActive=0\|1` override, since a background scenario window is always "blur, active" |
-| #22 | Move `ExtensionStore.Entry.isInstalled` and `isEnabled(inProfile:)` into CraCore |
-| #106 | Move the action icon fallback (`default_icon` as a dict or string, else `icons`) into CraCore |
-| #9 | Move `IconStyle` into CraCore with a fixture; or `pinExtension` and `extensionIconStyle` hooks plus a toolbar snapshot |
+| #22 | Move `ExtensionStore.Entry.isInstalled` and `isEnabled(inProfile:)` into OpenBrowserCore |
+| #106 | Move the action icon fallback (`default_icon` as a dict or string, else `icons`) into OpenBrowserCore |
+| #9 | Move `IconStyle` into OpenBrowserCore with a fixture; or `pinExtension` and `extensionIconStyle` hooks plus a toolbar snapshot |
 | #89 | A `menuItemsAt=x,y` hook logging each item's title and shortcut |
-| #8 | Move `ExtensionPopupWindow.placement(anchor:width:)` and the drag offset into CraCore |
-| #137 | A cra.log line when the permission sheet shows (`permission sheet <host>: <kinds> (tab\|little)`), so a scenario can show a Little Window asks for notifications |
+| #8 | Move `ExtensionPopupWindow.placement(anchor:width:)` and the drag offset into OpenBrowserCore |
+| #137 | A openbrowser.log line when the permission sheet shows (`permission sheet <host>: <kinds> (tab\|little)`), so a scenario can show a Little Window asks for notifications |
 | #5 | A `processes` hook logging each helper's `--type=` and whether it runs under the sandbox |

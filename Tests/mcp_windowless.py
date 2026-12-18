@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Real-app MCP checks for windowless pages at a chosen size (tab_open width/height, page_viewport), in an empty
-profile (clean=true), and for a Cra the bridge opens itself when none is running and that quits when agents are done.
-Temporary data folder and localhost pages, behind other apps. Needs no Cra (of this build's bundle) running: it refuses
-to start otherwise, and it only ever stops a Cra it started."""
+profile (clean=true), and for a OpenBrowser the bridge opens itself when none is running and that quits when agents are done.
+Temporary data folder and localhost pages, behind other apps. Needs no OpenBrowser (of this build's bundle) running: it refuses
+to start otherwise, and it only ever stops a OpenBrowser it started."""
 import argparse
 import base64
 import http.server
@@ -21,14 +21,14 @@ import time
 from urllib.parse import quote
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--app", default="build/CraDev.app")
+parser.add_argument("--app", default="build/OpenBrowserDev.app")
 options = parser.parse_args()
 app = Path(options.app).resolve()
 with (app / "Contents/Info.plist").open("rb") as file:
     info = plistlib.load(file)
 executable = app / "Contents/MacOS" / info["CFBundleExecutable"]
 bundle_id = info["CFBundleIdentifier"]
-folder = Path(tempfile.mkdtemp(prefix="cra-mcp-windowless-", dir="/tmp"))
+folder = Path(tempfile.mkdtemp(prefix="openbrowser-mcp-windowless-", dir="/tmp"))
 profile = folder / "data"
 profile.mkdir()
 (profile / "settings.json").write_text(json.dumps({"hasSeenImportPrompt": True, "toolbarDefaultMigrated": True}))
@@ -100,17 +100,17 @@ def listening():
 
 def launch():
     global process
-    environment = dict(os.environ, CRA_DATA_DIR=str(profile), CRA_COMMAND_FILE=str(commands), CRA_TEST_BACKGROUND="1")
+    environment = dict(os.environ, OPENBROWSER_DATA_DIR=str(profile), OPENBROWSER_COMMAND_FILE=str(commands), OPENBROWSER_TEST_BACKGROUND="1")
     process = subprocess.Popen([str(executable), "-mcpEnabled", "YES", "-mcpApprovesAgents", "YES", "-mcpAllowsScripts", "YES"],
                                env=environment, stdout=log, stderr=log)
     ours.add(str(process.pid))
-    marker = ("pid " + str(process.pid) + " reads commands from CRA_COMMAND_FILE").encode()
+    marker = ("pid " + str(process.pid) + " reads commands from OPENBROWSER_COMMAND_FILE").encode()
     eventually(lambda: marker in (folder / "browser.log").read_bytes(), 30)
     eventually(listening, 30)
 
 def quit_browser():
     if process is not None and process.poll() is None:
-        command("cra://debug?quit=1")
+        command("openbrowser://debug?quit=1")
         try:
             process.wait(timeout=20)
         except subprocess.TimeoutExpired:
@@ -125,7 +125,7 @@ class Client:
         self.timeout = timeout
         clients.append(self)
         result = self.call("initialize", {"protocolVersion": "2025-11-25", "capabilities": {},
-                                         "clientInfo": {"name": "cra-integration", "version": "1"}})
+                                         "clientInfo": {"name": "openbrowser-integration", "version": "1"}})
         assert "result" in result, result
         self.proc.stdin.write(b'{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
         self.proc.stdin.flush()
@@ -178,17 +178,17 @@ def clean_folders():
     chromium = profile / "Chromium"
     return sorted(p.name for p in chromium.iterdir() if p.name.startswith("Agent Clean ")) if chromium.exists() else []
 
-def cra_pids():
+def openbrowser_pids():
     found = subprocess.run(["pgrep", "-f", str(executable)], capture_output=True, text=True).stdout.split()
     mine = {str(c.proc.pid) for c in clients}
     return [pid for pid in found if pid not in mine and "--mcp" not in
             subprocess.run(["ps", "-o", "args=", "-p", pid], capture_output=True, text=True).stdout]
 
-# The Cra processes this test started (launched, or opened by a bridge while no other Cra ran): the only ones it stops.
+# The OpenBrowser processes this test started (launched, or opened by a bridge while no other OpenBrowser ran): the only ones it stops.
 ours = set()
 
 def still_ours(pid):
-    """A pid this test started that is still that Cra, not a process that got its number since."""
+    """A pid this test started that is still that OpenBrowser, not a process that got its number since."""
     args = subprocess.run(["ps", "-o", "args=", "-p", pid], capture_output=True, text=True).stdout
     return str(executable) in args and "--mcp" not in args
 
@@ -196,12 +196,12 @@ def defaults(*arguments):
     return subprocess.run(["defaults", *arguments], capture_output=True, text=True)
 
 def running_copies():
-    """Every running Cra of this bundle, however it was started (Launch Services knows them all, as the bridge asks)."""
+    """Every running OpenBrowser of this bundle, however it was started (Launch Services knows them all, as the bridge asks)."""
     return subprocess.run(["lsappinfo", "find", "bundleid=" + bundle_id], capture_output=True, text=True).stdout.split()
 
-if cra_pids() or running_copies():
+if openbrowser_pids() or running_copies():
     server.shutdown()
-    raise SystemExit("quit every copy of " + app.name + " first: this test won't stop a Cra it didn't start")
+    raise SystemExit("quit every copy of " + app.name + " first: this test won't stop a OpenBrowser it didn't start")
 saved_enabled = None
 saved_scripting = None
 try:
@@ -248,7 +248,7 @@ try:
     plain_seen = js(client, plain["tabId"], "[innerWidth,innerHeight,devicePixelRatio]")
     check("and is 1280x800", plain_seen[:2] == [1280, 800], plain_seen)
     check("reset leaves the pixel ratio a page has without a size", seen[2] == plain_seen[2], (seen, plain_seen))
-    command("cra://open?url=" + quote(url + "/signed-in", safe=""))
+    command("openbrowser://open?url=" + quote(url + "/signed-in", safe=""))
     sidebar = eventually(lambda: next((t["id"] for t in tabs(client) if t.get("url") == url + "/signed-in"), None))
     ready(client, sidebar)
     check("page_viewport refuses a sidebar tab", "windowless" in (failure(client.tool("page_viewport", {"tabId": sidebar, "width": 390})) or ""))
@@ -365,7 +365,7 @@ try:
           (combo_back, combo_seen))
 
     # page_viewport + page_styles work with JS execution turned off (mcpScripts=off).
-    command("cra://debug?mcpScripts=off")
+    command("openbrowser://debug?mcpScripts=off")
     eventually(lambda: "page_evaluate" not in [t["name"] for t in client.call("tools/list")["result"]["tools"]])
     no_js_dark = value(client.tool("page_viewport", {"tabId": combo_tab, "width": 390, "colorScheme": "dark"}))
     styles_dark = value(client.tool("page_styles", {"tabId": combo_tab, "selector": "#scheme", "properties": ["color"]}))
@@ -373,7 +373,7 @@ try:
     no_js_light = value(client.tool("page_viewport", {"tabId": combo_tab, "width": 600, "colorScheme": "light"}))
     styles_light = value(client.tool("page_styles", {"tabId": combo_tab, "selector": "#scheme", "properties": ["color"]}))
     styles_wide_shown = value(client.tool("page_styles", {"tabId": combo_tab, "selector": "#wide", "properties": ["display"]}))
-    command("cra://debug?mcpScripts=on")
+    command("openbrowser://debug?mcpScripts=on")
     eventually(lambda: "page_evaluate" in [t["name"] for t in client.call("tools/list")["result"]["tools"]])
     check("page_viewport + page_styles work when page_evaluate is off",
           no_js_dark.get("colorScheme") == "dark" and no_js_dark["layoutWidth"] == 390
@@ -475,12 +475,12 @@ try:
     quit_browser()
 
     # Opened by an agent --------------------------------------------------------------------------------------------
-    # The bridge opens Cra through Launch Services, which passes none of this script's arguments: the opened Cra reads
+    # The bridge opens OpenBrowser through Launch Services, which passes none of this script's arguments: the opened OpenBrowser reads
     # Allow local agents from its preferences, and the approval from mcp.json in the data folder the socket is in.
     saved = defaults("read", bundle_id, "mcpEnabled")
     saved_enabled = saved.stdout.strip() if saved.returncode == 0 else ""
     (profile / "mcp.json").write_text(json.dumps({"approvesAgents": True, "allowsScripts": True}))
-    check("no Cra is running", not cra_pids() and not listening())
+    check("no OpenBrowser is running", not openbrowser_pids() and not listening())
     # With Allow local agents off the bridge opens nothing: it fails at once and says where the switch is.
     defaults("write", bundle_id, "mcpEnabled", "-bool", "NO")
     started = time.monotonic()
@@ -489,12 +489,12 @@ try:
     check("with agents off the bridge fails at once", off.returncode == 1 and took < 5 and b"Agents are turned off" in off.stderr,
           [off.returncode, round(took, 1), off.stderr.decode(errors="replace")[-300:]])
     time.sleep(1)
-    check("and opens no Cra", not cra_pids(), cra_pids())
+    check("and opens no OpenBrowser", not openbrowser_pids(), openbrowser_pids())
     defaults("write", bundle_id, "mcpEnabled", "-bool", "YES")
-    # Two agents starting together: initialize answers without launching Cra (#1570), then the first tools/call opens
-    # Cra and both wait for that one instead of giving up or opening two.
+    # Two agents starting together: initialize answers without launching OpenBrowser (#1570), then the first tools/call opens
+    # OpenBrowser and both wait for that one instead of giving up or opening two.
     both = [Client(timeout=60), Client(timeout=60)]
-    check("handshake alone opens no Cra", not cra_pids() and not listening())
+    check("handshake alone opens no OpenBrowser", not openbrowser_pids() and not listening())
     results = [None, None]
     def call_tabs(index):
         results[index] = both[index].tool("tabs_list")
@@ -502,22 +502,22 @@ try:
     starters = [threading.Thread(target=call_tabs, args=(i,)) for i in range(2)]
     for starter in starters: starter.start()
     for starter in starters: starter.join()
-    check("the bridge opens Cra and connects", listening(), f"{time.monotonic() - started:.1f}s")
+    check("the bridge opens OpenBrowser and connects", listening(), f"{time.monotonic() - started:.1f}s")
     check("two agents starting together both connect",
           len(both) == 2 and all(r is not None and r.get("result") is not None for r in results), results)
-    pids = cra_pids()
+    pids = openbrowser_pids()
     ours.update(pids)
-    check("one Cra was opened", len(pids) == 1, pids)
+    check("one OpenBrowser was opened", len(pids) == 1, pids)
     agent, other = both
     other.close()
     opened = value(agent.tool("tab_open", {"url": url + "/opened", "windowless": True, "width": 390}))["tabId"]
     ready(agent, opened)
-    check("the opened Cra works", js(agent, opened, "innerWidth") == 390)
+    check("the opened OpenBrowser works", js(agent, opened, "innerWidth") == 390)
     check("it uses the socket's data folder", (profile / "Chromium").exists() and listening())
     frontmost = subprocess.run(["osascript", "-e", "tell application \"System Events\" to get name of first process whose frontmost is true"],
                                capture_output=True, text=True).stdout.strip()
     check("it didn't come to the front", frontmost != info["CFBundleExecutable"], frontmost)
-    log_text = lambda: (profile / "cra.log").read_text(errors="replace") if (profile / "cra.log").exists() else ""
+    log_text = lambda: (profile / "openbrowser.log").read_text(errors="replace") if (profile / "openbrowser.log").exists() else ""
     # Coming to the front isn't the user taking over (macOS hands the front to a hidden app when another quits): only a
     # click, a keypress or Take Over is.
     front = subprocess.run(["lsappinfo", "info", "-only", "bundleid", subprocess.run(["lsappinfo", "front"], capture_output=True, text=True).stdout.strip()],
@@ -526,56 +526,56 @@ try:
     subprocess.run(["osascript", "-e", f'tell application id "{bundle_id}" to activate'], capture_output=True)
     time.sleep(1)
     check("coming to the front alone doesn't make it the user's", "now the user's" not in log_text(), log_text()[-1000:])
-    # Back to the app that was in front, so a keypress meant for it doesn't land in this Cra and make it the user's.
+    # Back to the app that was in front, so a keypress meant for it doesn't land in this OpenBrowser and make it the user's.
     if before and before != bundle_id:
         subprocess.run(["osascript", "-e", f'tell application id "{before}" to activate'], capture_output=True)
     agent.close()
-    eventually(lambda: not cra_pids(), 45)
+    eventually(lambda: not openbrowser_pids(), 45)
     check("it quits once no agent is connected", "no agent is connected, quitting" in log_text(), log_text()[-2000:])
     check("a second agent connecting reopens it", Client(timeout=60).tool("tabs_list").get("result") is not None)
-    ours.update(cra_pids())
+    ours.update(openbrowser_pids())
     clients[-1].close()
-    eventually(lambda: not cra_pids(), 45)
+    eventually(lambda: not openbrowser_pids(), 45)
     # The user taking over (⌘. or the pill's Take Over) makes it theirs, so it stays after the agent goes. ⌘. never
     # reaches a local event monitor: a ⌘ key a page has goes from Chrome's application straight to its window. Pressed
-    # here as the pill's Stop (cra://debug?mcpStop=1), the same takeover with no key event at all.
+    # here as the pill's Stop (openbrowser://debug?mcpStop=1), the same takeover with no key event at all.
     saved = defaults("read", bundle_id, "scriptingURLs")
     saved_scripting = saved.stdout.strip() if saved.returncode == 0 else ""
     defaults("write", bundle_id, "scriptingURLs", "-bool", "YES")
     taker = Client(timeout=60)
     taken = value(taker.tool("tab_open", {"url": url + "/taken", "select": True}))["tabId"]
-    ours.update(cra_pids())
+    ours.update(openbrowser_pids())
     ready(taker, taken)
     eventually(lambda: "mcp pill shows:" in log_text(), 15)
-    subprocess.run(["open", "-g", "-b", bundle_id, "cra://debug?mcpStop=1"], capture_output=True)
+    subprocess.run(["open", "-g", "-b", bundle_id, "openbrowser://debug?mcpStop=1"], capture_output=True)
     check("taking over ends the agent's session", eventually(lambda: taker.proc.poll() is not None, 15), log_text()[-1500:])
     check("taking over makes it the user's", "now the user's" in log_text(), log_text()[-1500:])
     taker.close()
     time.sleep(20)
-    check("so it stays once no agent is connected", bool(cra_pids()) and "no agent is connected, quitting" not in log_text(), log_text()[-1500:])
+    check("so it stays once no agent is connected", bool(openbrowser_pids()) and "no agent is connected, quitting" not in log_text(), log_text()[-1500:])
     subprocess.run(["osascript", "-e", f'tell application id "{bundle_id}" to quit'], capture_output=True)
-    eventually(lambda: not cra_pids(), 30)
+    eventually(lambda: not openbrowser_pids(), 30)
     # A copy on another data folder running (a test copy, another session's build) never answers this folder's socket:
     # the bridge opens its own copy beside it at once, rather than waiting 45 s for that one.
     other_folder = folder / "other"
     other_folder.mkdir()
     (other_folder / "settings.json").write_text(json.dumps({"hasSeenImportPrompt": True, "toolbarDefaultMigrated": True}))
-    other = subprocess.Popen([str(executable)], env=dict(os.environ, CRA_DATA_DIR=str(other_folder), CRA_TEST_BACKGROUND="1"),
+    other = subprocess.Popen([str(executable)], env=dict(os.environ, OPENBROWSER_DATA_DIR=str(other_folder), OPENBROWSER_TEST_BACKGROUND="1"),
                              stdout=log, stderr=log)
     ours.add(str(other.pid))
-    eventually(lambda: (other_folder / "cra.log").exists() and "launch: opened" in (other_folder / "cra.log").read_text(errors="replace"), 30)
-    check("no Cra listens on this folder", not listening())
+    eventually(lambda: (other_folder / "openbrowser.log").exists() and "launch: opened" in (other_folder / "openbrowser.log").read_text(errors="replace"), 30)
+    check("no OpenBrowser listens on this folder", not listening())
     beside = Client(timeout=60)
-    check("handshake beside another copy opens no Cra", not listening() and cra_pids() == [str(other.pid)])
+    check("handshake beside another copy opens no OpenBrowser", not listening() and openbrowser_pids() == [str(other.pid)])
     started = time.monotonic()
     beside_ok = beside.tool("tabs_list").get("result") is not None
     took = time.monotonic() - started
     check("with a copy on another folder running, the bridge opens its own", beside_ok and listening() and took < 20, f"{took:.1f}s")
-    pids = cra_pids()
+    pids = openbrowser_pids()
     ours.update(pids)
     check("so two copies run", len(pids) == 2 and str(other.pid) in pids, pids)
     beside.close()
-    eventually(lambda: cra_pids() == [str(other.pid)], 45)
+    eventually(lambda: openbrowser_pids() == [str(other.pid)], 45)
     check("the copy it opened quits once its agent is done, and the other stays", other.poll() is None)
     other.terminate()
     other.wait(timeout=30)

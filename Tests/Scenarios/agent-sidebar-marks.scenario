@@ -3,74 +3,74 @@
 # Dia's gradient round the row and round a favorite's tile, pulsing,
 # Tinted row a tint of it over the row and a gradient rim on the favorite, and Face on the space the agent's face on
 # the icon of each space an agent works in, its tip naming the agent and its tabs. The face on the row stays every way.
-# The agent is marked through cra://debug?agentWorking, the state an MCP call that names a tab sets.
+# The agent is marked through openbrowser://debug?agentWorking, the state an MCP call that names a tab sets.
 budget rss=900 stalls50=40
 pace 0.5
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false}
 seed sidebar.json {"version":1,"spaceOrder":["A0000000-0000-0000-0000-000000000001","A0000000-0000-0000-0000-000000000002"],"spaces":[{"id":"A0000000-0000-0000-0000-000000000001","title":"Home","emoji":"🏠","theme":{"colors":["#8389FF","#8389FF"],"intensity":0.5,"noise":0,"appearance":"light","accent":"#8389FF","solid":true,"key":["#8389FF"]},"favoritesContainerID":"C0000000-0000-0000-0000-000000000011","pinnedContainerID":"C0000000-0000-0000-0000-000000000012","todayContainerID":"C0000000-0000-0000-0000-000000000013","createdAt":"2026-11-06T08:00:00Z"},{"id":"A0000000-0000-0000-0000-000000000002","title":"Work","emoji":"💼","theme":{"colors":["#8389FF","#8389FF"],"intensity":0.5,"noise":0,"appearance":"light","accent":"#8389FF","solid":true,"key":["#8389FF"]},"favoritesContainerID":"C0000000-0000-0000-0000-000000000021","pinnedContainerID":"C0000000-0000-0000-0000-000000000022","todayContainerID":"C0000000-0000-0000-0000-000000000023","createdAt":"2026-11-06T08:00:00Z"}],"items":[{"id":"C0000000-0000-0000-0000-000000000011","children":[],"isUnread":false,"createdAt":"2026-11-06T08:00:00Z","data":{"container":{"_0":{"favorites":{"spaceID":"A0000000-0000-0000-0000-000000000001"}}}}},{"id":"C0000000-0000-0000-0000-000000000012","children":[],"isUnread":false,"createdAt":"2026-11-06T08:00:00Z","data":{"container":{"_0":{"pinned":{"spaceID":"A0000000-0000-0000-0000-000000000001"}}}}},{"id":"C0000000-0000-0000-0000-000000000013","children":[],"isUnread":false,"createdAt":"2026-11-06T08:00:00Z","data":{"container":{"_0":{"today":{"spaceID":"A0000000-0000-0000-0000-000000000001"}}}}},{"id":"C0000000-0000-0000-0000-000000000021","children":[],"isUnread":false,"createdAt":"2026-11-06T08:00:00Z","data":{"container":{"_0":{"favorites":{"spaceID":"A0000000-0000-0000-0000-000000000002"}}}}},{"id":"C0000000-0000-0000-0000-000000000022","children":[],"isUnread":false,"createdAt":"2026-11-06T08:00:00Z","data":{"container":{"_0":{"pinned":{"spaceID":"A0000000-0000-0000-0000-000000000002"}}}}},{"id":"C0000000-0000-0000-0000-000000000023","children":[],"isUnread":false,"createdAt":"2026-11-06T08:00:00Z","data":{"container":{"_0":{"today":{"spaceID":"A0000000-0000-0000-0000-000000000002"}}}}}]}
 # Reduce Motion off, as a Mac comes: with it on (GitHub's virtual Mac) the glow stands still and the readouts below
 # read nothing, so the run says which it is rather than reading the machine's setting (8 Dec 2026).
-cra://debug?reduceMotion=off
-cra://debug?windowSize=1280x800
-cra://open?url=${PAGE}?n=home
+openbrowser://debug?reduceMotion=off
+openbrowser://debug?windowSize=1280x800
+openbrowser://open?url=${PAGE}?n=home
 expect-log n=home HTTP
-cra://open?url=${PAGE}?n=work&space=A0000000-0000-0000-0000-000000000002
+openbrowser://open?url=${PAGE}?n=work&space=A0000000-0000-0000-0000-000000000002
 expect-log n=work HTTP
-cra://open?url=${PAGE}?n=fav
+openbrowser://open?url=${PAGE}?n=fav
 wait 1
-cra://action/favoriteTab
+openbrowser://action/favoriteTab
 wait 1
-cra://debug?selectTab=n=work
+openbrowser://debug?selectTab=n=work
 wait 1
-cra://debug?agentWorking=n=work
+openbrowser://debug?agentWorking=n=work
 expect-log agent working n=work: marked$
 
 # Off, as before: the face alone.
-cra://debug?rowAgentMark=off&row=n=work
+openbrowser://debug?rowAgentMark=off&row=n=work
 expect-log row agent mark off: none$
-cra://debug?rowControls=off&row=n=work
+openbrowser://debug?rowControls=off&row=n=work
 expect-log row controls off: agent@\d+$
 
 # Glow around the row: a glow round the whole row, pulsing, the face still at the end. Ring around the icon, as a saved
 # choice, is the glow now.
-cra://debug?mcpSidebarMark=ring
+openbrowser://debug?mcpSidebarMark=ring
 expect-log mcp sidebar mark: glow
 wait 0.5
-cra://debug?rowAgentMark=glow&row=n=work
+openbrowser://debug?rowAgentMark=glow&row=n=work
 expect-log row agent mark glow: glow around=1 r=[3-6]\.\d o=(0\.[6-9]\d|1\.00) pulse=1$
-cra://debug?rowControls=glow&row=n=work
+openbrowser://debug?rowControls=glow&row=n=work
 expect-log row controls glow: agent@\d+$
 
 # Tinted row.
-cra://debug?mcpSidebarMark=tint
+openbrowser://debug?mcpSidebarMark=tint
 wait 0.5
-cra://debug?rowAgentMark=tint&row=n=work
+openbrowser://debug?rowAgentMark=tint&row=n=work
 expect-log row agent mark tint: tint$
 
 # The favorite: its tile rimmed, then glowing (past its edges: the tile doesn't clip), while the agent works in its tab.
-cra://debug?agentWorking=n=fav
+openbrowser://debug?agentWorking=n=fav
 wait 0.5
-cra://debug?favoriteAgentFaces=tint
-expect-log Cra favorite agent faces tint: tile1 .* hit=tile mark=rim$
-cra://debug?mcpSidebarMark=glow
+openbrowser://debug?favoriteAgentFaces=tint
+expect-log OpenBrowser favorite agent faces tint: tile1 .* hit=tile mark=rim$
+openbrowser://debug?mcpSidebarMark=glow
 wait 0.5
-cra://debug?favoriteAgentFaces=glow
-expect-log Cra favorite agent faces glow: tile1 .* hit=tile mark=glow$
+openbrowser://debug?favoriteAgentFaces=glow
+expect-log OpenBrowser favorite agent faces glow: tile1 .* hit=tile mark=glow$
 
 # Face on the space: from Home, Work's icon in the dock wears the face; Home's doesn't.
-cra://debug?mcpSidebarMark=spaceFace
-cra://debug?selectTab=n=home
+openbrowser://debug?mcpSidebarMark=spaceFace
+openbrowser://debug?selectTab=n=home
 wait 1
-cra://debug?spaceDock=agents
+openbrowser://debug?spaceDock=agents
 expect-log space dock agents: \S+@\S+ \S+\+agent@
-cra://debug?mcpSidebarMark=none
+openbrowser://debug?mcpSidebarMark=none
 wait 0.5
-cra://debug?spaceDock=none
+openbrowser://debug?spaceDock=none
 reject-log space dock none: .*\+agent
-cra://debug?selectTab=n=work
+openbrowser://debug?selectTab=n=work
 wait 0.5
-cra://debug?rowAgentMark=none&row=n=work
+openbrowser://debug?rowAgentMark=none&row=n=work
 expect-log row agent mark none: none$
-cra://debug?agentWorking=none
-cra://debug?checkStore=1
+openbrowser://debug?agentWorking=none
+openbrowser://debug?checkStore=1
 reject-log fault:

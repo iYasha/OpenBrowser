@@ -1,17 +1,17 @@
 blank_issues_enabled: false
 contact_links:
   - name: Idea for a new feature
-    url: https://github.com/VictorKildahl/cra/discussions/categories/ideas
+    url: https://github.com/iYasha/openbrowser/discussions/categories/ideas
     about: Something Arc never had? Post it in Ideas, where others can upvote it.
   - name: Question
-    url: https://github.com/VictorKildahl/cra/discussions/categories/q-a
+    url: https://github.com/iYasha/openbrowser/discussions/categories/q-a
     about: Ask how something works.
   - name: Security problem
-    url: https://github.com/VictorKildahl/cra/security/advisories/new
+    url: https://github.com/iYasha/openbrowser/security/advisories/new
     about: Report vulnerabilities privately, not as a public issue.
   - name: Help centre
     url: https://github.com/iYasha/openbrowser#using-openbrowser
-    about: Guides to every part of Cra.
+    about: Guides to every part of OpenBrowser.
   - name: Discord
     url: https://discord.gg/nQMSBTgFRy
-    about: Chat with others using Cra, show your setup and get help moving over from Arc. Bugs still go here as issues.
+    about: Chat with others using OpenBrowser, show your setup and get help moving over from Arc. Bugs still go here as issues.

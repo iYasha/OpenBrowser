@@ -2,7 +2,7 @@
 # The Little Window's strip doesn't take the space's theme in any space (#549 asked for a green-teal
 # space's theme on it). It is Little Arc's own strip for the browser's appearance (#1178; from #810 to #1178 it
 # took the page's colour), here Light: Arc's light gradient. Only the space's name in "Open in <Space>" takes
-# the space's colour, darkened to read on the strip (CraCore LittleStripTones).
+# the space's colour, darkened to read on the strip (OpenBrowserCore LittleStripTones).
 # These colours were not checked until scenario.sh stopped cutting lines at their first #.
 budget rss=700 stalls50=20
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "defaultLinkDestination": {"littleWindow": {}}, "websiteAppearance": "light"}
@@ -10,13 +10,13 @@ seed sidebar.json {"version":1,"spaceOrder":["A0000000-0000-0000-0000-0000000000
 pace 0.5
 
 # Opened from Work, a green-teal space: Arc's light strip, and "Work" in its green.
-cra://debug?externalURL=${PAGE}?n=work
+openbrowser://debug?externalURL=${PAGE}?n=work
 wait 2
-cra://debug?littleShown=work
+openbrowser://debug?littleShown=work
 expect-log little shown work: windows=1 space=Work .* gradient=#EBECFE-#FEF5F5 name=#577E5B padlock=
 
 # Picked Home, a yellow space: the same strip, and "Home" in its yellow.
-cra://debug?littleCommit=home
+openbrowser://debug?littleCommit=home
 expect-log little commit home: Focus on Home
-cra://debug?littleShown=home
+openbrowser://debug?littleShown=home
 expect-log little shown home: windows=1 space=Home .* gradient=#EBECFE-#FEF5F5 name=#907206 padlock=

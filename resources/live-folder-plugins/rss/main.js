@@ -389,7 +389,7 @@ function finalizeItems(rawItems, limit, range, nowSeconds) {
 }
 
 function fetchFeed(url) {
-    const response = cra.session.fetch(url, {
+    const response = openbrowser.session.fetch(url, {
         headers: {
             Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, text/html;q=0.8, */*;q=0.5"
         }

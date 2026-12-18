@@ -7,27 +7,27 @@
 budget rss=900 stalls50=20
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
 extension ${FIXTURES}/Extension
-cra://open?url=${PAGE}?n=plain
+openbrowser://open?url=${PAGE}?n=plain
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 # Default keeps a value, as 1Password keeps its account.
-cra://open?url=chrome-extension://${EXTENSION_ID}/options.html?n=default
+openbrowser://open?url=chrome-extension://${EXTENSION_ID}/options.html?n=default
 wait 3
-cra://debug?cdp=Runtime.evaluate&params={"expression":"chrome.storage.local.set({account:'signed-in'}).then(()=>'default-set:ok')","awaitPromise":true}
-expect-log Cra cdp Runtime.evaluate .*default-set:ok
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"chrome.storage.local.set({account:'signed-in'}).then(()=>'default-set:ok')","awaitPromise":true}
+expect-log OpenBrowser cdp Runtime.evaluate .*default-set:ok
 # The same page in Work: it reloads in Work's folder and reads Default's value.
-cra://open?url=chrome-extension://${EXTENSION_ID}/options.html?n=boxed
+openbrowser://open?url=chrome-extension://${EXTENSION_ID}/options.html?n=boxed
 wait 3
-cra://debug?rowContainer=moved&row=n=boxed&move=Work
+openbrowser://debug?rowContainer=moved&row=n=boxed&move=Work
 wait 4
-cra://debug?rowContainer=boxed&row=n=boxed
+openbrowser://debug?rowContainer=boxed&row=n=boxed
 expect-log row container boxed: Work bar=#FF9F00 folder=container Work$
-cra://debug?cdp=Runtime.evaluate&params={"expression":"chrome.storage.local.get('account').then(v=>'work-get:'+v.account)","awaitPromise":true}
-expect-log Cra cdp Runtime.evaluate .*work-get:signed-in
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"chrome.storage.local.get('account').then(v=>'work-get:'+v.account)","awaitPromise":true}
+expect-log OpenBrowser cdp Runtime.evaluate .*work-get:signed-in
 # A change in Work is Default's.
-cra://debug?cdp=Runtime.evaluate&params={"expression":"chrome.storage.local.set({account:'from-work'}).then(()=>'work-set:ok')","awaitPromise":true}
-expect-log Cra cdp Runtime.evaluate .*work-set:ok
-cra://open?url=chrome-extension://${EXTENSION_ID}/options.html?n=back
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"chrome.storage.local.set({account:'from-work'}).then(()=>'work-set:ok')","awaitPromise":true}
+expect-log OpenBrowser cdp Runtime.evaluate .*work-set:ok
+openbrowser://open?url=chrome-extension://${EXTENSION_ID}/options.html?n=back
 wait 3
-cra://debug?cdp=Runtime.evaluate&params={"expression":"chrome.storage.local.get('account').then(v=>'default-get:'+v.account)","awaitPromise":true}
-expect-log Cra cdp Runtime.evaluate .*default-get:from-work
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"chrome.storage.local.get('account').then(v=>'default-get:'+v.account)","awaitPromise":true}
+expect-log OpenBrowser cdp Runtime.evaluate .*default-get:from-work
 reject-log fault:

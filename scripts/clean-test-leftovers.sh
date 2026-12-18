@@ -1,18 +1,18 @@
 #!/bin/bash
-# Removes what Cra test runs leave behind on this Mac, which otherwise fills the disk:
+# Removes what OpenBrowser test runs leave behind on this Mac, which otherwise fills the disk:
 #
 #   1. code sign clones: Chromium copies a running app bundle into
 #      $(getconf DARWIN_USER_TEMP_DIR)/../X/<bundle id>.code_sign_clone and deletes the copy on
 #      a normal quit. A killed or crashed test copy leaves it (300 MB–1 GB each). Clones of any
 #      app (Chrome too) go, as long as no process has them open. macOS drops them at reboot anyway.
-#   2. per-bundle data of Cra test copies (bundle ids dk.kildahl.cra*, dk.kildahl.test.*,
-#      app.crabrowser.*, dev.cra.*, app.cra.*): Caches, HTTPStorages, WebKit, Saved Application
-#      State, Preferences and the per-user temp/cache folders. Never the installed Cra's own ids,
-#      never CraClip (dk.kildahl.cra.clip), never an app that is running.
-#   3. Claude Code scratchpads of this repo's finished sessions (main checkout and ../cra-wt-*
+#   2. per-bundle data of OpenBrowser test copies (bundle ids io.github.iyasha.openbrowser*, dk.kildahl.test.*,
+#      app.openbrowser.*, dev.openbrowser.*, app.openbrowser.*): Caches, HTTPStorages, WebKit, Saved Application
+#      State, Preferences and the per-user temp/cache folders. Never the installed OpenBrowser's own ids,
+#      never OpenBrowserClip (io.github.iyasha.openbrowser.clip), never an app that is running.
+#   3. Claude Code scratchpads of this repo's finished sessions (main checkout and ../openbrowser-wt-*
 #      worktrees): test bundles, data folders, recordings. A session's folder goes once nothing
 #      in it changed for --scratch-hours (default 24) and no process has a file in it open.
-#   4. LaunchServices entries of Cra bundles that no longer exist.
+#   4. LaunchServices entries of OpenBrowser bundles that no longer exist.
 #
 # Usage:
 #   scripts/clean-test-leftovers.sh [--dry-run] [--scratch-hours N] [--keep-session ID]
@@ -40,7 +40,7 @@ done
 
 USER_TEMP="$(cd "$(getconf DARWIN_USER_TEMP_DIR)" && pwd -P)"   # …/T
 VAR_USER="$(dirname "$USER_TEMP")"                                # …/<hash>
-STATE="$USER_TEMP/cra-clean-test-leftovers"
+STATE="$USER_TEMP/openbrowser-clean-test-leftovers"
 LOG="$STATE.log"
 
 if [ "$HOOK" = 1 ]; then
@@ -59,8 +59,8 @@ mkdir "$LOCK" 2>/dev/null || { echo "another cleanup is running"; exit 0; }
 trap 'rmdir "$LOCK" 2>/dev/null' EXIT
 
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
-TEST_ID_RE='^(dk\.kildahl\.(cra|test\.)|app\.crabrowser\.|dev\.cra\.|app\.cra\.)'
-WORK="$(mktemp -d "$USER_TEMP/cra-clean.XXXXXX")"
+TEST_ID_RE='^(dk\.kildahl\.(openbrowser|test\.)|dev\.openbrowser\.|app\.openbrowser\.)'
+WORK="$(mktemp -d "$USER_TEMP/openbrowser-clean.XXXXXX")"
 trap 'rmdir "$LOCK" 2>/dev/null; rm -rf "$WORK"' EXIT
 
 say() { echo "$@"; }
@@ -85,17 +85,17 @@ lsof -nP -Fn +D "$VAR_USER/X" 2>/dev/null | sed -n 's/^n//p' >>"$WORK/in-use"
 lsappinfo list 2>/dev/null | sed -n 's/.*bundleID="\([^"]*\)".*/\1/p' | sort -u >"$WORK/running-ids"
 in_use() { grep -qF -- "$1" "$WORK/in-use"; }
 
-# Ids that must never be cleaned: the installed Cra's bundles, CraClip, and running apps.
+# Ids that must never be cleaned: the installed OpenBrowser's bundles, OpenBrowserClip, and running apps.
 {
-  find /Applications/Cra.app -maxdepth 6 -name Info.plist 2>/dev/null |
+  find /Applications/OpenBrowser.app -maxdepth 6 -name Info.plist 2>/dev/null |
     while read -r plist; do /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist" 2>/dev/null; done
-  printf '%s\n' dk.kildahl.cra dk.kildahl.cra.docktile dk.kildahl.cra.clip
+  printf '%s\n' io.github.iyasha.openbrowser io.github.iyasha.openbrowser.docktile io.github.iyasha.openbrowser.clip
   lsappinfo list 2>/dev/null | sed -n 's/.*bundleID="\([^"]*\)".*/\1/p'
 } | sort -u >"$WORK/keep-ids"
-protected() {   # protected <id>: a kept id, a helper of one, or one of the installed Cra's parts
+protected() {   # protected <id>: a kept id, a helper of one, or one of the installed OpenBrowser's parts
   local base="${1%%.helper*}"
   grep -qxF -- "$1" "$WORK/keep-ids" || grep -qxF -- "$base" "$WORK/keep-ids" ||
-    case "$1" in dk.kildahl.cra.helper*|dk.kildahl.cra.clip.*) return 0 ;; *) return 1 ;; esac
+    case "$1" in io.github.iyasha.openbrowser.helper*|io.github.iyasha.openbrowser.clip.*) return 0 ;; *) return 1 ;; esac
 }
 
 # 1. Code sign clones nobody has open.
@@ -114,7 +114,7 @@ for dir in "$VAR_USER"/X/*.code_sign_clone; do
   done
 done
 
-# 2. Per-bundle data of Cra test copies.
+# 2. Per-bundle data of OpenBrowser test copies.
 for loc in "$HOME/Library/Caches" "$HOME/Library/HTTPStorages" "$HOME/Library/WebKit" \
            "$HOME/Library/Saved Application State" "$HOME/Library/Preferences" \
            "$VAR_USER/C" "$VAR_USER/T"; do
@@ -123,7 +123,7 @@ for loc in "$HOME/Library/Caches" "$HOME/Library/HTTPStorages" "$HOME/Library/We
     item="$loc/$name"
     id="${name%.savedState}"; id="${id%.plist}"; id="${id%.binarycookies}"
     if [ "$loc" = "$VAR_USER/T" ] || [ "$loc" = "$VAR_USER/C" ]; then
-      # Temp items are named <bundle id>.<random> (the installed Cra makes dk.kildahl.cra.AbC123).
+      # Temp items are named <bundle id>.<random> (the installed OpenBrowser makes io.github.iyasha.openbrowser.AbC123).
       id="$(echo "$id" | sed -E 's/\.chromium_chrome_url_fetcher_\..*$//; s/\.[A-Za-z0-9]{6}$//')"
     fi
     protected "$id" && continue
@@ -152,10 +152,10 @@ if [ -n "$scratch_root" ]; then
   done
 fi
 
-# 4. LaunchServices entries of Cra bundles that are gone (helpers are registered on their own).
+# 4. LaunchServices entries of OpenBrowser bundles that are gone (helpers are registered on their own).
 "$LSREGISTER" -dump 2>/dev/null |
   sed -n 's/^path: *\(.*\.app\) (0x[0-9a-f]*)$/\1/p' | sort -u |
-  grep -iE "cra|/tmp/claude-|/private/tmp/claude-" |
+  grep -iE "openbrowser|/tmp/claude-|/private/tmp/claude-" |
   while read -r app; do
     [ -e "$app" ] && continue
     if [ "$DRY" = 1 ]; then say "would unregister $app"; else "$LSREGISTER" -u "$app" 2>/dev/null; say "unregistered $app"; fi

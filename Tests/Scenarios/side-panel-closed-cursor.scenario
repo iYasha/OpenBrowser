@@ -3,21 +3,21 @@
 # page's again and shows the arrow. The strip only hid, and the window kept its old cursor rect, applied over the page
 # window too, so the resize cursor stayed where the divider had been (#994). The real pointer rests on the strip's spot.
 requires screen
-env CRA_TEST_BACKGROUND=0
+env OPENBROWSER_TEST_BACKGROUND=0
 budget rss=700 stalls50=10
-cra://debug?installExtension=${FIXTURES}/SidePanelExtension
+openbrowser://debug?installExtension=${FIXTURES}/SidePanelExtension
 relaunch
-cra://open?url=${PAGE}?n=panel
+openbrowser://open?url=${PAGE}?n=panel
 wait 3
-cra://debug?activate=1
-cra://debug?extensionAction=${SIDE_PANEL_EXTENSION_ID}
+openbrowser://debug?activate=1
+openbrowser://debug?extensionAction=${SIDE_PANEL_EXTENSION_ID}
 expect-log side panel shows ${SIDE_PANEL_EXTENSION_ID} in Default
 wait 2
-cra://debug?pointerCursor=open
+openbrowser://debug?pointerCursor=open
 expect-log pointer cursor open: resize strip=shown left=arrow 
-cra://debug?sidePanel=close
+openbrowser://debug?sidePanel=close
 wait 1
-cra://debug?pointerCursor=closed
+openbrowser://debug?pointerCursor=closed
 expect-log pointer cursor closed: arrow strip=hidden left=arrow 
-cra://debug?removeExtension=${SIDE_PANEL_EXTENSION_ID}
+openbrowser://debug?removeExtension=${SIDE_PANEL_EXTENSION_ID}
 wait 1

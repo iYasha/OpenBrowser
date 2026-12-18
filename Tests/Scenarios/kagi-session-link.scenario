@@ -6,55 +6,55 @@
 # (GitHub #1284, fraluc06). Another Kagi provider in the default's place, as the Kagi Search extension's own, keeps
 # searching with it (GitHub #1297).
 budget rss=800 stalls50=10
-# Kagi from Cra's older engine setting, as people who search Kagi have it.
+# Kagi from OpenBrowser's older engine setting, as people who search Kagi have it.
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "searchEngine": "kagi"}
 pace 0.5
-cra://open?url=${PAGE}?n=home
+openbrowser://open?url=${PAGE}?n=home
 expect-log GET /page\.html\?n=home
 wait 2
 
-cra://debug?suggest=cra%20before
-expect-log Cra suggest cra before .*search=https://kagi\.com/search\?q=cra%20before
+openbrowser://debug?suggest=openbrowser%20before
+expect-log OpenBrowser suggest openbrowser before .*search=https://kagi\.com/search\?q=openbrowser%20before
 
 # The link as Kagi's Account page copies it.
-cra://debug?kagiToken=https%3A%2F%2Fkagi.com%2Fsearch%3Ftoken%3DCraTest1284abc
+openbrowser://debug?kagiToken=https%3A%2F%2Fkagi.com%2Fsearch%3Ftoken%3DOpenBrowserTest1284abc
 expect-log search engine: Kagi session link set
 wait 1
-cra://debug?suggest=cra%20signed
-expect-log Cra suggest cra signed .*search=https://kagi\.com/search\?token=CraTest1284abc&q=cra%20signed
+openbrowser://debug?suggest=openbrowser%20signed
+expect-log OpenBrowser suggest openbrowser signed .*search=https://kagi\.com/search\?token=OpenBrowserTest1284abc&q=openbrowser%20signed
 
 # An incognito window of the profile searches with it as well.
-cra://debug?incognitoWindow=${PAGE}?n=private
+openbrowser://debug?incognitoWindow=${PAGE}?n=private
 expect-log GET /page\.html\?n=private
 wait 2
-cra://debug?suggest=cra%20private
-expect-log Cra suggest cra private .*search=https://kagi\.com/search\?token=CraTest1284abc&q=cra%20private
-cra://action/closeWindow
+openbrowser://debug?suggest=openbrowser%20private
+expect-log OpenBrowser suggest openbrowser private .*search=https://kagi\.com/search\?token=OpenBrowserTest1284abc&q=openbrowser%20private
+openbrowser://action/closeWindow
 wait 2
 
 # The Kagi Search extension's own provider takes the default's place without the token, as installing, updating
 # or removing the extension does: searches keep the session link, saved in the profile's folder (#1297).
-cra://debug?kagiProvider=1
+openbrowser://debug?kagiProvider=1
 expect-log search engine: Kagi's extension provider set
 wait 1
-cra://debug?suggest=cra%20provider
-expect-log Cra suggest cra provider .*search=https://kagi\.com/search\?token=CraTest1284abc&q=cra%20provider
+openbrowser://debug?suggest=openbrowser%20provider
+expect-log OpenBrowser suggest openbrowser provider .*search=https://kagi\.com/search\?token=OpenBrowserTest1284abc&q=openbrowser%20provider
 
 # Not a session link: nothing changes.
-cra://debug?kagiToken=https%3A%2F%2Fexample.com%2Fsearch%3Ftoken%3DCraTest1284abc
+openbrowser://debug?kagiToken=https%3A%2F%2Fexample.com%2Fsearch%3Ftoken%3DOpenBrowserTest1284abc
 expect-log search engine: not a Kagi session link
-cra://debug?suggest=cra%20kept
-expect-log Cra suggest cra kept .*search=https://kagi\.com/search\?token=CraTest1284abc&q=cra%20kept
+openbrowser://debug?suggest=openbrowser%20kept
+expect-log OpenBrowser suggest openbrowser kept .*search=https://kagi\.com/search\?token=OpenBrowserTest1284abc&q=openbrowser%20kept
 
 # Remove.
-cra://debug?kagiToken=
+openbrowser://debug?kagiToken=
 expect-log search engine: Kagi session link cleared
 wait 1
-cra://debug?suggest=cra%20after
-expect-log Cra suggest cra after .*search=https://kagi\.com/search\?q=cra%20after
+openbrowser://debug?suggest=openbrowser%20after
+expect-log OpenBrowser suggest openbrowser after .*search=https://kagi\.com/search\?q=openbrowser%20after
 
 # Another engine has no session link to take.
-cra://debug?searchEngine=google.com
+openbrowser://debug?searchEngine=google.com
 wait 1
-cra://debug?kagiToken=https%3A%2F%2Fkagi.com%2Fsearch%3Ftoken%3DCraTest1284abc
+openbrowser://debug?kagiToken=https%3A%2F%2Fkagi.com%2Fsearch%3Ftoken%3DOpenBrowserTest1284abc
 expect-log search engine: the profile doesn't search Kagi

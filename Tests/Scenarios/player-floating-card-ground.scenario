@@ -9,35 +9,35 @@ budget rss=800 stalls50=30
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "nowPlayingStyle": "island", "nowPlayingTint": "theme", "translucentSidebar": true}
 pace 0.5
 
-cra://open?url=${ORIGIN}/now-playing.html
+openbrowser://open?url=${ORIGIN}/now-playing.html
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1
-cra://debug?cdp=Runtime.evaluate&params={"userGesture":true,"awaitPromise":true,"returnByValue":true,"expression":"play()"}
+openbrowser://debug?cdp=Runtime.evaluate&params={"userGesture":true,"awaitPromise":true,"returnByValue":true,"expression":"play()"}
 expect-log "value":"song:playing"
-cra://open?url=${PAGE}?n=other
+openbrowser://open?url=${PAGE}?n=other
 expect-log GET /page\.html\?n=other
 wait 3
 
-cra://action/toggleSidebar
+openbrowser://action/toggleSidebar
 wait 1
-cra://debug?floatingSidebar=hold
+openbrowser://debug?floatingSidebar=hold
 expect-log floating sidebar out: a scenario
 wait 1
-cra://debug?nowPlaying=state&label=folded
-expect-log Cra nowPlaying\[folded\] card island h=30 open=0 .* glass/floating-material .* cover=full material=[0-9]+x830$
-cra://debug?nowPlaying=open
+openbrowser://debug?nowPlaying=state&label=folded
+expect-log OpenBrowser nowPlaying\[folded\] card island h=30 open=0 .* glass/floating-material .* cover=full material=[0-9]+x830$
+openbrowser://debug?nowPlaying=open
 wait 1
-cra://debug?nowPlaying=state&label=open
-expect-log Cra nowPlaying\[open\] card island h=144 open=1 .* glass/floating-material .* cover=full material=[0-9]+x830$
-cra://debug?nowPlaying=fold
+openbrowser://debug?nowPlaying=state&label=open
+expect-log OpenBrowser nowPlaying\[open\] card island h=144 open=1 .* glass/floating-material .* cover=full material=[0-9]+x830$
+openbrowser://debug?nowPlaying=fold
 wait 1
-cra://debug?nowPlaying=state&label=folded-again
-expect-log Cra nowPlaying\[folded-again\] card island h=30 open=0 .* cover=full material=[0-9]+x830$
-cra://debug?nowPlaying=open
+openbrowser://debug?nowPlaying=state&label=folded-again
+expect-log OpenBrowser nowPlaying\[folded-again\] card island h=30 open=0 .* cover=full material=[0-9]+x830$
+openbrowser://debug?nowPlaying=open
 wait 1
-cra://debug?nowPlaying=state&label=open-again
-expect-log Cra nowPlaying\[open-again\] card island h=144 open=1 .* cover=full material=[0-9]+x830$
+openbrowser://debug?nowPlaying=state&label=open-again
+expect-log OpenBrowser nowPlaying\[open-again\] card island h=144 open=1 .* cover=full material=[0-9]+x830$
 
-cra://debug?floatingSidebar=0
+openbrowser://debug?floatingSidebar=0
 wait 1
-cra://action/toggleSidebar
+openbrowser://action/toggleSidebar

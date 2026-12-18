@@ -1,11 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-TEST_DIR="$(mktemp -d /tmp/cra-settings-switches.XXXXXX)"
+TEST_DIR="$(mktemp -d /tmp/openbrowser-settings-switches.XXXXXX)"
 trap 'rm -rf "$TEST_DIR"' EXIT
-xcrun swiftc -swift-version 5 -parse-as-library ${CRA_TEST_SWIFTC_FLAGS:-} \
-  Packages/CraCore/Sources/CraCore/SidebarSide.swift \
-  Packages/CraCore/Sources/CraCore/FloatingSidebarGeometry.swift Packages/CraCore/Sources/CraCore/PageMargin.swift Packages/CraCore/Sources/CraCore/CornerRoundness.swift Packages/CraCore/Sources/CraCore/SettingsRowLayout.swift Sources/Cra/UI/Settings/SettingsKit.swift \
+xcrun swiftc -swift-version 5 -parse-as-library ${OPENBROWSER_TEST_SWIFTC_FLAGS:-} \
+  Packages/OpenBrowserCore/Sources/OpenBrowserCore/SidebarSide.swift \
+  Packages/OpenBrowserCore/Sources/OpenBrowserCore/FloatingSidebarGeometry.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/PageMargin.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/CornerRoundness.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/SettingsRowLayout.swift Sources/OpenBrowser/UI/Settings/SettingsKit.swift \
   Tests/SettingsSwitchesTests.swift -o "$TEST_DIR/settings-switches-tests"
 "$TEST_DIR/settings-switches-tests"
-[ -z "${CRA_TEST_KEEP:-}" ] || cp "$TEST_DIR/settings-switches-tests" "$CRA_TEST_KEEP/"
+[ -z "${OPENBROWSER_TEST_KEEP:-}" ] || cp "$TEST_DIR/settings-switches-tests" "$OPENBROWSER_TEST_KEEP/"

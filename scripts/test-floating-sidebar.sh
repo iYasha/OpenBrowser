@@ -2,13 +2,13 @@
 # Production sidebar lifecycle and shared hit geometry; no CEF/profile/input events.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-TEST_DIR="$(mktemp -d /tmp/cra-sidebar-tests.XXXXXX)"
+TEST_DIR="$(mktemp -d /tmp/openbrowser-sidebar-tests.XXXXXX)"
 trap 'rm -rf "$TEST_DIR"' EXIT
-source scripts/harness-cracore.sh
-xcrun swiftc -swift-version 5 -parse-as-library ${CRA_TEST_SWIFTC_FLAGS:-} \
-  "${CRACORE[@]}" \
-  Sources/Cra/UI/Windows/FloatingSidebar.swift Sources/Cra/UI/Windows/FloatingSidebarGround.swift Sources/Cra/UI/WindowColourProbe.swift Sources/Cra/UI/Windows/FullScreenTitleBarBacking.swift Sources/Cra/UI/Windows/WindowLights.swift Sources/Cra/UI/Windows/ChromiumWindowCorners.swift Sources/Cra/UI/ReduceTransparency.swift Sources/Cra/UI/PointerHover.swift Sources/Cra/UI/ResizeHandleView.swift \
+source scripts/harness-openbrowsercore.sh
+xcrun swiftc -swift-version 5 -parse-as-library ${OPENBROWSER_TEST_SWIFTC_FLAGS:-} \
+  "${OPENBROWSERCORE[@]}" \
+  Sources/OpenBrowser/UI/Windows/FloatingSidebar.swift Sources/OpenBrowser/UI/Windows/FloatingSidebarGround.swift Sources/OpenBrowser/UI/WindowColourProbe.swift Sources/OpenBrowser/UI/Windows/FullScreenTitleBarBacking.swift Sources/OpenBrowser/UI/Windows/WindowLights.swift Sources/OpenBrowser/UI/Windows/ChromiumWindowCorners.swift Sources/OpenBrowser/UI/ReduceTransparency.swift Sources/OpenBrowser/UI/PointerHover.swift Sources/OpenBrowser/UI/ResizeHandleView.swift \
   Tests/FloatingSidebarTests.swift \
   -o "$TEST_DIR/sidebar-tests"
 "$TEST_DIR/sidebar-tests"
-[ -z "${CRA_TEST_KEEP:-}" ] || cp "$TEST_DIR/sidebar-tests" "$CRA_TEST_KEEP/"
+[ -z "${OPENBROWSER_TEST_KEEP:-}" ] || cp "$TEST_DIR/sidebar-tests" "$OPENBROWSER_TEST_KEEP/"

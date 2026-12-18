@@ -1,5 +1,5 @@
 A made-up Arc profile in Arc's own file format (Arc 1.170 field names), for the importer
-tests (scripts/test-store.sh) and the onboarding-import scenario (CRA_ARC_DIR). No real
+tests (scripts/test-store.sh) and the onboarding-import scenario (OPENBROWSER_ARC_DIR). No real
 browsing data: every web address is on example.com. Two spaces, Home on the default profile and
 Work on "Profile 2" (named "Client" in User Data/Local State), two favorites, a pinned folder,
 a split view in Today, two archived tabs (and an about:blank and a blob: one, which an import
@@ -15,7 +15,7 @@ Profile 2, other.example.com on a Profile 9 no space is on), and five of the swi
 import brings with Settings ticked (#1726): Peek on links to other sites off (modalEnabled),
 Shift-click Peek off through Arc's other key for it, disableShiftClickToOpenLinksInModal, the
 opposite way round (this file has no shiftClickModalEntryPointEnabled), Little Arc on ⌥⌘-click
-and Tidy Tabs on, both as in Cra (⌥⌘-click since #1771), and renameDownloadsEnabled stored as
+and Tidy Tabs on, both as in OpenBrowser (⌥⌘-click since #1771), and renameDownloadsEnabled stored as
 the number 1, which isn't a value of the switch and stays behind.
 User Data/Default/History is a Chromium History with only the `urls` columns the import reads:
 example.com/ typed 12 times, the Today tab example.com/today/1 once and today/2 visited but never

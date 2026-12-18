@@ -4,10 +4,10 @@ seed settings.json {"hasSeenImportPrompt":true,"toolbarDefaultMigrated":true,"me
 seed home/Downloads/media-fixture-last.png fixture
 seed home/Downloads/media-fixture.png fixture
 seed home/Downloads/media-fixture.mp4 fixture
-cra://debug?windowSize=1282x837
-cra://debug?reduceMotion=on
-cra://action/viewMedia
-until-log cra://debug?hovered=tiles&all=1 hovered tiles: .*MediaTile.*MediaTile.*MediaTile
+openbrowser://debug?windowSize=1282x837
+openbrowser://debug?reduceMotion=on
+openbrowser://action/viewMedia
+until-log openbrowser://debug?hovered=tiles&all=1 hovered tiles: .*MediaTile.*MediaTile.*MediaTile
 snapshot MediaRowCell library-media-grid
 expect-log snapshot: MediaRowCell at 112,60 size 304x140
 snapshot MediaRowCell,1 library-media-grid-last-row

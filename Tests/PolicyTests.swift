@@ -98,7 +98,7 @@ enum PolicyTests {
         let plist = try Data(contentsOf: URL(fileURLWithPath: "resources/Info.plist"))
         let info = try PropertyListSerialization.propertyList(from: plist, format: nil) as? [String: Any]
         expect((info?["NSUserActivityTypes"] as? [String])?.contains(NSUserActivityTypeBrowsingWeb) == true,
-               "macOS can offer Cra for web Handoff")
+               "macOS can offer OpenBrowser for web Handoff")
 
         let app = NSApplication.shared
         app.setActivationPolicy(.prohibited)
@@ -128,36 +128,36 @@ enum PolicyTests {
     // promise: #452
     /// #452: System Settings ▸ Desktop & Dock ▸ Default web browser lists only the apps that open
     /// http and https links and both public.html and public.xhtml files (DesktopSettings.appex asks
-    /// LSOpenWithMenuConstructor for that set). With public.html alone, Cra was missing from it.
+    /// LSOpenWithMenuConstructor for that set). With public.html alone, OpenBrowser was missing from it.
     private static func defaultBrowserPicker() throws {
         let plist = try Data(contentsOf: URL(fileURLWithPath: "resources/Info.plist"))
         let info = try PropertyListSerialization.propertyList(from: plist, format: nil) as? [String: Any]
         let schemes = (info?["CFBundleURLTypes"] as? [[String: Any]] ?? [])
             .flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] }
-        expect(schemes.contains("http") && schemes.contains("https"), "Cra opens http and https links")
+        expect(schemes.contains("http") && schemes.contains("https"), "OpenBrowser opens http and https links")
         let types = (info?["CFBundleDocumentTypes"] as? [[String: Any]] ?? [])
             .filter { ($0["CFBundleTypeRole"] as? String) == "Viewer" }
             .flatMap { $0["LSItemContentTypes"] as? [String] ?? [] }
-        expect(types.contains("public.html"), "Cra views HTML files")
-        expect(types.contains("public.xhtml"), "Cra views XHTML files, so the system's default browser picker lists it")
+        expect(types.contains("public.html"), "OpenBrowser views HTML files")
+        expect(types.contains("public.xhtml"), "OpenBrowser views XHTML files, so the system's default browser picker lists it")
     }
 
-    /// Finder's Open With lists Cra for a PDF, which opens in Chrome's PDF viewer, as a link from
-    /// another app does. Cra is only an Alternate for it: Preview stays the PDF app a double-click opens.
+    /// Finder's Open With lists OpenBrowser for a PDF, which opens in Chrome's PDF viewer, as a link from
+    /// another app does. OpenBrowser is only an Alternate for it: Preview stays the PDF app a double-click opens.
     private static func openWithPDF() throws {
         let plist = try Data(contentsOf: URL(fileURLWithPath: "resources/Info.plist"))
         let info = try PropertyListSerialization.propertyList(from: plist, format: nil) as? [String: Any]
         let pdf = (info?["CFBundleDocumentTypes"] as? [[String: Any]] ?? [])
             .filter { ($0["LSItemContentTypes"] as? [String] ?? []).contains("com.adobe.pdf") }
-        expect(pdf.count == 1, "Cra declares PDF documents once, so Open With lists it")
-        expect(pdf.first?["CFBundleTypeRole"] as? String == "Viewer", "Cra only views PDFs")
-        expect(pdf.first?["LSHandlerRank"] as? String == "Alternate", "Cra never takes over PDFs from Preview")
+        expect(pdf.count == 1, "OpenBrowser declares PDF documents once, so Open With lists it")
+        expect(pdf.first?["CFBundleTypeRole"] as? String == "Viewer", "OpenBrowser only views PDFs")
+        expect(pdf.first?["LSHandlerRank"] as? String == "Alternate", "OpenBrowser never takes over PDFs from Preview")
     }
 
     // promise: #1793
     /// #1793: 1.0.0 signed the app and every helper with CEF's cefclient set of hardened-runtime exceptions: JIT,
     /// unsigned executable memory, library validation off and DYLD environment variables, which let
-    /// DYLD_INSERT_LIBRARIES load any library into Cra (r/browsers asked about it; Chrome, Crest and Ardia carry none
+    /// DYLD_INSERT_LIBRARIES load any library into OpenBrowser (r/browsers asked about it; Chrome, Crest and Ardia carry none
     /// of that). Signed as Chrome signs its own (chrome/installer/mac/signing/parts.py): no exception for the app, JIT
     /// for the Renderer and GPU helpers, library validation off for the plain helper alone, which loads the Widevine
     /// CDM Google signs (as Arc and Dia), and nothing for the Alerts helpers. scripts/check-hardened-runtime.sh holds a
@@ -173,7 +173,7 @@ enum PolicyTests {
         func helperEntitlements(_ helper: String) throws -> String? {
             let process = Process()
             process.executableURL = URL(fileURLWithPath: "scripts/helper-entitlements.sh")
-            process.arguments = ["/Applications/Cra.app/Contents/Frameworks/Cra Framework.framework/Helpers/\(helper).app"]
+            process.arguments = ["/Applications/OpenBrowser.app/Contents/Frameworks/OpenBrowser Framework.framework/Helpers/\(helper).app"]
             let pipe = Pipe()
             process.standardOutput = pipe
             try process.run()
@@ -182,16 +182,16 @@ enum PolicyTests {
             let path = String(decoding: out, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
             return path.isEmpty ? nil : path
         }
-        let app = try exceptions("resources/Cra.entitlements")
+        let app = try exceptions("resources/OpenBrowser.entitlements")
         expect(app.isEmpty,
                "the app claims no hardened-runtime exception: no DYLD variables, unsigned memory, JIT or foreign libraries")
         let jit: Set = ["com.apple.security.cs.allow-jit"]
         let widevine: Set = ["com.apple.security.cs.disable-library-validation"]
         let helpers: [(String, Set<String>)] = [
-            ("Cra Helper", widevine), ("Cra Helper (Aperitif)", widevine), ("Cra Helper (Plugin)", widevine),
-            ("Cra Helper (Renderer)", jit), ("Cra Helper (GPU)", jit),
-            ("Cra Helper (Aperitif Renderer)", jit), ("Cra Helper (Aperitif GPU)", jit),
-            ("Cra Helper (Alerts)", []), ("Cra Helper (Aperitif Alerts)", []),
+            ("OpenBrowser Helper", widevine), ("OpenBrowser Helper (Aperitif)", widevine), ("OpenBrowser Helper (Plugin)", widevine),
+            ("OpenBrowser Helper (Renderer)", jit), ("OpenBrowser Helper (GPU)", jit),
+            ("OpenBrowser Helper (Aperitif Renderer)", jit), ("OpenBrowser Helper (Aperitif GPU)", jit),
+            ("OpenBrowser Helper (Alerts)", []), ("OpenBrowser Helper (Aperitif Alerts)", []),
         ]
         for (helper, want) in helpers {
             let got = try exceptions(helperEntitlements(helper))
@@ -203,12 +203,12 @@ enum PolicyTests {
     /// #504: iOS lists an app under Settings ▸ Apps ▸ Default Apps ▸ Browser App, and gives the
     /// app's own Settings page its "Default Browser App" row, only when the app is signed with
     /// Apple's managed `com.apple.developer.web-browser` entitlement (granted to the team 18 Nov
-    /// 2026, request 2557T8YX24). Without it "Set Cra as Default Browser" led to a page with nothing
+    /// 2026, request 2557T8YX24). Without it "Set OpenBrowser as Default Browser" led to a page with nothing
     /// to pick. Apple also asks for http and https in the Info.plist, and the entitlement rules out
     /// Universal Links (associated domains). #536: the same entitlement is what lets WebKit pass a
     /// site's passkey request to iOS; without it every passkey sign-in failed (PasskeyTests).
     private static func iPhoneDefaultBrowser() throws {
-        let entitlementsData = try Data(contentsOf: URL(fileURLWithPath: "iOS/Support/Cra.entitlements"))
+        let entitlementsData = try Data(contentsOf: URL(fileURLWithPath: "iOS/Support/OpenBrowser.entitlements"))
         let entitlements = try PropertyListSerialization.propertyList(from: entitlementsData, format: nil) as? [String: Any]
         expect(entitlements?["com.apple.developer.web-browser"] as? Bool == true,
                "the iPhone app is signed as a web browser, so iOS lets people make it the default")
@@ -225,7 +225,7 @@ enum PolicyTests {
     /// #568: every http:// address opened as a blank white page on the iPhone. With no
     /// NSAppTransportSecurity entry iOS refuses plain-http loads in the web view too (error -1022).
     /// NSAllowsArbitraryLoadsInWebContent is Apple's key for browsers: it lets web views load http
-    /// as Arc Search, Safari and Cra for Mac do, while the app's own requests stay under ATS. The
+    /// as Arc Search, Safari and OpenBrowser for Mac do, while the app's own requests stay under ATS. The
     /// broader NSAllowsArbitraryLoads would let those through as well, and iOS ignores the
     /// web-content key when it is set.
     private static func iPhoneWebContentLoadsHTTP() throws {
@@ -384,14 +384,14 @@ enum PolicyTests {
 
     private static func featureFlags() {
         expect(FeatureFlags(parsing: "").backdrop == .layer, "the calibrated backdrop layer is the default")
-        expect(FeatureFlags(parsing: "backdrop=material").backdrop == .material, "CRA_FLAGS picks the material path")
+        expect(FeatureFlags(parsing: "backdrop=material").backdrop == .material, "OPENBROWSER_FLAGS picks the material path")
         expect(FeatureFlags(parsing: "x=1&backdrop=material&y").backdrop == .material, "other keys around it are ignored")
         expect(FeatureFlags(parsing: "backdrop=glass").backdrop == .layer && FeatureFlags(parsing: "backdrop").backdrop == .layer,
                "an unknown value or a bare key keeps the default")
         expect(FeatureFlags(parsing: "backdrop=material").summary == "backdrop=material sidebarSlide=live", "the log line names the paths")
         // #613: ⌘S resizes the page as the sidebar slides, as Arc does; frozen keeps #317's page sized up front.
         expect(FeatureFlags(parsing: "").sidebarSlide == .live, "the sidebar's slide resizes the page live by default (Arc's)")
-        expect(FeatureFlags(parsing: "sidebarSlide=frozen&backdrop=material").sidebarSlide == .frozen, "CRA_FLAGS picks the frozen slide")
+        expect(FeatureFlags(parsing: "sidebarSlide=frozen&backdrop=material").sidebarSlide == .frozen, "OPENBROWSER_FLAGS picks the frozen slide")
         expect(FeatureFlags(parsing: "sidebarSlide=fast").sidebarSlide == .live, "an unknown slide keeps the default")
     }
 
@@ -399,7 +399,7 @@ enum PolicyTests {
     /// hidden one makes room for the next, and only the top level's pictures and videos count. A search in a Downloads
     /// folder of thousands of pictures found only what was among its newest 500 (30 Nov 2026).
     private static func mediaFolderScan() throws {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("cra-media-scan-\(UUID().uuidString)")
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("openbrowser-media-scan-\(UUID().uuidString)")
         let fm = FileManager.default
         try fm.createDirectory(at: dir.appendingPathComponent("inner"), withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: dir) }

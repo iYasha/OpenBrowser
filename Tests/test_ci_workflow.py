@@ -21,7 +21,7 @@ class CIWorkflowTests(unittest.TestCase):
         self.assertIn("scripts/build.sh debug", ci, "ci.yml no longer builds debug: give the Scenario step its budgets back")
         scenario = step(ci, "Scenario")
         self.assertIsNotNone(scenario, "ci.yml has no Scenario step")
-        self.assertRegex(scenario, r"CRA_BUDGETS: report")
+        self.assertRegex(scenario, r"OPENBROWSER_BUDGETS: report")
 
 
 if __name__ == "__main__":

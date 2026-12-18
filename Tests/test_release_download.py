@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/download-release.py"
-URL = "https://github.com/VictorKildahl/cra/releases/download/engine-test/cra_framework_arm64.tar.xz"
+URL = "https://github.com/VictorKildahl/cra/releases/download/engine-test/openbrowser_framework_arm64.tar.xz"
 PAYLOAD = b"Engine archive fixture"
 
 class DownloadTests(unittest.TestCase):
@@ -36,7 +36,7 @@ if 'api.github.com' not in url:
     data=b'Engine archive fixture'
 elif '/releases/tags/' in url:
     if mode == 'metadata-error': sys.exit(22)
-    asset={'id':123,'name':'cra_framework_arm64.tar.xz',
+    asset={'id':123,'name':'openbrowser_framework_arm64.tar.xz',
            'digest':'sha256:'+hashlib.sha256(b'Engine archive fixture').hexdigest()}
     if mode == 'missing-digest': asset.pop('digest')
     data=json.dumps({'assets':[] if mode == 'missing-asset' else [asset]}).encode()
@@ -69,7 +69,7 @@ Path(args[args.index('--output')+1]).write_bytes(data)
                 self.assertNotEqual(result.returncode,0)
                 self.assertEqual(data,b'existing archive')
 
-    def test_custom_url_never_falls_back_to_cra_release(self):
+    def test_custom_url_never_falls_back_to_openbrowser_release(self):
         url='https://example.com/custom-engine.tar.xz'
         result,calls,data=self.run_download('fallback',url)
         self.assertNotEqual(result.returncode,0)

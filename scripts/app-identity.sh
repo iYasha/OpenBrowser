@@ -2,12 +2,21 @@
 APP_NAME="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' resources/Info.plist)"
 APP_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' resources/Info.plist)"
 
+engine_name() {
+  if [ -d "$1/OpenBrowser Framework.framework" ]; then
+    echo "OpenBrowser Framework"
+  else
+    echo "Cra Framework"
+  fi
+}
+
 # The prebuilt Chromium framework locates the helpers by executable and directory
 # name. Change only the identifiers and display names of the copies we sign.
 brand_helper() {
   local plist="$1" prefix="$2" id name
   id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" || return 1
   case "$id" in
+    io.github.iyasha.openbrowser.*) id="$prefix.${id#io.github.iyasha.openbrowser.}" ;;
     dk.kildahl.cra.*) id="$prefix.${id#dk.kildahl.cra.}" ;;
     *) return 0 ;;
   esac

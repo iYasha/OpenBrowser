@@ -1,18 +1,18 @@
 #!/bin/bash
-# virtual-display.sh: a virtual 1728x1117 pt Retina display (a 16" MacBook Pro, the Macs the scenarios were set on) ("Cra Test Display") below the main one, for scenarios, kept
+# virtual-display.sh: a virtual 1728x1117 pt Retina display (a 16" MacBook Pro, the Macs the scenarios were set on) ("OpenBrowser Test Display") below the main one, for scenarios, kept
 # by a background vdisplay process until it is killed (or the CI job ends). Then run scenarios on it with
-#   CRA_TEST_SCREEN="Cra Test Display" scripts/scenario.sh …
+#   OPENBROWSER_TEST_SCREEN="OpenBrowser Test Display" scripts/scenario.sh …
 # Or run a single command on an on-demand virtual display that tears down as soon as the command finishes:
 #   scripts/virtual-display.sh -- scripts/scenario.sh <name>
 #   scripts/virtual-display.sh stop    # stop a standalone background display
 # GitHub's macOS runners have one small 1x screen: a scenario's 1200x800 window didn't fit (the page came out
-# 862x657 at 1x), so the geometry the scenarios check and their 2x snapshots failed there, though Cra was right.
+# 862x657 at 1x), so the geometry the scenarios check and their 2x snapshots failed there, though OpenBrowser was right.
 # Prints vdisplay's "ready <id> <origin> <size>"; exits 1 when macOS won't make the display. Its pid is in
 # build/vdisplay.pid, so whoever started it can end it without touching another checkout's.
 set -uo pipefail
 CALLER_PWD="$PWD"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-STATE_DIR="${CRA_VDISPLAY_STATE_DIR:-$ROOT/build}"
+STATE_DIR="${OPENBROWSER_VDISPLAY_STATE_DIR:-$ROOT/build}"
 
 if [ "${1:-}" = "stop" ] && [ $# -eq 1 ]; then
   PID_FILE="$STATE_DIR/vdisplay.pid"
@@ -54,8 +54,8 @@ if [ "$saw_sep" -eq 1 ] && [ ${#cmd[@]} -eq 0 ]; then
   exit 2
 fi
 
-BIN="${CRA_VDISPLAY_BIN:-$ROOT/build/vdisplay}"
-if [ -z "${CRA_VDISPLAY_BIN:-}" ]; then
+BIN="${OPENBROWSER_VDISPLAY_BIN:-$ROOT/build/vdisplay}"
+if [ -z "${OPENBROWSER_VDISPLAY_BIN:-}" ]; then
   mkdir -p "$ROOT/build"
   if [ ! -x "$BIN" ] || [ "$ROOT/scripts/virtual-display/vdisplay.m" -nt "$BIN" ]; then
     clang -fobjc-arc -framework Foundation -framework CoreGraphics -Wno-objc-property-no-attribute \
@@ -81,7 +81,7 @@ wait_ready() {
 }
 
 if [ "$saw_sep" -eq 1 ]; then
-  LOG="$(mktemp "${TMPDIR:-/tmp}/cra-vdisplay.XXXXXX")"
+  LOG="$(mktemp "${TMPDIR:-/tmp}/openbrowser-vdisplay.XXXXXX")"
   VDISPLAY_PID=""
   cleanup() {
     if [ -n "$VDISPLAY_PID" ] && kill -0 "$VDISPLAY_PID" 2>/dev/null; then
@@ -95,7 +95,7 @@ if [ "$saw_sep" -eq 1 ]; then
   VDISPLAY_PID=$!
   wait_ready "$VDISPLAY_PID" "$LOG" || exit 1
   rc=0
-  (cd "$CALLER_PWD" && CRA_TEST_SCREEN="Cra Test Display" "${cmd[@]}") || rc=$?
+  (cd "$CALLER_PWD" && OPENBROWSER_TEST_SCREEN="OpenBrowser Test Display" "${cmd[@]}") || rc=$?
   exit "$rc"
 fi
 

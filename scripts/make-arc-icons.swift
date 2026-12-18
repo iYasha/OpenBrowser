@@ -1,4 +1,4 @@
-// Renders Arc's icon set with Cra's C (brand/arc-icons/<id>.svg, 1024 × 1024 on Apple's icon grid) into
+// Renders Arc's icon set with OpenBrowser's C (brand/arc-icons/<id>.svg, 1024 × 1024 on Apple's icon grid) into
 // resources/app-icons/<id>.png at 512 px with its transparency, as brand/arc-icons/README.md says. WebKit draws the
 // SVG filters (shadows, blurs, glows) and masks.
 // Original isn't one of them since 29 Nov 2026: it is Gilad's Icon Composer icon (resources/AppIcon-Original.icon),
@@ -6,7 +6,7 @@
 //   swift scripts/make-arc-icons.swift [id …]      all eight without ids
 //   swift scripts/make-arc-icons.swift --out <dir> [id …]   writes there instead (to compare)
 // With --ios it renders them for the iPhone app instead: the tile alone, square to its corners (iOS cuts them
-// itself, and the in-app picker rounds them less), 1024 px and opaque, into iOS/Cra/Resources/Assets.xcassets as
+// itself, and the in-app picker rounds them less), 1024 px and opaque, into iOS/OpenBrowser/Resources/Assets.xcassets as
 // alternate icons (AppIcon-<Name>, MobileAppIcon) with the 512 px pictures the in-app pickers show.
 //   swift scripts/make-arc-icons.swift --ios [id …]
 import AppKit
@@ -41,7 +41,7 @@ func opaquePNG(_ cg: CGImage, size: Int) -> Data {
 }
 
 func writeIOS(_ id: String, _ cg: CGImage) {
-    let catalog = root.appendingPathComponent("iOS/Cra/Resources/Assets.xcassets")
+    let catalog = root.appendingPathComponent("iOS/OpenBrowser/Resources/Assets.xcassets")
     let name = iosNames[id]!
     let iconSet = catalog.appendingPathComponent("\(name).appiconset")
     let preview = catalog.appendingPathComponent("\(name)-Preview.imageset")

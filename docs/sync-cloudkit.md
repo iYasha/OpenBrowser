@@ -1,11 +1,11 @@
 # Sync through CloudKit
 
-Settings ▸ General ▸ Sync's "Sync with iCloud" goes through Cra's iCloud Documents container
-(`iCloud.dk.kildahl.cra`). That container is iCloud Drive: a Mac whose MDM profile turns iCloud
-Drive off (`allowCloudDocumentSync`) gives Cra no ubiquity identity, and the switch can't turn on
+Settings ▸ General ▸ Sync's "Sync with iCloud" goes through OpenBrowser's iCloud Documents container
+(`iCloud.io.github.iyasha.openbrowser`). That container is iCloud Drive: a Mac whose MDM profile turns iCloud
+Drive off (`allowCloudDocumentSync`) gives OpenBrowser no ubiquity identity, and the switch can't turn on
 ([#1670](https://github.com/VictorKildahl/cra/issues/1670)). Arc synced through CloudKit records
 (`iCloud.net.arc.sidebar`, CloudKit only), which such a profile leaves on. This page is the plan for
-moving Cra's sync to CloudKit records, and what the branch `issue-1670-cloudkit-sync` holds of it. For now it is a
+moving OpenBrowser's sync to CloudKit records, and what the branch `issue-1670-cloudkit-sync` holds of it. For now it is a
 switch, Settings ▸ Sync ▸ **Sync through CloudKit**, per Mac and off by default ("The switch", "Rollout").
 
 ## Design: a mirror folder
@@ -16,8 +16,8 @@ then `manifest.json` last), reads another Mac's, merges the sidebar three ways (
 manifest's `parentIDs`), keeps conflict copies, carries easels and the iPhone's pin requests. None of
 that changes. CloudKit gets a folder of its own to sync with:
 
-- **The mirror** is `<data folder>/CloudSync/Cra`. The service treats it as its bundle folder, the
-  way it treats `<iCloud container>/Documents/Cra` today.
+- **The mirror** is `<data folder>/CloudSync/OpenBrowser`. The service treats it as its bundle folder, the
+  way it treats `<iCloud container>/Documents/OpenBrowser` today.
 - **CloudSyncMirror** (`Services/CloudSyncMirror.swift`) keeps the mirror and the zone in step, one
   whole bundle at a time. Each round fetches what changed in the zone, then either downloads a newer
   bundle into the mirror (files first, manifest last) or uploads the mirror's bundle (every record in
@@ -25,14 +25,14 @@ that changes. CloudKit gets a folder of its own to sync with:
 - **CloudSyncTransport** (`Services/CloudSyncTransport.swift`) is all it knows of CloudKit:
   `fetchChanges(since:)` and an atomic `save(_:tags:delete:)`. `CloudKitSyncTransport` is the real
   one; `InMemoryCloudSyncTransport` stands in for it in tests, with one server shared by two Macs.
-- **The rules** are in CraCore (`CloudSync.swift`), pure and tested: record names, which paths
+- **The rules** are in OpenBrowserCore (`CloudSync.swift`), pure and tested: record names, which paths
   travel, the whole-bundle check, the upload and download plans, the order, the sync state, and
   which way the switch goes (`CloudSyncAvailability`).
 
 ## Records
 
-Container `iCloud.dk.kildahl.cra` (the same identifier as the Documents container), private
-database, custom zone `CraSync`. A custom zone gives atomic saves and change tokens.
+Container `iCloud.io.github.iyasha.openbrowser` (the same identifier as the Documents container), private
+database, custom zone `OpenBrowserSync`. A custom zone gives atomic saves and change tokens.
 
 | Record type | Record name | Fields |
 |---|---|---|
@@ -47,7 +47,7 @@ Only paths `CloudSync.isBundlePath` accepts travel: the three files and the ease
 copies (`sidebar 2.json`), iCloud placeholders and anything else in the folder stay on the Mac, and a
 download never writes a path outside them, whatever a record says.
 
-A subscription (`CKRecordZoneSubscription`, id `cra-sync-changes`, silent push) wakes Cra when
+A subscription (`CKRecordZoneSubscription`, id `openbrowser-sync-changes`, silent push) wakes OpenBrowser when
 another Mac saves. Without push the round runs on the service's poll.
 
 ## Order and conflicts
@@ -77,11 +77,11 @@ Mac last uploaded or downloaded (`synced`).
    (the service is still writing, a fetch stopped between pages, a damaged asset) is neither
    uploaded nor downloaded; the next round looks again.
 6. **An expired change token** makes the Mac fetch every record again. **A deleted zone** (the
-   person deleted Cra's data in System Settings ▸ iCloud) makes it forget the zone and send its own
+   person deleted OpenBrowser's data in System Settings ▸ iCloud) makes it forget the zone and send its own
    bundle again.
 
 `cloud-sync.json`, beside the mirror, holds the change token, every record's path, hash and tag,
-and `synced`. Unknown keys are ignored, so a newer Cra's file reads.
+and `synced`. Unknown keys are ignored, so a newer OpenBrowser's file reads.
 
 ## The switch: Sync through CloudKit
 
@@ -89,14 +89,14 @@ Settings ▸ Sync, under "Sync with iCloud": **Sync through CloudKit**, with the
 While iCloud Drive is on, your other Macs and iPhone keep syncing with this Mac either way." (Victor, 16 Dec 2026: the
 next release ships it off by default; the reporter of #1670 turns it on.)
 
-- **Per Mac:** `cloudKit` in `sync.json` (CraCore's `SyncState`, moved there from the service for its fixtures), not
-  `settings.json`, which syncs. Saved only while on (`"cloudKit": true`); an older Cra reading the file ignores the key,
+- **Per Mac:** `cloudKit` in `sync.json` (OpenBrowserCore's `SyncState`, moved there from the service for its fixtures), not
+  `settings.json`, which syncs. Saved only while on (`"cloudKit": true`); an older OpenBrowser reading the file ignores the key,
   and a file without it is off (`Fixtures/Model/sync.json`, `sync-legacy.json`). Turning "Sync with iCloud" off keeps it.
-- **The decision** (`CloudKitSwitch`, CraCore): CloudKit when the switch is on or `CRA_SYNC_CLOUDKIT=1` (kept for test
+- **The decision** (`CloudKitSwitch`, OpenBrowserCore): CloudKit when the switch is on or `OPENBROWSER_SYNC_CLOUDKIT=1` (kept for test
   copies), and the build is signed for CloudKit (`CloudSync.signedForCloudKit`). In a build that isn't, the switch is
-  greyed out with "This build of Cra isn't signed for CloudKit, so it can't sync this way. The signed release can.", and
+  greyed out with "This build of OpenBrowser isn't signed for CloudKit, so it can't sync this way. The signed release can.", and
   nothing makes a CKContainer: the app hands the service a factory (`offerCloudKit(signed:make:)`) that runs only when the
-  decision says CloudKit. With `CRA_SYNC_CLOUDKIT=1` it's on and greyed out, with a line that says why.
+  decision says CloudKit. With `OPENBROWSER_SYNC_CLOUDKIT=1` it's on and greyed out, with a line that says why.
 - **With it off and iCloud Drive off**, "Sync with iCloud" can't turn on, and its line (`CloudKitSwitch.unavailableLine`)
   adds "Or turn on Sync through CloudKit below, which works with iCloud Drive off."
 - **Flipped while sync runs**, it takes effect at once, no restart (`SettingsSyncService.setThroughCloudKit`):
@@ -129,7 +129,7 @@ everything else outside the bundle. The bundle is what sync carries today, nothi
 ## Privacy
 
 Records go only to the person's own iCloud private database, which only their Apple ID can read.
-Cra has no server, sees no record, and needs no account of its own: CONTRIBUTING.md's "nothing
+OpenBrowser has no server, sees no record, and needs no account of its own: CONTRIBUTING.md's "nothing
 leaves the Mac" holds as it does for the Documents container and for a Dropbox folder. CloudKit's
 private database counts toward the person's own iCloud storage. Push is a silent wake-up with no
 content.
@@ -139,28 +139,28 @@ content.
 - **The first round** on a Mac uploads its bundle into an empty zone, or downloads the zone's when
   another Mac was first. When both have one and this Mac never synced, it downloads and the merge
   decides, as with the Documents container today.
-- **The iPhone** reads the Mac's sidebar from the Documents container (`iOS/Cra/Spaces/
+- **The iPhone** reads the Mac's sidebar from the Documents container (`iOS/OpenBrowser/Spaces/
   SyncedSidebar.swift`). Until it reads the zone too, a Mac on CloudKit also writes its bundle to
   the Documents container when iCloud Drive is on, and a Mac whose iCloud Drive is off has no
   iPhone sync.
-- **Older Cra** on another Mac keeps syncing through the Documents container. A Mac on CloudKit with
-  iCloud Drive on keeps that container in step both ways until older Cras are gone (option A, Victor,
-  15 Dec 2026): it copies its bundle there, and takes a bundle an older Cra wrote there into the mirror,
+- **Older OpenBrowser** on another Mac keeps syncing through the Documents container. A Mac on CloudKit with
+  iCloud Drive on keeps that container in step both ways until older OpenBrowsers are gone (option A, Victor,
+  15 Dec 2026): it copies its bundle there, and takes a bundle an older OpenBrowser wrote there into the mirror,
   where the service merges it and sends the result up to the zone. Below, "The Documents container".
 
 ## How it is wired
 
-- **The route** (`CloudSyncRoute`, CraCore): with CloudKit, "Sync with iCloud" keeps its bundle in the mirror, with
+- **The route** (`CloudSyncRoute`, OpenBrowserCore): with CloudKit, "Sync with iCloud" keeps its bundle in the mirror, with
   iCloud Drive on or off. The location in `sync.json` stays `iCloud`, so the file's format doesn't change and an older
-  Cra reads it. With iCloud Drive on (`copiesToDocuments`), the Documents container is kept in step for the iPhone and
-  older Cra, which read only there.
-- **The Documents container** (`CloudSync.documentsStep`, CraCore): after each round, from manifest hashes. A bundle
+  OpenBrowser reads it. With iCloud Drive on (`copiesToDocuments`), the Documents container is kept in step for the iPhone and
+  older OpenBrowser, which read only there.
+- **The Documents container** (`CloudSync.documentsStep`, OpenBrowserCore): after each round, from manifest hashes. A bundle
   there that is neither this Mac's last copy (`documentsSynced` in `cloud-sync.json`) nor the mirror's was written by
   someone else. If the zone holds it, another Mac on CloudKit copied it and it comes through the zone (wait, and don't
   copy over it until this Mac has downloaded it). A bundle this Mac wrote there itself (its manifest's `deviceID`,
   `CloudSync.writtenBy`: its last write before the switch went on) is seen, and copied over once the mirror has been
   looked at, never taken: taken, the service found its own old bundle in the mirror, wrote nothing over it, and the round
-  after sent it up over the newer one. Otherwise an older Cra wrote it: once whole, it's **taken** into the
+  after sent it up over the newer one. Otherwise an older OpenBrowser wrote it: once whole, it's **taken** into the
   mirror, files first and manifest last (`CloudSyncMirror.takeBundle`), and the service looks right away and merges it as
   it merges a zone download; what it writes goes up next round and is copied back. Otherwise the mirror's whole bundle is
   **copied** there. Nothing is taken in a round that downloaded from the zone (the service looks at that first) or while
@@ -176,10 +176,10 @@ content.
 - **Rounds** run on the service's 30-second poll, after a look that left an unsent bundle in the mirror
   (`hasUnsentBundle`), after Use That Sidebar or Replace It, and on a push. One at a time; a look waits for the round.
   A round that downloaded is looked at right away (merged, applied or asked about); what that look writes goes up next.
-- **Rate limits** (`CloudSyncPause`, CraCore): `requestRateLimited`, `serviceUnavailable` and `zoneBusy` come with
+- **Rate limits** (`CloudSyncPause`, OpenBrowserCore): `requestRateLimited`, `serviceUnavailable` and `zoneBusy` come with
   `retryAfterSeconds`. No round runs until then, whatever asks for one (poll, push, write), and one runs when the wait is
   over. Without a retry-after the wait starts at 30 s and doubles; never more than an hour.
-- **Why it stopped** (`CloudSyncFailure`, CraCore): a full iCloud (`quotaExceeded`), an account CloudKit doesn't take
+- **Why it stopped** (`CloudSyncFailure`, OpenBrowserCore): a full iCloud (`quotaExceeded`), an account CloudKit doesn't take
   (`notAuthenticated`), a rate limit and an upload too big for one atomic save put a plain line in Settings ▸ Sync's red status (`error`) until a round goes
   through. Network blips say nothing; the next round gets past them.
 - **Push** (`CloudSync.registersForPush`): only with CloudKit and only in a build signed with `aps-environment`. Then
@@ -190,34 +190,34 @@ content.
   iCloud Drive can be on or off, without an account it says what to do. The status says "Synced <time>" only for a round
   that left nothing to send or get (`CloudSyncProgress`, its time kept as `upToDateAt` in `cloud-sync.json`); while the
   mirror holds a bundle the zone hasn't had it says "Sending to iCloud…", and "Getting changes from iCloud…" the other way.
-- **Settings ▸ Sync ▸ Details…** (with CloudKit only, `CloudSyncDetailsSheet`, model `CloudSyncDetails` in CraCore): last
+- **Settings ▸ Sync ▸ Details…** (with CloudKit only, `CloudSyncDetailsSheet`, model `CloudSyncDetails` in OpenBrowserCore): last
   attempt, last success, what the last round did, records sent and received in it, records waiting to send
   (`CloudSync.waitingRecords`), the last error in plain words (`CloudSyncFailure.detail`), the iCloud account and push.
   **Copy Report** copies those lines as plain text (no file's contents, no path on the Mac). **Fetch Everything Again**
   drops the change token and the record index (`CloudSyncState.refetch`, keeping `synced`), so the next round reads the
   whole zone again: for a download that never became whole.
-- **`cra://debug?sync=`** adds `zone=` (the zone this copy uses: CraSync, a test zone, or `invalid`; also without CloudKit when `CRA_SYNC_CLOUDKIT_ZONE` is set), `cloudKit=`, `round=` (what the last round did, or why it failed), `copiesToDocuments=`,
+- **`openbrowser://debug?sync=`** adds `zone=` (the zone this copy uses: OpenBrowserSync, a test zone, or `invalid`; also without CloudKit when `OPENBROWSER_SYNC_CLOUDKIT_ZONE` is set), `cloudKit=`, `round=` (what the last round did, or why it failed), `copiesToDocuments=`,
   `progress=`, and the Details fields as one word each (`lastAttempt= lastSuccess=` in seconds since 1970, `lastRound=
   sent= received= waiting= lastError= account= push=`). Where the switch is on or could be: `cloudKitSwitch=on|off
   signedForCloudKit= throughCloudKit=`.
 
 ## On the branch
 
-- `Packages/CraCore/Sources/CraCore/CloudSync.swift` and `Tests/CraCoreTests/CloudSyncTests.swift`:
+- `Packages/OpenBrowserCore/Sources/OpenBrowserCore/CloudSync.swift` and `Tests/OpenBrowserCoreTests/CloudSyncTests.swift`:
   the rules above.
-- `Sources/Cra/Services/CloudSyncTransport.swift`: the protocol and the in-memory server.
-- `Sources/Cra/Services/CloudSyncMirror.swift`: the rounds, the subscription and the copy to the Documents container.
-- `Sources/Cra/Services/CloudKitSyncTransport.swift`: the real transport. Made only when the switch (or
-  `CRA_SYNC_CLOUDKIT=1`) asks for it, and never in a build whose signature doesn't list `iCloud.dk.kildahl.cra`
+- `Sources/OpenBrowser/Services/CloudSyncTransport.swift`: the protocol and the in-memory server.
+- `Sources/OpenBrowser/Services/CloudSyncMirror.swift`: the rounds, the subscription and the copy to the Documents container.
+- `Sources/OpenBrowser/Services/CloudKitSyncTransport.swift`: the real transport. Made only when the switch (or
+  `OPENBROWSER_SYNC_CLOUDKIT=1`) asks for it, and never in a build whose signature doesn't list `iCloud.io.github.iyasha.openbrowser`
   in `icloud-container-identifiers` and `CloudKit` (or `*`) in `icloud-services` (`CloudSync.signedForCloudKit`,
   `isEnabled`): `CKContainer` traps in such a build, so nothing makes one there. It compiles without the entitlement.
-- `Sources/Cra/Services/SettingsSyncService.swift`, `Sources/Cra/App/AppDelegate.swift`,
-  `Sources/Cra/UI/Settings/SyncSection.swift`: the wiring above.
+- `Sources/OpenBrowser/Services/SettingsSyncService.swift`, `Sources/OpenBrowser/App/AppDelegate.swift`,
+  `Sources/OpenBrowser/UI/Settings/SyncSection.swift`: the wiring above.
 - `scripts/test-cloud-sync.sh`: `Tests/CloudSyncMirrorTests.swift` (two Macs through the in-memory server, both
   changing, a save another Mac beat, half bundles, paged fetches, an expired token, a deleted zone, a deleted easel, a
   damaged record) and `Tests/CloudSyncServiceTests.swift` (the service on a manual clock: a Mac with iCloud Drive off
   turns sync on, a second Mac is asked about its bundle and gets the Documents copy, changes go both ways by push and by
-  poll, a signed-out account saves nothing and resumes; an older Cra on the Documents container gets the CloudKit Macs'
+  poll, a signed-out account saves nothing and resumes; an older OpenBrowser on the Documents container gets the CloudKit Macs'
   changes through the copy, and theirs reach them through the take, with no bundle going back and forth after; the
   switch turned on and off while sync runs, with iCloud Drive on and off, across a relaunch and in an unsigned build).
 - `scripts/test-entitlements.sh`: the release check below on stand-in apps and profiles.
@@ -227,39 +227,39 @@ content.
 
 ## Trying it on one Mac
 
-Two copies of Cra on Victor's own Mac and Apple ID can sync with each other through CloudKit without touching his real
-sync, which his released Cra keeps in the zone `CraSync` and the Documents container.
+Two copies of OpenBrowser on Victor's own Mac and Apple ID can sync with each other through CloudKit without touching his real
+sync, which his released OpenBrowser keeps in the zone `OpenBrowserSync` and the Documents container.
 
-- **`CRA_SYNC_CLOUDKIT_ZONE=<name>`** (`CloudSyncZone`, CraCore) names another zone, with its own subscription
-  (`cra-sync-changes-<name>`). Only 1 to 64 of `A-Z a-z 0-9 _ -`, not starting with `_`, and never `CraSync` in any case.
-  Anything else (`CraSync Test`, `CraSync`, an empty value) is **invalid**, never a fall back to `CraSync`: that copy
+- **`OPENBROWSER_SYNC_CLOUDKIT_ZONE=<name>`** (`CloudSyncZone`, OpenBrowserCore) names another zone, with its own subscription
+  (`openbrowser-sync-changes-<name>`). Only 1 to 64 of `A-Z a-z 0-9 _ -`, not starting with `_`, and never `OpenBrowserSync` in any case.
+  Anything else (`OpenBrowserSync Test`, `OpenBrowserSync`, an empty value) is **invalid**, never a fall back to `OpenBrowserSync`: that copy
   makes no CloudKit transport, "Sync with iCloud" can't turn on (`CloudSyncZone.invalidLine` says why, under the switch
-  and in the launch log's `sync: zone=invalid` line), and `cra://debug?sync=` says `zone=invalid`
-  (`CloudSyncZone.Setting`, CraCore).
+  and in the launch log's `sync: zone=invalid` line), and `openbrowser://debug?sync=` says `zone=invalid`
+  (`CloudSyncZone.Setting`, OpenBrowserCore).
 - **A test zone never touches the Documents container.** With it, `copiesToDocuments` is false whatever iCloud Drive is
   (`CloudSyncRoute.choose(_:hasDriveIdentity:testZone:)`): nothing is copied there and nothing is taken from there, so a
-  test bundle never reaches the folder the released Cra syncs from. A copy that names a test zone but has CloudKit off
-  (no `CRA_SYNC_CLOUDKIT=1`, or a signature without the entitlement) can't turn "Sync with iCloud" on at all
+  test bundle never reaches the folder the released OpenBrowser syncs from. A copy that names a test zone but has CloudKit off
+  (no `OPENBROWSER_SYNC_CLOUDKIT=1`, or a signature without the entitlement) can't turn "Sync with iCloud" on at all
   (`CloudSyncZone.withoutCloudKit`), rather than sync through that container.
-- **`cra://debug?sync=deleteTestZone`** deletes the test zone and its subscription through the transport
+- **`openbrowser://debug?sync=deleteTestZone`** deletes the test zone and its subscription through the transport
   (`CloudSyncTransport.deleteZone()`) and forgets it in `cloud-sync.json` (`CloudSyncState.forgetDeletedTestZone`). It
-  logs `sync deleteTestZone: deleted zone=<name> syncOn=<bool>`, or `refused: zone=CraSync is not a test zone` on a copy
-  without the switch (`refused: zone=invalid` with an invalid one): it never deletes `CraSync`.
+  logs `sync deleteTestZone: deleted zone=<name> syncOn=<bool>`, or `refused: zone=OpenBrowserSync is not a test zone` on a copy
+  without the switch (`refused: zone=invalid` with an invalid one): it never deletes `OpenBrowserSync`.
 
 Steps:
 
-1. Two copies of Cra signed with the Developer ID profile, which grants CloudKit (`scripts/build.sh` with the signing
-   environment). Keep the bundle id `dk.kildahl.cra`: the profile and the container are for
+1. Two copies of OpenBrowser signed with the Developer ID profile, which grants CloudKit (`scripts/build.sh` with the signing
+   environment). Keep the bundle id `io.github.iyasha.openbrowser`: the profile and the container are for
    it. A Developer ID build uses the Production environment, so the record types must be deployed there first (Apple
    portal, step 4).
-2. Launch each from a shell (`<copy>.app/Contents/MacOS/Cra`) with its own data folder outside `~/Documents` (https
-   fails from a data folder there): `CRA_SYNC_CLOUDKIT=1 CRA_SYNC_CLOUDKIT_ZONE=CraSyncTest
-   CRA_DATA_DIR=/private/tmp/cra-sync-a CRA_SYNC_DEVICE=Test-A` for one, the same with `cra-sync-b` and `Test-B` for the
-   other (`CRA_SYNC_DEVICE` tells the two apart: they share the Mac's name and hardware). Without `CRA_SYNC_CLOUDKIT=1`,
+2. Launch each from a shell (`<copy>.app/Contents/MacOS/OpenBrowser`) with its own data folder outside `~/Documents` (https
+   fails from a data folder there): `OPENBROWSER_SYNC_CLOUDKIT=1 OPENBROWSER_SYNC_CLOUDKIT_ZONE=OpenBrowserSyncTest
+   OPENBROWSER_DATA_DIR=/private/tmp/openbrowser-sync-a OPENBROWSER_SYNC_DEVICE=Test-A` for one, the same with `openbrowser-sync-b` and `Test-B` for the
+   other (`OPENBROWSER_SYNC_DEVICE` tells the two apart: they share the Mac's name and hardware). Without `OPENBROWSER_SYNC_CLOUDKIT=1`,
    turn on Settings ▸ Sync ▸ Sync through CloudKit in each instead.
-3. `cra://debug?sync=check` in each: the log line must say `zone=CraSyncTest` and `copiesToDocuments=false`. Then turn
+3. `openbrowser://debug?sync=check` in each: the log line must say `zone=OpenBrowserSyncTest` and `copiesToDocuments=false`. Then turn
    on Settings ▸ Sync ▸ Sync with iCloud in both.
-4. When done: turn sync off in both, then `cra://debug?sync=deleteTestZone` in one (the other's next round would make the
+4. When done: turn sync off in both, then `openbrowser://debug?sync=deleteTestZone` in one (the other's next round would make the
    zone again while its sync is on), and delete the two data folders.
 
 ## Rollout
@@ -268,8 +268,8 @@ Steps:
    MDM) turns it on and checks that his Macs sync; anyone else can too. Macs without it keep the Documents container, and
    a Mac with it and iCloud Drive on keeps that container in step (option A), so nobody's sync splits.
 2. **A later release: the default.** CloudKit for every Mac, the switch gone, and the Documents path removed: the
-   service's container code, `CloudSyncAvailability.documents`, and once older Cras are gone the take (option A).
-3. **The iPhone reads the zone** (the same rules are in CraCore). Until then a Mac on CloudKit keeps writing its bundle
+   service's container code, `CloudSyncAvailability.documents`, and once older OpenBrowsers are gone the take (option A).
+3. **The iPhone reads the zone** (the same rules are in OpenBrowserCore). Until then a Mac on CloudKit keeps writing its bundle
    to the Documents container while iCloud Drive is on, and a Mac whose iCloud Drive is off has no iPhone sync. When the
    iPhone reads the zone, the Documents copy can go.
 
@@ -280,19 +280,19 @@ Steps:
    types deployed to Production), and two Developer ID copies synced through real CloudKit ("Trying it on one Mac").
 2. The reporter's check with the switch on (Rollout 1): two Macs on one Apple ID, one with iCloud Drive off, then a
    managed Mac.
-3. Older Cra: done as option A above. An older Cra's changes reach the CloudKit Macs only through a Mac on CloudKit
+3. Older OpenBrowser: done as option A above. An older OpenBrowser's changes reach the CloudKit Macs only through a Mac on CloudKit
    with iCloud Drive on; with every Mac's iCloud Drive off there is no container to meet in. Drop the take once older
-   Cras are gone (and the copy once the iPhone reads the zone).
+   OpenBrowsers are gone (and the copy once the iPhone reads the zone).
 4. The iPhone reads the zone (Rollout 3), then the Documents copy can go.
-5. Rollout 2: CloudKit the default, the switch and the Documents path gone. `CRA_SYNC_CLOUDKIT` can go with the switch.
+5. Rollout 2: CloudKit the default, the switch and the Documents path gone. `OPENBROWSER_SYNC_CLOUDKIT` can go with the switch.
 
-**The release check.** Every signed release (`CRA_RELEASE=1` with a signing identity), since any Mac can turn Sync
+**The release check.** Every signed release (`OPENBROWSER_RELEASE=1` with a signing identity), since any Mac can turn Sync
 through CloudKit on: `scripts/build.sh` refuses a profile that doesn't grant CloudKit (`icloud-services` `*` or listing
 `CloudKit`) and `aps-environment` (`scripts/check-cloudkit-profile.sh`), or no profile at all, and after signing reads
 `codesign -d --entitlements :-` for both; `scripts/check-entitlements.sh`, which `scripts/release.sh` runs on the signed
-app, checks the embedded profile and that the app claims CloudKit, `iCloud.dk.kildahl.cra` in
+app, checks the embedded profile and that the app claims CloudKit, `iCloud.io.github.iyasha.openbrowser` in
 `icloud-container-identifiers` and `aps-environment` (`CloudSync.signedForCloudKit`'s test). Without them the switch would
-ship greyed out for everyone. `CRA_SKIP_ENTITLEMENTS="<why>"` skips both, as it skips the rest of the entitlement check;
+ship greyed out for everyone. `OPENBROWSER_SKIP_ENTITLEMENTS="<why>"` skips both, as it skips the rest of the entitlement check;
 an ad-hoc run of the pipeline (no identity) isn't checked. `scripts/test-entitlements.sh` covers both on stand-in apps and
 profiles.
 
@@ -300,20 +300,20 @@ profiles.
 
 On developer.apple.com, as the Account Holder:
 
-1. **Identifiers → `dk.kildahl.cra` → Capabilities:** iCloud stays on with **Include CloudKit
-   support** and container `iCloud.dk.kildahl.cra` (done 9 Nov 2026, docs/release.md). Tick
+1. **Identifiers → `io.github.iyasha.openbrowser` → Capabilities:** iCloud stays on with **Include CloudKit
+   support** and container `iCloud.io.github.iyasha.openbrowser` (done 9 Nov 2026, docs/release.md). Tick
    **Push Notifications** (no certificate needed for CloudKit's silent pushes). Save.
-2. **Profiles → the Developer ID profile for `dk.kildahl.cra` → Edit → Save**, download it, and
-   check it carries both: `security cms -D -i Cra.provisionprofile | grep -A2 -E
+2. **Profiles → the Developer ID profile for `io.github.iyasha.openbrowser` → Edit → Save**, download it, and
+   check it carries both: `security cms -D -i OpenBrowser.provisionprofile | grep -A2 -E
    'icloud-services|aps-environment'` (`icloud-services` `*` or a list with `CloudKit`;
-   `aps-environment` `production`). `security cms -D -i Cra.provisionprofile -o /tmp/p.plist &&
+   `aps-environment` `production`). `security cms -D -i OpenBrowser.provisionprofile -o /tmp/p.plist &&
    scripts/check-cloudkit-profile.sh /tmp/p.plist` says the same, as a release with CloudKit on will.
-3. **Replace the `MACOS_PROVISIONING_PROFILE` secret** (`base64 -i Cra.provisionprofile | pbcopy`).
-4. **CloudKit Console** (icloud.developer.apple.com) → `iCloud.dk.kildahl.cra` → Development:
+3. **Replace the `MACOS_PROVISIONING_PROFILE` secret** (`base64 -i OpenBrowser.provisionprofile | pbcopy`).
+4. **CloudKit Console** (icloud.developer.apple.com) → `iCloud.io.github.iyasha.openbrowser` → Development:
    add the record types `BundleFile` and `Manifest`, each with `path` and `hash` as **Encrypted String** fields (the
    Console's "Encrypted" type; a plain String field of the same name won't take an encrypted value) and `payload`
    (Asset), or let a development-signed build save once and they appear. No index is
    needed: the zone is read by change token. Then **Deploy Schema Changes** to Production. Developer
    ID builds use Production (`icloud-container-environment`), which saves only deployed types.
 5. For the iPhone later: the same Push Notifications capability on the iOS App ID's profile, and
-   CloudKit in `iOS/Support/Cra.entitlements`.
+   CloudKit in `iOS/Support/OpenBrowser.entitlements`.

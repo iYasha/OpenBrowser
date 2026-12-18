@@ -19,7 +19,9 @@ For a separate development profile, use `scripts/dev.sh --bundle` to create `bui
 
 ## Privacy and storage
 
-**Use test data only.** New ad hoc profiles use Chromium's test key. Avoid importing real passwords, cookies, or signed-in sessions. These builds have no OpenBrowser update feed. Rebuild to pick up engine changes.
+Both macOS builds use a random secret in the login Keychain. The personal build uses **OpenBrowser Safe** and the development build uses **OpenBrowser Test**. Both use the account **Chromium**. An ad hoc rebuild can prompt for access again. Keep the original Keychain item and use the same build type for a given data directory. If the item is missing, denied or different, startup stops.
+
+On first launch, older OpenBrowser test profiles are migrated in place. Close other copies first. The installer does not migrate a separate upstream browser’s Keychain. Signed local builds still require manual engine updates. Verify Safe Browsing before trusting a new build for daily use.
 
 OpenBrowser keeps its profile in `~/Library/Application Support/OpenBrowser`. The dev script uses `build/dev-data` and a Finder launch of the development bundle uses `~/Library/Application Support/OpenBrowserDev`. Neither imports Cra's profile automatically.
 
@@ -56,12 +58,12 @@ Some streaming services use WebKit for FairPlay playback. See the [inherited pla
 ## Development
 
 ```sh
-swift test --package-path Packages/CraCore
+swift test --package-path Packages/OpenBrowserCore
 scripts/test-dev-app.sh
 Tests/smoke-launch.sh
 python3 Tests/check-openbrowser.py build/OpenBrowser.app
 ```
 
-The source layout, internal Swift targets such as `CraCore` and `CraCEF`, and `CRA_*` build flags follow upstream. The [engine notes](docs/chromium-engine.md) describe the bridge. The iPhone app retains its internal Xcode scheme `Cra` and displays OpenBrowser on the device. The original iOS icon catalogs need Xcode 27 for a direct build.
+The Swift modules, test targets, CLI environment variables and iOS scheme use OpenBrowser names. The [engine notes](docs/chromium-engine.md) describe the bridge. The original iOS icon catalogs need Xcode 27 for a direct build.
 
 The initial OpenBrowser commit is a snapshot. To review later upstream changes, compare the upstream revision linked above with the desired revision in [Cra](https://github.com/VictorKildahl/cra). Apply selected changes locally and rerun the build and tests before publishing.

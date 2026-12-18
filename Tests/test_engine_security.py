@@ -3,7 +3,7 @@
 stable has shipped? Run on Tests/Fixtures/EngineSecurity: Google's version history and the Chrome Releases feed as
 they stood on 24 Nov 2026, and Chromium's real commit messages for the tags involved (`git log` records).
 
-On 24 Nov 2026 Cra's engine was 159.0.8154.13, a Beta build the old check took for stable (it read the plain
+On 24 Nov 2026 OpenBrowser's engine was 159.0.8154.13, a Beta build the old check took for stable (it read the plain
 versions list). Chrome stable 158.0.8127.88/.89 shipped CVE-2026-134401 (Critical, Variations) on 23 Nov, and the
 old check, seeing 158 < 159, said the engine was up to date. The fix reached the 159 branch in 159.0.8154.45.
 """
@@ -27,10 +27,10 @@ spec.loader.exec_module(es)
 
 
 def run(*args, engine="159.0.8154.13", data=FIXTURES, patches=None):
-    if patches is None:  # an empty series: the fixtures predate Cra's own security patches
+    if patches is None:  # an empty series: the fixtures predate OpenBrowser's own security patches
         patches = Path(tempfile.mkdtemp())
         (patches / "series").write_text("")
-    env = dict(os.environ, ENGINE_VERSION=engine, CRA_ENGINE_SECURITY_DATA=str(data), CRA_ENGINE_PATCHES=str(patches))
+    env = dict(os.environ, ENGINE_VERSION=engine, OPENBROWSER_ENGINE_SECURITY_DATA=str(data), OPENBROWSER_ENGINE_PATCHES=str(patches))
     return subprocess.run([str(SCRIPT), *args], env=env, capture_output=True, text=True, cwd=ROOT)
 
 
@@ -192,8 +192,8 @@ class OtherBranch(unittest.TestCase):
         self.assertFalse(report.behind)
 
 
-class CraPatches(unittest.TestCase):
-    """A fix Chrome stable shipped before any tag of the engine's branch had it: Cra carries Chromium's own commit as
+class OpenBrowserPatches(unittest.TestCase):
+    """A fix Chrome stable shipped before any tag of the engine's branch had it: OpenBrowser carries Chromium's own commit as
     a patch (engine/chromium/patches/series) whose header keeps the commit's Bug: line. On 2 Dec 2026 (#1086)
     159.0.8154.74 lacked CVE-2026-141808 (WebXR), merged to branch-heads/8154 after the tag."""
 
@@ -228,7 +228,7 @@ class CraPatches(unittest.TestCase):
 
     def test_a_bug_line_inside_the_diff_is_not_the_patchs(self):
         f, patches = self.fixture()
-        self.write(patches, "other.patch", "Cra: something else.\n", body="+// Bug: 111\n Bug: 111\n")
+        self.write(patches, "other.patch", "OpenBrowser: something else.\n", body="+// Bug: 111\n Bug: 111\n")
         report = es.assess(es.Source(f.dir), (159, 0, 8154, 13), es.patched_bugs(patches))
         self.assertEqual([x.status for x in report.fixes], [es.MISSING])
 

@@ -1,10 +1,10 @@
 import AppKit
 
-/// Cra's page, DevTools, floating sidebar and overlays are child windows docked over the main
+/// OpenBrowser's page, DevTools, floating sidebar and overlays are child windows docked over the main
 /// window. Window managers find "the window" through accessibility: Moves takes the element
 /// under the pointer and walks AXParent up to the first AXWindow; others read the element's
 /// AXWindow, the app's AXWindows or its focused window. Each of those found the docked child,
-/// so the page or sidebar was dragged off Cra's window (#391). These checks ask the same
+/// so the page or sidebar was dragged off OpenBrowser's window (#391). These checks ask the same
 /// questions the accessibility server asks, on real windows.
 @main
 enum DockedWindowAccessibilityTests {
@@ -83,7 +83,7 @@ enum DockedWindowAccessibilityTests {
     }
 
     /// Tools that move whatever the hit element names as its AXWindow get the page window (Chromium
-    /// answers that for web content); setting its position or size moves or sizes Cra's window.
+    /// answers that for web content); setting its position or size moves or sizes OpenBrowser's window.
     // promise: #391
     @MainActor
     private static func movingADockedWindowMovesTheBrowser(browser: NSWindow, page: NSWindow) {
@@ -131,9 +131,9 @@ enum DockedWindowAccessibilityTests {
 
     // promise: crash-child-window-attach-exception
     /// AppKit orders the parent's whole group again on every addChildWindow, and on macOS 27.0 a sheet's remote view
-    /// threw there: the exception left the attach and Cra quit (the ⌘T bar's shadow going on, a 0.1.65 report). The
+    /// threw there: the exception left the attach and OpenBrowser quit (the ⌘T bar's shadow going on, a 0.1.65 report). The
     /// patched addChildWindow catches it for every caller: the child is the parent's but not on screen, the next attach
-    /// shows its window, and craAttachChildWindow still answers what was thrown.
+    /// shows its window, and openbrowserAttachChildWindow still answers what was thrown.
     @MainActor
     private static func attachThatThrowsIsCaught(browser: NSWindow) {
         DockedWindowAccessibility.debugAttachThrows(1)
@@ -151,18 +151,18 @@ enum DockedWindowAccessibilityTests {
         DockedWindowAccessibility.debugAttachThrows(1)
         let tip = window(NSPanel.self, style: [.borderless])
         tip.orderOut(nil)
-        let answer = craAttachChildWindow(browser, tip, ordered: .above)
-        expect(answer?.contains("attachThrows") == true, "craAttachChildWindow answers the throw the patch caught")
-        expect(!tip.isVisible, "craAttachChildWindow doesn't order a child in after a caught throw")
-        expect(craAttachChildWindow(browser, tip, ordered: .above) == nil && tip.isVisible, "attaching it again shows it")
+        let answer = openbrowserAttachChildWindow(browser, tip, ordered: .above)
+        expect(answer?.contains("attachThrows") == true, "openbrowserAttachChildWindow answers the throw the patch caught")
+        expect(!tip.isVisible, "openbrowserAttachChildWindow doesn't order a child in after a caught throw")
+        expect(openbrowserAttachChildWindow(browser, tip, ordered: .above) == nil && tip.isVisible, "attaching it again shows it")
         DockedWindowAccessibility.debugAttachThrows(0)
         for w in [thrown, next, tip] { browser.removeChildWindow(w); w.orderOut(nil) }
     }
 
     // promise: #1008
-    /// Chrome's window for a page's DevTools stays on screen at alpha 0 once Cra has its frontend, on no parent. It
+    /// Chrome's window for a page's DevTools stays on screen at alpha 0 once OpenBrowser has its frontend, on no parent. It
     /// answered as an AXDialog, so yabai took it for a window and set its opacity (normal_window_opacity 0.90) through
-    /// the window server, and the empty Chrome window showed behind Cra's. A window Cra keeps unseen answers
+    /// the window server, and the empty Chrome window showed behind OpenBrowser's. A window OpenBrowser keeps unseen answers
     /// AXUnknown, which yabai leaves alone; one that only fades in, or is shown again, keeps AppKit's answer.
     @MainActor
     private static func unseenWindowIsNoWindowManagersWindow() {
@@ -188,8 +188,8 @@ enum DockedWindowAccessibilityTests {
     }
 
     /// AeroSpace follows the focused window of the app that comes forward. A press on Picture in Picture's window brings
-    /// Cra forward (#741) with its browser window still AppKit's focused one, on another workspace, and AeroSpace took
-    /// the user there. While Cra is in front for that window only, the app names the override's window as focused, asked
+    /// OpenBrowser forward (#741) with its browser window still AppKit's focused one, on another workspace, and AeroSpace took
+    /// the user there. While OpenBrowser is in front for that window only, the app names the override's window as focused, asked
     /// either way; with none, AppKit's answer holds.
     @MainActor
     private static func focusedWindowCanBePictureInPicture() {

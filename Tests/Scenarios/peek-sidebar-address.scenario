@@ -5,49 +5,49 @@
 budget rss=900 stalls50=40
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "peekInEveryTab": true, "editAddressInPlace": true}
 
-cra://open?url=${PAGE}?n=under
+openbrowser://open?url=${PAGE}?n=under
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1
-cra://debug?sidebarAddress=tab
+openbrowser://debug?sidebarAddress=tab
 expect-log sidebar address tab: url=\S*n=under back=0 forward=0
 
-cra://debug?cdp=Runtime.evaluate&params={"expression":"String(!!window.open('${PAGE}?n=peek'))","userGesture":true}
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"String(!!window.open('${PAGE}?n=peek'))","userGesture":true}
 expect-log peek: from
 wait 1.5
 # No bar on the card: the page fills it.
-cra://debug?littleToolbar=card
+openbrowser://debug?littleToolbar=card
 expect-log littleToolbar card: floats=0 out=0 pageTop=0 .* barHidden=1
-cra://debug?sidebarAddress=peek
+openbrowser://debug?sidebarAddress=peek
 expect-log sidebar address peek: url=\S*n=peek back=0 forward=0
 
 # The Peek goes on to another page: the field follows it, and its Back and Forward move the Peek.
-cra://debug?target=little&cdp=Runtime.evaluate&params={"expression":"location.href=location.href.replace('n=peek','n=next');'ok'","returnByValue":true,"userGesture":true}
+openbrowser://debug?target=little&cdp=Runtime.evaluate&params={"expression":"location.href=location.href.replace('n=peek','n=next');'ok'","returnByValue":true,"userGesture":true}
 wait 1.5
-cra://debug?sidebarAddress=next
+openbrowser://debug?sidebarAddress=next
 expect-log sidebar address next: url=\S*n=next back=1 forward=0
-cra://debug?sidebarAddressPress=back
+openbrowser://debug?sidebarAddressPress=back
 wait 1.5
-cra://debug?peeks=back
-expect-log Cra peeks back: shown \S*n=peek$
-cra://debug?sidebarAddress=afterBack
+openbrowser://debug?peeks=back
+expect-log OpenBrowser peeks back: shown \S*n=peek$
+openbrowser://debug?sidebarAddress=afterBack
 expect-log sidebar address afterBack: url=\S*n=peek back=0 forward=1
-cra://debug?sidebarAddressPress=forward
+openbrowser://debug?sidebarAddressPress=forward
 wait 1.5
-cra://debug?peeks=forward
-expect-log Cra peeks forward: shown \S*n=next$
+openbrowser://debug?peeks=forward
+expect-log OpenBrowser peeks forward: shown \S*n=next$
 
 # Edited in place, the field loads what was typed in the Peek.
-cra://debug?urlFieldEdit=click
+openbrowser://debug?urlFieldEdit=click
 expect-log url field click: editing \S*n=next, command bar closed
-cra://debug?urlFieldEdit=type:${PAGE}?n=typed
+openbrowser://debug?urlFieldEdit=type:${PAGE}?n=typed
 wait 1.5
-cra://debug?peeks=typed
-expect-log Cra peeks typed: shown \S*n=typed$
+openbrowser://debug?peeks=typed
+expect-log OpenBrowser peeks typed: shown \S*n=typed$
 
 # Closed, the field is the tab's again, and the tab never moved.
-cra://debug?key=%1B,53,0&page=1&target=little
+openbrowser://debug?key=%1B,53,0&page=1&target=little
 wait 1.5
-cra://debug?peeks=closed
-expect-log Cra peeks closed: none$
-cra://debug?sidebarAddress=closed
+openbrowser://debug?peeks=closed
+expect-log OpenBrowser peeks closed: none$
+openbrowser://debug?sidebarAddress=closed
 expect-log sidebar address closed: url=\S*n=under back=0 forward=0

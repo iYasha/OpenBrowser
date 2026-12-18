@@ -4,26 +4,26 @@
 # tab); a page opened from it is the window's only tab (GitHub #1702).
 budget rss=1200 stalls50=20
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
-cra://open?url=${PAGE}?n=main
+openbrowser://open?url=${PAGE}?n=main
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1
-cra://action/newIncognitoWindow
+openbrowser://action/newIncognitoWindow
 wait 3
-cra://debug?browserWindows=opened
+openbrowser://debug?browserWindows=opened
 expect-log browser windows opened: count=2$
 expect-log browser windows opened: kind=normal listed=1 tabs=1 open=1 commandBar=0 pages=1$
 expect-log browser windows opened: kind=incognito listed=0 tabs=0 open=0 commandBar=1 pages=0$
-cra://dismiss
+openbrowser://dismiss
 wait 1
-cra://debug?browserWindows=dismissed
+openbrowser://debug?browserWindows=dismissed
 expect-log browser windows dismissed: kind=normal listed=1 tabs=1 open=1 commandBar=0 pages=1$
 expect-log browser windows dismissed: kind=incognito listed=0 tabs=0 open=0 commandBar=0 pages=0$
-cra://commandbar?query=${PAGE}%3Fn%3Dprivate
+openbrowser://commandbar?query=${PAGE}%3Fn%3Dprivate
 wait 1
-cra://debug?commandBarReturn=private
+openbrowser://debug?commandBarReturn=private
 expect-log loaded \(incognito\) \(HTTP 200\)
 wait 2
-cra://debug?browserWindows=page
+openbrowser://debug?browserWindows=page
 expect-log browser windows page: kind=normal listed=1 tabs=1 open=1 commandBar=0 pages=1$
 expect-log browser windows page: kind=incognito listed=0 tabs=1 open=1 commandBar=0 pages=1$
 reject-log fault:

@@ -8,21 +8,21 @@ pace 0.5
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false}
 # A light space like the one in Arc's capture (#FAF9F9 against Arc's #FBFAF9), where the shadow shows.
 seed sidebar.json {"version":1,"spaceOrder":["A0000000-0000-0000-0000-000000000001"],"spaces":[{"id":"A0000000-0000-0000-0000-000000000001","title":"Light","emoji":"☀️","theme":{"colors":["#FAF9F9","#FAF9F9"],"intensity":1,"noise":0,"appearance":"light","accent":"#FAF9F9","solid":true,"key":["#FAF9F9"]},"favoritesContainerID":"C0000000-0000-0000-0000-000000000011","pinnedContainerID":"C0000000-0000-0000-0000-000000000012","todayContainerID":"C0000000-0000-0000-0000-000000000013","createdAt":"2026-12-05T08:00:00Z"}],"items":[{"id":"C0000000-0000-0000-0000-000000000011","children":[],"isUnread":false,"createdAt":"2026-12-05T08:00:00Z","data":{"container":{"_0":{"favorites":{"spaceID":"A0000000-0000-0000-0000-000000000001"}}}}},{"id":"C0000000-0000-0000-0000-000000000012","children":[],"isUnread":false,"createdAt":"2026-12-05T08:00:00Z","data":{"container":{"_0":{"pinned":{"spaceID":"A0000000-0000-0000-0000-000000000001"}}}}},{"id":"C0000000-0000-0000-0000-000000000013","children":[],"isUnread":false,"createdAt":"2026-12-05T08:00:00Z","data":{"container":{"_0":{"today":{"spaceID":"A0000000-0000-0000-0000-000000000001"}}}}}]}
-cra://debug?windowSize=1280x800
+openbrowser://debug?windowSize=1280x800
 
 # One favorite, open: its shadow.
-cra://open?url=${PAGE}?n=one
+openbrowser://open?url=${PAGE}?n=one
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1.5
-cra://action/favoriteTab
+openbrowser://action/favoriteTab
 wait 1
-cra://debug?favoriteShadows=one
-expect-log Cra favorite shadows one: tile1 opacity=0\.10 radius=2\.0 down=1\.0 clipped=0 under=0$
+openbrowser://debug?favoriteShadows=one
+expect-log OpenBrowser favorite shadows one: tile1 opacity=0\.10 radius=2\.0 down=1\.0 clipped=0 under=0$
 
 # A second favorite, open: the shadow moves to it, and the first tile casts none.
-cra://open?url=${PAGE}?n=two
+openbrowser://open?url=${PAGE}?n=two
 wait 1.5
-cra://action/favoriteTab
+openbrowser://action/favoriteTab
 wait 1
-cra://debug?favoriteShadows=two
-expect-log Cra favorite shadows two: tile1 none, tile2 opacity=0\.10 radius=2\.0 down=1\.0 clipped=0 under=0$
+openbrowser://debug?favoriteShadows=two
+expect-log OpenBrowser favorite shadows two: tile1 none, tile2 opacity=0\.10 radius=2\.0 down=1\.0 clipped=0 under=0$

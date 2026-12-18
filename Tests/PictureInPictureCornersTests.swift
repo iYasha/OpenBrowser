@@ -125,7 +125,7 @@ final class PictureInPictureChrome {
     func backToTab() { actions?.backToTab() }
 }
 
-enum CraLog {
+enum OpenBrowserLog {
     static func note(_ message: String) {}
 }
 

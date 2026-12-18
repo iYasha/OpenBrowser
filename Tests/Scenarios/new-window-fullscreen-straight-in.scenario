@@ -3,18 +3,18 @@
 # it windowed and took it into full screen half a second later; macOS gave the windowed window a Space of its own, which
 # the entry left behind ("Fullscreen" in Mission Control), with a two-step animation (#1318). With the sidebar hidden
 # a new window holds it out over it (#483) in a panel of its own, which now waits until the window is in full screen.
-# It takes over Spaces, so it runs only with CRA_SCENARIO_SCREEN=1 (CI).
+# It takes over Spaces, so it runs only with OPENBROWSER_SCENARIO_SCREEN=1 (CI).
 # promise: #1318
 requires screen
 budget rss=700 stalls50=20
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
-cra://open?url=${PAGE}?n=first
+openbrowser://open?url=${PAGE}?n=first
 wait 3
-cra://action/toggleSidebar
+openbrowser://action/toggleSidebar
 wait 2
-cra://debug?fullscreen=1
+openbrowser://debug?fullscreen=1
 wait 3
-cra://action/newWindow
+openbrowser://action/newWindow
 wait 4
 expect-log full screen ask: entering before the window shows
 expect-log full screen: window shown in full screen
@@ -22,22 +22,22 @@ reject-log full screen ask: entering \(
 reject-log full screen: window shown windowed
 # The held-out sidebar came out after the entry, so it never needed its buttons hidden for it.
 reject-log floating sidebar: buttons hidden for full screen
-cra://debug?windowState=new
+openbrowser://debug?windowState=new
 expect-log window state new: main1 fullscreen=1 visible=1 onSpace=1 .* floating=left [0-9]+
 expect-log window lights new: main1 floatLights=hidden\+,hidden\+,hidden\+@
 reject-log full screen: in, .*doesn't fill it
-cra://debug?commandBarRows=new
+openbrowser://debug?commandBarRows=new
 expect-log command bar rows new: open=1 mode=newTab
-cra://dismiss
-cra://action/newIncognitoWindow
+openbrowser://dismiss
+openbrowser://action/newIncognitoWindow
 wait 4
-cra://debug?windowState=incognito
+openbrowser://debug?windowState=incognito
 expect-log window state incognito: main2 fullscreen=1 visible=1 onSpace=1
-cra://action/closeWindow
+openbrowser://action/closeWindow
 wait 3
-cra://action/closeWindow
+openbrowser://action/closeWindow
 wait 3
-cra://debug?fullscreen=0
+openbrowser://debug?fullscreen=0
 wait 3
-cra://action/toggleSidebar
+openbrowser://action/toggleSidebar
 wait 2

@@ -3,14 +3,14 @@
 # The limit is 2 GB here instead of 8. Needs an engine with Cra.getProcessInfo (engine -14).
 budget rss=900 stalls50=40
 pace 0.5
-env CRA_RUNAWAY_SLEEP_GB=2
+env OPENBROWSER_RUNAWAY_SLEEP_GB=2
 
-cra://open?url=${PAGE}?n=hog
+openbrowser://open?url=${PAGE}?n=hog
 expect-log loaded 127\.0\.0\.1
 # The page fills 2.25 GB three seconds from now, once it is out of sight.
-cra://debug?cdp=Runtime.evaluate&params={"returnByValue":true,"expression":"(()=>{setTimeout(()=>{window.keep=[];for(let i=0;i<9;i++){const b=new Uint8Array(256*1024*1024);b.fill(1);window.keep.push(b)}},3000);return 'armed'})()"}
-expect-log Cra cdp Runtime.evaluate .*"value":"armed"
-cra://open?url=${PAGE}?n=front
+openbrowser://debug?cdp=Runtime.evaluate&params={"returnByValue":true,"expression":"(()=>{setTimeout(()=>{window.keep=[];for(let i=0;i<9;i++){const b=new Uint8Array(256*1024*1024);b.fill(1);window.keep.push(b)}},3000);return 'armed'})()"}
+expect-log OpenBrowser cdp Runtime.evaluate .*"value":"armed"
+openbrowser://open?url=${PAGE}?n=front
 expect-log loaded 127\.0\.0\.1
 expect-log perf: renderer pid [0-9]+ passed 2 GB
 expect-log perf: page 127\.0\.0\.1 hidden: pid [0-9]+

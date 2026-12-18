@@ -5,17 +5,17 @@
 budget rss=900 stalls50=30
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
 pace 0.5
-cra://open?url=${PAGE}?n=pin
+openbrowser://open?url=${PAGE}?n=pin
 expect-log loaded 127\.0\.0\.1
 wait 1
 # Something only this page holds: a sessionStorage entry and a second history entry.
-cra://debug?cdp=Runtime.evaluate&params={"expression":"(sessionStorage.setItem('kept','yes'),history.pushState({},'','?n=pin-step2'),'held '+history.length)"}
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(sessionStorage.setItem('kept','yes'),history.pushState({},'','?n=pin-step2'),'held '+history.length)"}
 expect-log "value":"held 2"
-cra://action/pinTab
+openbrowser://action/pinTab
 wait 1
-cra://action/addSplitView
+openbrowser://action/addSplitView
 expect-log hands its page to its split copy
 wait 2
-cra://debug?splitPanes=after&eval=sessionStorage.getItem('kept')+' '+history.length+' '+location.search
+openbrowser://debug?splitPanes=after&eval=sessionStorage.getItem('kept')+' '+history.length+' '+location.search
 expect-log split pane after 0: .*step2 → .*"value":"yes 2 \?n=pin-step2"
 reject-log sleeps: its split copy shows the page

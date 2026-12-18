@@ -29,7 +29,7 @@ def pid_alive(pid: int) -> bool:
 
 class VirtualDisplayTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(prefix="cra-vdisplay-test."))
+        self.tmp = Path(tempfile.mkdtemp(prefix="openbrowser-vdisplay-test."))
         self.addCleanup(lambda: shutil.rmtree(self.tmp, ignore_errors=True))
         self.state_dir = self.tmp / "state"
         self.stub = self.tmp / "vdisplay-stub.sh"
@@ -49,8 +49,8 @@ while true; do sleep 0.1; done
     def env(self, stub: Path | None = None) -> dict[str, str]:
         return dict(
             os.environ,
-            CRA_VDISPLAY_BIN=str(stub or self.stub),
-            CRA_VDISPLAY_STATE_DIR=str(self.state_dir),
+            OPENBROWSER_VDISPLAY_BIN=str(stub or self.stub),
+            OPENBROWSER_VDISPLAY_STATE_DIR=str(self.state_dir),
         )
 
     def test_wrapper_sets_screen_preserves_cwd_keeps_stdout_clean_and_cleans_up(self):
@@ -64,7 +64,7 @@ while true; do sleep 0.1; done
                 "--",
                 sys.executable,
                 "-c",
-                "import os; print(os.environ.get('CRA_TEST_SCREEN')); print(os.getcwd())",
+                "import os; print(os.environ.get('OPENBROWSER_TEST_SCREEN')); print(os.getcwd())",
             ],
             cwd=caller_dir,
             env=self.env(),
@@ -74,7 +74,7 @@ while true; do sleep 0.1; done
         )
         self.assertEqual(r.returncode, 0, r.stderr)
         lines = r.stdout.splitlines()
-        self.assertEqual(lines, ["Cra Test Display", str(caller_dir.resolve())])
+        self.assertEqual(lines, ["OpenBrowser Test Display", str(caller_dir.resolve())])
         self.assertEqual(self.args_record.read_text().splitlines(), ["1600", "1000"])
         stub_pid = int(self.pid_record.read_text().strip())
         self.assertFalse(pid_alive(stub_pid), "wrapper left vdisplay process running")

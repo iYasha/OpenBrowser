@@ -3,11 +3,11 @@
 #   1. Two parallel fetches on an empty directory serialize so only one downloads and neither deletes the other's files.
 #   2. A subsequent fetch reuses the completed download without hitting the server.
 #   3. A lock whose holder was killed (kill -9, so no cleanup ran) doesn't block the next fetch.
-#   4. A lock that is still held fails after CRA_SPARKLE_LOCK_TIMEOUT with a clear error instead of hanging forever.
+#   4. A lock that is still held fails after OPENBROWSER_SPARKLE_LOCK_TIMEOUT with a clear error instead of hanging forever.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-DIR="$(mktemp -d /tmp/cra-fetch-sparkle.XXXXXX)"
+DIR="$(mktemp -d /tmp/openbrowser-fetch-sparkle.XXXXXX)"
 SERVER_PID=""
 cleanup() {
   [ -n "$SERVER_PID" ] && kill "$SERVER_PID" 2>/dev/null && wait "$SERVER_PID" 2>/dev/null || true
@@ -54,14 +54,14 @@ PY
 SERVER_PID=$!
 for _ in $(seq 50); do [ -s "$PORT_FILE" ] && break; sleep 0.05; done
 PORT="$(cat "$PORT_FILE")"
-export CRA_SPARKLE_URL="http://127.0.0.1:$PORT/Sparkle.tar.xz"
-export CRA_SPARKLE_SHA256="$SHA"
+export OPENBROWSER_SPARKLE_URL="http://127.0.0.1:$PORT/Sparkle.tar.xz"
+export OPENBROWSER_SPARKLE_SHA256="$SHA"
 
 # 1. Parallel fetches on a fresh directory: both succeed, only 1 HTTP download occurs.
 DEST="$DIR/vendor/sparkle"
-CRA_SPARKLE_DIR="$DEST" scripts/fetch-sparkle.sh >/dev/null &
+OPENBROWSER_SPARKLE_DIR="$DEST" scripts/fetch-sparkle.sh >/dev/null &
 P1=$!
-CRA_SPARKLE_DIR="$DEST" scripts/fetch-sparkle.sh >/dev/null &
+OPENBROWSER_SPARKLE_DIR="$DEST" scripts/fetch-sparkle.sh >/dev/null &
 P2=$!
 wait "$P1"
 wait "$P2"
@@ -71,7 +71,7 @@ wait "$P2"
 echo "ok: concurrent fetches serialize into a single download"
 
 # 2. Reuse of completed download: no additional HTTP request.
-CRA_SPARKLE_DIR="$DEST" scripts/fetch-sparkle.sh >/dev/null
+OPENBROWSER_SPARKLE_DIR="$DEST" scripts/fetch-sparkle.sh >/dev/null
 [ "$(cat "$COUNT_FILE")" = "1" ] || { echo "FAIL: completed download was not reused" >&2; exit 1; }
 echo "ok: completed download is reused"
 
@@ -84,7 +84,7 @@ until [ -e "$DIR/stale/.sparkle.lock" ]; do sleep 0.05; done
 pkill -9 -P "$HOLDER" || true
 kill -9 "$HOLDER" 2>/dev/null || true
 wait "$HOLDER" 2>/dev/null || true
-CRA_SPARKLE_DIR="$DEST_STALE" CRA_SPARKLE_LOCK_TIMEOUT=5 scripts/fetch-sparkle.sh >/dev/null ||
+OPENBROWSER_SPARKLE_DIR="$DEST_STALE" OPENBROWSER_SPARKLE_LOCK_TIMEOUT=5 scripts/fetch-sparkle.sh >/dev/null ||
   { echo "FAIL: a killed holder's lock blocked the fetch" >&2; exit 1; }
 [ -f "$DEST_STALE/VERSION" ] || { echo "FAIL: fetch after a killed holder left no Sparkle" >&2; exit 1; }
 echo "ok: a killed holder's lock doesn't block the next fetch"
@@ -95,7 +95,7 @@ mkdir -p "$DIR/busy"
 lockf -k "$DIR/busy/.sparkle.lock" sleep 60 &
 HOLDER=$!
 until [ -e "$DIR/busy/.sparkle.lock" ]; do sleep 0.05; done
-if CRA_SPARKLE_DIR="$DEST_BUSY" CRA_SPARKLE_LOCK_TIMEOUT=1 scripts/fetch-sparkle.sh >/dev/null 2>"$DIR/busy.err"; then
+if OPENBROWSER_SPARKLE_DIR="$DEST_BUSY" OPENBROWSER_SPARKLE_LOCK_TIMEOUT=1 scripts/fetch-sparkle.sh >/dev/null 2>"$DIR/busy.err"; then
   echo "FAIL: expected timeout when lock is held by live process" >&2
   exit 1
 fi

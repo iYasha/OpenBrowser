@@ -3,10 +3,10 @@
 # ends. The name took its whole width before, pushing both buttons out of the panel, so neither
 # could be clicked.
 budget rss=700 stalls50=10
-cra://open?url=${PAGE}?n=boost-editor
+openbrowser://open?url=${PAGE}?n=boost-editor
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1
-cra://action/newBoost
+openbrowser://action/newBoost
 wait 1
-cra://debug?boostHeader=A boost with a name far too long for the editor's header
+openbrowser://debug?boostHeader=A boost with a name far too long for the editor's header
 expect-log boost header: done=0 undo=0$

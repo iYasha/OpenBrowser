@@ -2,22 +2,22 @@
 # Return must take us to the matching setting without a second click.
 # Reproduced on macOS 27.2.1 (26B131): both result checks failed before the focus fix.
 requires screen
-env CRA_TEST_BACKGROUND=0
-env CRA_TEST_INPUT_WINDOW=front
-cra://debug?activate=1
-cra://debug?settingsPane=design
+env OPENBROWSER_TEST_BACKGROUND=0
+env OPENBROWSER_TEST_INPUT_WINDOW=front
+openbrowser://debug?activate=1
+openbrowser://debug?settingsPane=design
 wait 1
-cra://debug?key=f,3,1048576
-cra://debug?key=p,35,0
-cra://debug?key=e,14,0
-cra://debug?key=e,14,0
-cra://debug?key=k,40,0
-cra://debug?key=%0D,36,0
+openbrowser://debug?key=f,3,1048576
+openbrowser://debug?key=p,35,0
+openbrowser://debug?key=e,14,0
+openbrowser://debug?key=e,14,0
+openbrowser://debug?key=k,40,0
+openbrowser://debug?key=%0D,36,0
 expect-log settings search: showed tabs/views, lit Peek at links to other sites in every tab
-cra://debug?clickAt=843,14
-cra://debug?key=e,14,0
-cra://debug?key=d,2,0
-cra://debug?key=g,5,0
-cra://debug?key=e,14,0
-cra://debug?key=%0D,36,0
+openbrowser://debug?clickAt=843,14
+openbrowser://debug?key=e,14,0
+openbrowser://debug?key=d,2,0
+openbrowser://debug?key=g,5,0
+openbrowser://debug?key=e,14,0
+openbrowser://debug?key=%0D,36,0
 expect-log settings search: showed design/pages, lit Page edges

@@ -14,7 +14,7 @@ A background is the tile, an icon's fill: sand (Segments'), silver (Original's),
 those cool and pale five: forest (#2f8a5f to #1d5c41), amber (#ffbf4d to #f28c28) and coral (#ff7d6e to #e2483d). A
 background is the tile in the light and the dark look alike (same_in_dark), so a pick looks in a Dock of the Dark icon
 style as it does on its tile in Settings; the clear and tinted looks are macOS's. The two hand-made icons keep their
-designer's dark look, on macOS's black tile: Segments on sand (Cra.app's own icon) and Original on silver.
+designer's dark look, on macOS's black tile: Segments on sand (OpenBrowser.app's own icon) and Original on silver.
 
 A mark keeps its colours on every background but where they wouldn't read, picked by looking at macOS's renders:
   - Mono's ribbons are white on a coloured tile and near black (#1b1c20) on sand and silver, where white goes.
@@ -22,7 +22,7 @@ A mark keeps its colours on every background but where they wouldn't read, picke
     Segments' white.
 The pair a hand-made icon is, original on silver, is that icon as Gilad made it.
 
-The ids (CraCore's AppIconBundle, the same order): Segments on sand is Cra.app's own icon and isn't written; four pairs
+The ids (OpenBrowserCore's AppIconBundle, the same order): Segments on sand is OpenBrowser.app's own icon and isn't written; four pairs
 keep the ids they had as icons of their own (original, midnight, mono, violet) and every other is <mark>-<background>.
   python3 scripts/make-layered-app-icons.py <out dir>
   python3 scripts/make-layered-app-icons.py --list   (the ids, one a line, writing nothing)
@@ -45,8 +45,8 @@ NAMED = {("segments", "sand"): "segments", ("original", "silver"): "original", (
 LIGHT = {"sand", "silver"}
 
 # Segments' ribbons, front to back as Icon Composer stacks them (its first group is in front): blue, coral, green,
-# yellow, the reverse of the order brand/cra-segments-icon.svg paints them in.
-BLUE, CORAL, GREEN, YELLOW = "cra-1", "cra-2", "cra-3", "cra-4"
+# yellow, the reverse of the order brand/openbrowser-segments-icon.svg paints them in.
+BLUE, CORAL, GREEN, YELLOW = "openbrowser-1", "openbrowser-2", "openbrowser-3", "openbrowser-4"
 
 
 def icon_id(mark, background):
@@ -115,13 +115,13 @@ def mono_shape():
 
 
 # The layer files written here rather than copied from the mark's icon.
-GENERATED = {"cra-mono.svg": mono_shape}
+GENERATED = {"openbrowser-mono.svg": mono_shape}
 
 
 def mono(icon, background):
     group = next(group for group in icon["groups"] if group["name"] != "bubble")
     layer = next(layer for layer in group["layers"] if layer["name"] == BLUE)
-    layer["name"], layer["image-name"] = "cra", "cra-mono.svg"
+    layer["name"], layer["image-name"] = "openbrowser", "openbrowser-mono.svg"
     set_default_fill(layer, {"solid": srgb("#1b1c20" if background in LIGHT else "#ffffff")})
     group["layers"] = [layer]
     # Without the border, the shadow falls from the C, as in the picture.

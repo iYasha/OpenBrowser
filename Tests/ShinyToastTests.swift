@@ -70,7 +70,7 @@ enum ShinyToastTests {
     // promise: #1531
     /// The reporter's #1A1A1A theme (#1531): Arc 1.177's toast, not 1.171's. The pill is Arc's colour for the theme at 80 % over
     /// white at 30 % (the page shows through, lightened), a black sheen from 20 % at the top to 40 % at the bottom, a one-pixel black outline at 30 %,
-    /// 12 pt continuous corners and semibold white text. Cra's was an opaque grey of 118 → 99 with 10 pt corners and
+    /// 12 pt continuous corners and semibold white text. OpenBrowser's was an opaque grey of 118 → 99 with 10 pt corners and
     /// medium text, far lighter than the window.
     @MainActor
     private static func aDarkGreyThemesToastIsArcs() {
@@ -225,7 +225,7 @@ enum ShinyToastTests {
 }
 
 /// TestGesture's log line, which the toast never reaches here.
-enum CraLog {
+enum OpenBrowserLog {
     static func note(_ message: String) {}
 }
 

@@ -1,6 +1,6 @@
 #!/bin/bash
-# scripts/dev.sh puts OpenBrowserDev.app together on made-up binaries, engine and Sparkle (CRA_DEV_BIN, --bundle), in a copy of
-# the repo's layout: it takes the framework's own helpers and builds no OpenBrowserDev Helper apps (it copied a CraHelper the
+# scripts/dev.sh puts OpenBrowserDev.app together on made-up binaries, engine and Sparkle (OPENBROWSER_DEV_BIN, --bundle), in a copy of
+# the repo's layout: it takes the framework's own helpers and builds no OpenBrowserDev Helper apps (it copied a OpenBrowserHelper the
 # engine build doesn't make, and failed). A second run keeps the bundle; another engine rebuilds it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -21,11 +21,11 @@ for notice in LICENSE brand/arc-icons/LICENSE engine/chromium/patches/ungoogled/
   cp "$notice" "$T/$notice"
 done
 cp scripts/dev.sh scripts/app-identity.sh scripts/helper-entitlements.sh "$T/scripts/"
-for f in Info.plist DockTile-Info.plist Cra.entitlements CraHelperJIT.entitlements CraHelperPlugin.entitlements; do
+for f in Info.plist DockTile-Info.plist OpenBrowser.entitlements OpenBrowserHelperJIT.entitlements OpenBrowserHelperPlugin.entitlements; do
   cp "resources/$f" "$T/resources/$f"
 done
 echo 'int main(void) { return 0; }' > "$T/main.c"
-echo 'int cra_test(void) { return 0; }' > "$T/lib.c"
+echo 'int openbrowser_test(void) { return 0; }' > "$T/lib.c"
 exe() { mkdir -p "$(dirname "$1")"; cc "$T/main.c" -o "$1"; }
 # Signing rewrites a binary, so the built ones are told apart by a string they carry.
 marked() { mkdir -p "$(dirname "$1")"; echo "const char *mark = \"$2\"; int main(void) { return mark[0] == 0; }" > "$T/m.c"; cc "$T/m.c" -o "$1"; }
@@ -46,7 +46,7 @@ versioned() {  # versioned <framework dir> <version> <name>
   ln -s Versions/Current/Resources "$fw/Resources"
 }
 
-marked "$T/bin/OpenBrowser" built-cra-main; exe "$T/bin/CraPluginHost"; dylib "$T/bin/libCraDockTile.dylib"
+marked "$T/bin/OpenBrowser" built-openbrowser-main; exe "$T/bin/OpenBrowserPluginHost"; dylib "$T/bin/libOpenBrowserDockTile.dylib"
 
 SP="$T/vendor/sparkle/Sparkle.framework"
 versioned "$SP" B Sparkle
@@ -55,7 +55,7 @@ exe "$SP/Versions/B/Updater.app/Contents/MacOS/Updater"
 plist "$SP/Versions/B/Updater.app/Contents/Info.plist" Updater test.updater APPL
 echo 2.9.0 > "$T/vendor/sparkle/VERSION"
 
-# Chrome's framework with Cra's layer: its helpers (one with Chromium's catalog icon) and tools inside it.
+# Chrome's framework with OpenBrowser's layer: its helpers (one with Chromium's catalog icon) and tools inside it.
 ENG="$T/vendor/engine"
 FW="$ENG/Cra Framework.framework"
 echo '__attribute__((used)) static const char service[] = "Cra Safe Storage";' >> "$T/lib.c"
@@ -72,7 +72,7 @@ echo "https://example.invalid/engine-1" > "$ENG/.cra-source"
 
 APP="$T/build/OpenBrowserDev.app"
 # Two minutes at most: a dev.sh that can't build waits for a save instead of failing.
-dev() { env CRA_DEV_BIN="$T/bin" CRA_ENGINE_FRAMEWORKS="$ENG" perl -e 'alarm 120; exec @ARGV' "$T/scripts/dev.sh" --bundle 2>&1; }
+dev() { env OPENBROWSER_DEV_BIN="$T/bin" OPENBROWSER_ENGINE_FRAMEWORKS="$ENG" perl -e 'alarm 120; exec @ARGV' "$T/scripts/dev.sh" --bundle 2>&1; }
 
 out="$(dev)" || fail "the engine build failed: $out"
 [ "$($PB -c 'Print :CFBundleExecutable' "$APP/Contents/Info.plist")" = OpenBrowserDev ] || fail "the executable isn't OpenBrowserDev"
@@ -80,9 +80,9 @@ out="$(dev)" || fail "the engine build failed: $out"
 $PB -c 'Print :CFBundleURLTypes' "$APP/Contents/Info.plist" >/dev/null 2>&1 && fail "OpenBrowserDev claims openbrowser:// or http links"
 $PB -c 'Print :SUFeedURL' "$APP/Contents/Info.plist" >/dev/null 2>&1 && fail "OpenBrowserDev has an update feed"
 cmp LICENSE "$APP/Contents/Resources/licenses/Cra.txt" || fail "upstream license missing"
-carries "$APP/Contents/MacOS/OpenBrowserDev" built-cra-main || fail "MacOS/OpenBrowserDev isn't the built Cra"
-[ -f "$APP/Contents/MacOS/CraPluginHost" ] || fail "no CraPluginHost"
-[ -f "$APP/Contents/PlugIns/CraDockTile.docktileplugin/Contents/MacOS/CraDockTile" ] || fail "no Dock tile plug-in"
+carries "$APP/Contents/MacOS/OpenBrowserDev" built-openbrowser-main || fail "MacOS/OpenBrowserDev isn't the built OpenBrowser"
+[ -f "$APP/Contents/MacOS/OpenBrowserPluginHost" ] || fail "no OpenBrowserPluginHost"
+[ -f "$APP/Contents/PlugIns/OpenBrowserDockTile.docktileplugin/Contents/MacOS/OpenBrowserDockTile" ] || fail "no Dock tile plug-in"
 [ -f "$APP/Contents/Frameworks/Cra Framework.framework/Cra Framework" ] || fail "no engine framework"
 ls "$APP/Contents/Frameworks" | grep -q 'Helper' && fail "the engine build made helper apps of its own: $(ls "$APP/Contents/Frameworks")"
 AH="$APP/Contents/Frameworks/Cra Framework.framework/Versions/Current/Helpers/Cra Helper (Renderer).app"
@@ -95,14 +95,14 @@ cmp -s "$ENG/.cra-source" "$APP/Contents/Resources/engine-source" || fail "the b
 out="$(dev)" || fail "the second build failed: $out"
 grep -q '^Creating ' <<<"$out" && fail "an unchanged engine was copied again"
 # A Dock tile Info.plist edit reaches the bundle though the plug-in's binary didn't change, and it stays signed.
-DOCK="$APP/Contents/PlugIns/CraDockTile.docktileplugin"
-$PB -c "Add :CraTestEdit string dock-edit" "$T/resources/DockTile-Info.plist"
+DOCK="$APP/Contents/PlugIns/OpenBrowserDockTile.docktileplugin"
+$PB -c "Add :OpenBrowserTestEdit string dock-edit" "$T/resources/DockTile-Info.plist"
 out="$(dev)" || fail "the build after a Dock tile plist edit failed: $out"
-[ "$($PB -c 'Print :CraTestEdit' "$DOCK/Contents/Info.plist" 2>/dev/null)" = dock-edit ] ||
+[ "$($PB -c 'Print :OpenBrowserTestEdit' "$DOCK/Contents/Info.plist" 2>/dev/null)" = dock-edit ] ||
   fail "an edit to DockTile-Info.plist didn't reach the bundle"
 codesign --verify --strict "$DOCK" 2>&1 || fail "the Dock tile plug-in's signature doesn't verify after its plist changed"
 echo "https://example.invalid/engine-2" > "$ENG/.cra-source"
 out="$(dev)" || fail "the build on a new engine failed: $out"
 grep -q '^Creating ' <<<"$out" || fail "a new engine wasn't copied"
 
-echo "Dev app: OpenBrowserDev on the engine with its own helpers (none of Cra's), kept when unchanged, its Dock tile plist refreshed, remade for a new engine"
+echo "Dev app: OpenBrowserDev on the engine with its own helpers (none of OpenBrowser's), kept when unchanged, its Dock tile plist refreshed, remade for a new engine"

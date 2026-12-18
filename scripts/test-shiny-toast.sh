@@ -3,11 +3,11 @@
 # before its buttons; whole again in a wide one, its text drawn as before. No CEF or visible window.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-TEST_DIR="$(mktemp -d "${TMPDIR:-/tmp}/cra-shiny-toast.XXXXXX")"
+TEST_DIR="$(mktemp -d "${TMPDIR:-/tmp}/openbrowser-shiny-toast.XXXXXX")"
 trap 'rm -rf "$TEST_DIR"' EXIT
-source scripts/harness-cracore.sh
-xcrun swiftc -swift-version 5 -parse-as-library ${CRA_TEST_SWIFTC_FLAGS:-} \
-  "${CRACORE[@]}" Sources/Cra/UI/Windows/ShinyToast.swift Sources/Cra/Services/TestGesture.swift \
+source scripts/harness-openbrowsercore.sh
+xcrun swiftc -swift-version 5 -parse-as-library ${OPENBROWSER_TEST_SWIFTC_FLAGS:-} \
+  "${OPENBROWSERCORE[@]}" Sources/OpenBrowser/UI/Windows/ShinyToast.swift Sources/OpenBrowser/Services/TestGesture.swift \
   Tests/ShinyToastTests.swift -o "$TEST_DIR/shiny-toast-tests"
 "$TEST_DIR/shiny-toast-tests"
-[ -z "${CRA_TEST_KEEP:-}" ] || cp "$TEST_DIR/shiny-toast-tests" "$CRA_TEST_KEEP/"
+[ -z "${OPENBROWSER_TEST_KEEP:-}" ] || cp "$TEST_DIR/shiny-toast-tests" "$OPENBROWSER_TEST_KEEP/"

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """scripts/lint.py's local-type-in-long-function: a type declared inside a long function body is found (the compiler
 then type-checks the whole body on every build), and string braces or short functions don't confuse it. And
-debug-url-part-not-called: every part of cra://debug's case is called, in order. And observable-long-body: an
+debug-url-part-not-called: every part of openbrowser://debug's case is called, in order. And observable-long-body: an
 @Observable class keeps its body short."""
 import importlib.util
 from pathlib import Path
@@ -81,7 +81,7 @@ class DebugURLPartTests(unittest.TestCase):
     def test_the_app_calls_every_part(self):
         found, where = findings()
         hits = {k: where[k] for k in found if k[0] == "debug-url-part-not-called"}
-        self.assertEqual(hits, {}, "a cra://debug part isn't called (scripts/lint.py debug-url-part-not-called)")
+        self.assertEqual(hits, {}, "a openbrowser://debug part isn't called (scripts/lint.py debug-url-part-not-called)")
 
 
 
@@ -110,10 +110,10 @@ class ObservableBodyTests(unittest.TestCase):
         self.assertEqual(hits, {}, "an @Observable class has a long body (scripts/lint.py observable-long-body)")
 
 class WaitUntilExitTests(unittest.TestCase):
-    def test_the_app_and_cracore_have_none(self):
+    def test_the_app_and_openbrowsercore_have_none(self):
         found, where = findings()
         hits = {k: where[k] for k in found if k[0] == "wait-until-exit"}
-        self.assertEqual(hits, {}, "Process.waitUntilExit() returns 70 ms late: use CraCore's ProcessExit")
+        self.assertEqual(hits, {}, "Process.waitUntilExit() returns 70 ms late: use OpenBrowserCore's ProcessExit")
 
     def test_a_call_is_found_and_a_comment_is_not(self):
         self.assertTrue(lint.waits_until_exit("        process.waitUntilExit()\n"))
@@ -138,7 +138,7 @@ class LegacyNotificationsInAppTests(unittest.TestCase):
     def test_the_app_has_none(self):
         found, where = findings()
         hits = {k: where[k] for k in found if k[0] == "legacy-notifications-in-app"}
-        self.assertEqual(hits, {}, "NSUserNotificationCenter in Cra's process: macOS refuses it once Cra is a modern client (#1310)")
+        self.assertEqual(hits, {}, "NSUserNotificationCenter in OpenBrowser's process: macOS refuses it once OpenBrowser is a modern client (#1310)")
 
     def test_the_types_are_found_and_comments_are_not(self):
         found = lambda line: bool(lint.LEGACY_NOTIFICATIONS.search(lint.code(line)))

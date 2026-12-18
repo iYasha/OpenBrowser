@@ -4,27 +4,27 @@ budget rss=900 stalls50=40
 home
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
 
-cra://open?url=${ORIGIN}/link-hover.html
+openbrowser://open?url=${ORIGIN}/link-hover.html
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
-cra://debug?cdp=Input.dispatchMouseEvent&params={"type":"mouseMoved","x":120,"y":70}
+openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mouseMoved","x":120,"y":70}
 wait 0.5
-cra://debug?linkPreview=before-navigation
-expect-log Cra link preview before-navigation: shown=yes text=example\.com/hovered
-cra://debug?cdp=Page.navigate&params={"url":"${ORIGIN}/app-title.html"}
+openbrowser://debug?linkPreview=before-navigation
+expect-log OpenBrowser link preview before-navigation: shown=yes text=example\.com/hovered
+openbrowser://debug?cdp=Page.navigate&params={"url":"${ORIGIN}/app-title.html"}
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
-cra://debug?linkPreview=after-navigation
-expect-log Cra link preview after-navigation: shown=no
-cra://action/closeTab
+openbrowser://debug?linkPreview=after-navigation
+expect-log OpenBrowser link preview after-navigation: shown=no
+openbrowser://action/closeTab
 wait 0.5
 
 # Close the last tab and return to Home, without leaving the link first.
-cra://open?url=${ORIGIN}/link-hover.html
+openbrowser://open?url=${ORIGIN}/link-hover.html
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
-cra://debug?cdp=Input.dispatchMouseEvent&params={"type":"mouseMoved","x":120,"y":70}
+openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mouseMoved","x":120,"y":70}
 wait 0.5
-cra://debug?linkPreview=before-close
-expect-log Cra link preview before-close: shown=yes text=example\.com/hovered
-cra://action/closeTab
+openbrowser://debug?linkPreview=before-close
+expect-log OpenBrowser link preview before-close: shown=yes text=example\.com/hovered
+openbrowser://action/closeTab
 wait 0.5
-cra://debug?linkPreview=on-home
-expect-log Cra link preview on-home: shown=no
+openbrowser://debug?linkPreview=on-home
+expect-log OpenBrowser link preview on-home: shown=no

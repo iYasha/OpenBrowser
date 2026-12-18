@@ -1,12 +1,12 @@
 #!/usr/bin/env python3 -I
-"""Cra's own lint: the bug classes that kept shipping, as rules over Sources/Cra and CraCore (and one over the iPhone widget).
+"""OpenBrowser's own lint: the bug classes that kept shipping, as rules over Sources/OpenBrowser and OpenBrowserCore (and one over the iPhone widget).
 
 Existing code is grandfathered in Tests/lint-baseline.txt (rule, file, count); a file that
 gains a finding fails, one that loses one is reported so the baseline can come down
 (scripts/lint.py --update-baseline). Rules:
 
   layer-colour-outside-transaction
-      A colour or opacity set on a CALayer Cra made itself (not a view's backing layer)
+      A colour or opacity set on a CALayer OpenBrowser made itself (not a view's backing layer)
       outside CATransaction.begin()/commit() with actions disabled animates for 0.25 s:
       a flash on every theme or window-activation change. Inits are exempt (not on screen), and
       so is a layer whose `actions` map the property to NSNull().
@@ -16,8 +16,8 @@ gains a finding fails, one that loses one is reported so the baseline can come d
   wall-clock-in-decision
       Date() in a file whose decisions run on the clock (store, tab sleep, live folders).
   wait-until-exit
-      Process.waitUntilExit() in the app or CraCore: it looks for the child's end on a run-loop timer and returned about
-      70 ms after it, every call, which a live folder's plugin paid on each refresh (7 Dec 2026). Use CraCore's
+      Process.waitUntilExit() in the app or OpenBrowserCore: it looks for the child's end on a run-loop timer and returned about
+      70 ms after it, every call, which a live folder's plugin paid on each refresh (7 Dec 2026). Use OpenBrowserCore's
       ProcessExit, made before run(), which returns as the child ends.
   noescape-block-in-c-type
       A @convention(c) function type (a method called through unsafeBitCast) whose @convention(block) parameter isn't
@@ -26,7 +26,7 @@ gains a finding fails, one that loses one is reported so the baseline can come d
   raw-observation-tracking
       withObservationTracking reached directly. The closure must read properties of an
       @Observable class; a struct copied out before it (or a plain class) is never tracked and
-      the view silently stops updating. New sites go through CraCore's observeChanges(of:apply:),
+      the view silently stops updating. New sites go through OpenBrowserCore's observeChanges(of:apply:),
       where that is reviewed once.
   importer-without-fixture
       An importer (enum …Importer) without a checked-in profile under Tests/Fixtures/<Name>:
@@ -42,15 +42,15 @@ gains a finding fails, one that loses one is reported so the baseline can come d
       A resources/app-icons PNG that isn't 512×512 px. The generator once followed the display's
       scale and wrote 256 px icons on a 1x screen, which the Dock would draw blurry.
   core-platform-import
-      Packages/CraCore importing AppKit, Cocoa, SwiftUI, UIKit or CraCEF. The core is models and
+      Packages/OpenBrowserCore importing AppKit, Cocoa, SwiftUI, UIKit or OpenBrowserCEF. The core is models and
       decisions that build and test without a window or Chromium (#51); what needs one stays in
-      the app, with the pure part in CraCore (Shortcut over KeyChord, FaviconCache over FaviconKey).
+      the app, with the pure part in OpenBrowserCore (Shortcut over KeyChord, FaviconCache over FaviconKey).
   legacy-notifications-in-app
-      NSUserNotificationCenter or NSUserNotification anywhere in Sources/Cra. macOS keeps an app on one kind of
+      NSUserNotificationCenter or NSUserNotification anywhere in Sources/OpenBrowser. macOS keeps an app on one kind of
       notification client and remembers it: once 0.1.65-0.1.67 had used UNUserNotificationCenter, it refused every
-      NSUserNotificationCenter banner from Cra for good ("You can't mix modern clients with legacy clients", GitHub
-      #1310). Notify Me and Chromium's page banners (CraModernNotifications) both go through UNUserNotificationCenter;
-      Cra's own notices through SystemPageWatchNotificationCenter.
+      NSUserNotificationCenter banner from OpenBrowser for good ("You can't mix modern clients with legacy clients", GitHub
+      #1310). Notify Me and Chromium's page banners (OpenBrowserModernNotifications) both go through UNUserNotificationCenter;
+      OpenBrowser's own notices through SystemPageWatchNotificationCenter.
   page-capture-one-at-a-time
       Page.captureScreenshot sent straight to a page (sendDevToolsMethod) anywhere but Services/PageCapture.swift.
       Chromium takes a clipped or full-page capture by emulating a size on the live page, and a capture started inside
@@ -66,15 +66,15 @@ gains a finding fails, one that loses one is reported so the baseline can come d
       Library swipe begun there never arrives, or loses its end and stays between two pages (the
       Library's Downloads list, 9 Nov 2026). Use SidebarListScrollView, which opts out.
   widget-voice-intent
-      The iPhone widget's mic opened `cra://voice`, which iOS hands over with no source app, so
+      The iPhone widget's mic opened `openbrowser://voice`, which iOS hands over with no source app, so
       since #1242 it only opened the search sheet. It runs the app's Voice Search intent instead:
       the widget declares VoiceSearchIntent again, with openAppWhenRun as the app's has, and
-      links nowhere with `cra://voice`.
+      links nowhere with `openbrowser://voice`.
   swiftpm-bin-guess
       A shell script spelling SwiftPM's bin folder (<scratch>/<arch>-apple-macosx/<config>) instead of
       asking `swift build … --show-bin-path`. With --arch, as build.sh builds, Xcode 27's SwiftPM puts
       products in <scratch>/out/Products/<Config>, and a checkout that built before keeps its old
-      <arch>-apple-macosx folder: build.sh packaged an 11-day-old Cra from it (6 Dec 2026, after #1264).
+      <arch>-apple-macosx folder: build.sh packaged an 11-day-old OpenBrowser from it (6 Dec 2026, after #1264).
   local-type-in-long-function
       A type declared inside a function body (struct, class, enum, actor, protocol, typealias) more than
       LONG_FUNCTION lines long. The compiler can't skip such a body when it emits the module, which every
@@ -87,13 +87,13 @@ gains a finding fails, one that loses one is reported so the baseline can come d
       initializers in the body and move methods and computed properties into an extension in the same file, which
       sees its private members just the same.
   debug-url-part-not-called
-      An AppDelegate+DebugURL<n>.swift part that AppDelegate.handleInternalURL's cra://debug case doesn't call, or
+      An AppDelegate+DebugURL<n>.swift part that AppDelegate.handleInternalURL's openbrowser://debug case doesn't call, or
       calls out of order. The case was split into parts so that an edit compiles one of them, not 4,000 lines; a part
       it forgets would compile, and its commands would never run.
   perf-boundary
       The performance recorder stays removable (#91, docs/performance.md): outside its two folders
-      only the files in PERF_CALLERS reach it, and inside Sources/Cra/Perf only PerfCEF.swift sees
-      Chromium (CraCEF), so the facade and recorder compile in the test harnesses.
+      only the files in PERF_CALLERS reach it, and inside Sources/OpenBrowser/Perf only PerfCEF.swift sees
+      Chromium (OpenBrowserCEF), so the facade and recorder compile in the test harnesses.
 """
 import collections
 import os
@@ -101,15 +101,15 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCES = os.path.join(ROOT, "Sources", "Cra")
-CORE = os.path.join(ROOT, "Packages", "CraCore", "Sources")
+SOURCES = os.path.join(ROOT, "Sources", "OpenBrowser")
+CORE = os.path.join(ROOT, "Packages", "OpenBrowserCore", "Sources")
 BASELINE = os.path.join(ROOT, "Tests", "lint-baseline.txt")
 
 LAYER_SET = re.compile(r"\b(?!layer\b)(\w*[Ll]ayer)\.(backgroundColor|borderColor|colors|opacity|shadowColor|fillColor|strokeColor)\s*=")
 FUNC_START = re.compile(r"^\s*(?:@\w+\s+)*(?:(?:private|fileprivate|internal|public|override|static|final|class|nonisolated|convenience|required|@objc)\s+)*(func\s|init[(?!])")
-CORE_IMPORT = re.compile(r"^\s*(?:@\w+\s+)*import\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?(AppKit|Cocoa|SwiftUI|UIKit|CraCEF)\b")
+CORE_IMPORT = re.compile(r"^\s*(?:@\w+\s+)*import\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?(AppKit|Cocoa|SwiftUI|UIKit|OpenBrowserCEF)\b")
 PERF_DIRS = ("Perf/",)
-PERF_CORE = os.path.join("Packages", "CraCore", "Sources", "CraCore", "Perf") + os.sep
+PERF_CORE = os.path.join("Packages", "OpenBrowserCore", "Sources", "OpenBrowserCore", "Perf") + os.sep
 PERF_CALLERS = {"App/main.swift", "App/AppDelegate.swift", *(f"App/AppDelegate+DebugURL{n}.swift" for n in range(1, 7)),
                 "Services/BrowserManager.swift", "Services/Persistence.swift",
                 "Services/HitchMonitor.swift", "Services/Diagnostics.swift", "Services/ExtensionActions.swift",
@@ -281,7 +281,7 @@ def findings():
             if rel.startswith(PERF_DIRS):
                 if NETWORK.search(line):
                     hit("perf-no-network", rel, i)
-                if CORE_IMPORT.match(line) and re.search(r"\bCraCEF\b", line) and rel != "Perf/PerfCEF.swift":
+                if CORE_IMPORT.match(line) and re.search(r"\bOpenBrowserCEF\b", line) and rel != "Perf/PerfCEF.swift":
                     hit("perf-boundary", rel, i)
             elif rel not in PERF_CALLERS and PERF_NAME.search(line):
                 hit("perf-boundary", rel, i)
@@ -339,8 +339,8 @@ def findings():
                     for i, line in enumerate(f, 1):
                         if not line.lstrip().startswith("#") and re.search(r"-apple-macosx/", line):
                             hit("swiftpm-bin-guess", rel, i)
-    widget = os.path.join("iOS", "CraWidgets", "CraWidgets.swift")
-    intents = os.path.join("iOS", "Cra", "Intents", "AppShortcuts.swift")
+    widget = os.path.join("iOS", "OpenBrowserWidgets", "OpenBrowserWidgets.swift")
+    intents = os.path.join("iOS", "OpenBrowser", "Intents", "AppShortcuts.swift")
     texts = {}
     for rel in (widget, intents):
         if os.path.isfile(os.path.join(ROOT, rel)):
@@ -352,7 +352,7 @@ def findings():
             if not body or not re.search(r"static let openAppWhenRun = true", body.group(1)):
                 hit("widget-voice-intent", rel, 1)
         for i, line in enumerate(texts[widget].splitlines(), 1):
-            if "cra://voice" in line and not line.lstrip().startswith("///"):
+            if "openbrowser://voice" in line and not line.lstrip().startswith("///"):
                 hit("widget-voice-intent", widget, i)
     return out, where
 
@@ -385,7 +385,7 @@ def main():
             rule, rel = key
             lines = ", ".join(map(str, where[key]))
             path = rel.split(":")[0]
-            print(f"{path if path.startswith(('Packages/', 'resources/', 'iOS/', 'scripts/', 'Tests/')) else 'Sources/Cra/' + path}: {rule}: {n} (baseline {base.get(key, 0)}), lines {lines}")
+            print(f"{path if path.startswith(('Packages/', 'resources/', 'iOS/', 'scripts/', 'Tests/')) else 'Sources/OpenBrowser/' + path}: {rule}: {n} (baseline {base.get(key, 0)}), lines {lines}")
     lower = [(k, base[k], found.get(k, 0)) for k in sorted(base) if found.get(k, 0) < base[k]]
     for (rule, rel), was, now in lower:
         print(f"note: {rel}: {rule} down from {was} to {now}; run scripts/lint.py --update-baseline")

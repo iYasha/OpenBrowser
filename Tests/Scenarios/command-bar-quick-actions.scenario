@@ -3,58 +3,58 @@ arg --host-resolver-rules=MAP * ~NOTFOUND
 seed settings.json {"hasSeenImportPrompt":true,"toolbarDefaultMigrated":true,"searchSuggestions":true,"websiteAppearance":"light"}
 seed quick-actions.json {"doc":"https://docs.new","team":"https://example.com/team"}
 wait 2
-cra://debug?commandBarHold=1
-cra://commandbar?query=do
+openbrowser://debug?commandBarHold=1
+openbrowser://commandbar?query=do
 wait 1
-cra://debug?commandBarRows=prefix
-reject-log Cra command bar rows prefix: .*other:https://docs\.new
-cra://commandbar?query=doc
-cra://debug?commandBarAnswer=documents&for=do
+openbrowser://debug?commandBarRows=prefix
+reject-log OpenBrowser command bar rows prefix: .*other:https://docs\.new
+openbrowser://commandbar?query=doc
+openbrowser://debug?commandBarAnswer=documents&for=do
 expect-log command bar answer for do: in
-cra://debug?commandBarAnswer=documents
+openbrowser://debug?commandBarAnswer=documents
 expect-log command bar answer for doc: none waiting
 wait 1
-cra://debug?commandBarRows=exact
-expect-log Cra command bar rows exact: open=1 mode=newTab selected=0 other:https://docs\.new \| other:\S+q=doc.* completion=-$
-cra://debug?key=%0D,36,0
+openbrowser://debug?commandBarRows=exact
+expect-log OpenBrowser command bar rows exact: open=1 mode=newTab selected=0 other:https://docs\.new \| other:\S+q=doc.* completion=-$
+openbrowser://debug?key=%0D,36,0
 wait 1
-cra://debug?selectedTab=first
+openbrowser://debug?selectedTab=first
 expect-log selected tab first: https://docs\.new
 
 # Even with the same destination open behind another tab, Return opens a second copy.
-cra://open?url=https://example.com/team
+openbrowser://open?url=https://example.com/team
 wait 1
-cra://debug?key=t,17,1048576
+openbrowser://debug?key=t,17,1048576
 wait 1
-cra://debug?key=d,2,0
-cra://debug?key=o,31,0
-cra://debug?key=c,8,0
-cra://debug?key=%0D,36,0
+openbrowser://debug?key=d,2,0
+openbrowser://debug?key=o,31,0
+openbrowser://debug?key=c,8,0
+openbrowser://debug?key=%0D,36,0
 wait 1
-cra://debug?browserWindows=again
-expect-log Cra browser windows again: .*tabs=\[.*https://docs\.new/?.* https://docs\.new/?.*\] open=https://docs\.new
+openbrowser://debug?browserWindows=again
+expect-log OpenBrowser browser windows again: .*tabs=\[.*https://docs\.new/?.* https://docs\.new/?.*\] open=https://docs\.new
 
-cra://commandbar?query=doc
-cra://debug?commandBarMove=1
-cra://debug?commandBarReturn=search
+openbrowser://commandbar?query=doc
+openbrowser://debug?commandBarMove=1
+openbrowser://debug?commandBarReturn=search
 wait 1
-cra://debug?selectedTab=search
+openbrowser://debug?selectedTab=search
 expect-log selected tab search: \S+q=doc
-cra://commandbar?query=doc
-cra://debug?commandBarScope=enter
+openbrowser://commandbar?query=doc
+openbrowser://debug?commandBarScope=enter
 expect-log command bar scope enter: Google Docs,
-cra://commandbar?query=team
-cra://debug?commandBarRows=site
-expect-log Cra command bar rows site: .*selected=0 other:https://docs\.google\.com/document/u/0/\?q=team
-cra://dismiss
+openbrowser://commandbar?query=team
+openbrowser://debug?commandBarRows=site
+expect-log OpenBrowser command bar rows site: .*selected=0 other:https://docs\.google\.com/document/u/0/\?q=team
+openbrowser://dismiss
 
-cra://commandbar?query=doc%20notes
-cra://debug?commandBarRows=phrase
-expect-log Cra command bar rows phrase: .*selected=0 other:\S+q=doc(%20|\+)notes
-cra://commandbar?query=quick%20actions
-cra://debug?commandBarRows=manage
-expect-log Cra command bar rows manage: .*selected=0 other:Quick Actions…
-cra://debug?commandBarReturn=manage
+openbrowser://commandbar?query=doc%20notes
+openbrowser://debug?commandBarRows=phrase
+expect-log OpenBrowser command bar rows phrase: .*selected=0 other:\S+q=doc(%20|\+)notes
+openbrowser://commandbar?query=quick%20actions
+openbrowser://debug?commandBarRows=manage
+expect-log OpenBrowser command bar rows manage: .*selected=0 other:Quick Actions…
+openbrowser://debug?commandBarReturn=manage
 wait 1
-cra://debug?settingsTitle=manage
+openbrowser://debug?settingsTitle=manage
 expect-log settings title manage: Design

@@ -1,13 +1,13 @@
-# Cra brand marks
+# OpenBrowser brand marks
 
 Chosen 2026-10-24 from the layered explorations. The mark is built from translucent
 ribbons that multiply where they overlap, wrapped in a white sticker edge.
 
 | File | Use |
 |---|---|
-| `cra-segments.svg` | **Primary mark.** A C cut into four coloured segments. Transparent background: nav, documents, hero. |
-| `cra-segments-mono.svg` | Single colour, inherits `currentColor`: footer, sidebar, favicons on busy backgrounds. |
-| `cra-segments-icon.svg` | App icon: the mark on the sand tile with a soft shadow. Source for `website/src/app/icon.svg` and the macOS `.icns`. |
+| `openbrowser-segments.svg` | **Primary mark.** A C cut into four coloured segments. Transparent background: nav, documents, hero. |
+| `openbrowser-segments-mono.svg` | Single colour, inherits `currentColor`: footer, sidebar, favicons on busy backgrounds. |
+| `openbrowser-segments-icon.svg` | App icon: the mark on the sand tile with a soft shadow. Source for `website/src/app/icon.svg` and the macOS `.icns`. |
 
 ## Colours
 

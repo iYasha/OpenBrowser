@@ -11,12 +11,12 @@
 #   scripts/scenario.sh web-features      the web features' scenarios (Tests/web-features.tsv), a release's gate
 #   scripts/scenario.sh snapshots         every scenario that takes a snapshot, compared strictly on a 2x screen, a release's gate
 #
-# CRA_APP (default build/OpenBrowser.app) picks the build; CRA_FLAGS (FeatureFlags) is passed on, so
-# CRA_FLAGS=backdrop=material runs the NSVisualEffectView path. Scenarios marked
-# "requires screen" (they take over a Space) run only with CRA_SCENARIO_SCREEN=1, as in CI.
-# CRA_BUDGETS=report (the nightly on GitHub's runners) prints budgets and snapshot differences
+# OPENBROWSER_APP (default build/OpenBrowser.app) picks the build; OPENBROWSER_FLAGS (FeatureFlags) is passed on, so
+# OPENBROWSER_FLAGS=backdrop=material runs the NSVisualEffectView path. Scenarios marked
+# "requires screen" (they take over a Space) run only with OPENBROWSER_SCENARIO_SCREEN=1, as in CI.
+# OPENBROWSER_BUDGETS=report (the nightly on GitHub's runners) prints budgets and snapshot differences
 # without failing on them: they were set on a Mac, and a runner VM's numbers differ. What the app
-# does (expect-log, faults, crashes, helpers, quitting) fails everywhere. CRA_SNAPSHOTS=strict fails
+# does (expect-log, faults, crashes, helpers, quitting) fails everywhere. OPENBROWSER_SNAPSHOTS=strict fails
 # on a snapshot that differs or couldn't be compared (a 1x display) even then: the snapshots gate.
 # Logs land in build/scenarios/<name>/.
 #
@@ -24,7 +24,7 @@
 # ("budget stalls50=6   # why"). A # with text right after it belongs to the line (expect-log
 # fill #4B2323, a URL's fragment).
 #
-# Scenario lines: a openbrowser:// command (sent through CRA_COMMAND_FILE, then `pace` seconds),
+# Scenario lines: a openbrowser:// command (sent through OPENBROWSER_COMMAND_FILE, then `pace` seconds),
 # or one of
 #   wait <s>                    let the app work
 #   pace <s>                    pause after each command (default 0.2)
@@ -43,7 +43,7 @@
 #                               matches, as for expect-log, for 30 s: a readout of work that takes longer on a slow Mac
 #   reject-log <regex>          no such line logged so far
 #   snapshot <View[,n]> <name>  the nth visible view of that class drawn to PNG and compared with
-#                               Tests/Snapshots/<name>.png (CRA_SNAPSHOT_RECORD=1 records it)
+#                               Tests/Snapshots/<name>.png (OPENBROWSER_SNAPSHOT_RECORD=1 records it)
 #   fresh                       no seeded settings: onboarding shows, as on a new Mac
 #   seed <file> <json>          that data-folder file before launch (a seeded settings.json
 #                               replaces the default one)
@@ -131,11 +131,11 @@
 #                               (no bundle identifier). The scenario runs its own copy of the app, as replace-app does
 #   ends-a-page                the scenario ends a page's process itself (Task Manager's End task, #855): a renderer
 #                               the recorder saw "killed" then counts as no crash
-#   requires screen            takes over the screen (CRA_SCENARIO_SCREEN=1); openbrowser://debug?activate=1 there also brings the
+#   requires screen            takes over the screen (OPENBROWSER_SCENARIO_SCREEN=1); openbrowser://debug?activate=1 there also brings the
 #                               copy forward from outside (scripts/front-app/front.m), which OpenBrowser can't do over the app in use
 #   requires real-mac <why>    can't pass on GitHub's virtual Mac (its GPU, display or timing): skipped where
-#                               CRA_SCENARIO_VM=1 (the Nightly), run on a Mac
-#   requires layer-backdrop <why>  reads what only the CABackdropLayer path draws: skipped with CRA_FLAGS=backdrop=material
+#                               OPENBROWSER_SCENARIO_VM=1 (the Nightly), run on a Mac
+#   requires layer-backdrop <why>  reads what only the CABackdropLayer path draws: skipped with OPENBROWSER_FLAGS=backdrop=material
 #   requires macos <major> <why>  checks what only that macOS and later do: skipped on an older one (#1318)
 #   requires alone <why>       runs by itself after the others in `all`, never beside them (runs_in_lane)
 #   port <n>                   serve ${PAGE} on a fixed port (snapshots show the address)
@@ -169,7 +169,7 @@ ROOT="$PWD"
 source "$ROOT/scripts/scenario-files.sh"
 # shellcheck source=scenario-helper.sh
 source "$ROOT/scripts/scenario-helper.sh"
-APP="${CRA_APP:-$ROOT/build/OpenBrowser.app}"
+APP="${OPENBROWSER_APP:-$ROOT/build/OpenBrowser.app}"
 FIXTURES="$ROOT/Tests/Fixtures"
 EXTENSION_ID="$(cat "$FIXTURES/Extension/ID")"
 SIDE_PANEL_EXTENSION_ID="$(cat "$FIXTURES/SidePanelExtension/ID")"
@@ -189,12 +189,12 @@ UNLOCK_POPUP_EXTENSION_ID="$(cat "$FIXTURES/UnlockPopupExtension/ID")"
 SLOW_POPUP_EXTENSION_ID="$(cat "$FIXTURES/SlowPopupExtension/ID")"
 
 if [ "${1:-}" = "all" ]; then
-  # CRA_SCENARIO_SHARD=k/n runs every n-th scenario from the k-th (1-based), so n jobs share the list: one job
+  # OPENBROWSER_SCENARIO_SHARD=k/n runs every n-th scenario from the k-th (1-based), so n jobs share the list: one job
   # ran out of Nightly's hour after 118 of 321, and the rest never ran.
-  shard="${CRA_SCENARIO_SHARD:-1/1}"
+  shard="${OPENBROWSER_SCENARIO_SHARD:-1/1}"
   k="${shard%/*}"; n="${shard#*/}"
-  [[ "$k" =~ ^[0-9]+$ && "$n" =~ ^[0-9]+$ && "$k" -ge 1 && "$k" -le "$n" ]] || { echo "CRA_SCENARIO_SHARD is k/n, 1 <= k <= n: $shard" >&2; exit 2; }
-  # CRA_LANES=<n> runs those that need no screen, fixed port or snapshot n at a time, at most three of them starting at
+  [[ "$k" =~ ^[0-9]+$ && "$n" =~ ^[0-9]+$ && "$k" -ge 1 && "$k" -le "$n" ]] || { echo "OPENBROWSER_SCENARIO_SHARD is k/n, 1 <= k <= n: $shard" >&2; exit 2; }
+  # OPENBROWSER_LANES=<n> runs those that need no screen, fixed port or snapshot n at a time, at most three of them starting at
   # once (as web-features does: most of a scenario is waiting), each one's output printed as it ends; the others run one
   # by one after them. Nightly's shards ran out of their 75 minutes about halfway down their lists, one at a time.
   failed=() quiet=() alone=()
@@ -203,34 +203,34 @@ if [ "${1:-}" = "all" ]; then
     i=$((i + 1))
     [ $(((i - 1) % n)) -eq $((k - 1)) ] || continue
     name="$(basename "$f" .scenario)"
-    if [ "${CRA_LANES:-1}" -gt 1 ] && runs_in_lane "$f"; then quiet+=("$name"); else alone+=("$name"); fi
+    if [ "${OPENBROWSER_LANES:-1}" -gt 1 ] && runs_in_lane "$f"; then quiet+=("$name"); else alone+=("$name"); fi
   done
   if [ ${#quiet[@]} -gt 0 ]; then
     mkdir -p build/scenarios
-    RESULTS="$(mktemp /tmp/cra-scenarios.XXXXXX)"
-    CRA_LAUNCH_DIR="$(mktemp -d /tmp/cra-launch-slots.XXXXXX)"
-    export CRA_LAUNCH_DIR
+    RESULTS="$(mktemp /tmp/openbrowser-scenarios.XXXXXX)"
+    OPENBROWSER_LAUNCH_DIR="$(mktemp -d /tmp/openbrowser-launch-slots.XXXXXX)"
+    export OPENBROWSER_LAUNCH_DIR
     source scripts/scenario-wedge.sh
     lane_one() {
       local code=1 why
-      if why="$(wedge_reason "$CRA_LAUNCH_DIR")"; then echo "$2: $why" > "build/scenarios/$2.out"
-      else "$1" "$2" > "build/scenarios/$2.out" 2>&1; code=$?; wedge_note "$CRA_LAUNCH_DIR" "build/scenarios/$2.out"; fi
-      until mkdir "$CRA_LAUNCH_DIR/print" 2>/dev/null; do sleep 0.05; done
+      if why="$(wedge_reason "$OPENBROWSER_LAUNCH_DIR")"; then echo "$2: $why" > "build/scenarios/$2.out"
+      else "$1" "$2" > "build/scenarios/$2.out" 2>&1; code=$?; wedge_note "$OPENBROWSER_LAUNCH_DIR" "build/scenarios/$2.out"; fi
+      until mkdir "$OPENBROWSER_LAUNCH_DIR/print" 2>/dev/null; do sleep 0.05; done
       cat "build/scenarios/$2.out"; echo "$2 $code" >> "$3"
-      rmdir "$CRA_LAUNCH_DIR/print"
+      rmdir "$OPENBROWSER_LAUNCH_DIR/print"
     }
     export -f lane_one wedge_note wedge_reason
     export WEDGE_AFTER
-    printf '%s\n' "${quiet[@]}" | xargs -P "$CRA_LANES" -I{} bash -c 'lane_one "$0" "$1" "$2"' "$0" {} "$RESULTS"
+    printf '%s\n' "${quiet[@]}" | xargs -P "$OPENBROWSER_LANES" -I{} bash -c 'lane_one "$0" "$1" "$2"' "$0" {} "$RESULTS"
     while read -r name code; do [ "$code" = 0 ] || failed+=("$name"); done < "$RESULTS"
     # The count goes on into the screen ones below.
-    WEDGE_DIR="$(mktemp -d /tmp/cra-wedge.XXXXXX)"
-    cp "$CRA_LAUNCH_DIR"/no-start "$CRA_LAUNCH_DIR"/wedged "$WEDGE_DIR/" 2>/dev/null || true
-    rm -rf "$RESULTS" "$CRA_LAUNCH_DIR"
-    unset CRA_LAUNCH_DIR
+    WEDGE_DIR="$(mktemp -d /tmp/openbrowser-wedge.XXXXXX)"
+    cp "$OPENBROWSER_LAUNCH_DIR"/no-start "$OPENBROWSER_LAUNCH_DIR"/wedged "$WEDGE_DIR/" 2>/dev/null || true
+    rm -rf "$RESULTS" "$OPENBROWSER_LAUNCH_DIR"
+    unset OPENBROWSER_LAUNCH_DIR
   fi
   source scripts/scenario-wedge.sh
-  WEDGE_DIR="${WEDGE_DIR:-$(mktemp -d /tmp/cra-wedge.XXXXXX)}"
+  WEDGE_DIR="${WEDGE_DIR:-$(mktemp -d /tmp/openbrowser-wedge.XXXXXX)}"
   for name in ${alone[@]+"${alone[@]}"}; do
     if why="$(wedge_reason "$WEDGE_DIR")"; then echo "$name: $why"; failed+=("$name"); continue; fi
     mkdir -p build/scenarios
@@ -243,26 +243,26 @@ if [ "${1:-}" = "all" ]; then
 fi
 
 # web-features: every scenario Tests/web-features.tsv names (docs/web-features.md), what scripts/release.sh runs on
-# a release's build. Those that may run beside others (runs_in_lane) go CRA_LANES at a time (default 6; most of a
+# a release's build. Those that may run beside others (runs_in_lane) go OPENBROWSER_LANES at a time (default 6; most of a
 # scenario is waiting, so 3 lanes took 552 s and 6 about half), at most three of them starting at once
-# (CRA_LAUNCH_SLOTS); the screen ones (CRA_SCENARIO_SCREEN=1) and those that require alone, a fixed port or a snapshot
+# (OPENBROWSER_LAUNCH_SLOTS); the screen ones (OPENBROWSER_SCENARIO_SCREEN=1) and those that require alone, a fixed port or a snapshot
 # one by one after them, as in `all`. build/scenarios/web-features.txt says how it went, with the engine.
 if [ "${1:-}" = "web-features" ]; then
   names=$(python3 -I scripts/web-features.py --scenarios) || exit 2
   mkdir -p build/scenarios
   REPORT=build/scenarios/web-features.txt
-  RESULTS="$(mktemp /tmp/cra-web-features.XXXXXX)"
+  RESULTS="$(mktemp /tmp/openbrowser-web-features.XXXXXX)"
   quiet=() screen=()
   for n in $names; do
     if runs_in_lane "Tests/Scenarios/$n.scenario"; then quiet+=("$n"); else screen+=("$n"); fi
   done
   run_one() { "$1" "$2" > "build/scenarios/$2.out" 2>&1; echo "$2 $?" >> "$3"; }
   export -f run_one
-  CRA_LAUNCH_DIR="$(mktemp -d /tmp/cra-launch-slots.XXXXXX)"
-  export CRA_LAUNCH_DIR
-  printf '%s\n' ${quiet[@]+"${quiet[@]}"} | xargs -P "${CRA_LANES:-6}" -I{} bash -c 'run_one "$0" "$1" "$2"' "$0" {} "$RESULTS"
+  OPENBROWSER_LAUNCH_DIR="$(mktemp -d /tmp/openbrowser-launch-slots.XXXXXX)"
+  export OPENBROWSER_LAUNCH_DIR
+  printf '%s\n' ${quiet[@]+"${quiet[@]}"} | xargs -P "${OPENBROWSER_LANES:-6}" -I{} bash -c 'run_one "$0" "$1" "$2"' "$0" {} "$RESULTS"
   for n in ${screen[@]+"${screen[@]}"}; do run_one "$0" "$n" "$RESULTS"; done
-  rm -rf "$CRA_LAUNCH_DIR"
+  rm -rf "$OPENBROWSER_LAUNCH_DIR"
   failed=() skipped=() passed=()
   while read -r n code; do
     if [ "$code" != 0 ]; then failed+=("$n")
@@ -270,7 +270,7 @@ if [ "${1:-}" = "web-features" ]; then
     else passed+=("$n"); fi
   done < "$RESULTS"
   rm -f "$RESULTS"
-  APP_FOR_REPORT="${CRA_APP:-$ROOT/build/OpenBrowser.app}"
+  APP_FOR_REPORT="${OPENBROWSER_APP:-$ROOT/build/OpenBrowser.app}"
   {
     echo "web features on $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_FOR_REPORT/Contents/Info.plist" 2>/dev/null || echo '?')" \
          "($(cat "$APP_FOR_REPORT/Contents/Frameworks/Cra Framework.framework/Versions/Current/Resources/Info.plist" 2>/dev/null | plutil -extract CFBundleShortVersionString raw - 2>/dev/null || echo 'engine ?'), $(uname -m))"
@@ -286,8 +286,8 @@ if [ "${1:-}" = "web-features" ]; then
 fi
 
 # snapshots: every scenario with a snapshot line, one at a time (some serve their pages on a fixed port), with
-# CRA_SNAPSHOTS=strict and CRA_BUDGETS=report: a snapshot that differs from Tests/Snapshots, or couldn't be compared,
-# fails; budgets are only noted. References are 2x, so the copies open on a 2x display: CRA_TEST_SCREEN when it
+# OPENBROWSER_SNAPSHOTS=strict and OPENBROWSER_BUDGETS=report: a snapshot that differs from Tests/Snapshots, or couldn't be compared,
+# fails; budgets are only noted. References are 2x, so the copies open on a 2x display: OPENBROWSER_TEST_SCREEN when it
 # names one, else the first one connected, else the virtual 2x "OpenBrowser Test Display" (scripts/virtual-display.sh), taken
 # away afterwards. What scripts/release.sh runs after the web features: component-snapshots broke on main when
 # PR #678 gave the Arc fixture its icons (22 Nov 2026), and nothing ran it. build/scenarios/snapshots.txt says how it went.
@@ -297,18 +297,18 @@ if [ "${1:-}" = "snapshots" ]; then
   xcrun swiftc -O scripts/retina-screen.swift -o build/scenarios/retina-screen 2>/dev/null || { echo "snapshots: can't build scripts/retina-screen.swift"; exit 2; }
   screens="$(build/scenarios/retina-screen)"
   VDISPLAY=""
-  if [ -n "${CRA_TEST_SCREEN:-}" ] && grep -qiF -- "$CRA_TEST_SCREEN" <<< "$screens"; then SCREEN="$CRA_TEST_SCREEN"
+  if [ -n "${OPENBROWSER_TEST_SCREEN:-}" ] && grep -qiF -- "$OPENBROWSER_TEST_SCREEN" <<< "$screens"; then SCREEN="$OPENBROWSER_TEST_SCREEN"
   elif [ -n "$screens" ]; then SCREEN="$(head -1 <<< "$screens")"
   else
     scripts/virtual-display.sh >/dev/null || { echo "snapshots: no 2x display, and macOS wouldn't make the virtual one"; exit 2; }
-    VDISPLAY="$(cat build/vdisplay.pid)"; SCREEN="Cra Test Display"
+    VDISPLAY="$(cat build/vdisplay.pid)"; SCREEN="OpenBrowser Test Display"
     trap 'kill "$VDISPLAY" 2>/dev/null' EXIT
   fi
   # A failure runs once more: sidebar-parity's dark tiles drew a pixel apart once in about ten runs (22 Nov 2026),
   # where a real change (a fixture's new icons) fails every time. One that passed only the second time is listed.
   failed=() passed=() flaky=()
-  CRA_TEST_SCREEN="$SCREEN" CRA_SNAPSHOTS=strict CRA_BUDGETS=report run_snapshots Tests/Scenarios build/scenarios "$0"
-  APP_FOR_REPORT="${CRA_APP:-$ROOT/build/OpenBrowser.app}"
+  OPENBROWSER_TEST_SCREEN="$SCREEN" OPENBROWSER_SNAPSHOTS=strict OPENBROWSER_BUDGETS=report run_snapshots Tests/Scenarios build/scenarios "$0"
+  APP_FOR_REPORT="${OPENBROWSER_APP:-$ROOT/build/OpenBrowser.app}"
   {
     echo "snapshots on $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_FOR_REPORT/Contents/Info.plist" 2>/dev/null || echo '?')" \
          "($(uname -m), on \"$SCREEN\"$([ -n "$VDISPLAY" ] && echo ', virtual'))"
@@ -327,7 +327,7 @@ fi
 NAME="${1:?usage: scripts/scenario.sh <name>|all|web-features|snapshots}"
 FILE="Tests/Scenarios/$NAME.scenario"
 [ -f "$FILE" ] || { echo "No scenario $FILE"; exit 2; }
-# The app's executable: OpenBrowser, or CraEngine for a test app of its own (scripts/build.sh with CRA_ENGINE_TEST=1).
+# The app's executable: OpenBrowser, or OpenBrowserEngine for a test app of its own (scripts/build.sh with OPENBROWSER_ENGINE_TEST=1).
 EXE="$APP/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Contents/Info.plist" 2>/dev/null || echo OpenBrowser)"
 [ -x "$EXE" ] || { echo "No OpenBrowser at $APP (scripts/build.sh; budgets are a release build's)"; exit 2; }
 if why=$(real_mac_reason "$FILE"); then
@@ -339,11 +339,11 @@ fi
 if why=$(older_macos_reason "$FILE"); then
   echo "$NAME: skipped on macOS $(sw_vers -productVersion) ($why)"; exit 0
 fi
-if grep -q '^requires screen' "$FILE" && [ "${CRA_SCENARIO_SCREEN:-}" != "1" ]; then
-  echo "$NAME: skipped (takes over the screen; CRA_SCENARIO_SCREEN=1 runs it)"; exit 0
+if grep -q '^requires screen' "$FILE" && [ "${OPENBROWSER_SCENARIO_SCREEN:-}" != "1" ]; then
+  echo "$NAME: skipped (takes over the screen; OPENBROWSER_SCENARIO_SCREEN=1 runs it)"; exit 0
 fi
 
-OUT="$ROOT/build/scenarios/$NAME${CRA_FLAGS:+-${CRA_FLAGS//[^a-z]/}}"
+OUT="$ROOT/build/scenarios/$NAME${OPENBROWSER_FLAGS:+-${OPENBROWSER_FLAGS//[^a-z]/}}"
 rm -rf "$OUT" && mkdir -p "$OUT"
 # replace-app replaces the app it runs and info-plist-unreadable and helper-framework-gone change it, so that is a copy
 # of the build.
@@ -357,11 +357,11 @@ if grep -qE '^(replace-app|info-plist-unreadable|helper-framework-gone)' "$FILE"
 fi
 # The physical path: /tmp is a link to /private/tmp, and CEF takes a profile's folder for one
 # outside root_cache_path through it (in-memory storage instead), so spaces on a profile need it.
-# CRA_SCENARIO_DATA keeps the data folder for the next scenario (scripts/engine-migration.sh).
-if [ -n "${CRA_SCENARIO_DATA:-}" ]; then
-  mkdir -p "$CRA_SCENARIO_DATA" && DATA="$(cd "$CRA_SCENARIO_DATA" && pwd -P)"
+# OPENBROWSER_SCENARIO_DATA keeps the data folder for the next scenario (scripts/engine-migration.sh).
+if [ -n "${OPENBROWSER_SCENARIO_DATA:-}" ]; then
+  mkdir -p "$OPENBROWSER_SCENARIO_DATA" && DATA="$(cd "$OPENBROWSER_SCENARIO_DATA" && pwd -P)"
 else
-  DATA="$(cd "$(mktemp -d /tmp/cra-scenario.XXXXXX)" && pwd -P)"
+  DATA="$(cd "$(mktemp -d /tmp/openbrowser-scenario.XXXXXX)" && pwd -P)"
 fi
 CMD="$OUT/commands"
 HITCH="$OUT/hitch.log"
@@ -371,17 +371,17 @@ STARTED="$OUT/started"
 touch "$STARTED"
 # The scenario's own data files, environment and home folder.
 # Downloads land in the data folder's home/Downloads in every run, not only with `home`: a test copy never saves into
-# the real ~/Downloads of whoever runs it (DownloadsFolder in CraCore; away.bin and here.bin, 9 Dec 2026). A scenario's
-# own `env CRA_TEST_DOWNLOADS_DIR=` comes later and wins.
+# the real ~/Downloads of whoever runs it (DownloadsFolder in OpenBrowserCore; away.bin and here.bin, 9 Dec 2026). A scenario's
+# own `env OPENBROWSER_TEST_DOWNLOADS_DIR=` comes later and wins.
 mkdir -p "$DATA/home/Downloads"
-app_env=(env CRA_TEST_DOWNLOADS_DIR="$DATA/home/Downloads")
+app_env=(env OPENBROWSER_TEST_DOWNLOADS_DIR="$DATA/home/Downloads")
 while read -r _ seed json; do echo "$json" > "$DATA/$seed"; done < <(grep '^seed ' "$FILE")
 while read -r _ kv; do app_env+=("$kv"); done < <(grep '^env ' "$FILE")
 # Hover follows a resting pointer (#1546), so wherever the real one rests on this Mac would hover the copy's toolbar
 # into a snapshot. A scenario that never moves it (no click or drag) gives the copy none; hoverPointer= still places one.
 # One that takes the screen (requires screen) drives the real pointer and keys by its own hooks (dividerCursor=, space
 # previous) and keeps it: ignoring it dropped split-divider-cursor's mouse events (hover=arrow, #1417).
-grep -qE '^(click|drag|requires screen)( |$)' "$FILE" || app_env+=(CRA_TEST_IGNORE_POINTER=1)
+grep -qE '^(click|drag|requires screen)( |$)' "$FILE" || app_env+=(OPENBROWSER_TEST_IGNORE_POINTER=1)
 if grep -q '^home$' "$FILE"; then
   app_env+=(CFFIXED_USER_HOME="$DATA/home")
 fi
@@ -420,9 +420,9 @@ LOG_OFFSET=0
 PROBLEMS=()
 problem() { PROBLEMS+=("$1"); echo "  ✗ $1"; }
 NOTES=()
-# A budget or a snapshot: a failure, or only a note under CRA_BUDGETS=report.
+# A budget or a snapshot: a failure, or only a note under OPENBROWSER_BUDGETS=report.
 budget_problem() {
-  if [ "${CRA_BUDGETS:-}" = "report" ]; then NOTES+=("$1"); echo "  ⚠ $1"; else problem "$1"; fi
+  if [ "${OPENBROWSER_BUDGETS:-}" = "report" ]; then NOTES+=("$1"); echo "  ⚠ $1"; else problem "$1"; fi
 }
 
 # The fixture pages over http on a free port: a real host, no network.
@@ -445,7 +445,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             sent = self.headers.get("Authorization", "")
             if not sent.startswith("Basic "):
                 self.send_response(401)
-                self.send_header("WWW-Authenticate", "Basic realm=\"Cra fixture\"")
+                self.send_header("WWW-Authenticate", "Basic realm=\"OpenBrowser fixture\"")
                 self.send_header("Content-Type", "text/html")
                 self.end_headers()
                 self.wfile.write(b"<title>needs sign-in</title>401")
@@ -528,7 +528,7 @@ disown "$SERVER"  # killed at the end without a "Terminated" line
 for _ in $(seq 1 1500); do PORT=$(sed -n 's/.*port \([0-9]*\).*/\1/p' "$OUT/server.log" | head -1); [ -n "$PORT" ] && break; sleep 0.02; done
 PAGE="http://127.0.0.1:${PORT:?http server did not start}/page.html"
 ORIGIN="http://127.0.0.1:$PORT"
-# The same server under another host, which the run lists as a DRM service (CRA_WEBKIT_HOSTS):
+# The same server under another host, which the run lists as a DRM service (OPENBROWSER_WEBKIT_HOSTS):
 # its pages open in WebKit, the way Spotify and Netflix do (ProtectedMediaSites).
 WEBKIT="http://localhost:${PORT}"
 # A music host recognized by MusicNotes, mapped to this Mac by the scenario:
@@ -623,20 +623,20 @@ for i in "${!app_env[@]}"; do app_env[i]="$(expand "${app_env[i]}")"; done
 
 # web-features runs several scenarios at once, and a OpenBrowser starting beside too many others stalls its main thread past the
 # start-up budget (six at once on a release build: 1180 ms of 1000; three at once stay inside it). With
-# CRA_LAUNCH_DIR set, at most CRA_LAUNCH_SLOTS (default 3) start at a time: a slot is held from here until this one reads
+# OPENBROWSER_LAUNCH_DIR set, at most OPENBROWSER_LAUNCH_SLOTS (default 3) start at a time: a slot is held from here until this one reads
 # commands and has settled. One held for over a minute (a killed run's) is waited for no longer.
 LAUNCH_SLOT=""
-if [ -n "${CRA_LAUNCH_DIR:-}" ]; then
+if [ -n "${OPENBROWSER_LAUNCH_DIR:-}" ]; then
   for _ in $(seq 1 300); do
-    for i in $(seq 1 "${CRA_LAUNCH_SLOTS:-3}"); do mkdir "$CRA_LAUNCH_DIR/$i" 2>/dev/null && { LAUNCH_SLOT="$CRA_LAUNCH_DIR/$i"; break; }; done
+    for i in $(seq 1 "${OPENBROWSER_LAUNCH_SLOTS:-3}"); do mkdir "$OPENBROWSER_LAUNCH_DIR/$i" 2>/dev/null && { LAUNCH_SLOT="$OPENBROWSER_LAUNCH_DIR/$i"; break; }; done
     [ -n "$LAUNCH_SLOT" ] && break
     sleep 0.2
   done
 fi
 # hold-fds: this shell holds 3 and 4 open while it starts OpenBrowser, so OpenBrowser inherits them (#752).
 grep -q '^hold-fds' "$FILE" && exec 3</dev/null 4</dev/null
-CRA_DATA_DIR="$APP_DATA" CRA_COMMAND_FILE="$CMD" CRA_HITCH_LOG="$HITCH" CRA_TEST_BACKGROUND=1 CRA_WEBKIT_HOSTS=localhost \
-  CRA_ARC_DIR="$FIXTURES/Arc" CRA_FLAGS="${CRA_FLAGS:-}" \
+OPENBROWSER_DATA_DIR="$APP_DATA" OPENBROWSER_COMMAND_FILE="$CMD" OPENBROWSER_HITCH_LOG="$HITCH" OPENBROWSER_TEST_BACKGROUND=1 OPENBROWSER_WEBKIT_HOSTS=localhost \
+  OPENBROWSER_ARC_DIR="$FIXTURES/Arc" OPENBROWSER_FLAGS="${OPENBROWSER_FLAGS:-}" \
   "${app_env[@]}" "$EXE" ${app_args[@]+"${app_args[@]}"} >"$OUT/stdout.log" 2>&1 &
 PID=$!
 grep -q '^hold-fds' "$FILE" && exec 3<&- 4<&-
@@ -649,9 +649,9 @@ cleanup() {
   [ -n "${COVER:-}" ] && { kill "$COVER"; wait "$COVER"; } 2>/dev/null
   [ -n "${BYSTANDER:-}" ] && { kill "$BYSTANDER"; wait "$BYSTANDER"; } 2>/dev/null
   kill "$SERVER" "$STALLER" "$TRICKLER" "$WS_SERVER" 2>/dev/null
-  cp "$DATA"/cra*.log "$OUT/" 2>/dev/null
+  cp "$DATA"/openbrowser*.log "$OUT/" 2>/dev/null
   [ -f "$OUT/app/OpenBrowser.app/Contents/Info.plist" ] && chmod 644 "$OUT/app/OpenBrowser.app/Contents/Info.plist"
-  [ -n "${CRA_SCENARIO_DATA:-}" ] || rm -rf "$DATA"
+  [ -n "${OPENBROWSER_SCENARIO_DATA:-}" ] || rm -rf "$DATA"
 }
 trap cleanup EXIT
 
@@ -703,7 +703,7 @@ PY
 
 # Ready once OpenBrowser reads the command file (it empties the file when it starts reading).
 ready() {
-  for _ in $(seq 1 600); do grep -q "pid $1 reads commands" "$DATA"/cra*.log 2>/dev/null && return 0; sleep 0.05; done
+  for _ in $(seq 1 600); do grep -q "pid $1 reads commands" "$DATA"/openbrowser*.log 2>/dev/null && return 0; sleep 0.05; done
   return 1
 }
 # Where a OpenBrowser that doesn't start or quit is stuck (on 10 Dec 2026 one hung and none started after it), for the logs.
@@ -729,8 +729,8 @@ source "$ROOT/scripts/scenario-stalls.sh"
 echo "$NAME (pid $PID, logs in ${OUT#"$ROOT"/})"
 while IFS= read -r raw || [ -n "$raw" ]; do
   line="$(scenario_line "$raw")" || continue
-  # Keep upstream scenarios usable without registering Cra's URL schemes.
-  line="${line//cra:\/\//openbrowser:\/\/}"
+  # Keep upstream scenarios usable without registering OpenBrowser's URL schemes.
+  line="${line//openbrowser:\/\//openbrowser:\/\/}"
   line="$(expand "$line")"
   [ -z "$line" ] && continue
   alive || { problem "OpenBrowser exited during: $line"; break; }
@@ -777,7 +777,7 @@ while IFS= read -r raw || [ -n "$raw" ]; do
       old="$PID"; send "${2:-openbrowser://debug?relaunch=1}"
       PID=""
       for _ in $(seq 1 200); do
-        p=$(grep -ho 'starts, pid [0-9]*' "$DATA"/cra*.log 2>/dev/null | awk '{print $3}' | grep -vx "$old" | grep -vxF "$(printf '%s\n' "${PIDS[@]}")" | tail -1)
+        p=$(grep -ho 'starts, pid [0-9]*' "$DATA"/openbrowser*.log 2>/dev/null | awk '{print $3}' | grep -vx "$old" | grep -vxF "$(printf '%s\n' "${PIDS[@]}")" | tail -1)
         [ -n "$p" ] && kill -0 "$p" 2>/dev/null && { PID="$p"; break; }
         sleep 0.2
       done
@@ -788,14 +788,14 @@ while IFS= read -r raw || [ -n "$raw" ]; do
     expect-log)
       shift; re="$*"; found=""
       # chromium.log has the engine's own LOG lines (bridge hooks and patches; the app's go to stdout.log).
-      for _ in $(seq 1 150); do grep -Eq "$re" "$DATA"/cra*.log "$DATA/chromium.log" "$OUT/stdout.log" "$OUT/ws.log" "$OUT/server.log" 2>/dev/null && { found=1; break; }; sleep 0.2; done
+      for _ in $(seq 1 150); do grep -Eq "$re" "$DATA"/openbrowser*.log "$DATA/chromium.log" "$OUT/stdout.log" "$OUT/ws.log" "$OUT/server.log" 2>/dev/null && { found=1; break; }; sleep 0.2; done
       [ -n "$found" ] || problem "no log line matching: $re" ;;
     until-log)
       shift; cmds=()
       while [[ "${1:-}" == openbrowser://* ]]; do cmds+=("$1"); shift; done
       re="$*"; found=""
       # Only what is logged from here on: an earlier readout with the same label must not answer for this one.
-      files=("$DATA"/cra*.log "$DATA/chromium.log" "$OUT/stdout.log" "$OUT/ws.log" "$OUT/server.log"); sizes=()
+      files=("$DATA"/openbrowser*.log "$DATA/chromium.log" "$OUT/stdout.log" "$OUT/ws.log" "$OUT/server.log"); sizes=()
       for f in "${files[@]}"; do sizes+=("$(stat -f %z "$f" 2>/dev/null || echo 0)"); done
       for _ in $(seq 1 60); do
         for c in "${cmds[@]}"; do send "$c"; done; sleep 0.5
@@ -806,7 +806,7 @@ while IFS= read -r raw || [ -n "$raw" ]; do
       [ -n "$found" ] || problem "no log line matching: $re (after ${cmds[*]} every half second for 30 s)" ;;
     reject-log)
       shift; re="$*"
-      ! grep -Eq "$re" "$DATA"/cra*.log "$OUT/stdout.log" "$OUT/ws.log" "$OUT/server.log" 2>/dev/null || problem "a log line matching: $re" ;;
+      ! grep -Eq "$re" "$DATA"/openbrowser*.log "$OUT/stdout.log" "$OUT/ws.log" "$OUT/server.log" 2>/dev/null || problem "a log line matching: $re" ;;
     expect-file)
       file="$2"; shift 2; re="$*"; found=""
       for _ in $(seq 1 150); do
@@ -820,19 +820,19 @@ while IFS= read -r raw || [ -n "$raw" ]; do
       shot1x="$OUT/snapshots/$3.1x.png"
       mkdir -p "$OUT/snapshots"; rm -f "$shot" "$shot1x"; send "openbrowser://debug?snapshot=$2&out=$shot"
       for _ in $(seq 1 25); do [ -s "$shot" ] || [ -s "$shot1x" ] && break; sleep 0.2; done
-      # References are 2x. On a 1x display (an external monitor, CRA_TEST_SCREEN) text and images
+      # References are 2x. On a 1x display (an external monitor, OPENBROWSER_TEST_SCREEN) text and images
       # are only scaled up, so every one would differ; say that instead, and never record it.
       if [ -s "$shot1x" ]; then
-        if [ "${CRA_SNAPSHOT_RECORD:-}" = "1" ]; then problem "snapshot $3: the window is on a 1x display; record on a Retina one"
-        elif [ "${CRA_SNAPSHOTS:-}" = "strict" ]; then problem "snapshot $3: not compared, the window is on a 1x display (references are 2x; use a Retina screen)"
+        if [ "${OPENBROWSER_SNAPSHOT_RECORD:-}" = "1" ]; then problem "snapshot $3: the window is on a 1x display; record on a Retina one"
+        elif [ "${OPENBROWSER_SNAPSHOTS:-}" = "strict" ]; then problem "snapshot $3: not compared, the window is on a 1x display (references are 2x; use a Retina screen)"
         else budget_problem "snapshot $3: not compared, the window is on a 1x display (references are 2x; use a Retina screen)"; fi
       elif [ ! -s "$shot" ]; then problem "no snapshot of $2"
-      elif [ "${CRA_SNAPSHOT_RECORD:-}" = "1" ]; then mkdir -p "$ROOT/Tests/Snapshots"; cp "$shot" "$ref"; echo "  recorded $3"
-      elif [ ! -f "$ref" ]; then problem "no reference Tests/Snapshots/$3.png (CRA_SNAPSHOT_RECORD=1 records one)"
+      elif [ "${OPENBROWSER_SNAPSHOT_RECORD:-}" = "1" ]; then mkdir -p "$ROOT/Tests/Snapshots"; cp "$shot" "$ref"; echo "  recorded $3"
+      elif [ ! -f "$ref" ]; then problem "no reference Tests/Snapshots/$3.png (OPENBROWSER_SNAPSHOT_RECORD=1 records one)"
       else
         helper compare-png compare-png.log "$ROOT/scripts/compare-png.swift" xcrun swiftc -O
         if ! verdict=$("$OUT/compare-png" "$ref" "$shot" "$OUT/snapshots/$3.diff.png" 2>&1); then
-          if [ "${CRA_SNAPSHOTS:-}" = "strict" ]; then problem "snapshot $3: $verdict"; else budget_problem "snapshot $3: $verdict"; fi
+          if [ "${OPENBROWSER_SNAPSHOTS:-}" = "strict" ]; then problem "snapshot $3: $verdict"; else budget_problem "snapshot $3: $verdict"; fi
         fi
       fi ;;
     cover)
@@ -921,12 +921,12 @@ while IFS= read -r raw || [ -n "$raw" ]; do
       case "${2:-}" in row|member-card) [ "${4:-}" = "move" ] && count=0 ;; page-top|screen-top) [ "${3:-}" = "move" ] && count=0 ;; pip-edge) count=0 ;; esac
       helper click click-build.log "$ROOT/scripts/hid-click/click.m" clang -fobjc-arc -framework AppKit
       [ -x "$OUT/click" ] || { problem "the click helper did not build (click-build.log)"; continue; }
-      seen=$(cat "$DATA"/cra*.log 2>/dev/null | grep -c "$mark")
+      seen=$(cat "$DATA"/openbrowser*.log 2>/dev/null | grep -c "$mark")
       send "openbrowser://debug?$ask"
       xy=""
       for _ in $(seq 1 50); do
-        [ "$(cat "$DATA"/cra*.log 2>/dev/null | grep -c "$mark")" -gt "$seen" ] && \
-          { xy=$(cat "$DATA"/cra*.log | grep "$mark" | tail -1 | sed "s/.*$mark //"); break; }
+        [ "$(cat "$DATA"/openbrowser*.log 2>/dev/null | grep -c "$mark")" -gt "$seen" ] && \
+          { xy=$(cat "$DATA"/openbrowser*.log | grep "$mark" | tail -1 | sed "s/.*$mark //"); break; }
         sleep 0.2
       done
       case "$xy" in
@@ -950,12 +950,12 @@ while IFS= read -r raw || [ -n "$raw" ]; do
         # for real, as a hand resizes it.
         helper click click-build.log "$ROOT/scripts/hid-click/click.m" clang -fobjc-arc -framework AppKit
         [ -x "$OUT/click" ] || { problem "the click helper did not build (click-build.log)"; continue; }
-        seen=$(cat "$DATA"/cra*.log 2>/dev/null | grep -c "little edge point:")
+        seen=$(cat "$DATA"/openbrowser*.log 2>/dev/null | grep -c "little edge point:")
         send "openbrowser://debug?littleEdge=point"
         xy=""
         for _ in $(seq 1 50); do
-          [ "$(cat "$DATA"/cra*.log 2>/dev/null | grep -c "little edge point:")" -gt "$seen" ] && \
-            { xy=$(cat "$DATA"/cra*.log | grep "little edge point:" | tail -1 | sed "s/.*little edge point: //"); break; }
+          [ "$(cat "$DATA"/openbrowser*.log 2>/dev/null | grep -c "little edge point:")" -gt "$seen" ] && \
+            { xy=$(cat "$DATA"/openbrowser*.log | grep "little edge point:" | tail -1 | sed "s/.*little edge point: //"); break; }
           sleep 0.2
         done
         case "$xy" in
@@ -975,12 +975,12 @@ while IFS= read -r raw || [ -n "$raw" ]; do
         control=""; [ "${2:-}" = theme-pad ] || control="${2#theme-}:"
         ends=()
         for offset in "${3:-}" "${4:-}"; do
-          seen=$(cat "$DATA"/cra*.log 2>/dev/null | grep -c "theme pad point:")
+          seen=$(cat "$DATA"/openbrowser*.log 2>/dev/null | grep -c "theme pad point:")
           send "openbrowser://debug?themePadPoint=$control$offset"
           xy=""
           for _ in $(seq 1 50); do
-            [ "$(cat "$DATA"/cra*.log 2>/dev/null | grep -c "theme pad point:")" -gt "$seen" ] && \
-              { xy=$(cat "$DATA"/cra*.log | grep "theme pad point:" | tail -1 | sed "s/.*theme pad point: //"); break; }
+            [ "$(cat "$DATA"/openbrowser*.log 2>/dev/null | grep -c "theme pad point:")" -gt "$seen" ] && \
+              { xy=$(cat "$DATA"/openbrowser*.log | grep "theme pad point:" | tail -1 | sed "s/.*theme pad point: //"); break; }
             sleep 0.2
           done
           ends+=("$xy")
@@ -997,12 +997,12 @@ while IFS= read -r raw || [ -n "$raw" ]; do
       fi
       ends=()
       for item in "${3:-}" "${4:-}"; do
-        seen=$(cat "$DATA"/cra*.log 2>/dev/null | grep -c "row point:")
+        seen=$(cat "$DATA"/openbrowser*.log 2>/dev/null | grep -c "row point:")
         send "openbrowser://debug?rowPoint=$item"
         xy=""
         for _ in $(seq 1 50); do
-          [ "$(cat "$DATA"/cra*.log 2>/dev/null | grep -c "row point:")" -gt "$seen" ] && \
-            { xy=$(cat "$DATA"/cra*.log | grep "row point:" | tail -1 | sed "s/.*row point: //"); break; }
+          [ "$(cat "$DATA"/openbrowser*.log 2>/dev/null | grep -c "row point:")" -gt "$seen" ] && \
+            { xy=$(cat "$DATA"/openbrowser*.log | grep "row point:" | tail -1 | sed "s/.*row point: //"); break; }
           sleep 0.2
         done
         ends+=("$xy")
@@ -1071,13 +1071,13 @@ done < "$FILE"
 # Invariants.
 # A data file OpenBrowser can't read is set aside and OpenBrowser starts fresh, so a seed that doesn't decode runs the scenario on
 # a setup it never meant (#621's other-profile scenarios ran on Default only until 25 Nov 2026).
-if grep -q "unreadable, set aside as \.corrupt" "$DATA"/cra*.log "$OUT/stdout.log" 2>/dev/null; then
-  problem "a data file didn't load: $(grep -ho '[A-Za-z.-]* unreadable, set aside' "$DATA"/cra*.log "$OUT/stdout.log" 2>/dev/null | head -1)"
+if grep -q "unreadable, set aside as \.corrupt" "$DATA"/openbrowser*.log "$OUT/stdout.log" 2>/dev/null; then
+  problem "a data file didn't load: $(grep -ho '[A-Za-z.-]* unreadable, set aside' "$DATA"/openbrowser*.log "$OUT/stdout.log" 2>/dev/null | head -1)"
 fi
 if alive; then
   # The sidebar's integrity (a fault line per problem), done when OpenBrowser logs "store checked"; an older OpenBrowser that
   # doesn't say so gets 1.5 s. A second went to every scenario before (7 Dec 2026).
-  checked() { cat "$DATA"/cra*.log "$OUT/stdout.log" 2>/dev/null | grep -c "store checked"; }
+  checked() { cat "$DATA"/openbrowser*.log "$OUT/stdout.log" 2>/dev/null | grep -c "store checked"; }
   before=$(checked)
   send "openbrowser://debug?checkStore=1"
   for _ in $(seq 1 30); do sleep 0.05; [ "$(checked)" -gt "$before" ] && break; done
@@ -1153,6 +1153,6 @@ collect_crash_reports "$HOME/Library/Logs/DiagnosticReports" "$STARTED" "$OUT" "
 result="passed"; [ ${#PROBLEMS[@]} -eq 0 ] || result="FAILED"
 echo "$NAME: $result"
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
-  echo "| $NAME${CRA_FLAGS:+ ($CRA_FLAGS)} | $result | ${maxstall:-?} ms / ${over50:-?} | ${rss:+$((rss / 1024)) MB} | ${PROBLEMS[*]:-} ${NOTES[*]:+(over budget: ${NOTES[*]})} |" >> "$GITHUB_STEP_SUMMARY"
+  echo "| $NAME${OPENBROWSER_FLAGS:+ ($OPENBROWSER_FLAGS)} | $result | ${maxstall:-?} ms / ${over50:-?} | ${rss:+$((rss / 1024)) MB} | ${PROBLEMS[*]:-} ${NOTES[*]:+(over budget: ${NOTES[*]})} |" >> "$GITHUB_STEP_SUMMARY"
 fi
 [ ${#PROBLEMS[@]} -eq 0 ]

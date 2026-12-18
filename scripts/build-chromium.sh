@@ -1,23 +1,23 @@
 #!/bin/bash
-# build-chromium.sh [sync|apply|gen|build|all]: Cra's engine, Chrome's own framework with Cra's layer
+# build-chromium.sh [sync|apply|gen|build|all]: OpenBrowser's engine, Chrome's own framework with OpenBrowser's layer
 # (docs/chromium-engine.md), from a Chrome stable tag.
 #
 #   sync   the tag at depth 1 with its Mac deps and Chrome's PGO profiles, then hooks (~40 min, ~30 GB)
-#   apply  Cra's layer and hooks (engine/chromium/apply.sh)
-#   gen    out/Cra_<arch>/args.gn: official build, ThinLTO + PGO, H.264/AAC (proprietary_codecs)
-#   build  the app (Cra.app, Cra's branding: the framework and its helpers)
+#   apply  OpenBrowser's layer and hooks (engine/chromium/apply.sh)
+#   gen    out/OpenBrowser_<arch>/args.gn: official build, ThinLTO + PGO, H.264/AAC (proprietary_codecs)
+#   build  the app (OpenBrowser.app, OpenBrowser's branding: the framework and its helpers)
 #
-# CHROMIUM_TAG (default below), CRA_ARCH (arm64 or x64; default arm64), CHROMIUM_ROOT (default
+# CHROMIUM_TAG (default below), OPENBROWSER_ARCH (arm64 or x64; default arm64), CHROMIUM_ROOT (default
 # ~/chromium.noindex: .noindex keeps Spotlight out). Needs ~45 GB for one CPU. Never edit this file
 # while it runs (bash reads it as it goes).
 set -euo pipefail
 CHROMIUM_TAG="${CHROMIUM_TAG:-159.0.8154.113}"
-ARCH="${CRA_ARCH:-arm64}"
+ARCH="${OPENBROWSER_ARCH:-arm64}"
 ROOT="${CHROMIUM_ROOT:-$HOME/chromium.noindex}"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 DEPOT="${DEPOT_TOOLS:-$HOME/cef-build.noindex/depot_tools}"
 export PATH="$DEPOT:$PATH" DEPOT_TOOLS_UPDATE=0
-OUT="out/Cra_$ARCH"
+OUT="out/OpenBrowser_$ARCH"
 
 sync() {
   mkdir -p "$ROOT"
@@ -43,7 +43,7 @@ EOF
     (cd "$ROOT" && gclient sync --no-history --nohooks --with_tags -r "src@refs/tags/$CHROMIUM_TAG")
   fi
   (cd "$ROOT" && gclient runhooks)
-  echo "$CHROMIUM_TAG" > "$ROOT/.cra-tag"
+  echo "$CHROMIUM_TAG" > "$ROOT/.openbrowser-tag"
 }
 
 apply() {
@@ -56,7 +56,7 @@ apply() {
 gen() {
   mkdir -p "$ROOT/src/$OUT"
   cat > "$ROOT/src/$OUT/args.gn" <<EOF
-# Written by Cra's scripts/build-chromium.sh.
+# Written by OpenBrowser's scripts/build-chromium.sh.
 target_cpu = "$ARCH"
 is_official_build = true
 is_debug = false
@@ -70,7 +70,7 @@ ffmpeg_branding = "Chrome"
 enable_widevine = true
 disable_fieldtrial_testing_config = true
 # enable_background_mode stays on: 157 no longer builds without it (//chrome/browser/background asserts);
-# Cra turns background mode off at run time.
+# OpenBrowser turns background mode off at run time.
 clang_use_chrome_plugins = false
 EOF
   (cd "$ROOT/src" && gn gen "$OUT")

@@ -7,12 +7,12 @@
 budget rss=600 stalls50=10
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
 seed sidebar.json {"version":1,"spaceOrder":["A0000000-0000-0000-0000-000000000001"],"spaces":[{"id":"A0000000-0000-0000-0000-000000000001","title":"Plum","emoji":"🍇","theme":{"accent":"#E3DCEF","appearance":"auto","colors":["#E3DCEF","#E3DCEF"],"dark":{"accent":"#5B3F8C","colors":["#5B3F8C","#5B3F8C"],"intensity":0.8,"noise":0,"solid":true,"vibrant":false},"intensity":0.8,"key":["#5B3F8C"],"noise":0,"solid":true,"vibrant":false},"favoritesContainerID":"C0000000-0000-0000-0000-000000000011","pinnedContainerID":"C0000000-0000-0000-0000-000000000012","todayContainerID":"C0000000-0000-0000-0000-000000000013","createdAt":"2026-11-06T08:00:00Z"}],"items":[{"id":"C0000000-0000-0000-0000-000000000011","children":[],"isUnread":false,"createdAt":"2026-11-06T08:00:00Z","data":{"container":{"_0":{"favorites":{"spaceID":"A0000000-0000-0000-0000-000000000001"}}}}},{"id":"C0000000-0000-0000-0000-000000000012","children":[],"isUnread":false,"createdAt":"2026-11-06T08:00:00Z","data":{"container":{"_0":{"pinned":{"spaceID":"A0000000-0000-0000-0000-000000000001"}}}}},{"id":"C0000000-0000-0000-0000-000000000013","children":[],"isUnread":false,"createdAt":"2026-11-06T08:00:00Z","data":{"container":{"_0":{"today":{"spaceID":"A0000000-0000-0000-0000-000000000001"}}}}}]}
-cra://debug?systemAppearance=light
+openbrowser://debug?systemAppearance=light
 wait 1
-cra://debug?themeShown=plum-light
-expect-log Cra theme shown plum-light: space=Plum follows=1 theme=dark shell=[a-z]+ sidebar=dark library=- material=light
-cra://debug?systemAppearance=dark
+openbrowser://debug?themeShown=plum-light
+expect-log OpenBrowser theme shown plum-light: space=Plum follows=1 theme=dark shell=[a-z]+ sidebar=dark library=- material=light
+openbrowser://debug?systemAppearance=dark
 wait 1
-cra://debug?themeShown=plum-dark
-expect-log Cra theme shown plum-dark: space=Plum follows=1 theme=dark shell=[a-z]+ sidebar=dark library=- material=dark
-cra://debug?systemAppearance=system
+openbrowser://debug?themeShown=plum-dark
+expect-log OpenBrowser theme shown plum-dark: space=Plum follows=1 theme=dark shell=[a-z]+ sidebar=dark library=- material=dark
+openbrowser://debug?systemAppearance=system

@@ -4,27 +4,27 @@
 budget rss=900 stalls50=40
 pace 0.5
 
-cra://open?url=${PAGE}?n=first
+openbrowser://open?url=${PAGE}?n=first
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1
-cra://debug?tabTitle=first
+openbrowser://debug?tabTitle=first
 expect-log tab title first: Fixture first$
 
 # From a click: Chromium's Back skips pages a script moved on from without one.
-cra://debug?cdp=Runtime.evaluate&params={"expression":"location.href='${PAGE}?n=second'","userGesture":true}
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"location.href='${PAGE}?n=second'","userGesture":true}
 wait 1.5
-cra://debug?tabTitle=second
+openbrowser://debug?tabTitle=second
 expect-log tab title second: Fixture second$
 
-cra://action/goBack
+openbrowser://action/goBack
 wait 1.5
-cra://debug?tabTitle=back
+openbrowser://debug?tabTitle=back
 expect-log tab title back: Fixture first$
 # The title it gets back stays with its own page in history, not the one the tab left.
-cra://debug?historyTitle=n=second
+openbrowser://debug?historyTitle=n=second
 expect-log history title n=second: Fixture second$
 
-cra://action/goForward
+openbrowser://action/goForward
 wait 1.5
-cra://debug?tabTitle=forward
+openbrowser://debug?tabTitle=forward
 expect-log tab title forward: Fixture second$

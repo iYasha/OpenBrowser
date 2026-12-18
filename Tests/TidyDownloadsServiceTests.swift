@@ -131,11 +131,11 @@ private final class MoveGate {
 @main
 enum TidyDownloadsServiceTests {
     static func main() async throws {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("cra-download-lifecycle-\(UUID())")
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("openbrowser-download-lifecycle-\(UUID())")
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
-        setenv("CRA_DATA_DIR", root.appendingPathComponent("profile").path, 1)
-        setenv("CRA_TIDY_FAKE_MODEL", "off", 1)
+        setenv("OPENBROWSER_DATA_DIR", root.appendingPathComponent("profile").path, 1)
+        setenv("OPENBROWSER_TIDY_FAKE_MODEL", "off", 1)
         try await replacementDuringEligibility(root)
         try await replacementDuringInference(root)
         try await destinationCallbackOwnership(root)
@@ -276,14 +276,14 @@ enum TidyDownloadsServiceTests {
     }
 
     // promise: #1459
-    /// The save panel of a profile that asks where to save goes on a window of Cra's on the Space in front, a Little
-    /// Window too: NSApp.orderedWindows leaves panels out, so with Cra in the background (a click in a Little Window
+    /// The save panel of a profile that asks where to save goes on a window of OpenBrowser's on the Space in front, a Little
+    /// Window too: NSApp.orderedWindows leaves panels out, so with OpenBrowser in the background (a click in a Little Window
     /// doesn't bring it forward) the sheet went on the browser window, full screen on its own Space, and that Space came
     /// forward (#1459). A page's window is a child: the sheet goes on the window it belongs to. No window: a panel of
     /// its own.
     @MainActor private static func savePanelGoesOnTheLittleWindow() {
         _ = NSApplication.shared
-        precondition(DownloadDestinations.sheetWindow() == nil, "no window of Cra's on screen: the panel opens on its own")
+        precondition(DownloadDestinations.sheetWindow() == nil, "no window of OpenBrowser's on screen: the panel opens on its own")
         let little = MainPanel(contentRect: NSRect(x: -10000, y: -10000, width: 400, height: 300),
                                styleMask: [.titled, .nonactivatingPanel], backing: .buffered, defer: false)
         little.isReleasedWhenClosed = false

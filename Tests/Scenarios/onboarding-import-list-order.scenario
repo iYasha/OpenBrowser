@@ -6,10 +6,10 @@
 fresh
 budget rss=600 stalls50=10
 wait 3
-cra://debug?importList=order
+openbrowser://debug?importList=order
 expect-log import list order: ([a-z-]+\*,)+([a-z-]+,)*bookmarks-file\*?$
 expect-log import list order: arc\*,
 wait 1
-cra://debug?windowPicture=${DATA}/import-list.png&target=import
+openbrowser://debug?windowPicture=${DATA}/import-list.png&target=import
 expect-log window picture: [0-9]+x[0-9]+$
 reject-log fault:

@@ -1,5 +1,5 @@
 import AppKit
-import CraCEF
+import OpenBrowserCEF
 
 @main
 enum EaselBrowserTests {
@@ -7,7 +7,7 @@ enum EaselBrowserTests {
     static func main() async {
         _ = NSApplication.shared
         NSApp.setActivationPolicy(.prohibited)
-        // Dark first: the veiled, dark Easel Cra always drew (#1042 keeps it for Dark).
+        // Dark first: the veiled, dark Easel OpenBrowser always drew (#1042 keeps it for Dark).
         NSApp.appearance = NSAppearance(named: .darkAqua)
         let document = Easel(title: "Saved Easel", items: [.init(kind: .rectangle, frame: .init(x: 100, y: 180, width: 120, height: 80))])
         EaselFiles.store(document.id).saveNow(document)

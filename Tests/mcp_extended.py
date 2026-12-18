@@ -23,7 +23,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--app", default="build/CraDev.app")
+parser.add_argument("--app", default="build/OpenBrowserDev.app")
 parser.add_argument("--pause-before-input", action="store_true", help="Wait for a start-input file after focusing the test window.")
 parser.add_argument("--hold", action="store_true", help="Keep the isolated instance for a real MCP client; Ctrl-C cleans up.")
 parser.add_argument("--with-pip", action="store_true", help="Also check Document PiP, which floats a window over the screen.")
@@ -31,7 +31,7 @@ options = parser.parse_args()
 app = Path(options.app).resolve()
 with (app / "Contents/Info.plist").open("rb") as bundle_info:
     executable = app / "Contents/MacOS" / plistlib.load(bundle_info)["CFBundleExecutable"]
-folder = Path(tempfile.mkdtemp(prefix="cra-mcp-integration-", dir="/tmp"))
+folder = Path(tempfile.mkdtemp(prefix="openbrowser-mcp-integration-", dir="/tmp"))
 profile = folder / "data"
 profile.mkdir()
 (profile / "settings.json").write_text(json.dumps({"hasSeenImportPrompt": True, "toolbarDefaultMigrated": True}))
@@ -145,7 +145,7 @@ class Fixture(BaseHTTPRequestHandler):
                 if self.path.endswith('/slow'):
                     for _ in range(1024): self.wfile.write(b'x'*1024); self.wfile.flush(); time.sleep(.03)
                 elif self.path.endswith('/oversize'): self.wfile.write(b'x')
-                else: self.wfile.write(delayed_body or b'Cra authenticated sample\n')
+                else: self.wfile.write(delayed_body or b'OpenBrowser authenticated sample\n')
             except (BrokenPipeError, ConnectionResetError): pass
             return
         page = {'/comment-upload': 'comment-upload.html', '/clearing-upload': 'clearing-upload.html', '/shadow-upload': 'shadow-upload.html', '/upload-frame': 'upload-frame.html', '/upload-components.js': 'upload-components.js', '/drag-target-ref': 'drag-target-ref.html', '/drag-target-frame': 'drag-target-frame.html'}.get(self.path.split('?', 1)[0], 'transfers.html')
@@ -173,12 +173,12 @@ def launch(enabled):
     global process
     # No spare pages: the suite counts the engine's live pages, and a spare made ahead for the next tab
     # (SparePages, 1 s after a tab opens) lands between a baseline and the windowless page it measures.
-    environment = dict(os.environ, CRA_DATA_DIR=str(profile), CRA_COMMAND_FILE=str(commands), CRA_TEST_BACKGROUND="1",
-                       CRA_SPARE_PAGES="0")
+    environment = dict(os.environ, OPENBROWSER_DATA_DIR=str(profile), OPENBROWSER_COMMAND_FILE=str(commands), OPENBROWSER_TEST_BACKGROUND="1",
+                       OPENBROWSER_SPARE_PAGES="0")
     media_args = ["--use-fake-device-for-media-stream"] if options.with_pip else []
     process = subprocess.Popen([str(executable), *media_args, "-mcpEnabled", "YES" if enabled else "NO", "-mcpApprovesAgents", "YES", "-mcpAllowsScripts", "YES"],
                                env=environment, stdout=log, stderr=log)
-    marker = f"pid {process.pid} reads commands from CRA_COMMAND_FILE".encode()
+    marker = f"pid {process.pid} reads commands from OPENBROWSER_COMMAND_FILE".encode()
     eventually(lambda: marker in (folder / "browser.log").read_bytes())
     if enabled:
         def listening() -> bool:
@@ -194,7 +194,7 @@ def launch(enabled):
 
 def quit_browser():
     if process is not None and process.poll() is None:
-        command("cra://debug?quit=1")
+        command("openbrowser://debug?quit=1")
         try:
             process.wait(timeout=20)
         except subprocess.TimeoutExpired as e:
@@ -212,7 +212,7 @@ class Client:
         self.next_id = 0
         clients.append(self)
         handshake = self.call("initialize", {"protocolVersion": "2025-11-25", "capabilities": {},
-                                             "clientInfo": {"name": "cra-integration", "version": "1"}})
+                                             "clientInfo": {"name": "openbrowser-integration", "version": "1"}})
         assert "result" in handshake, handshake
         self.stdin.write(b'{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
         self.stdin.flush()
@@ -268,7 +268,7 @@ def terminal(session: Client, tab, identifier):
 def debug_count(query: str, pattern: str) -> int:
     with (folder / "browser.log").open(errors="replace") as browser_log:
         offset = browser_log.seek(0, os.SEEK_END)
-        command(f"cra://debug?{query}")
+        command(f"openbrowser://debug?{query}")
 
         def find_count() -> re.Match[str] | None:
             browser_log.seek(offset)
@@ -278,18 +278,18 @@ def debug_count(query: str, pattern: str) -> int:
     return int(entry[1])
 
 def live_count() -> int:
-    return debug_count("windows=1", r"Cra windows: liveBrowsers=(\d+)")
+    return debug_count("windows=1", r"OpenBrowser windows: liveBrowsers=(\d+)")
 
 def doc_pip_count() -> int:
-    return debug_count("docPip=mcp", r"Cra docPip mcp: windows=(\d+)")
+    return debug_count("docPip=mcp", r"OpenBrowser docPip mcp: windows=(\d+)")
 
 def auto_pip_after_snapshot(session: Client, *, inspected: bool) -> None:
     # Chromium allows automatic PiP on file and HTTPS pages. Inspect the same tab
     # on loopback before it joins the local file call, with the MCP client still connected.
     fixture = (Path(__file__).parent / "Fixtures/MCP/auto-pip-call.html").resolve().as_uri()
-    browser_log = profile / "cra.log"
+    browser_log = profile / "openbrowser.log"
     address = f"{url}/before-call?inspected={inspected}"
-    command(f"cra://open?url={quote(address, safe='')}")
+    command(f"openbrowser://open?url={quote(address, safe='')}")
     tab = eventually(lambda: next((t["id"] for t in tabs(session) if t["url"] == address and t["loaded"]), None))
     if inspected:
         value(session.tool("page_snapshot", {"tabId": tab}))
@@ -301,12 +301,12 @@ def auto_pip_after_snapshot(session: Client, *, inspected: bool) -> None:
             entries = log_file.read()
         return re.search(pattern, entries)
 
-    command("cra://debug?cdp=Page.navigate&params=" + quote(json.dumps({"url": fixture}), safe=""))
+    command("openbrowser://debug?cdp=Page.navigate&params=" + quote(json.dumps({"url": fixture}), safe=""))
     eventually(lambda: since("wants to use your microphone"))
-    command("cra://debug?permissionCard=Allow")
+    command("openbrowser://debug?permissionCard=Allow")
     eventually(lambda: since("uses the camera or microphone"))
     away = f"{url}/away"
-    command(f"cra://open?url={quote(away, safe='')}")
+    command(f"openbrowser://open?url={quote(away, safe='')}")
     pip_entry = eventually(lambda: since(r"its Picture in Picture a second on: ([^\n]+)"))
     check("automatic call PiP after page_snapshot" if inspected else "automatic call PiP without inspection",
           "windows=1" in pip_entry[1] and "onScreen=1" in pip_entry[1], pip_entry[1])
@@ -330,7 +330,7 @@ try:
     launch(True)
     check('restart removes orphan uploads but keeps completed exports',not orphan.exists() and (retained/'download').read_text()=='keep')
     client=Client()
-    command('cra://open?url='+quote(url+'/normal',safe=''))
+    command('openbrowser://open?url='+quote(url+'/normal',safe=''))
     normal=eventually(lambda: next((t['id'] for t in tabs(client) if t['url']==url+'/normal'),None))
     ready(client,normal)
     baseline=live_count()
@@ -351,7 +351,7 @@ try:
     fail('other client cannot read agent tab',second.tool('page_read',{'tabId':agent}))
     fail('background tab cannot unexpectedly appear',client.tool('tab_show',{'tabId':agent}))
     result=value(client.tool('page_drag',{'tabId':agent,'selector':'#drag-source','targetSelector':'#drop-target'}))
-    check('HTML drag delivered trusted drop and payload',result['kind']=='html' and result['trustedEvents']['drop']>0 and js(client,agent,'document.querySelector("#drag-result").textContent')=='cra-native-card')
+    check('HTML drag delivered trusted drop and payload',result['kind']=='html' and result['trustedEvents']['drop']>0 and js(client,agent,'document.querySelector("#drag-result").textContent')=='openbrowser-native-card')
     result=value(client.tool('page_drag',{'tabId':agent,'selector':'#pointer-source','targetSelector':'#pointer-target'}))
     check('pointer drag with native pointer capture',result['kind']=='pointer' and js(client,agent,'document.querySelector("#pointer-result").textContent').startswith('Released '))
     # A path drag strokes through screenshot points (here CSS pixels: the windowless viewport is 1280 wide).
@@ -538,7 +538,7 @@ try:
           and [f['name'] for f in result['files']]==['sample.txt','other.txt'] and result['trustedEvents']['change']>0)
     fail('link that would open a chooser refused',client.tool('page_upload',{'tabId':shadow,'selector':'#late-link','paths':[str(files[0])]}))
     check('refused link received no click',shown('#late-link-result')=='No click')
-    fail('chooser whose change never reaches Cra reports failure',client.tool('page_upload',{'tabId':shadow,'selector':'#silent-late-button','paths':[str(files[0])]}))
+    fail('chooser whose change never reaches OpenBrowser reports failure',client.tool('page_upload',{'tabId':shadow,'selector':'#silent-late-button','paths':[str(files[0])]}))
     fail('form submit button refused',client.tool('page_upload',{'tabId':shadow,'selector':'#form-submit','paths':[str(files[0])]}))
     check('refused form button did not submit',shown('#form-result')=='No submit')
     submit_box=js(client,shadow,'(r=>[r.x+r.width/2,r.y+r.height/2])(document.querySelector("#shadow-submit").shadowRoot.querySelector("button").getBoundingClientRect())')
@@ -590,7 +590,7 @@ try:
           and result['trustedEvents']['change']>0)
     check('the page received both files from a trusted change',js(client,clearing,'document.querySelector("#clearing-result").textContent')=='trusted 2 sample.txt,other.txt'
           and js(client,clearing,'document.querySelector("#clearing-upload").files.length')==0)
-    fail('upload whose change event never reaches Cra is still reported as a failure',client.tool('page_upload',{'tabId':clearing,'selector':'#silent-upload','paths':[str(files[0])]}))
+    fail('upload whose change event never reaches OpenBrowser is still reported as a failure',client.tool('page_upload',{'tabId':clearing,'selector':'#silent-upload','paths':[str(files[0])]}))
     value(client.tool('tab_close',{'tabId':clearing}))
     comment=value(client.tool('tab_open',{'url':url+'/comment-upload','windowless':True}))['tabId'];ready(client,comment)
     def comment_ref(name):
@@ -735,7 +735,7 @@ try:
     done=terminal(client,agent,started['downloadId'])
     check('download follows redirect and shares HttpOnly session',done['status']=='completed' and all('mcp_fixture=session' in c for c in download_cookies))
     output=Path(done['path'])
-    check('download content exact',output.read_bytes()==b'Cra authenticated sample\n')
+    check('download content exact',output.read_bytes()==b'OpenBrowser authenticated sample\n')
     check('download filename cannot escape private directory',output.name=='download' and output.resolve().is_relative_to((profile/'mcp-transfers').resolve()))
     check('download file and folder are private',output.stat().st_mode&0o777==0o600 and output.parent.stat().st_mode&0o777==0o700)
     fail('foreign download ID refused',client.tool('download_status',{'tabId':agent,'downloadId':'00000000-0000-0000-0000-000000000000'}))
@@ -776,7 +776,7 @@ try:
     value(client.tool('tab_show',{'tabId':normal}))
     value(client.tool('page_drag',{'tabId':normal,'selector':'#drag-source','targetSelector':'#drop-target'}))
     value(client.tool('page_upload',{'tabId':normal,'selector':'#upload','paths':[str(files[0])]}))
-    check('normal tab native drag and upload',js(client,normal,'document.querySelector("#drag-result").textContent')=='cra-native-card' and js(client,normal,'document.querySelector("#upload").files.length')==1)
+    check('normal tab native drag and upload',js(client,normal,'document.querySelector("#drag-result").textContent')=='openbrowser-native-card' and js(client,normal,'document.querySelector("#upload").files.length')==1)
     for attempt in range(6):
         value(client.tool('page_click',{'tabId':agent,'selector':'#permission-navigate'}))
         ready(client,agent)
@@ -807,7 +807,7 @@ try:
     eventually(lambda:all(not p.exists() for p in staged))
     check('closing agent removes staged upload files',True)
     check('completed download persists after close',output.exists())
-    # Document PiP intentionally has no CraBrowser owner. Keep it alive, while the
+    # Document PiP intentionally has no OpenBrowserPage owner. Keep it alive, while the
     # immediate-close tests below must still reclaim tabs whose weak owner vanished.
     # PiP floats over every app, so it runs only when asked (--with-pip).
     def pip_checks(browser_count: int) -> None:
@@ -821,7 +821,7 @@ try:
         open_document_pip()
         check('Document PiP stays alive without a sidebar tab',
               {t['id'] for t in tabs(client)}==tab_ids and
-              js(client,normal,'testPiP.document.body.textContent')=='Cra Document PiP fixture')
+              js(client,normal,'testPiP.document.body.textContent')=='OpenBrowser Document PiP fixture')
         js(client,normal,'testPiP.close()')
         eventually(lambda: doc_pip_count() == 0)
         eventually(lambda:live_count()==browser_count)

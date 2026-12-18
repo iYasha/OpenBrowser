@@ -5,15 +5,15 @@
 # button's bounds. libraryBinHover puts the hover checks' pointer on the thumbnail's top right, outside the button.
 home
 budget rss=600 stalls50=5
-cra://open?url=file://${FIXTURES}/Pages/downloads.html
+openbrowser://open?url=file://${FIXTURES}/Pages/downloads.html
 expect-log loaded file:
 wait 1
-cra://debug?cdp=Input.dispatchMouseEvent&params={"type":"mousePressed","x":36,"y":56,"button":"left","clickCount":1}
-cra://debug?cdp=Input.dispatchMouseEvent&params={"type":"mouseReleased","x":36,"y":56,"button":"left","clickCount":1}
+openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mousePressed","x":36,"y":56,"button":"left","clickCount":1}
+openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mouseReleased","x":36,"y":56,"button":"left","clickCount":1}
 expect-log Download finished
 wait 2
-cra://debug?downloadState=finished
+openbrowser://debug?downloadState=finished
 expect-log download state finished: running=false .* bin=shown \(file\), its edge hits the bin, draws thumbnail
-cra://debug?libraryBinHover=thumbnail
+openbrowser://debug?libraryBinHover=thumbnail
 expect-log library bin hover thumbnail: hovered=1 list=open$
 reject-log fault:

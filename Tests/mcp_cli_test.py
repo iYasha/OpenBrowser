@@ -1,4 +1,4 @@
-"""`Cra --cli` against a local Unix peer, without Chromium: one MCP session per command (MCPCommandLine)."""
+"""`OpenBrowser --cli` against a local Unix peer, without Chromium: one MCP session per command (MCPCommandLine)."""
 import base64
 import json
 import os
@@ -13,7 +13,7 @@ import time
 binary = sys.argv[1]
 PNG = b"\x89PNG\r\n\x1a\nfake"
 
-with tempfile.TemporaryDirectory(prefix="cra-mcp-cli-", dir="/tmp") as folder:
+with tempfile.TemporaryDirectory(prefix="openbrowser-mcp-cli-", dir="/tmp") as folder:
     path = str(pathlib.Path(folder) / "socket")
     listener = socket.socket(socket.AF_UNIX)
     listener.bind(path)
@@ -24,31 +24,31 @@ with tempfile.TemporaryDirectory(prefix="cra-mcp-cli-", dir="/tmp") as folder:
     def answer(request):
         method = request.get("method")
         if method == "initialize":
-            return {"protocolVersion": request["params"]["protocolVersion"], "capabilities": {"tools": {}}, "serverInfo": {"name": "cra", "version": "1"}}
+            return {"protocolVersion": request["params"]["protocolVersion"], "capabilities": {"tools": {}}, "serverInfo": {"name": "openbrowser", "version": "1"}}
         if method == "tools/list":
             return {"tools": [{"name": "tabs_list", "description": "List the user's tabs. More."}]}
-        if method == "_cra/sessions":
+        if method == "_openbrowser/sessions":
             return {"content": [{"type": "text", "text": json.dumps({"sessions": [{"session": "research", "state": "kept", "connections": 0}]})}], "isError": False}
-        if method == "_cra/close":
+        if method == "_openbrowser/close":
             return {"content": [{"type": "text", "text": json.dumps({"closed": request["params"]["session"]})}], "isError": False}
-        if method == "_cra/keepalive":
+        if method == "_openbrowser/keepalive":
             return {"content": [{"type": "text", "text": json.dumps({"session": request["params"]["session"], "state": "kept", "graceSeconds": int(request["params"]["seconds"])})}], "isError": False}
         name, arguments = request["params"]["name"], request["params"]["arguments"]
         if name == "page_screenshot":
             return {"content": [{"type": "image", "mimeType": "image/png", "data": base64.b64encode(PNG).decode()},
                                 {"type": "text", "text": "{\"width\":1}"}], "isError": False}
         if name == "tabs_list":
-            return {"content": [{"type": "text", "text": "Cra is asking the user to allow Cra CLI. Wait for their answer, then try again."}], "isError": True, "_meta": {"cra/asking": True}}
+            return {"content": [{"type": "text", "text": "OpenBrowser is asking the user to allow OpenBrowser CLI. Wait for their answer, then try again."}], "isError": True, "_meta": {"openbrowser/asking": True}}
         if name == "tab_show":
             # The user answers after two tries.
             asked["tab_show"] += 1
             if asked["tab_show"] <= 2:
-                return {"content": [{"type": "text", "text": "Cra is asking the user to allow Cra CLI. Wait for their answer, then try again."}], "isError": True, "_meta": {"cra/asking": True}}
+                return {"content": [{"type": "text", "text": "OpenBrowser is asking the user to allow OpenBrowser CLI. Wait for their answer, then try again."}], "isError": True, "_meta": {"openbrowser/asking": True}}
             return {"content": [{"type": "text", "text": "{\"status\":\"shown\"}"}], "isError": False}
         if name == "page_console":
-            # A page's error that reads like Cra asking: not marked, so cra doesn't repeat the call.
+            # A page's error that reads like OpenBrowser asking: not marked, so openbrowser doesn't repeat the call.
             asked["page_console"] = asked.get("page_console", 0) + 1
-            return {"content": [{"type": "text", "text": "Cra is asking the user to allow Cra CLI. (thrown by the page)"}], "isError": True}
+            return {"content": [{"type": "text", "text": "OpenBrowser is asking the user to allow OpenBrowser CLI. (thrown by the page)"}], "isError": True}
         if name == "page_dialog":
             # A page's own words, with escape sequences, in an error and in a result.
             return {"content": [{"type": "text", "text": "A JavaScript alert is open (\"boom \u001b[2J\u009b31m\")."}], "isError": True}
@@ -68,10 +68,10 @@ with tempfile.TemporaryDirectory(prefix="cra-mcp-cli-", dir="/tmp") as folder:
                     request = json.loads(line)
                     session.append(request)
                     tool = (request.get("params") or {}).get("name")
-                    if tool == "page_wait":     # Cra never answers
+                    if tool == "page_wait":     # OpenBrowser never answers
                         time.sleep(3)
                         break
-                    if tool == "page_hover":    # Cra goes away after the call went out
+                    if tool == "page_hover":    # OpenBrowser goes away after the call went out
                         break
                     if "id" in request:
                         peer.sendall(json.dumps({"jsonrpc": "2.0", "id": request["id"], "result": answer(request)}).encode() + b"\n")
@@ -90,14 +90,14 @@ with tempfile.TemporaryDirectory(prefix="cra-mcp-cli-", dir="/tmp") as folder:
     assert json.loads(opened.stdout) == {"tool": "tab_open", "arguments": {"url": "https://example.com/?a=b", "select": True}}, opened.stdout
     session = seen[-1]
     assert [m.get("method") for m in session] == ["initialize", "notifications/initialized", "tools/call"], session
-    assert session[0]["params"]["clientInfo"]["name"] == "Cra CLI"
-    # Every command names its session, so Cra keeps it for the next (MCPSessionKeeper); "" is the agent's own.
-    assert session[0]["params"]["_meta"] == {"craSession": ""}, session[0]
+    assert session[0]["params"]["clientInfo"]["name"] == "OpenBrowser CLI"
+    # Every command names its session, so OpenBrowser keeps it for the next (MCPSessionKeeper); "" is the agent's own.
+    assert session[0]["params"]["_meta"] == {"openbrowserSession": ""}, session[0]
     named = cli("--session", "research", "tab_open", "url=https://example.com")
-    assert named.returncode == 0 and seen[-1][0]["params"]["_meta"] == {"craSession": "research"}, named
+    assert named.returncode == 0 and seen[-1][0]["params"]["_meta"] == {"openbrowserSession": "research"}, named
     from_env = subprocess.run([binary, "--cli-at", path, "tabs_search", "query=x"], capture_output=True, timeout=15, text=True,
-                              env=dict(os.environ, CRA_SESSION="env-session"))
-    assert from_env.returncode == 0 and seen[-1][0]["params"]["_meta"] == {"craSession": "env-session"}, from_env
+                              env=dict(os.environ, OPENBROWSER_SESSION="env-session"))
+    assert from_env.returncode == 0 and seen[-1][0]["params"]["_meta"] == {"openbrowserSession": "env-session"}, from_env
 
     # --json: one object on stdout, the tool's JSON text parsed.
     as_json = cli("--json", "tab_open", "url=https://example.com")
@@ -113,13 +113,13 @@ with tempfile.TemporaryDirectory(prefix="cra-mcp-cli-", dir="/tmp") as folder:
     os.remove(image)
     assert json.loads(second) == {"width": 1}
 
-    # While Cra asks the user, the command waits and asks again; it tells once on stderr.
+    # While OpenBrowser asks the user, the command waits and asks again; it tells once on stderr.
     started = time.monotonic()
     shown = cli("tab_show", "tabId=A")
     assert shown.returncode == 0 and json.loads(shown.stdout) == {"status": "shown"}, shown
-    assert shown.stderr.count("Waiting for the user to allow Cra CLI in Cra") == 1 and 1.5 < time.monotonic() - started < 10, shown
+    assert shown.stderr.count("Waiting for the user to allow OpenBrowser CLI in OpenBrowser") == 1 and 1.5 < time.monotonic() - started < 10, shown
 
-    # Words alone don't make cra wait: a page could throw them to have a call repeated.
+    # Words alone don't make openbrowser wait: a page could throw them to have a call repeated.
     lookalike = cli("page_console", "tabId=A")
     assert lookalike.returncode == 1 and asked["page_console"] == 1 and "Waiting" not in lookalike.stderr, (lookalike, asked)
 
@@ -143,16 +143,16 @@ with tempfile.TemporaryDirectory(prefix="cra-mcp-cli-", dir="/tmp") as folder:
     piped = subprocess.run([binary, "--cli-at", path, "page_fill", "-"], input='{"tabId": "A", "text": "two\\nlines"}', capture_output=True, timeout=15, text=True)
     assert piped.returncode == 0 and json.loads(piped.stdout)["arguments"] == {"tabId": "A", "text": "two\nlines"}, piped
 
-    # A Cra that doesn't answer: --timeout ends the command, and the tool may have run. Well before cli()'s 15 s cap,
+    # A OpenBrowser that doesn't answer: --timeout ends the command, and the tool may have run. Well before cli()'s 15 s cap,
     # with room for starting the binary under the thread sanitizer, which took it past 2.5 s on the Nightly (9 Dec 2026).
     started = time.monotonic()
     slow = cli("--timeout", "1", "page_wait", "tabId=A")
     assert slow.returncode == 1 and "didn't answer within 1 s" in slow.stderr and time.monotonic() - started < 8, slow
-    # A Cra that closes the connection after the call: the tool may have run, so not "unreachable".
+    # A OpenBrowser that closes the connection after the call: the tool may have run, so not "unreachable".
     dropped = cli("page_hover", "tabId=A", "x=1", "y=1")
     assert dropped.returncode == 1 and "may or may not have run" in dropped.stderr, dropped
 
-    # tools: the running Cra's own list.
+    # tools: the running OpenBrowser's own list.
     tools = cli("tools")
     assert tools.returncode == 0 and tools.stdout == "tabs_list\n    List the user's tabs.\n", tools.stdout
     assert seen[-1][-1]["method"] == "tools/list"
@@ -160,20 +160,20 @@ with tempfile.TemporaryDirectory(prefix="cra-mcp-cli-", dir="/tmp") as folder:
     assert json.loads(tools_json.stdout)["result"] == [{"name": "tabs_list", "description": "List the user's tabs. More."}], tools_json.stdout
 
     kept = cli("--keep", "120", "tools")
-    assert kept.returncode == 0 and seen[-1][0]["params"]["_meta"].get("craSessionKeep") == 120, seen[-1]
+    assert kept.returncode == 0 and seen[-1][0]["params"]["_meta"].get("openbrowserSessionKeep") == 120, seen[-1]
     env_kept = subprocess.run([binary, "--cli-at", path, "tools"], capture_output=True, timeout=15, text=True,
-                              env=dict(os.environ, CRA_SESSION_KEEP="300"))
-    assert env_kept.returncode == 0 and seen[-1][0]["params"]["_meta"].get("craSessionKeep") == 300, seen[-1]
+                              env=dict(os.environ, OPENBROWSER_SESSION_KEEP="300"))
+    assert env_kept.returncode == 0 and seen[-1][0]["params"]["_meta"].get("openbrowserSessionKeep") == 300, seen[-1]
 
     listed = cli("--json", "sessions")
     assert listed.returncode == 0 and json.loads(listed.stdout)["result"]["sessions"][0]["session"] == "research", listed.stdout
-    assert seen[-1][-1]["method"] == "_cra/sessions", seen[-1]
+    assert seen[-1][-1]["method"] == "_openbrowser/sessions", seen[-1]
     kept_ctrl = cli("--json", "keepalive", "research", "120")
     assert kept_ctrl.returncode == 0 and json.loads(kept_ctrl.stdout)["result"]["graceSeconds"] == 120, kept_ctrl.stdout
-    assert seen[-1][-1]["method"] == "_cra/keepalive", seen[-1]
+    assert seen[-1][-1]["method"] == "_openbrowser/keepalive", seen[-1]
     closed = cli("--json", "close", "research")
     assert closed.returncode == 0 and json.loads(closed.stdout)["result"]["closed"] == "research", closed.stdout
-    assert seen[-1][-1]["method"] == "_cra/close", seen[-1]
+    assert seen[-1][-1]["method"] == "_openbrowser/close", seen[-1]
 
     # Mistakes, help, the skill and install never connect.
     sessions = len(seen)
@@ -188,11 +188,11 @@ with tempfile.TemporaryDirectory(prefix="cra-mcp-cli-", dir="/tmp") as folder:
     assert cli("--timeout", "0", "tools").returncode == 2
     assert cli("--keep", "-1", "tools").returncode == 2
     version = cli("--version")
-    assert version.returncode == 0 and version.stdout.startswith("cra "), version
-    assert cli("help", "page_read").stdout.startswith("cra page_read")
-    assert "Usage: cra" in cli().stdout
+    assert version.returncode == 0 and version.stdout.startswith("openbrowser "), version
+    assert cli("help", "page_read").stdout.startswith("openbrowser page_read")
+    assert "Usage: openbrowser" in cli().stdout
     skill = cli("skill")
-    assert skill.returncode == 0 and skill.stdout.startswith("---\nname: cra\n") and "cra tab_open url=" in skill.stdout, skill.stdout[:200]
+    assert skill.returncode == 0 and skill.stdout.startswith("---\nname: openbrowser\n") and "openbrowser tab_open url=" in skill.stdout, skill.stdout[:200]
     schema_out = cli("schema", "page_click")
     assert schema_out.returncode == 0 and json.loads(schema_out.stdout)["name"] == "page_click", schema_out
     schema_json = cli("--json", "schema", "page_click")
@@ -200,26 +200,26 @@ with tempfile.TemporaryDirectory(prefix="cra-mcp-cli-", dir="/tmp") as folder:
     assert cli("schema", "no_such_tool").returncode == 2
     home = pathlib.Path(folder) / "home"
     (home / ".claude").mkdir(parents=True)
-    env = dict(os.environ, CRA_AGENT_CONFIG_HOME=str(home), PATH="/usr/bin:/bin")
+    env = dict(os.environ, OPENBROWSER_AGENT_CONFIG_HOME=str(home), PATH="/usr/bin:/bin")
     installed = subprocess.run([binary, "--cli-at", path, "install"], capture_output=True, timeout=15, text=True, env=env)
     assert installed.returncode == 0, installed
-    assert "~/.local/bin/cra" in installed.stdout and "the skill for Claude Code" in installed.stdout and "add ~/.local/bin to your PATH" in installed.stdout, installed.stdout
-    script = home / ".local/bin/cra"
+    assert "~/.local/bin/openbrowser" in installed.stdout and "the skill for Claude Code" in installed.stdout and "add ~/.local/bin to your PATH" in installed.stdout, installed.stdout
+    script = home / ".local/bin/openbrowser"
     assert oct(script.stat().st_mode & 0o777) == "0o755" and f"exec '{binary}' --cli \"$@\"" in script.read_text(), script.read_text()
-    assert (home / ".claude/skills/cra/SKILL.md").read_text() == skill.stdout.removesuffix("\n")
+    assert (home / ".claude/skills/openbrowser/SKILL.md").read_text() == skill.stdout.removesuffix("\n")
     # Through the installed command.
     via = subprocess.run([str(script), "--cli-at", path, "help", "tab_open"], capture_output=True, timeout=15, text=True)
-    assert via.returncode == 0 and via.stdout.startswith("cra tab_open"), via
-    # Someone else's cra stays.
+    assert via.returncode == 0 and via.stdout.startswith("openbrowser tab_open"), via
+    # Someone else's openbrowser stays.
     script.write_text("#!/bin/sh\necho mine\n")
     refused = subprocess.run([binary, "--cli-at", path, "install"], capture_output=True, timeout=15, text=True, env=env)
-    assert refused.returncode == 1 and "is another program, so Cra left it" in refused.stderr and script.read_text() == "#!/bin/sh\necho mine\n", refused
+    assert refused.returncode == 1 and "is another program, so OpenBrowser left it" in refused.stderr and script.read_text() == "#!/bin/sh\necho mine\n", refused
     assert len(seen) == sessions
     listener.close()
 
-    # No Cra: says how to turn it on, exit 3 (not 1: the tool didn't fail, nothing ran).
+    # No OpenBrowser: says how to turn it on, exit 3 (not 1: the tool didn't fail, nothing ran).
     off = subprocess.run([binary, "--cli-at", path + "-missing", "tabs_list"], capture_output=True, timeout=5, text=True)
-    assert off.returncode == 3 and not off.stdout and "Allow local agents to control Cra" in off.stderr, off
+    assert off.returncode == 3 and not off.stdout and "Allow local agents to control OpenBrowser" in off.stderr, off
     off_json = subprocess.run([binary, "--cli-at", path + "-missing", "--json", "tabs_list"], capture_output=True, timeout=5, text=True)
     assert off_json.returncode == 3 and json.loads(off_json.stdout)["code"] == "unreachable", off_json
 
@@ -274,4 +274,4 @@ with tempfile.TemporaryDirectory(prefix="cra-mcp-cli-", dir="/tmp") as folder:
     for bad_args in (["doctor"], ["doctor", "--bad"], ["doctor", "--mcp", "extra"], ["--json", "doctor"]):
         bad = subprocess.run([binary, "--cli-at", fake_sock_path, *bad_args], capture_output=True, timeout=5, text=True)
         assert bad.returncode == 2, (bad_args, bad)
-print("MCP CLI: approval wait, control characters, stdin, timeout, dropped call, typed call, sessions, --json, image to a private file, failure on stderr, tools, mistakes with suggestions, skill, install, Cra off, doctor --mcp")
+print("MCP CLI: approval wait, control characters, stdin, timeout, dropped call, typed call, sessions, --json, image to a private file, failure on stderr, tools, mistakes with suggestions, skill, install, OpenBrowser off, doctor --mcp")

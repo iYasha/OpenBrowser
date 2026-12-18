@@ -19,7 +19,7 @@ from urllib.parse import quote
 import zlib
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--app", default="build/CraDev.app")
+parser.add_argument("--app", default="build/OpenBrowserDev.app")
 parser.add_argument("--pause-before-input", action="store_true", help="Wait for a start-input file after focusing the test window.")
 parser.add_argument("--hold", action="store_true", help="Keep the isolated instance for a real MCP client; Ctrl-C cleans up.")
 options = parser.parse_args()
@@ -28,7 +28,7 @@ with (app / "Contents/Info.plist").open("rb") as file:
     info = plistlib.load(file)
 executable = app / "Contents/MacOS" / info["CFBundleExecutable"]
 bundle_id = info["CFBundleIdentifier"]
-folder = Path(tempfile.mkdtemp(prefix="cra-mcp-integration-", dir="/tmp"))
+folder = Path(tempfile.mkdtemp(prefix="openbrowser-mcp-integration-", dir="/tmp"))
 profile = folder / "data"
 profile.mkdir()
 downloads_dir = folder / "downloads"
@@ -340,7 +340,7 @@ class Fixture(http.server.BaseHTTPRequestHandler):
             self.send_header("Content-Type", "text/plain; charset=utf-8")
             self.send_header("Content-Disposition", 'attachment; filename="sample.txt"')
             self.end_headers()
-            self.wfile.write(b"Cra playground: a local synthetic download.\n")
+            self.wfile.write(b"OpenBrowser playground: a local synthetic download.\n")
             return
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -360,11 +360,11 @@ def command(value):
 def launch(enabled):
     global process
     # localhost is listed as a DRM service, so its pages open in WebKit as Spotify's and Netflix's do (ProtectedMediaSites).
-    environment = dict(os.environ, CRA_DATA_DIR=str(profile), CRA_COMMAND_FILE=str(commands),
-                       CRA_TEST_BACKGROUND="1", CRA_WEBKIT_HOSTS="localhost", CRA_TEST_DOWNLOADS_DIR=str(downloads_dir))
+    environment = dict(os.environ, OPENBROWSER_DATA_DIR=str(profile), OPENBROWSER_COMMAND_FILE=str(commands),
+                       OPENBROWSER_TEST_BACKGROUND="1", OPENBROWSER_WEBKIT_HOSTS="localhost", OPENBROWSER_TEST_DOWNLOADS_DIR=str(downloads_dir))
     process = subprocess.Popen([str(executable), "-mcpEnabled", "YES" if enabled else "NO", "-mcpApprovesAgents", "YES", "-mcpAllowsScripts", "YES"],
                                env=environment, stdout=log, stderr=log)
-    marker = ("pid " + str(process.pid) + " reads commands from CRA_COMMAND_FILE").encode()
+    marker = ("pid " + str(process.pid) + " reads commands from OPENBROWSER_COMMAND_FILE").encode()
     eventually(lambda: marker in (folder / "browser.log").read_bytes())
     if enabled:
         def listening():
@@ -380,7 +380,7 @@ def launch(enabled):
 
 def quit_browser():
     if process is not None and process.poll() is None:
-        command("cra://debug?quit=1")
+        command("openbrowser://debug?quit=1")
         try:
             process.wait(timeout=20)
         except subprocess.TimeoutExpired:
@@ -395,7 +395,7 @@ class Client:
         self.next_id = 0
         clients.append(self)
         result = self.call("initialize", {"protocolVersion": "2025-11-25", "capabilities": {},
-                                         "clientInfo": {"name": "cra-integration", "version": "1"}})
+                                         "clientInfo": {"name": "openbrowser-integration", "version": "1"}})
         assert "result" in result, result
         self.proc.stdin.write(b'{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
         self.proc.stdin.flush()
@@ -435,20 +435,20 @@ def evaluate(client, tab, expression):
 try:
     launch(False)
     # The bridge reads the saved Allow local agents setting (MCPAgentLaunch.afterConnectFailed), not this copy's
-    # -mcpEnabled NO: saved off, it fails at once; saved on (the user's own Cra has agents on), it waits for this copy
+    # -mcpEnabled NO: saved off, it fails at once; saved on (the user's own OpenBrowser has agents on), it waits for this copy
     # to listen (up to 45 s). Either way nothing reaches stdout, where the agent reads MCP.
     saved_on = subprocess.run(["defaults", "read", bundle_id, "mcpEnabled"], capture_output=True, text=True).stdout.strip() == "1"
     try:
         unavailable = subprocess.run([str(executable), "--mcp", str(socket_path)], input=b"", capture_output=True, timeout=5)
         check("disabled bridge fails without stdout", not saved_on and unavailable.returncode != 0 and not unavailable.stdout, unavailable)
     except subprocess.TimeoutExpired as waiting:
-        check("with agents saved on, the bridge waits for this Cra without writing stdout", saved_on and not waiting.stdout, waiting.stdout)
+        check("with agents saved on, the bridge waits for this OpenBrowser without writing stdout", saved_on and not waiting.stdout, waiting.stdout)
     quit_browser()
     launch(True)
     client = Client()
     check("38 tools advertised (history off)", len(client.call("tools/list")["result"]["tools"]) == 38)
     check("socket mode 0600", socket_path.stat().st_mode & 0o777 == 0o600)
-    command("cra://open?url=" + quote(url + "/regression", safe=""))
+    command("openbrowser://open?url=" + quote(url + "/regression", safe=""))
     tab = eventually(lambda: next((t["id"] for t in tabs(client) if t["url"] == url + "/regression"), None))
     eventually(lambda: "/regression" in seen_paths)
     def read_page():
@@ -1064,7 +1064,7 @@ try:
     check("page_batch refuses page_read with both ref and selector",
           batch_conflict["isError"] and "Give one target" in batch_conflict["content"][0]["text"],
           batch_conflict)
-    cli_env = dict(os.environ, CRA_DATA_DIR=str(profile))
+    cli_env = dict(os.environ, OPENBROWSER_DATA_DIR=str(profile))
     cli_scoped = subprocess.run([str(executable), "--cli", "--json", "page_read", f"tabId={read_tab}", "selector=#root-link"],
                                 env=cli_env, capture_output=True, text=True, timeout=20)
     cli_payload = json.loads(cli_scoped.stdout) if cli_scoped.stdout.strip() else {}
@@ -1233,7 +1233,7 @@ try:
           {"full_trunc": full_budget["truncated"], "vp": [e["name"] for e in vp_budget["elements"]],
            "q": [e["name"] for e in vp_query["elements"]], "off": [e["name"] for e in vp_offset["elements"]]})
     value(client.tool("tab_close", {"tabId": vp_tab}))
-    # Presence-only download observation on regular tabs (isolated CRA_TEST_DOWNLOADS_DIR, never ~/Downloads).
+    # Presence-only download observation on regular tabs (isolated OPENBROWSER_TEST_DOWNLOADS_DIR, never ~/Downloads).
     forbidden_download_keys = {"downloadId", "filename", "suggestedName", "path", "size", "bytes", "receivedBytes", "totalBytes"}
     def observed_download_only(reply, filename):
         ch = reply.get("changes")
@@ -1342,7 +1342,7 @@ try:
     raw.settimeout(5)
     raw.connect(str(socket_path))
     # A message over 1 MB is answered with why (its id when it shows) and skipped; the connection goes on, so one
-    # oversized call doesn't take Cra's tools away from the agent (MCPLines).
+    # oversized call doesn't take OpenBrowser's tools away from the agent (MCPLines).
     raw.sendall(b'{"jsonrpc":"2.0","id":"big","method":"tools/call","params":{"name":"page_read","arguments":{"tabId":"'
                 + b"x" * (1_048_576 + 1) + b'"}}}\n')
     replies = raw.makefile("rb")
@@ -1380,32 +1380,32 @@ try:
     client.close()
     client = Client()
     check("new client after timeout", client.call("ping")["result"] == {})
-    def cra_pids():
+    def openbrowser_pids():
         return set(subprocess.run(["pgrep", "-f", str(executable)], capture_output=True, text=True).stdout.split())
 
     def doctor(*words, data_dir=profile):
-        env = dict(os.environ, CRA_DATA_DIR=str(data_dir))
-        env.pop("CRA_SESSION", None)
+        env = dict(os.environ, OPENBROWSER_DATA_DIR=str(data_dir))
+        env.pop("OPENBROWSER_SESSION", None)
         return subprocess.run([str(executable), "--cli", *words], env=env, capture_output=True, text=True, timeout=15)
 
     process.kill()
     process.wait(timeout=10)
     eventually(lambda: client.proc.poll() is not None)
     check("browser crash disconnects client", True)
-    pids_after_crash = cra_pids()
+    pids_after_crash = openbrowser_pids()
     doc_stale = doctor("doctor", "--mcp")
-    check("doctor --mcp leaves stale socket untouched and never launches Cra",
+    check("doctor --mcp leaves stale socket untouched and never launches OpenBrowser",
           doc_stale.returncode == 3 and not doc_stale.stdout and socket_path.exists()
-          and cra_pids() == pids_after_crash and str(profile) not in doc_stale.stderr
+          and openbrowser_pids() == pids_after_crash and str(profile) not in doc_stale.stderr
           and ("disabled" in doc_stale.stderr or "not_running" in doc_stale.stderr), doc_stale)
     launch(True)
     doc_live = doctor("doctor", "--mcp")
-    check("doctor --mcp passes preflight on running isolated Cra",
+    check("doctor --mcp passes preflight on running isolated OpenBrowser",
           doc_live.returncode == 0 and "preflight_passed" in doc_live.stdout and not doc_live.stderr
           and str(profile) not in doc_live.stdout and "reachable" not in doc_live.stdout.lower(), doc_live)
     doc_live_json = doctor("--json", "doctor", "--mcp")
     doc_live_payload = json.loads(doc_live_json.stdout)
-    check("--json doctor --mcp returns passive preflight envelope on running Cra",
+    check("--json doctor --mcp returns passive preflight envelope on running OpenBrowser",
           doc_live_json.returncode == 0 and doc_live_payload["ok"] is True
           and doc_live_payload["result"]["status"] == "preflight_passed"
           and doc_live_payload["result"]["passiveOnly"] is True
@@ -1421,17 +1421,17 @@ try:
     launch(False)
     check("restart disabled stays unreachable", not socket_path.exists())
     doc_off = doctor("doctor", "--mcp")
-    check("doctor --mcp reports disabled or no_socket when isolated Cra runs without MCP",
+    check("doctor --mcp reports disabled or no_socket when isolated OpenBrowser runs without MCP",
           doc_off.returncode == 3 and not doc_off.stdout and str(profile) not in doc_off.stderr
           and ("disabled" in doc_off.stderr or "no_socket" in doc_off.stderr), doc_off)
     quit_browser()
 
-    # Stopped-app passive doctor checks: never launches Cra, never creates CRA_DATA_DIR, never connects to fake endpoints.
-    pids_stopped = cra_pids()
+    # Stopped-app passive doctor checks: never launches OpenBrowser, never creates OPENBROWSER_DATA_DIR, never connects to fake endpoints.
+    pids_stopped = openbrowser_pids()
     missing_dir = folder / "never-created"
     doc_missing = doctor("doctor", "--mcp", data_dir=missing_dir)
-    check("doctor --mcp does not launch Cra or create a missing CRA_DATA_DIR",
-          doc_missing.returncode == 3 and not missing_dir.exists() and cra_pids() == pids_stopped
+    check("doctor --mcp does not launch OpenBrowser or create a missing OPENBROWSER_DATA_DIR",
+          doc_missing.returncode == 3 and not missing_dir.exists() and openbrowser_pids() == pids_stopped
           and str(missing_dir) not in doc_missing.stderr, doc_missing)
 
     fake_dir = folder / "fake-endpoint"
@@ -1457,7 +1457,7 @@ try:
             pass
         check("doctor --mcp makes zero connections to fake listener, keeps socket, and leaks no secrets",
               doc_fake.returncode == 3 and fake_payload["ok"] is False and fake_payload["code"] == "unreachable"
-              and not accepted_fake and (fake_dir / "mcp.sock").exists() and cra_pids() == pids_stopped
+              and not accepted_fake and (fake_dir / "mcp.sock").exists() and openbrowser_pids() == pids_stopped
               and str(fake_dir) not in doc_fake.stdout and secret_marker not in doc_fake.stdout
               and "approvesAgents" not in doc_fake.stdout, doc_fake)
     finally:
@@ -1468,30 +1468,30 @@ try:
     doc_reg = doctor("doctor", "--mcp", data_dir=fake_dir)
     check("doctor --mcp flags regular file at mcp.sock without touching it",
           doc_reg.returncode == 3 and "invalid_endpoint" in doc_reg.stderr
-          and (fake_dir / "mcp.sock").read_text() == "fake file" and cra_pids() == pids_stopped, doc_reg)
+          and (fake_dir / "mcp.sock").read_text() == "fake file" and openbrowser_pids() == pids_stopped, doc_reg)
     os.unlink(fake_dir / "mcp.sock")
 
     os.symlink("/tmp/other.sock", fake_dir / "mcp.sock")
     doc_sym = doctor("doctor", "--mcp", data_dir=fake_dir)
     check("doctor --mcp flags symlink at mcp.sock without touching it",
           doc_sym.returncode == 3 and "invalid_endpoint" in doc_sym.stderr
-          and os.path.islink(fake_dir / "mcp.sock") and cra_pids() == pids_stopped, doc_sym)
+          and os.path.islink(fake_dir / "mcp.sock") and openbrowser_pids() == pids_stopped, doc_sym)
     os.unlink(fake_dir / "mcp.sock")
 
     doc_long = doctor("doctor", "--mcp", data_dir="/tmp/" + "x" * 110)
-    check("doctor --mcp flags overlong CRA_DATA_DIR without launching Cra",
+    check("doctor --mcp flags overlong OPENBROWSER_DATA_DIR without launching OpenBrowser",
           doc_long.returncode == 3 and "path_too_long" in doc_long.stderr
-          and "xxxxxxxxxx" not in doc_long.stderr and cra_pids() == pids_stopped, doc_long)
+          and "xxxxxxxxxx" not in doc_long.stderr and openbrowser_pids() == pids_stopped, doc_long)
 
     os.chmod(fake_dir, 0o777)
     doc_perm = doctor("doctor", "--mcp", data_dir=fake_dir)
     os.chmod(fake_dir, 0o700)
-    check("doctor --mcp flags world-writable data folder without launching Cra",
-          doc_perm.returncode == 3 and "permission_denied" in doc_perm.stderr and cra_pids() == pids_stopped, doc_perm)
+    check("doctor --mcp flags world-writable data folder without launching OpenBrowser",
+          doc_perm.returncode == 3 and "permission_denied" in doc_perm.stderr and openbrowser_pids() == pids_stopped, doc_perm)
 
     doc_bad = doctor("--json", "doctor", "--bad", data_dir=missing_dir)
-    check("doctor rejects invalid arguments with exit 2 without launching Cra",
-          doc_bad.returncode == 2 and json.loads(doc_bad.stdout)["code"] == "usage" and cra_pids() == pids_stopped, doc_bad)
+    check("doctor rejects invalid arguments with exit 2 without launching OpenBrowser",
+          doc_bad.returncode == 2 and json.loads(doc_bad.stdout)["code"] == "usage" and openbrowser_pids() == pids_stopped, doc_bad)
     (folder / "results.json").write_text(json.dumps(checks, indent=2))
     print("RESULTS " + str(folder / "results.json"), flush=True)
     if options.hold:
@@ -1501,11 +1501,11 @@ try:
         if existing:
             value(client.tool("page_navigate", {"tabId": existing["id"], "url": url + "/"}))
         else:
-            command("cra://open?url=" + quote(url + "/", safe=""))
+            command("openbrowser://open?url=" + quote(url + "/", safe=""))
         eventually(lambda: any(t["url"] == url + "/" for t in tabs(client)))
         client.close()
         config = folder / "mcp.json"
-        config.write_text(json.dumps({"mcpServers": {"cra": {"command": str(executable), "args": ["--mcp", str(socket_path)]}}}, indent=2))
+        config.write_text(json.dumps({"mcpServers": {"openbrowser": {"command": str(executable), "args": ["--mcp", str(socket_path)]}}}, indent=2))
         print("CLIENT_CONFIG " + str(config), flush=True)
         print("HOLDING for a real MCP client; Ctrl-C cleans up", flush=True)
         try:

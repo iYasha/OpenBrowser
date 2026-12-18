@@ -1,4 +1,4 @@
-// GitHub #1354: Trezor Connect's popup is a normal window an extension made on a page; Cra shows the page as a tab and
+// GitHub #1354: Trezor Connect's popup is a normal window an extension made on a page; OpenBrowser shows the page as a tab and
 // keeps Chrome's window as the window that tab is in (#1269). From that page the extension opens its USB permissions
 // page, an extension page of its own, with tabs.create and no window id, which Chrome puts in the window in front:
 // the popup's. That page asks for a USB device.

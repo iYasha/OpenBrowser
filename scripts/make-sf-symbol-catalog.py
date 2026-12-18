@@ -1,11 +1,11 @@
 #!/usr/bin/env python3 -I
-"""Writes Packages/CraCore/Sources/CraCore/SFSymbolCatalog+Data.swift from the SF Symbols metadata
+"""Writes Packages/OpenBrowserCore/Sources/OpenBrowserCore/SFSymbolCatalog+Data.swift from the SF Symbols metadata
 macOS ships beside its glyphs.
 
     scripts/make-sf-symbol-catalog.py [<CoreGlyphs.bundle/Contents/Resources>]
 
 Run it on the newest macOS once a year, when SF Symbols gets its new release, and commit the result.
-There is no public API that lists the symbols, so Cra keeps this snapshot instead of reading the
+There is no public API that lists the symbols, so OpenBrowser keeps this snapshot instead of reading the
 system's files at run time; the files are undocumented and could change shape in any release.
 The snapshot records the release each symbol arrived in, so the picker hides the ones the running
 OS can't draw yet (SFSymbolCatalog.init(platform:version:)), and the name a renamed symbol had before.
@@ -20,7 +20,7 @@ import plistlib
 import sys
 
 RESOURCES = sys.argv[1] if len(sys.argv) > 1 else "/System/Library/CoreServices/CoreGlyphs.bundle/Contents/Resources"
-OUT = os.path.join(os.path.dirname(__file__), "..", "Packages/CraCore/Sources/CraCore/SFSymbolCatalog+Data.swift")
+OUT = os.path.join(os.path.dirname(__file__), "..", "Packages/OpenBrowserCore/Sources/OpenBrowserCore/SFSymbolCatalog+Data.swift")
 
 LOCALE_SUFFIXES = {
     "ar", "bn", "el", "gu", "he", "hi", "ja", "km", "kn", "ko", "ml", "mni", "mr", "my",

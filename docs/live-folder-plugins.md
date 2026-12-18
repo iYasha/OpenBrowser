@@ -3,14 +3,14 @@
 Live folders use JavaScript providers and native sidebar rows. GitHub, GitLab, Jira, Azure DevOps,
 RSS Feed and Documents ship in `resources/live-folder-plugins`; they use the same execution and presentation API as
 installed packages. Service-specific requests, parsing, filters, icons, labels and navigation triggers belong
-to the package. Cra owns tabs, persistence, scheduling, profile selection and permission checks.
+to the package. OpenBrowser owns tabs, persistence, scheduling, profile selection and permission checks.
 
 ## Installing a package
 
 Open **Settings → Plugins → Add Plugin…** and select a ZIP archive containing
 `manifest.json`, a JavaScript entry file and an icon, either at the archive root or inside one folder. The dialog lists the sites it may load signed in as you, and says it can pass what it reads from one
 to another. After you accept, the
-package is copied into `LiveFolderPlugins` under Cra’s data directory. It appears in Live Folders
+package is copied into `LiveFolderPlugins` under OpenBrowser’s data directory. It appears in Live Folders
 without rebuilding the application. **Reload Plugins** reloads edited packages; errors appear below the plugin list.
 Each plugin can be enabled or disabled in this pane. Duplicate IDs are rejected; bundled packages take precedence.
 Use **Remove…** to move a user package to the Trash. Built-in packages can be disabled but not removed.
@@ -59,7 +59,7 @@ repository alone when it has the project's name. Opening a page in the organizat
 Add **Live Folders → RSS Feed…** (or **New RSS Live Folder** in the command bar) and enter either a
 direct feed address (including query-string feeds such as `https://example.com/?feed=rss2`) or a normal
 website URL whose HTML advertises `<link rel="alternate" type="application/rss+xml">` or
-`application/atom+xml` on the same origin. Cra parses RSS 2.0, RSS 1.0/RDF and Atom feeds, decodes CDATA
+`application/atom+xml` on the same origin. OpenBrowser parses RSS 2.0, RSS 1.0/RDF and Atom feeds, decodes CDATA
 and HTML entities, resolves relative item URLs, and renames newly created folders to the feed’s `<title>`.
 
 New RSS folders default to a 15-minute **Fetch Interval** (`5 minutes` to `8 hours` in the folder menu),
@@ -81,13 +81,13 @@ files as JSON rows in a JavaScript string, `window['_DRIVE_ivd']`; the plugin re
 file's own `docs.google.com` address). A redirect to Google's sign-in, or a sign-in page, asks to sign in; a
 Drive page without the list is "unexpected", as when Google changes the page.
 
-Notion pages aren't listed yet. Notion's web API answers POST requests only, and `cra.session.fetch` is GET-only.
+Notion pages aren't listed yet. Notion's web API answers POST requests only, and `openbrowser.session.fetch` is GET-only.
 
 ## Saved folders
 
 A folder from GitHub or GitLab keeps `liveFolder` in `sidebar.json`, with the plugin’s
-configuration beside the old fields, so an older Cra still reads it as its GitHub or GitLab folder.
-Any other plugin’s folder (Jira, an installed plugin) is saved under `pluginFolder`: Cra 0.1.37 and
+configuration beside the old fields, so an older OpenBrowser still reads it as its GitHub or GitLab folder.
+Any other plugin’s folder (Jira, an installed plugin) is saved under `pluginFolder`: OpenBrowser 0.1.37 and
 older can’t read a `liveFolder` with another source and would set the whole file aside, while
 under the new key they show a plain folder with its tabs. Fixture: `sidebar-plugin-folder.json`.
 
@@ -123,7 +123,7 @@ server-address field. `legacySource` and `legacyCommand` are reserved for bundle
 The entry script returns an object with synchronous functions. Each invocation runs in a fresh
 JavaScriptCore helper process, outside the UI process. The helper applies a macOS Seatbelt profile
 that denies new resource access before it reads the script: no files, no network, no other processes.
-Its only way out is the pipe to Cra, which checks every session request against the folder’s origins.
+Its only way out is the pipe to OpenBrowser, which checks every session request against the folder’s origins.
 This is not a Node.js or DOM environment;
 imports, filesystem access and browser globals are not exposed. Promise results are rejected.
 
@@ -145,11 +145,11 @@ has `id`, `title` and `enabledByDefault`. Optional `optionGroups` defines exclus
 Optional `defaultRefreshInterval` and `refreshIntervals` (seconds) configure a per-folder **Fetch Interval**
 submenu. Optional `groups: {title, description}` controls the group exclusion submenu. Optional `setup` has
 `key`, `title`, `message`, `placeholder`, `defaultValue`, `invalidTitle`, `invalidMessage` and optional
-`allowQuery`; the native address dialog retains Cra’s normal layout.
+`allowQuery`; the native address dialog retains OpenBrowser’s normal layout.
 Optional `signInSwitch: {title, item, note}` adds a submenu (GitHub: Arc's **Single Sign-On**) with
 the `note` and one ticked row (**Required**). Unticking it stores `settings.signInRequired = "false"`:
-Cra then ignores the snapshot's `warning` and `actions` (no key, no sign-in rows, no 30-second retries),
-and the plug-in should stop reporting them. Cra shows the submenu only while a snapshot has a warning or
+OpenBrowser then ignores the snapshot's `warning` and `actions` (no key, no sign-in rows, no 30-second retries),
+and the plug-in should stop reporting them. OpenBrowser shows the submenu only while a snapshot has a warning or
 actions, or while the switch is off (#1279).
 
 `signIn()` returns `title`, `url` and `warning`. Optional `emptyText`, `failureText`, `failureURL`,
@@ -177,7 +177,7 @@ the same state and request up to five delayed refreshes, each between 0 and 300 
 ## Browser sessions
 
 ```js
-const response = cra.session.fetch("https://example.com/api/items", {
+const response = openbrowser.session.fetch("https://example.com/api/items", {
     headers: {Accept: "application/json"}
 });
 if (response.status === 401) throw new Error("notSignedIn");
@@ -192,13 +192,13 @@ are checked before the next request; a redirect outside the grant is treated as 
 Each invocation has a 30-second deadline and a limit of 200 requests. Invocations run on a dispatch
 queue of their own, never on Swift’s cooperative thread pool. Responses are limited to
 4 MiB, protocol messages to 8 MiB and snapshots to 10,000 items. A timed-out helper is terminated;
-the existing folder stays intact. Error details go to `cra.log` (Help ▸ Export Diagnostics), and
-`CRA_LIVE_FOLDER_DEBUG=1` writes every session response to `<data dir>/live-folder-debug/`.
+the existing folder stays intact. Error details go to `openbrowser.log` (Help ▸ Export Diagnostics), and
+`OPENBROWSER_LIVE_FOLDER_DEBUG=1` writes every session response to `<data dir>/live-folder-debug/`.
 
 ## Verification
 
 ```sh
-swift test --package-path Packages/CraCore
+swift test --package-path Packages/OpenBrowserCore
 scripts/test-live-folder-plugins.sh
 bash scripts/test-store.sh
 bash scripts/test-folder-glyph.sh
@@ -210,13 +210,13 @@ permissions, exceptions, timeout, the sandbox, and each bundled provider’s req
 migration (`Tests/LiveFolderProviderTests.swift`). The store harness checks native tab reconciliation separately.
 The helper uses an explicit `(deny default)` profile: macOS terminates binaries built with SDK 27 or
 newer that select a legacy named profile such as `pure-computation` (see `sandbox_init(3)`).
-The dev build uses `build/CraDev.app` and `build/dev-data` by default.
+The dev build uses `build/OpenBrowserDev.app` and `build/dev-data` by default.
 
 ## Pull request hover checks
 
 `checks({url, revision, settings, state})` is optional and used only on hover of a live PR row.
 The GitHub plugin makes one GET to `<url>/checks` with the same JSON headers as refresh, through
-`cra.session.fetch` and the folder's exact session origins and profile. It reads labelled job SVGs
+`openbrowser.session.fetch` and the folder's exact session origins and profile. It reads labelled job SVGs
 and the names in `a.SideNav-subItem` from the JSON-wrapped HTML, excluding suite headings.
 Unknown job icons, sign-in/SSO, non-2xx and malformed answers return `{}`. Failed names are in
 page order, limited to three. Skipped jobs are separate from passed/failed/pending totals.

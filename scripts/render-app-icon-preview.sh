@@ -1,10 +1,10 @@
 #!/bin/bash
-# Renders the pictures of Cra's two Icon Composer icons, both Gilad's, with the white border round the C (PR #935):
+# Renders the pictures of OpenBrowser's two Icon Composer icons, both Gilad's, with the white border round the C (PR #935):
 #   resources/AppIcon.icon           Segments, the icon macOS 26 shows in the Dock. Settings ▸ Icon's Segments tile on
 #                                    macOS 26 (resources/app-icons/segments-glass.png: 512 px, the tile 412 px and centred
 #                                    on Apple's grid like the picker's other tiles, GitHub #865), and the iPhone's picture
 #                                    of the same icon in App Icon and onboarding (AppIcon-Preview: 1024 px, opaque). The
-#                                    iPhone app's own icon is this file too: iOS/Cra/Resources/AppIcon.icon is a copy this
+#                                    iPhone app's own icon is this file too: iOS/OpenBrowser/Resources/AppIcon.icon is a copy this
 #                                    script refreshes (GitHub #952; actool can't export an icon through a symlink).
 #   resources/AppIcon-Original.icon  Original, a picked icon the app hands the Dock as a picture: its tile
 #                                    (resources/app-icons/original.png, 512 px on the grid) and the iPhone's 512 px
@@ -22,7 +22,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-CATALOG=iOS/Cra/Resources/Assets.xcassets
+CATALOG=iOS/OpenBrowser/Resources/Assets.xcassets
 
 # mac_tile <icon> <png>: 512 px, the tile 412 px and centred, as macOS draws it on its grid.
 mac_tile() {
@@ -73,15 +73,15 @@ SWIFT
 }
 
 mac_tile resources/AppIcon.icon resources/app-icons/segments-glass.png
-rm -rf iOS/Cra/Resources/AppIcon.icon
-cp -R resources/AppIcon.icon iOS/Cra/Resources/AppIcon.icon
-echo "iOS/Cra/Resources/AppIcon.icon"
+rm -rf iOS/OpenBrowser/Resources/AppIcon.icon
+cp -R resources/AppIcon.icon iOS/OpenBrowser/Resources/AppIcon.icon
+echo "iOS/OpenBrowser/Resources/AppIcon.icon"
 phone resources/AppIcon.icon "$CATALOG/AppIcon-Preview.imageset/icon.png" 1024
 
 mac_tile resources/AppIcon-Original.icon resources/app-icons/original.png
-rm -rf iOS/Cra/Resources/AppIcon-Original.icon
-cp -R resources/AppIcon-Original.icon iOS/Cra/Resources/AppIcon-Original.icon
-python3 - iOS/Cra/Resources/AppIcon-Original.icon/icon.json <<'PY'
+rm -rf iOS/OpenBrowser/Resources/AppIcon-Original.icon
+cp -R resources/AppIcon-Original.icon iOS/OpenBrowser/Resources/AppIcon-Original.icon
+python3 - iOS/OpenBrowser/Resources/AppIcon-Original.icon/icon.json <<'PY'
 import json, sys
 icon = json.load(open(sys.argv[1]))
 for group in icon["groups"]:
@@ -92,12 +92,12 @@ with open(sys.argv[1], "w") as f:
     json.dump(icon, f, indent=2)
     f.write("\n")
 PY
-echo "iOS/Cra/Resources/AppIcon-Original.icon"
+echo "iOS/OpenBrowser/Resources/AppIcon-Original.icon"
 
 scripts/make-layered-app-icons.py "$TMP/composed" > /dev/null
 for pair in midnight:Midnight mono:Mono violet:Violet; do
-  rm -rf "iOS/Cra/Resources/AppIcon-${pair#*:}.icon"
-  cp -R "$TMP/composed/AppIcon-${pair%%:*}.icon" "iOS/Cra/Resources/AppIcon-${pair#*:}.icon"
-  echo "iOS/Cra/Resources/AppIcon-${pair#*:}.icon"
+  rm -rf "iOS/OpenBrowser/Resources/AppIcon-${pair#*:}.icon"
+  cp -R "$TMP/composed/AppIcon-${pair%%:*}.icon" "iOS/OpenBrowser/Resources/AppIcon-${pair#*:}.icon"
+  echo "iOS/OpenBrowser/Resources/AppIcon-${pair#*:}.icon"
 done
 phone resources/AppIcon-Original.icon "$CATALOG/AppIcon-Original-Preview.imageset/icon.png" 512

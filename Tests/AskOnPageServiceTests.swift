@@ -244,7 +244,7 @@ enum AskOnPageServiceTests {
         expect(service.current?.answer == nil, "a streaming copy of the request never reaches the card")
         provider.complete(echo)
         await provider.started(2)
-        expect(CraLog.notes.last == "Ask on Page: the answer repeated the page; asking again", "an echoed answer is logged and asked again")
+        expect(OpenBrowserLog.notes.last == "Ask on Page: the answer repeated the page; asking again", "an echoed answer is logged and asked again")
         provider.complete(quoted)
         await settled(service)
         expect(service.messages.last?.answer?.text == quoted.answer, "the second answer is the one shown")
@@ -252,7 +252,7 @@ enum AskOnPageServiceTests {
         for n in 3...5 { await provider.started(n); provider.complete(echo) }
         await settled(service)
         expect(service.phase == .failed(.invalidAnswer) && provider.requests.count == 5
-               && CraLog.notes.last == "Ask on Page: the answer repeated the page; giving up", "two retries, then the turn fails")
+               && OpenBrowserLog.notes.last == "Ask on Page: the answer repeated the page; giving up", "two retries, then the turn fails")
         service.clear()
     }
 
@@ -280,7 +280,7 @@ enum AskOnPageServiceTests {
                && service.messages.last?.answer?.quotes.isEmpty == true && service.messages.last?.answer?.isComplete == true
                && service.failureText == nil,
                "the card shows the plain answer, not an error")
-        expect(CraLog.notes.contains("Ask on Page: the model refused the quoted answer; asking for plain text"), "cra.log says why it asked again")
+        expect(OpenBrowserLog.notes.contains("Ask on Page: the model refused the quoted answer; asking for plain text"), "openbrowser.log says why it asked again")
         service.clear()
     }
 

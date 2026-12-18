@@ -20,7 +20,7 @@ enum DialogTests {
         let secondaryHover = NSColor(DialogButton.Style.secondary.hoverTint).usingColorSpace(.sRGB)!
         expect(secondaryHover.redComponent == 1 && secondaryHover.greenComponent == 1 && secondaryHover.blueComponent == 1,
                "secondary buttons brighten on hover")
-        if let directory = ProcessInfo.processInfo.environment["CRA_DIALOG_SNAPSHOTS"] { try snapshots(in: directory) }
+        if let directory = ProcessInfo.processInfo.environment["OPENBROWSER_DIALOG_SNAPSHOTS"] { try snapshots(in: directory) }
         checkEaselDeletion()
         checkKeyBadges()
         checkReturnGlyphAtEveryScale()
@@ -104,7 +104,7 @@ enum DialogTests {
         checkExtensionInstallSheet(over: parent)
         checkPasswordSaveSheet(over: parent)
 
-        let confirmation = AppDialog(title: "Quit Cra?", actions: [DialogAction("Quit"), .cancel])
+        let confirmation = AppDialog(title: "Quit OpenBrowser?", actions: [DialogAction("Quit"), .cancel])
         RunLoop.current.perform(inModes: [.modalPanel]) {
             MainActor.assumeIsolated {
                 expect(sheet(over: parent).sheetParent === parent, "a synchronous confirmation also uses a native sheet")
@@ -147,7 +147,7 @@ enum DialogTests {
         parent.close()
         expect(permissionResponse == .abort && !permissionWindow.isVisible, "closing the parent denies a pending permission")
 
-        let modal = AppDialog(title: "Cra is still open", actions: [DialogAction("Try Again"), DialogAction("Force Quit", role: .destructive), .cancel])
+        let modal = AppDialog(title: "OpenBrowser is still open", actions: [DialogAction("Try Again"), DialogAction("Force Quit", role: .destructive), .cancel])
         let modalWindow = modal.prepareWindow()
         modalWindow.setFrameOrigin(NSPoint(x: -10000, y: -10000))
         expect(modalWindow.contentView?.bounds.width == 450 && modalWindow.hasShadow,
@@ -156,7 +156,7 @@ enum DialogTests {
         expect(modal.runModal(over: nil) == .alertSecondButtonReturn, "a standalone modal returns its selected action")
         expect(!modalWindow.isVisible, "the standalone modal closes after a response")
 
-        let autoClosing = AppDialog(title: "An older Cra is still open")
+        let autoClosing = AppDialog(title: "An older OpenBrowser is still open")
         let autoClosingWindow = autoClosing.prepareWindow()
         autoClosingWindow.setFrameOrigin(NSPoint(x: -10000, y: -10000))
         RunLoop.current.perform(inModes: [.modalPanel]) { NSApp.stopModal(withCode: .OK) }
@@ -193,11 +193,11 @@ enum DialogTests {
 
     // promise: #876
     /// The key badges on Arc's Quit sheet (the reporter's 2x capture of Arc, 27 Nov 2026): ESC 35 × 20 pt,
-    /// ↩ 28 × 20 pt with the return glyph (12 × 10.5 pt of ink) in its middle. Cra's ↩ was a text arrow
+    /// ↩ 28 × 20 pt with the return glyph (12 × 10.5 pt of ink) in its middle. OpenBrowser's ↩ was a text arrow
     /// 1.25 pt above the middle of a 27 × 19 pt badge.
     @MainActor
     private static func checkKeyBadges() {
-        let window = AppDialog(title: "Quit Cra?", actions: [DialogAction("Quit"), .cancel, DialogAction("Quit, and don’t ask again", role: .secondary)],
+        let window = AppDialog(title: "Quit OpenBrowser?", actions: [DialogAction("Quit"), .cancel, DialogAction("Quit, and don’t ask again", role: .secondary)],
                                icon: .application, buttonSpacing: 49.5, buttonOutset: 10.5).prepareWindow()
         window.setFrameOrigin(NSPoint(x: -10000, y: -10000))
         guard let view = window.contentView else { fatalError("Dialog content missing") }
@@ -251,7 +251,7 @@ enum DialogTests {
     // promise: #876
     /// The ↩ sits in the middle of its key on a 1x screen as well as on Retina. Arc's 11 pt symbol is 15 pt wide, so
     /// centred in the Quit sheet's 28 pt key it starts at 6.5 pt: a 1x screen rounds that down, and its 1x glyph
-    /// lands a further half point left, so CI's 1x runner saw the ↩ a point left of the middle. Both keys Cra draws
+    /// lands a further half point left, so CI's 1x runner saw the ↩ a point left of the middle. Both keys OpenBrowser draws
     /// it in, 28 pt (dialogs) and 27 pt (Edit Pinned URL), at both scales.
     @MainActor
     private static func checkReturnGlyphAtEveryScale() {
@@ -303,12 +303,12 @@ enum DialogTests {
 
     // promise: #990
     /// With the app in Light mode the Quit sheet is Arc's light one (the reporter's 2x capture of Arc, 30 Nov 2026): a
-    /// #FAFBFF card, Cancel white with a light grey ESC key (#E5E5E5), and Quit still blue. Cra drew it dark navy (#161C2F)
+    /// #FAFBFF card, Cancel white with a light grey ESC key (#E5E5E5), and Quit still blue. OpenBrowser drew it dark navy (#161C2F)
     /// in both appearances. Back in Dark mode, the same sheet is dark again.
     @MainActor
     private static func checkLightSheet() {
         func render() -> NSBitmapImageRep {
-            let window = AppDialog(title: "Quit Cra?", actions: [DialogAction("Quit"), .cancel, DialogAction("Quit, and don’t ask again", role: .secondary)],
+            let window = AppDialog(title: "Quit OpenBrowser?", actions: [DialogAction("Quit"), .cancel, DialogAction("Quit, and don’t ask again", role: .secondary)],
                                    icon: .application, buttonSpacing: 49.5, buttonOutset: 10.5).prepareWindow()
             window.setFrameOrigin(NSPoint(x: -10000, y: -10000))
             guard let view = window.contentView else { fatalError("Dialog content missing") }
@@ -372,7 +372,7 @@ enum DialogTests {
     }
 
     // promise: #998
-    /// Cra's install sheet (Arc 1.176.0's dialog with Dia's "It can:" box): only a plain install is Cra's to ask, Add
+    /// OpenBrowser's install sheet (Arc 1.176.0's dialog with Dia's "It can:" box): only a plain install is OpenBrowser's to ask, Add
     /// Extension stays off for Chromium's half second (Return too), then answers yes; Cancel, Escape and the window
     /// closing answer no, each once. With permissions the box is drawn; without, Arc's line and no box.
     @MainActor
@@ -389,10 +389,10 @@ enum DialogTests {
         expect(prompts.readout() == "none", "no sheet reads none")
 
         guard let snake = prompts.offer(ExtensionInstallAsk(name: "Snake"), icon: nil, over: parent, answer: { answers.append($0) }) else {
-            fatalError("a plain install shows Cra's sheet")
+            fatalError("a plain install shows OpenBrowser's sheet")
         }
         let window = sheet(over: parent)
-        expect(snake.title == "Add the “Snake” extension to Cra?" && snake.message == "This extension requires no special permissions." && snake.list == nil,
+        expect(snake.title == "Add the “Snake” extension to OpenBrowser?" && snake.message == "This extension requires no special permissions." && snake.list == nil,
                "with no permissions the sheet says Arc's line")
         expect(snake.actions.buttons.map(\.title) == ["Add Extension", "Cancel"] && snake.actions.key(at: 0) == "↩" && snake.actions.key(at: 1) == "ESC",
                "Add Extension takes Return and Cancel Escape")
@@ -459,7 +459,7 @@ enum DialogTests {
         var answers: [PasswordSavePrompt.Answer] = []
         expect(prompts.readout() == "none", "no sheet reads none")
         guard let dialog = prompts.offer(PasswordSavePrompt(host: "the-internet.herokuapp.com"), over: parent, answer: { answers.append($0) }) else {
-            fatalError("a save prompt shows Cra's sheet")
+            fatalError("a save prompt shows OpenBrowser's sheet")
         }
         let window = sheet(over: parent)
         expect(dialog.title == "Save password for the-internet.herokuapp.com?" && dialog.message == "That way, it’ll be auto-filled next time"
@@ -499,7 +499,7 @@ enum DialogTests {
             ("rename-profile", AppDialog(title: "Rename your Profile", message: "This won’t affect the names of any of the Spaces associated with this Profile.",
                                          actions: [DialogAction("Save"), .cancel], input: "Work", requiresInput: true,
                                          icon: .none, width: 496, buttonSpacing: 30)),
-            ("quit", AppDialog(title: "Quit Cra?", actions: [DialogAction("Quit"), .cancel, DialogAction("Quit, and don’t ask again", role: .secondary)],
+            ("quit", AppDialog(title: "Quit OpenBrowser?", actions: [DialogAction("Quit"), .cancel, DialogAction("Quit, and don’t ask again", role: .secondary)],
                                icon: .application, buttonSpacing: 49.5, buttonOutset: 10.5)),
             ("long-message", AppDialog(title: "Move these spaces to their Arc profiles?", message: Array(repeating: "Work → Work Profile", count: 80).joined(separator: "\n"),
                                        actions: [DialogAction("Move and Restart"), .cancel])),

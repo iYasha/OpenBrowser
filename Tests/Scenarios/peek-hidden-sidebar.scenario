@@ -5,44 +5,44 @@ budget rss=900 stalls50=40
 pace 0.5
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "peekInEveryTab": true}
 
-cra://open?url=${PAGE}?n=under
+openbrowser://open?url=${PAGE}?n=under
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1
-cra://action/toggleSidebar
+openbrowser://action/toggleSidebar
 wait 0.5
-cra://debug?cdp=Runtime.evaluate&params={"expression":"String(!!window.open('${PAGE}?n=peek'))","userGesture":true}
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"String(!!window.open('${PAGE}?n=peek'))","userGesture":true}
 expect-log peek: from
 wait 1.5
-cra://debug?peeks=open
-expect-log Cra peeks open: shown \S+n=peek$
-cra://debug?peekCatcher=closed
-expect-log Cra peek catcher closed: sidebar=hidden floating=none
+openbrowser://debug?peeks=open
+expect-log OpenBrowser peeks open: shown \S+n=peek$
+openbrowser://debug?peekCatcher=closed
+expect-log OpenBrowser peek catcher closed: sidebar=hidden floating=none
 
-cra://debug?floatingSidebar=1
+openbrowser://debug?floatingSidebar=1
 wait 1
-cra://debug?peekCatcher=out
-expect-log Cra peek catcher out: sidebar=hidden floating=above
+openbrowser://debug?peekCatcher=out
+expect-log OpenBrowser peek catcher out: sidebar=hidden floating=above
 
 # A tab switch re-stacks the window's panels; the sidebar stays in front.
-cra://open?url=${PAGE}?n=other
+openbrowser://open?url=${PAGE}?n=other
 wait 1
-cra://action/previousTab
+openbrowser://action/previousTab
 wait 1
-cra://debug?floatingSidebar=1
+openbrowser://debug?floatingSidebar=1
 wait 1
-cra://debug?peeks=back
-expect-log Cra peeks back: shown \S+n=peek$
-cra://debug?peekCatcher=back
-expect-log Cra peek catcher back: sidebar=hidden floating=above
+openbrowser://debug?peeks=back
+expect-log OpenBrowser peeks back: shown \S+n=peek$
+openbrowser://debug?peekCatcher=back
+expect-log OpenBrowser peek catcher back: sidebar=hidden floating=above
 
 # A Peek that opens while the sidebar is out goes in under it.
-cra://action/closeTab
+openbrowser://action/closeTab
 wait 1
-cra://debug?cdp=Runtime.evaluate&params={"expression":"String(!!window.open('${PAGE}?n=again'))","userGesture":true}
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"String(!!window.open('${PAGE}?n=again'))","userGesture":true}
 wait 1.5
-cra://debug?peeks=again
-expect-log Cra peeks again: shown \S+n=again$
-cra://debug?peekCatcher=again
-expect-log Cra peek catcher again: sidebar=hidden floating=above
-cra://debug?floatingSidebar=0
+openbrowser://debug?peeks=again
+expect-log OpenBrowser peeks again: shown \S+n=again$
+openbrowser://debug?peekCatcher=again
+expect-log OpenBrowser peek catcher again: sidebar=hidden floating=above
+openbrowser://debug?floatingSidebar=0
 wait 0.5

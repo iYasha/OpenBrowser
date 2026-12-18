@@ -1,10 +1,10 @@
 import AppKit
 import Carbon.HIToolbox
 
-/// Cra's global shortcut (GlobalHotkey, Arc's "Open Little Arc when I press ⌥⌘N") next to Chrome's own global
+/// OpenBrowser's global shortcut (GlobalHotkey, Arc's "Open Little Arc when I press ⌥⌘N") next to Chrome's own global
 /// shortcuts. Chrome's hot key handler (GlobalAcceleratorListenerMac, installed on the application target once an
 /// extension registers a global command) takes every hot key event without looking at whose it is, and stopped on a
-/// CHECK when the key was Cra's (crash-global-hotkey-chrome-listener, 1.0.0). A press goes through the event
+/// CHECK when the key was OpenBrowser's (crash-global-hotkey-chrome-listener, 1.0.0). A press goes through the event
 /// dispatcher as AppKit sends it, real Carbon handlers on both sides; no CEF.
 @main
 enum GlobalHotkeyTests {
@@ -16,9 +16,9 @@ enum GlobalHotkeyTests {
     static func main() {
         _ = NSApplication.shared
         NSApp.setActivationPolicy(.prohibited)
-        crasKeyReachesCraWithChromeListening()
+        openbrowsersKeyReachesOpenBrowserWithChromeListening()
         chromesKeyStillReachesChrome()
-        crasKeyReachesCraWithoutChrome()
+        openbrowsersKeyReachesOpenBrowserWithoutChrome()
         print("GlobalHotkeyTests: \(checks) checks passed")
     }
 
@@ -67,19 +67,19 @@ enum GlobalHotkeyTests {
 
     private static let optionCommandN = KeyChord(key: "n", modifiers: KeyChord.Modifiers([.command, .option]).rawValue)
 
-    /// Chrome's handler, installed after Cra's (an extension's global command registered while Cra runs), ran
-    /// first and took Cra's ⌥⌘N: no Little Window, and Chrome stopped on its CHECK for a key it never registered.
+    /// Chrome's handler, installed after OpenBrowser's (an extension's global command registered while OpenBrowser runs), ran
+    /// first and took OpenBrowser's ⌥⌘N: no Little Window, and Chrome stopped on its CHECK for a key it never registered.
     // promise: crash-global-hotkey-chrome-listener
     @MainActor
-    private static func crasKeyReachesCraWithChromeListening() {
+    private static func openbrowsersKeyReachesOpenBrowserWithChromeListening() {
         var runs = 0
         let hotkey = GlobalHotkey { runs += 1 }
         kept.append(hotkey)
         hotkey.set(optionCommandN)
         let chrome = ChromeListener()
         press(EventHotKeyID(signature: GlobalHotkey.signature, id: 1))
-        expect(runs == 1, "Cra's global shortcut opens a Little Window with Chrome listening (ran \(runs) times)")
-        expect(chrome.presses.isEmpty, "Chrome's handler doesn't get Cra's key (got \(chrome.presses.count))")
+        expect(runs == 1, "OpenBrowser's global shortcut opens a Little Window with Chrome listening (ran \(runs) times)")
+        expect(chrome.presses.isEmpty, "Chrome's handler doesn't get OpenBrowser's key (got \(chrome.presses.count))")
         hotkey.set(nil)
         withExtendedLifetime(chrome) {}
     }
@@ -103,23 +103,23 @@ enum GlobalHotkeyTests {
 
     /// Without Chrome's handler the shortcut works as before.
     @MainActor
-    private static func crasKeyReachesCraWithoutChrome() {
+    private static func openbrowsersKeyReachesOpenBrowserWithoutChrome() {
         var runs = 0
         let hotkey = GlobalHotkey { runs += 1 }
         kept.append(hotkey)
         hotkey.set(optionCommandN)
         press(EventHotKeyID(signature: GlobalHotkey.signature, id: 1))
-        expect(runs == 1, "Cra's global shortcut opens a Little Window (ran \(runs) times)")
-        // cra://debug?globalHotkey=press, which the scenario global-hotkey-chrome-listener sends, is the same press.
+        expect(runs == 1, "OpenBrowser's global shortcut opens a Little Window (ran \(runs) times)")
+        // openbrowser://debug?globalHotkey=press, which the scenario global-hotkey-chrome-listener sends, is the same press.
         hotkey.debugPress()
-        expect(runs == 2, "the debug press reaches Cra's handler too (ran \(runs) times)")
+        expect(runs == 2, "the debug press reaches OpenBrowser's handler too (ran \(runs) times)")
         hotkey.set(nil)
     }
 }
 
-/// GlobalHotkey notes a chord it couldn't register in cra.log; the app's log isn't part of this harness.
-enum CraLog {
-    static func note(_ line: String) { FileHandle.standardError.write("cra.log: \(line)\n".data(using: .utf8)!) }
+/// GlobalHotkey notes a chord it couldn't register in openbrowser.log; the app's log isn't part of this harness.
+enum OpenBrowserLog {
+    static func note(_ line: String) { FileHandle.standardError.write("openbrowser.log: \(line)\n".data(using: .utf8)!) }
 }
 
 /// The app's name for KeyChord (KeyBindings.swift, which needs the rest of the app).

@@ -1,11 +1,11 @@
 name: Discord iPhone release post
 
-# The Cra bot announces each Cra for iPhone App Store release in the Discord server's
+# The OpenBrowser bot announces each OpenBrowser for iPhone App Store release in the Discord server's
 # #announcements (scripts/discord-release.py ios). The App Store has no release event, so this
 # asks Apple's public lookup every 30 minutes; a version the channel already announced, or an
 # older one, posts nothing. TestFlight builds aren't in the lookup.
 #
-# Secret DISCORD_BOT_TOKEN: the Cra bot's token. Variable DISCORD_ANNOUNCE_CHANNEL_ID: optional,
+# Secret DISCORD_BOT_TOKEN: the OpenBrowser bot's token. Variable DISCORD_ANNOUNCE_CHANNEL_ID: optional,
 # the channel (default #announcements). Without the secret this does nothing.
 
 on:

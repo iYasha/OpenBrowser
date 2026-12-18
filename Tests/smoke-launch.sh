@@ -10,7 +10,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 APP="${1:-build/OpenBrowser.app}"
 EXE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Contents/Info.plist")"
-TEST_DIR="$(mktemp -d /tmp/cra-smoke.XXXXXX)"
+TEST_DIR="$(mktemp -d /tmp/openbrowser-smoke.XXXXXX)"
 DATA="$TEST_DIR/data"
 REPORTS="$HOME/Library/Logs/DiagnosticReports"
 mkdir -p "$DATA"
@@ -67,7 +67,7 @@ EOF
 run() {
   local n="$1" what="$2"
   cp "$DATA/windows.json" "$TEST_DIR/expected-$n.json"
-  CRA_DATA_DIR="$DATA" CRA_COMMAND_FILE="$TEST_DIR/commands" CRA_TEST_BACKGROUND=1 \
+  OPENBROWSER_DATA_DIR="$DATA" OPENBROWSER_COMMAND_FILE="$TEST_DIR/commands" OPENBROWSER_TEST_BACKGROUND=1 \
     "$APP/Contents/MacOS/$EXE" > "$TEST_DIR/run-$n.log" 2>&1 &
   PID=$!
   local launched=$SECONDS

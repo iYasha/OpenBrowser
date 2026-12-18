@@ -1,0 +1,35 @@
+# promise: #1676
+# The bar open, another app comes forward (Discord, nyx): the bar stays open for when OpenBrowser comes back (#551), but at
+# times it stayed floating over the other app. OpenBrowser coming back raises it to the floating level, and it went down to
+# the normal level again only once its panel had lost the keys; at times the panel didn't lose them, or took them back
+# as OpenBrowser left. Now OpenBrowser leaving puts it there, whatever became of its keys, and coming back brings it up again. The
+# copy is in front for real (requires screen); only its leaving is posted, so the panel keeps its keys, as it did
+# when the bar stayed over Discord.
+requires screen); only
+# its leaving is posted, so the panel keeps its keys as it did when the bar stayed over Discord.
+requires screen
+env OPENBROWSER_TEST_BACKGROUND=0
+budget rss=900 stalls50=20
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false}
+openbrowser://open?url=${PAGE}?n=first
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+openbrowser://debug?activate=1
+wait 0.5
+openbrowser://action/newTab
+wait 1.5
+# Opened, the bar is a child of its window and goes with it. Once OpenBrowser has come back with it open, it floats.
+openbrowser://debug?commandBarKeys=open
+expect-log command bar keys open: open=1 .* level=0$
+openbrowser://debug?appActivated=1
+wait 0.5
+openbrowser://debug?commandBarKeys=back
+expect-log command bar keys back: open=1 .* level=3$
+# Another app comes forward, and the bar waits under it, whatever became of its keys.
+openbrowser://debug?appResigned=1
+expect-log command bar: OpenBrowser left with the bar open; it waits for OpenBrowser$
+openbrowser://debug?commandBarKeys=left
+expect-log command bar keys left: open=1 .* level=0$
+openbrowser://debug?appActivated=1
+wait 0.5
+openbrowser://debug?commandBarKeys=again
+expect-log command bar keys again: open=1 .* level=3$

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the icons Settings ▸ Icon composes from a mark and a background, every pair but Segments on sand (Cra.app's own
+# Builds the icons Settings ▸ Icon composes from a mark and a background, every pair but Segments on sand (OpenBrowser.app's own
 # icon), from the Icon Composer icons scripts/make-layered-app-icons.py writes. GitHub #1399. Into <out>:
 #   <id>.prefPane  one bundle each that holds nothing but the icon's catalog (Assets.car) and an Info.plist naming it
 #                  in CFBundleIconName, for macOS 26 and later
@@ -10,25 +10,25 @@
 #   scripts/compile-layered-app-icons.sh <out dir>
 # macOS 26 draws an Icon Composer icon in the icon style picked in System Settings ▸ Appearance (Default, Dark, Clear,
 # Tinted), glass included, only as a bundle's own icon: a picture the app hands the Dock stays as drawn. So each picked
-# icon gets a bundle of its own, and the app (AppIconManager) and the Dock tile plug-in (CraDockTile) ask macOS for that
+# icon gets a bundle of its own, and the app (AppIconManager) and the Dock tile plug-in (OpenBrowserDockTile) ask macOS for that
 # bundle's icon with NSWorkspace.icon(forFile:). The extension is what makes macOS read the bundle's icon: it does for
 # .app (only with an executable, else it badges the icon), .appex and .prefPane, and gives .bundle and .plugin a
-# generic one. .prefPane needs no executable and nothing loads it from Cra.app's Resources (System Settings only reads
+# generic one. .prefPane needs no executable and nothing loads it from OpenBrowser.app's Resources (System Settings only reads
 # the PreferencePanes folders).
 # Like scripts/compile-app-icon.sh, on Xcode 26 this builds copies without the icons' macOS 27 features, and a release
-# (CRA_RELEASE=1) refuses to.
+# (OPENBROWSER_RELEASE=1) refuses to.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="${1:?usage: scripts/compile-layered-app-icons.sh <out dir>}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
-TMP="$(mktemp -d "${TMPDIR:-/tmp}/cra-layered-icons.XXXXXX")"
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/openbrowser-layered-icons.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 
 XCODE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$(xcode-select -p)/../version.plist" 2>/dev/null || true)"
 STRIP=0
 if [ "${XCODE%%.*}" -lt 27 ] 2>/dev/null; then
-  if [ "${CRA_RELEASE:-}" = 1 ]; then
+  if [ "${OPENBROWSER_RELEASE:-}" = 1 ]; then
     echo "compile-layered-app-icons.sh: a release needs Xcode 27 (this is Xcode $XCODE): it renders the icons' macOS 27 features" >&2
     exit 1
   fi
@@ -60,7 +60,7 @@ compile() {
   [ -s "$TMP/$id/Assets.car" ] && [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$TMP/$id.plist" 2>/dev/null)" = "$name" ] ||
     { echo "actool made no $name catalog" >> "$log"; return 1; }
   cp "$TMP/$id/Assets.car" "$bundle/Contents/Resources/Assets.car" || return 1
-  # macOS caches a bundle's icon by its identifier and path, so a changed icon gets a new identifier: an updated Cra
+  # macOS caches a bundle's icon by its identifier and path, so a changed icon gets a new identifier: an updated OpenBrowser
   # would otherwise show the icon it had before.
   digest="$(find "$icon" -type f | sort | while IFS= read -r f; do cat "$f"; done | shasum | cut -c1-12)"
   cat > "$bundle/Contents/Info.plist" <<PLIST || return 1
@@ -117,7 +117,7 @@ flat_picture() {
 # beside the others is run once more alone at the end. A failure there is the icon's own: it fails the build and prints
 # the tool's output, where it used to end the script with no word of which icon. Each render registers an app of its
 # own id and path, so parallel renders can't take each other's icon.
-JOBS="${CRA_ICON_JOBS:-$(sysctl -n hw.ncpu)}"
+JOBS="${OPENBROWSER_ICON_JOBS:-$(sysctl -n hw.ncpu)}"
 [ "$JOBS" -gt 8 ] && JOBS=8
 [ "$JOBS" -lt 1 ] && JOBS=1
 mkdir "$TMP/again"

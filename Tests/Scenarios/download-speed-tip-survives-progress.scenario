@@ -5,16 +5,16 @@
 # place: over 2.5 s of a trickling download no row's tip leaves the window, and the row's tip reads the speed.
 home
 budget rss=600 stalls50=8
-cra://open?url=${PAGE}
+openbrowser://open?url=${PAGE}
 wait 2
-cra://open?url=${TRICKLE}/trickle.bin
+openbrowser://open?url=${TRICKLE}/trickle.bin
 wait 4
-cra://debug?downloadState=running
+openbrowser://debug?downloadState=running
 expect-log download state running: running=true
-cra://debug?libraryButtonClick=bin
+openbrowser://debug?libraryButtonClick=bin
 wait 1
-cra://debug?libraryShown=bin
+openbrowser://debug?libraryShown=bin
 expect-log library shown bin: downloads
-cra://debug?libraryTipStays=running
+openbrowser://debug?libraryTipStays=running
 expect-log library tip stays running: detached=0 inPlace=[1-9][0-9]* tip=[0-9.]+ (bytes|KB|MB)/s$
-cra://debug?download=cancel
+openbrowser://debug?download=cancel

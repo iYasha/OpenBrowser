@@ -18,7 +18,7 @@ enum KeyBindingsTests {
         let registry = KeyBindingRegistry.shared
         let builtIn = registry.actions.count
         let github = KeyAction(id: "newGitHubLiveFolder", name: "New GitHub Live Folder", section: .file, shortcuts: [], triggers: ["github"])
-        let jira = KeyAction(id: "liveFolderPlugin:cra.jira", name: "New Jira Live Folder", section: .file, shortcuts: [], triggers: ["jira"])
+        let jira = KeyAction(id: "liveFolderPlugin:openbrowser.jira", name: "New Jira Live Folder", section: .file, shortcuts: [], triggers: ["jira"])
         registry.setPluginActions([github, jira])
         let ids = registry.actions.map(\.id)
         expect(registry.actions.count == builtIn + 2, "the plugins' commands join the list")
@@ -33,7 +33,7 @@ enum KeyBindingsTests {
         // keybindings.json written by another Mac (settings sync): the plugins' commands stay, with
         // the shortcuts that file gives them.
         let synced = Shortcut("k", [.command, .option])
-        let file = URL(fileURLWithPath: ProcessInfo.processInfo.environment["CRA_DATA_DIR"]!).appendingPathComponent("keybindings.json")
+        let file = URL(fileURLWithPath: ProcessInfo.processInfo.environment["OPENBROWSER_DATA_DIR"]!).appendingPathComponent("keybindings.json")
         try! JSONEncoder().encode([jira.id: [synced]]).write(to: file)
         registry.reloadOverrides()
         expect(registry.action(github.id) != nil && registry.action(jira.id) != nil, "a synced keybindings.json keeps the plugins' commands")
@@ -117,7 +117,7 @@ enum KeyBindingsTests {
         }
     }
 
-    /// Open folders on cards: New Group with Tab has no key of its own, as Dia's ⌃⌘N is Arc's Blank Window in Cra, and ⌃⌘N
+    /// Open folders on cards: New Group with Tab has no key of its own, as Dia's ⌃⌘N is Arc's Blank Window in OpenBrowser, and ⌃⌘N
     /// stays Blank Window's alone. A person gives New Group with Tab a key in Settings ▸ Shortcuts.
     @MainActor
     static func newGroupWithTabKey(_ registry: KeyBindingRegistry) {
@@ -159,7 +159,7 @@ enum KeyBindingsTests {
         expect(registry.action(for: optionCommandT)?.id == "newTabInGroup", "on cards ⌥⌘T runs New Tab in Group")
         expect(registry.action(for: controlCommandG)?.id == "newGroupWithTab", "and a key given New Group with Tab runs it")
         registry.offers = { TabGroupEdits.offers(action: $0, cards: false) }
-        expect(registry.action(for: optionCommandT) == nil, "with cards off ⌥⌘T runs nothing of Cra's")
+        expect(registry.action(for: optionCommandT) == nil, "with cards off ⌥⌘T runs nothing of OpenBrowser's")
         expect(registry.action(for: controlCommandG) == nil, "nor does the key given New Group with Tab")
         expect(registry.action("newTabInGroup") != nil, "the command is still in the list, for Settings to hide")
     }
@@ -176,12 +176,12 @@ enum KeyBindingsTests {
         expect(registry.action("clearSiteData")?.shortcuts == [], "and goes back to none on reset")
     }
 
-    /// Who gets a shortcut's keys, Cra or the page (#374): today's split until the user picks, a pick
+    /// Who gets a shortcut's keys, OpenBrowser or the page (#374): today's split until the user picks, a pick
     /// saved on the action's chords in keybindings.json, kept through a synced reload, gone on Reset.
     @MainActor
     static func priorities(_ registry: KeyBindingRegistry, file: URL) {
-        expect(registry.priority(of: "closeTab") == .preferCra && registry.priority(of: "find") == .preferWebsites,
-               "reserved shortcuts prefer Cra, the rest websites")
+        expect(registry.priority(of: "closeTab") == .preferOpenBrowser && registry.priority(of: "find") == .preferWebsites,
+               "reserved shortcuts prefer OpenBrowser, the rest websites")
         registry.setPriority(.preferWebsites, for: "closeTab")
         expect(registry.priority(of: "closeTab") == .preferWebsites, "a pick takes")
         expect(registry.isOverridden("closeTab"), "a picked priority can be reset")
@@ -193,7 +193,7 @@ enum KeyBindingsTests {
         expect(registry.priority(of: "find") == .useBoth, "a synced keybindings.json brings its priorities")
         registry.resetShortcuts(for: "find")
         expect(registry.priority(of: "find") == .preferWebsites && !registry.isOverridden("find"), "Reset Shortcut to Default resets the priority")
-        registry.setPriority(.preferCra, for: "find")
+        registry.setPriority(.preferOpenBrowser, for: "find")
         registry.setPriority(.preferWebsites, for: "find")
         expect(!registry.isOverridden("find"), "picking the default again leaves nothing to reset")
         registry.resetOverrides()

@@ -8,70 +8,70 @@
 # for anyway, it shows the page's text). Reader's button shows only with Settings ▸ General ▸ "Show the Reader button"
 # on, off by default as Arc has no Reader on the Mac, and sits after the Extensions button, before Split View (#1253).
 budget rss=800 stalls50=10
-cra://open?url=${ORIGIN}/reader-article.html
+openbrowser://open?url=${ORIGIN}/reader-article.html
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1
-cra://debug?reader=loaded
+openbrowser://debug?reader=loaded
 expect-log reader loaded: offered=1 open=0
-cra://debug?menuRows=View&label=view
+openbrowser://debug?menuRows=View&label=view
 expect-log menu rows view: .*\|Show Reader\|
 # Off by default (#1253): the sidebar URL field's buttons, shown on hover, have no Reader button.
-cra://debug?urlFieldHover=1
+openbrowser://debug?urlFieldHover=1
 expect-log url field: copyURL siteControls$
 # Turned on, Reader's button ends them, after the sliders.
-cra://debug?showReaderButton=on
+openbrowser://debug?showReaderButton=on
 wait 1
-cra://debug?urlFieldHover=1
+openbrowser://debug?urlFieldHover=1
 expect-log url field: copyURL siteControls reader$
 # The toolbar: Reader's button between the Extensions button and Split View, and gone again when turned off.
-cra://action/toggleToolbar
+openbrowser://action/toggleToolbar
 wait 1
-cra://debug?toolbarItems=on
+openbrowser://debug?toolbarItems=on
 expect-log toolbar items on: (.* )?siteControls reader addSplit$
-cra://debug?showReaderButton=off
+openbrowser://debug?showReaderButton=off
 wait 1
-cra://debug?toolbarItems=off
+openbrowser://debug?toolbarItems=off
 expect-log toolbar items off: (.* )?siteControls addSplit$
-cra://debug?showReaderButton=on
-cra://action/toggleToolbar
+openbrowser://debug?showReaderButton=on
+openbrowser://action/toggleToolbar
 wait 1
 
 # ⌥⌘R: the article alone, over the page, with the keys.
-cra://debug?key=r,15,1572864
+openbrowser://debug?key=r,15,1572864
 wait 1
-cra://debug?reader=open
+openbrowser://debug?reader=open
 expect-log reader open: offered=1 open=1 shown=1 keys=1 title=Lighthouses of the North Sea chars=[0-9]+ settings=serif/19/medium/automatic
 # Polled: the reader page fills in after it is shown, later on a slow Mac (GitHub's, 9 Dec 2026).
-until-log cra://debug?readerEval=text&js=[document.body.innerText.includes('two\x20hundred\x20years'),document.body.innerText.includes('town\x20museum'),document.body.innerText.includes('Copyright'),document.body.innerText.includes('Most\x20read'),document.body.innerText.includes('Advertisement'),document.querySelectorAll('nav,footer,script,form,aside').length].join(':') reader eval text: true:true:false:false:false:0
-cra://debug?menuRows=View&label=open
+until-log openbrowser://debug?readerEval=text&js=[document.body.innerText.includes('two\x20hundred\x20years'),document.body.innerText.includes('town\x20museum'),document.body.innerText.includes('Copyright'),document.body.innerText.includes('Most\x20read'),document.body.innerText.includes('Advertisement'),document.querySelectorAll('nav,footer,script,form,aside').length].join(':') reader eval text: true:true:false:false:false:0
+openbrowser://debug?menuRows=View&label=open
 expect-log menu rows open: .*\|Hide Reader\|
 
 # The Aa menu: sans serif, 23 pt, wide, sepia, in place and saved.
-cra://debug?readerSettings=font:sans,size:23,width:wide,theme:sepia
+openbrowser://debug?readerSettings=font:sans,size:23,width:wide,theme:sepia
 wait 1
-cra://debug?readerEval=look&js=[getComputedStyle(document.body).backgroundColor, getComputedStyle(document.body).fontSize, getComputedStyle(document.querySelector('main')).maxWidth].join('|')
+openbrowser://debug?readerEval=look&js=[getComputedStyle(document.body).backgroundColor, getComputedStyle(document.body).fontSize, getComputedStyle(document.querySelector('main')).maxWidth].join('|')
 expect-log reader eval look: rgb\(245, 236, 217\)\|23px\|840px
 expect-file settings.json "readerTheme" : "sepia"
 expect-file settings.json "readerFont" : "sans"
 
 # Escape goes back to the page; Reader opened again from the URL field's button keeps the settings.
-cra://debug?key=%1B,53,0
+openbrowser://debug?key=%1B,53,0
 wait 1
-cra://debug?reader=escaped
+openbrowser://debug?reader=escaped
 expect-log reader escaped: offered=1 open=0
-cra://debug?urlFieldPress=reader
+openbrowser://debug?urlFieldPress=reader
 wait 1
-cra://debug?reader=again
+openbrowser://debug?reader=again
 expect-log reader again: offered=1 open=1 shown=1 keys=1 title=Lighthouses of the North Sea chars=[0-9]+ settings=sans/23/wide/sepia
 
 # The page underneath goes to another page: Reader ends, and a page without an article offers none.
-cra://debug?cdp=Page.navigate&params={"url":"${PAGE}?n=plain"}
+openbrowser://debug?cdp=Page.navigate&params={"url":"${PAGE}?n=plain"}
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 3
-cra://debug?reader=plain
+openbrowser://debug?reader=plain
 expect-log reader plain: offered=0 open=0
-cra://action/readerMode
+openbrowser://action/readerMode
 wait 1
 # Asked for anyway, it shows what text the page has, as the iPhone's does.
-cra://debug?reader=asked
+openbrowser://debug?reader=asked
 expect-log reader asked: offered=0 open=1 shown=1 .*

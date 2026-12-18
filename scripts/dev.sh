@@ -1,35 +1,35 @@
 #!/bin/bash
 # Dev loop: debug build into build/OpenBrowserDev.app, launch it, and rebuild + relaunch on
-# every save under Sources/, Packages/CraCore/Sources/ or resources/.
+# every save under Sources/, Packages/OpenBrowserCore/Sources/ or resources/.
 #   scripts/dev.sh           watch and relaunch (Ctrl-C quits the app too)
 #   scripts/dev.sh --once    build and launch once, logs in this terminal
 #   scripts/dev.sh --bundle  build build/OpenBrowserDev.app and stop, without launching it
-#   CRA_DATA_DIR=<dir> scripts/dev.sh    use another profile (default build/dev-data)
-#   CRA_DEV_BIN=<dir>        take OpenBrowser, CraPluginHost and libCraDockTile.dylib
-#                            from <dir> instead of compiling, and the engine from CRA_ENGINE_FRAMEWORKS
+#   OPENBROWSER_DATA_DIR=<dir> scripts/dev.sh    use another profile (default build/dev-data)
+#   OPENBROWSER_DEV_BIN=<dir>        take OpenBrowser, OpenBrowserPluginHost and libOpenBrowserDockTile.dylib
+#                            from <dir> instead of compiling, and the engine from OPENBROWSER_ENGINE_FRAMEWORKS
 #                            without fetching it (scripts/test-dev-app.sh)
 # OpenBrowserDev is its own app (executable name, bundle id, profile), so it runs next to the
 # installed OpenBrowser, `killall OpenBrowser` elsewhere leaves it alone, and it never claims openbrowser:// or
-# http links. The engine is Chrome's framework with Cra's layer (vendor/engine, scripts/fetch-engine.sh), whose helpers
+# http links. The engine is Chrome's framework with OpenBrowser's layer (vendor/engine, scripts/fetch-engine.sh), whose helpers
 # come with it, as in scripts/build.sh; it is copied and signed when its pinned source changes, and ordinary rebuilds
-# swap the Cra binaries, in a separate SwiftPM scratch dir so parallel `scripts/build.sh` runs don't collide.
+# swap the OpenBrowser binaries, in a separate SwiftPM scratch dir so parallel `scripts/build.sh` runs don't collide.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
 source scripts/app-identity.sh
 NAME="${APP_NAME}Dev"
 APP="$ROOT/build/$NAME.app"
-export CRA_DATA_DIR="${CRA_DATA_DIR:-$ROOT/build/dev-data}"
+export OPENBROWSER_DATA_DIR="${OPENBROWSER_DATA_DIR:-$ROOT/build/dev-data}"
 PB=/usr/libexec/PlistBuddy
 PID=""
 MODE="${1:-}"
 
 # Package.swift reads it: Chrome's framework, whose helpers come inside it.
-export CRA_ENGINE_FRAMEWORKS="${CRA_ENGINE_FRAMEWORKS:-$ROOT/vendor/engine}"
+export OPENBROWSER_ENGINE_FRAMEWORKS="${OPENBROWSER_ENGINE_FRAMEWORKS:-$ROOT/vendor/engine}"
 STORAGE_SERVICE="OpenBrowser Test"
-FW_NAME="Cra Framework"
-FW_SRC="$CRA_ENGINE_FRAMEWORKS/$FW_NAME.framework"
-ENGINE_SOURCE="$CRA_ENGINE_FRAMEWORKS/.cra-source"
+FW_NAME="$(engine_name "$OPENBROWSER_ENGINE_FRAMEWORKS")"
+FW_SRC="$OPENBROWSER_ENGINE_FRAMEWORKS/$FW_NAME.framework"
+ENGINE_SOURCE="$OPENBROWSER_ENGINE_FRAMEWORKS/.cra-source"
 SCRATCH="$ROOT/.build/dev-engine"
 FETCH=scripts/fetch-engine.sh
 STAMP="$SCRATCH/.dev-stamp"
@@ -56,7 +56,7 @@ bootstrap() {
   cp -cRp "$FW_SRC" "$FW" 2>/dev/null || ditto "$FW_SRC" "$FW" || return 1
   configure_storage "$FW/$FW_NAME" "$STORAGE_SERVICE" || return 1
   echo "$STORAGE_SERVICE" > "$APP/Contents/Resources/.storage-service" || return 1
-  # As scripts/build.sh: Chrome's helpers take Cra's .icns, not Chromium's icon from their asset catalog, and are
+  # As scripts/build.sh: Chrome's helpers take OpenBrowser's .icns, not Chromium's icon from their asset catalog, and are
   # signed before the framework. Libraries is a symlink into Versions/<version>, hence the slash.
   for helper in "$FW/Versions/"*/Helpers/*.app; do
     brand_helper "$helper/Contents/Info.plist" "$APP_ID.dev" || return 1
@@ -103,8 +103,8 @@ build() {
   mkdir -p "$SCRATCH"
   touch "$STAMP"
   local bin
-  if [ -n "${CRA_DEV_BIN:-}" ]; then
-    bin="$CRA_DEV_BIN"
+  if [ -n "${OPENBROWSER_DEV_BIN:-}" ]; then
+    bin="$OPENBROWSER_DEV_BIN"
   else
     "$FETCH" >/dev/null || return 1
     scripts/fetch-sparkle.sh >/dev/null || return 1
@@ -123,23 +123,23 @@ build() {
   fi
   if needs_bootstrap; then bootstrap || return 1; fi
   cp "$bin/$APP_NAME" "$APP/Contents/MacOS/$NAME" || return 1
-  cp "$bin/CraPluginHost" "$APP/Contents/MacOS/CraPluginHost" || return 1
-  codesign --force --sign - "$APP/Contents/MacOS/CraPluginHost" || return 1
+  cp "$bin/OpenBrowserPluginHost" "$APP/Contents/MacOS/OpenBrowserPluginHost" || return 1
+  codesign --force --sign - "$APP/Contents/MacOS/OpenBrowserPluginHost" || return 1
   # The Dock tile plug-in Info.plist names (NSDockTilePlugIn), as scripts/build.sh puts it together.
-  local dock="$APP/Contents/PlugIns/CraDockTile.docktileplugin"
+  local dock="$APP/Contents/PlugIns/OpenBrowserDockTile.docktileplugin"
   mkdir -p "$dock/Contents/MacOS"
-  cp "$bin/libCraDockTile.dylib" "$dock/Contents/MacOS/CraDockTile" || return 1
+  cp "$bin/libOpenBrowserDockTile.dylib" "$dock/Contents/MacOS/OpenBrowserDockTile" || return 1
   sed -e "s/__VERSION__/0.0.0-dev/" -e "s/__BUILD__/0/" resources/DockTile-Info.plist > "$dock/Contents/Info.plist"
   plutil -replace CFBundleIdentifier -string "$APP_ID.dev.docktile" "$dock/Contents/Info.plist" || return 1
   codesign --force --sign - "$dock" || return 1
-  [ -f resources/Cra.sdef ] && cp resources/Cra.sdef "$APP/Contents/Resources/Cra.sdef"
+  [ -f resources/OpenBrowser.sdef ] && cp resources/OpenBrowser.sdef "$APP/Contents/Resources/OpenBrowser.sdef"
   # The composed icons' bundles in app-icons, and the pictures of those without a committed one, are built by
   # scripts/compile-layered-app-icons.sh, not kept in resources (#1399): the copy from resources leaves them be, and
   # they are copied in after it, compiled the first time and when the icons change. Without them most of
   # Settings ▸ Icon's pairs have no picture in OpenBrowserDev. Skipped on made-up binaries (scripts/test-dev-app.sh), and a
   # Mac that can't compile them still gets its OpenBrowserDev.
   local layered=""
-  if [ -z "${CRA_DEV_BIN:-}" ] && [ -d resources/app-icons ]; then
+  if [ -z "${OPENBROWSER_DEV_BIN:-}" ] && [ -d resources/app-icons ]; then
     layered="$(scripts/layered-app-icons.sh)" ||
       { echo "dev.sh: the composed icons weren't built; Settings ▸ Icon has the committed ones only" >&2; layered=""; }
   fi
@@ -160,7 +160,7 @@ build() {
     fi
   done
   copy_app_notices "$APP" || return 1
-  codesign --force --sign - --entitlements resources/Cra.entitlements "$APP"
+  codesign --force --sign - --entitlements resources/OpenBrowser.entitlements "$APP"
 }
 
 stop() {
@@ -177,12 +177,12 @@ stop() {
 launch() {
   "$APP/Contents/MacOS/$NAME" &
   PID=$!
-  echo "▶ $NAME running (pid $PID, profile $CRA_DATA_DIR)"
+  echo "▶ $NAME running (pid $PID, profile $OPENBROWSER_DATA_DIR)"
 }
 
 changed() {
   [ "$FETCH" -nt "$STAMP" ] || [ scripts/fetch-sparkle.sh -nt "$STAMP" ] || \
-  [ -n "$(find Sources Packages/CraCore/Sources resources Package.swift -newer "$STAMP" -type f \
+  [ -n "$(find Sources Packages/OpenBrowserCore/Sources resources Package.swift -newer "$STAMP" -type f \
           \( -name '*.swift' -o -name '*.m' -o -name '*.mm' -o -name '*.h' -o -path 'resources/*' \) \
           -print -quit 2>/dev/null)" ]
 }
@@ -206,7 +206,7 @@ else
 fi
 if [ "$MODE" = --once ]; then wait "$PID"; exit 0; fi
 
-echo "Watching Sources/, Packages/CraCore/Sources/ and resources/ (Ctrl-C to quit)"
+echo "Watching Sources/, Packages/OpenBrowserCore/Sources/ and resources/ (Ctrl-C to quit)"
 while true; do
   sleep 0.4
   changed || continue

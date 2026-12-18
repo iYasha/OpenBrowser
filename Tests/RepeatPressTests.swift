@@ -1,7 +1,7 @@
 import AppKit
 
 /// A sidebar button's repeated presses (RepeatPress): they go on to the view under the pointer now (#1347), and one
-/// that view hands back stops at the button instead of going round until Cra runs out of stack.
+/// that view hands back stops at the button instead of going round until OpenBrowser runs out of stack.
 @main
 enum RepeatPressTests {
     private static var checks = 0
@@ -119,7 +119,7 @@ enum RepeatPressTests {
     }
 
     /// A row's name label handed the press back to the button on macOS 27, and the two passed it to each other until
-    /// Cra ran out of stack. It stops at the button now, which leaves it alone too.
+    /// OpenBrowser ran out of stack. It stops at the button now, which leaves it alone too.
     // promise: crash-sidebar-button-press-loop
     @MainActor
     static func aPressTheViewUnderHandsBackStops() {

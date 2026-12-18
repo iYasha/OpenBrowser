@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Settings search's index (Discussion #1089): every row, section, switch and button the Settings panes name,
-with the tab it is on, read from the panes' Swift and written to CraCore's SettingsIndex+Entries.swift.
+with the tab it is on, read from the panes' Swift and written to OpenBrowserCore's SettingsIndex+Entries.swift.
 
     scripts/settings-index.py           write the index
     scripts/settings-index.py --check   fail if the index is out of date (scripts/test.sh runs this)
@@ -13,34 +13,34 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "Packages/CraCore/Sources/CraCore/SettingsIndex+Entries.swift")
+OUT = os.path.join(ROOT, "Packages/OpenBrowserCore/Sources/OpenBrowserCore/SettingsIndex+Entries.swift")
 
 # The files each tab's rows are written in, in SettingsTab's order, and for a tab with pages each page's
 # (SettingsPage's order, as "tab/page").
 FILES = [
-    ("sync", ["Sources/Cra/UI/Settings/MemberCardView.swift", "Sources/Cra/UI/Settings/SyncSection.swift"]),
-    ("general", ["Sources/Cra/UI/Settings/GeneralPage.swift"]),
-    ("profiles", ["Sources/Cra/UI/Settings/ProfilesPane.swift"]),
-    ("design/addressBar", [("Sources/Cra/UI/Settings/DesignPages.swift", "", "struct DesignAddressBarPage")]),
-    ("design/sidebar", [("Sources/Cra/UI/Settings/DesignPages.swift", "", "struct DesignSidebarPage")]),
-    ("design/pages", [("Sources/Cra/UI/Settings/DesignPages.swift", "", "struct DesignPagesPage")]),
-    ("design/appIcon", ["Sources/Cra/UI/Settings/AppIconPicker.swift"]),
-    ("design/commandBar", [("Sources/Cra/UI/Settings/DesignPages.swift", "", "struct DesignCommandBarPage")]),
-    ("tabs/previews", [("Sources/Cra/UI/Settings/TabsLinksPages.swift", "", "struct PreviewsPage")]),
-    ("tabs/behavior", [("Sources/Cra/UI/Settings/TabsLinksPages.swift", "", "struct BehaviorPage"),
-                       "Sources/Cra/UI/Settings/AirTrafficControlView.swift"]),
-    ("tabs/newTabs", [("Sources/Cra/UI/Settings/TabsLinksPages.swift", "", "struct NewTabsPage")]),
-    ("tabs/views", ["Sources/Cra/UI/Settings/LinksPane.swift"]),
-    ("tabs/containers", ["Sources/Cra/UI/Settings/ContainersPage.swift"]),
-    ("ai/max", ["Sources/Cra/UI/Settings/MaxPane.swift"]),
-    ("ai/agents", ["Sources/Cra/UI/Settings/AgentsPane.swift", ("Sources/Cra/UI/Settings/AnsweredAgentRow.swift", "Agents that asked"), "Sources/Cra/UI/Settings/MCPAgentTiles.swift", ("Sources/Cra/UI/Settings/CommandLineRow.swift", "Command line")]),
-    ("shortcuts", ["Sources/Cra/UI/Settings/ShortcutsPane.swift"]),
-    ("system/about", [("Sources/Cra/UI/Settings/SystemPages.swift", "", "struct SystemAboutPage")]),
-    ("system/environment", [("Sources/Cra/UI/Settings/SystemPages.swift", "", "struct SystemEnvironmentPage"), "Sources/Cra/UI/Settings/KeepActiveSitesView.swift"]),
-    ("system/reports", ["Sources/Cra/Perf/PerformancePane.swift"]),
-    ("privacy", ["Sources/Cra/UI/Settings/PrivacyPane.swift", "Sources/Cra/UI/Settings/DNSProviderMenu.swift",
-                 "Sources/Cra/UI/Settings/FilterListGroupCard.swift"]),
-    ("extensions", ["Sources/Cra/UI/Settings/ExtensionsPane.swift", "Sources/Cra/UI/Settings/PluginsPane.swift"]),
+    ("sync", ["Sources/OpenBrowser/UI/Settings/MemberCardView.swift", "Sources/OpenBrowser/UI/Settings/SyncSection.swift"]),
+    ("general", ["Sources/OpenBrowser/UI/Settings/GeneralPage.swift"]),
+    ("profiles", ["Sources/OpenBrowser/UI/Settings/ProfilesPane.swift"]),
+    ("design/addressBar", [("Sources/OpenBrowser/UI/Settings/DesignPages.swift", "", "struct DesignAddressBarPage")]),
+    ("design/sidebar", [("Sources/OpenBrowser/UI/Settings/DesignPages.swift", "", "struct DesignSidebarPage")]),
+    ("design/pages", [("Sources/OpenBrowser/UI/Settings/DesignPages.swift", "", "struct DesignPagesPage")]),
+    ("design/appIcon", ["Sources/OpenBrowser/UI/Settings/AppIconPicker.swift"]),
+    ("design/commandBar", [("Sources/OpenBrowser/UI/Settings/DesignPages.swift", "", "struct DesignCommandBarPage")]),
+    ("tabs/previews", [("Sources/OpenBrowser/UI/Settings/TabsLinksPages.swift", "", "struct PreviewsPage")]),
+    ("tabs/behavior", [("Sources/OpenBrowser/UI/Settings/TabsLinksPages.swift", "", "struct BehaviorPage"),
+                       "Sources/OpenBrowser/UI/Settings/AirTrafficControlView.swift"]),
+    ("tabs/newTabs", [("Sources/OpenBrowser/UI/Settings/TabsLinksPages.swift", "", "struct NewTabsPage")]),
+    ("tabs/views", ["Sources/OpenBrowser/UI/Settings/LinksPane.swift"]),
+    ("tabs/containers", ["Sources/OpenBrowser/UI/Settings/ContainersPage.swift"]),
+    ("ai/max", ["Sources/OpenBrowser/UI/Settings/MaxPane.swift"]),
+    ("ai/agents", ["Sources/OpenBrowser/UI/Settings/AgentsPane.swift", ("Sources/OpenBrowser/UI/Settings/AnsweredAgentRow.swift", "Agents that asked"), "Sources/OpenBrowser/UI/Settings/MCPAgentTiles.swift", ("Sources/OpenBrowser/UI/Settings/CommandLineRow.swift", "Command line")]),
+    ("shortcuts", ["Sources/OpenBrowser/UI/Settings/ShortcutsPane.swift"]),
+    ("system/about", [("Sources/OpenBrowser/UI/Settings/SystemPages.swift", "", "struct SystemAboutPage")]),
+    ("system/environment", [("Sources/OpenBrowser/UI/Settings/SystemPages.swift", "", "struct SystemEnvironmentPage"), "Sources/OpenBrowser/UI/Settings/KeepActiveSitesView.swift"]),
+    ("system/reports", ["Sources/OpenBrowser/Perf/PerformancePane.swift"]),
+    ("privacy", ["Sources/OpenBrowser/UI/Settings/PrivacyPane.swift", "Sources/OpenBrowser/UI/Settings/DNSProviderMenu.swift",
+                 "Sources/OpenBrowser/UI/Settings/FilterListGroupCard.swift"]),
+    ("extensions", ["Sources/OpenBrowser/UI/Settings/ExtensionsPane.swift", "Sources/OpenBrowser/UI/Settings/PluginsPane.swift"]),
 ]
 
 LIT = r'"((?:[^"\\\n]|\\.)*)"'
@@ -139,7 +139,7 @@ def render(rows) -> str:
 
 
 def check_tabs():
-    src = open(os.path.join(ROOT, "Packages/CraCore/Sources/CraCore/SettingsTab.swift"), encoding="utf-8").read()
+    src = open(os.path.join(ROOT, "Packages/OpenBrowserCore/Sources/OpenBrowserCore/SettingsTab.swift"), encoding="utf-8").read()
     cases = re.search(r"\bcase (sync[^\n]*)", src).group(1)
     tabs = [c.strip() for c in cases.split(",")]
     page_enum = src[src.index("public enum SettingsPage"):]
@@ -166,7 +166,7 @@ def main():
     if "--check" in sys.argv:
         old = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else ""
         if old != new:
-            print("settings-index: Packages/CraCore/Sources/CraCore/SettingsIndex+Entries.swift is out of date; "
+            print("settings-index: Packages/OpenBrowserCore/Sources/OpenBrowserCore/SettingsIndex+Entries.swift is out of date; "
                   "run scripts/settings-index.py")
             sys.exit(1)
         print(f"settings-index: up to date ({new.count('SettingsEntry(')} entries)")

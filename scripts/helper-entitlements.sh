@@ -8,7 +8,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 case "$(basename "${1:?usage: helper-entitlements.sh <helper .app>}")" in
   *" Helper (Renderer).app" | *" Helper (GPU).app" | *" Helper (Aperitif Renderer).app" | *" Helper (Aperitif GPU).app")
-    echo "$ROOT/resources/CraHelperJIT.entitlements" ;;
+    echo "$ROOT/resources/OpenBrowserHelperJIT.entitlements" ;;
   *" Helper.app" | *" Helper (Aperitif).app" | *" Helper (Plugin).app")
-    echo "$ROOT/resources/CraHelperPlugin.entitlements" ;;
+    echo "$ROOT/resources/OpenBrowserHelperPlugin.entitlements" ;;
 esac

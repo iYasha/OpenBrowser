@@ -4,59 +4,59 @@
 # which scenarios and the command bar's "Search Settings…" use, open the page that holds their rows now.
 budget rss=600 stalls50=10
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
-cra://open?url=${PAGE}?n=kept
+openbrowser://open?url=${PAGE}?n=kept
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1
-cra://action/settings
+openbrowser://action/settings
 wait 1
-cra://debug?windowState=first
+openbrowser://debug?windowState=first
 expect-log window state first: settings visible=1 front=1 tab=sync size=864x650 resizable=0
-cra://debug?settingsPane=profiles
+openbrowser://debug?settingsPane=profiles
 wait 1
-cra://debug?windowState=profiles
+openbrowser://debug?windowState=profiles
 expect-log window state profiles: settings visible=1 front=1 tab=profiles size=864x650 resizable=0
 # General is back as a tab of its own, one page of the big choices (Victor, 11 Dec 2026).
-cra://debug?settingsPane=general
+openbrowser://debug?settingsPane=general
 wait 1
-cra://debug?windowState=general
+openbrowser://debug?windowState=general
 expect-log window state general: settings visible=1 front=1 tab=general size=864x650 resizable=0
 # A tab with pages opens on its first; a page by its name opens its tab.
-cra://debug?settingsPane=design
+openbrowser://debug?settingsPane=design
 wait 1
-cra://debug?windowState=design
+openbrowser://debug?windowState=design
 expect-log window state design: settings visible=1 front=1 tab=design/addressBar size=864x650
-cra://debug?settingsPane=sidebar
+openbrowser://debug?settingsPane=sidebar
 wait 1
-cra://debug?windowState=sidebar
+openbrowser://debug?windowState=sidebar
 expect-log window state sidebar: settings visible=1 front=1 tab=design/sidebar size=864x650
 # The old names: Plugins in Extensions, Performance in System ▸ Reports, Advanced's rows in System ▸ About.
-cra://debug?settingsPane=plugins
+openbrowser://debug?settingsPane=plugins
 wait 1
-cra://debug?windowState=plugins
+openbrowser://debug?windowState=plugins
 expect-log window state plugins: settings visible=1 front=1 tab=extensions size=864x650
-cra://debug?settingsPane=performance
+openbrowser://debug?settingsPane=performance
 wait 1
-cra://debug?windowState=performance
+openbrowser://debug?windowState=performance
 expect-log window state performance: settings visible=1 front=1 tab=system/reports size=864x650
-cra://debug?settingsPane=advanced
+openbrowser://debug?settingsPane=advanced
 wait 1
-cra://debug?windowState=advanced
+openbrowser://debug?windowState=advanced
 expect-log window state advanced: settings visible=1 front=1 tab=system/about size=864x650
 # A name that is no tab leaves the tab where it is.
-cra://debug?settingsPane=nonsense
+openbrowser://debug?settingsPane=nonsense
 wait 1
-cra://debug?windowState=nonsense
+openbrowser://debug?windowState=nonsense
 expect-log window state nonsense: settings visible=1 front=1 tab=system/about size=864x650
 # Closed and opened again: the first tab, and each tab back on its first page, as Arc's.
-cra://action/closeTab
+openbrowser://action/closeTab
 wait 1
-cra://debug?windowState=closed
+openbrowser://debug?windowState=closed
 expect-log window state closed: settings visible=0
-cra://action/settings
+openbrowser://action/settings
 wait 1
-cra://debug?windowState=reopened
+openbrowser://debug?windowState=reopened
 expect-log window state reopened: settings visible=1 front=1 tab=sync size=864x650
-cra://debug?settingsPane=design
+openbrowser://debug?settingsPane=design
 wait 1
-cra://debug?windowState=design-again
+openbrowser://debug?windowState=design-again
 expect-log window state design-again: settings visible=1 front=1 tab=design/addressBar size=864x650

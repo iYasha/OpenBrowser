@@ -4,18 +4,18 @@
 # shown ones still have them: an open tab its space and address, an archived tab its age, space and address.
 budget rss=600 stalls50=10
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false}
-cra://open?url=${PAGE}?n=first
+openbrowser://open?url=${PAGE}?n=first
 expect-log loaded 127\.0\.0\.1
-cra://open?url=${PAGE}?n=closed
+openbrowser://open?url=${PAGE}?n=closed
 # Its own title, not "loaded", which the first tab's line already matched: closed before it loaded, the tab was archived
 # without "Fixture" in its title (GitHub's virtual Mac, 9 Dec 2026).
-until-log cra://debug?tabTitle=closing tab title closing: Fixture closed$
-cra://action/closeTab
-cra://open?url=${PAGE}?n=third
+until-log openbrowser://debug?tabTitle=closing tab title closing: Fixture closed$
+openbrowser://action/closeTab
+openbrowser://open?url=${PAGE}?n=third
 wait 2
 
-cra://commandbar?query=fixture
+openbrowser://commandbar?query=fixture
 wait 1
-cra://debug?commandBarDetail=fixture
+openbrowser://debug?commandBarDetail=fixture
 expect-log command bar detail fixture: .*tab:\S+ · 127\.0\.0\.1:\d+/page\.html\?n=first
 expect-log command bar detail fixture: .*archived:Archived [^|]+ · \S+ · 127\.0\.0\.1:\d+/page\.html\?n=closed

@@ -9,14 +9,14 @@ pace 0.5
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false}
 arg --host-resolver-rules=MAP www.google.com 127.0.0.1, MAP example.com 127.0.0.1
 
-cra://open?url=${PAGE}?n=shown
+openbrowser://open?url=${PAGE}?n=shown
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1
-cra://debug?dropText=Lagrange%0Apoint
+openbrowser://debug?dropText=Lagrange%0Apoint
 expect-log dropLink: opened https://www\.google\.com/search\?q=Lagrange%20point(&\S*)? in Today
 expect-log dropLink: titled "Lagrange point - Google Search"$
-cra://debug?dropText=example.com/news
+openbrowser://debug?dropText=example.com/news
 expect-log dropLink: opened https://example\.com/news in Today
 expect-log dropLink: titled ""$
-cra://debug?dropText=file:///etc/hosts
+openbrowser://debug?dropText=file:///etc/hosts
 expect-log dropLink: refused file:///etc/hosts

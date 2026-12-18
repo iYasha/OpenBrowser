@@ -1,4 +1,4 @@
-# Cra for iPhone
+# OpenBrowser for iPhone
 
 The iPhone and iPad app. Where the Mac app matches Arc, this one matches Arc Search, Arc's
 iOS browser: the same screens, measurements, gestures and motion. What it has and what is
@@ -7,37 +7,37 @@ it was learned is in [arc-search-reference.md](arc-search-reference.md).
 
 ## Layout
 
-- `iOS/Cra.xcodeproj` — the Xcode project. It uses synchronized folders, so a file added
-  under `iOS/Cra` or `iOS/CraUITests` is in the build without touching the project file.
-- `iOS/Cra` — the app, UIKit on WKWebView (iOS requires WebKit, and Arc Search uses it too):
+- `iOS/OpenBrowser.xcodeproj` — the Xcode project. It uses synchronized folders, so a file added
+  under `iOS/OpenBrowser` or `iOS/OpenBrowserUITests` is in the build without touching the project file.
+- `iOS/OpenBrowser` — the app, UIKit on WKWebView (iOS requires WebKit, and Arc Search uses it too):
   `App` (delegates, launch options, settings file), `Browser` (the root controller and the
   bottom bar), `Search` (the search sheet and suggestions), `Tabs` (tab store, web view,
   tab switcher, favicons), `Theme`, `AI`.
 - `iOS/Support/Info.plist` — the app's Info.plist.
-- `iOS/CraUITests` — UI tests that drive the app with real taps in the simulator.
-- `Packages/CraCore/Sources/CraCore/Mobile` — the app's decisions and its measured layout:
+- `iOS/OpenBrowserUITests` — UI tests that drive the app with real taps in the simulator.
+- `Packages/OpenBrowserCore/Sources/OpenBrowserCore/Mobile` — the app's decisions and its measured layout:
   `MobileChrome` (search sheet and bottom bar), `MobileTabCarousel` (the tab switcher's
   cards), `MobileSuggestions`, `MobileTabs` (tabs, archive), `MobileSettings`. The layer
   rules in [CLAUDE.md](../CLAUDE.md) apply as on the Mac: a decision that needs no view goes
-  in CraCore with a test, and CraCore never imports UIKit.
+  in OpenBrowserCore with a test, and OpenBrowserCore never imports UIKit.
 
-The app shares CraCore with the Mac app (search engines, typed-address rules, cookie-banner
-rules, the sidebar model for synced Spaces). CraCore therefore also builds for iOS 17; the two
+The app shares OpenBrowserCore with the Mac app (search engines, typed-address rules, cookie-banner
+rules, the sidebar model for synced Spaces). OpenBrowserCore therefore also builds for iOS 17; the two
 pieces that start child processes are Mac-only.
 
-The bundle identifier is `dk.kildahl.cra`, the Mac app's, so both can use the iCloud container
-`iCloud.dk.kildahl.cra`.
+The bundle identifier is `io.github.iyasha.openbrowser`, the Mac app's, so both can use the iCloud container
+`iCloud.io.github.iyasha.openbrowser`.
 
 ## Build and run
 
     scripts/ios.sh run                       # build, install and launch in the simulator
-    scripts/ios.sh run -CraDataDir fresh     # with an empty data folder
-    scripts/ios.sh shot /tmp/cra.png         # screenshot
+    scripts/ios.sh run -OpenBrowserDataDir fresh     # with an empty data folder
+    scripts/ios.sh shot /tmp/openbrowser.png         # screenshot
     scripts/ios.sh test                      # UI tests; screenshots in build/ios/test-screens
     scripts/ios.sh open                      # show the Simulator window
-    swift test --package-path Packages/CraCore --filter Mobile   # the decisions, on the Mac
+    swift test --package-path Packages/OpenBrowserCore --filter Mobile   # the decisions, on the Mac
 
-The simulator boots without a window. `CRA_IOS_SIM` picks the device ("Cra iPhone 17" by
+The simulator boots without a window. `OPENBROWSER_IOS_SIM` picks the device ("OpenBrowser iPhone 17" by
 default, created when missing). Xcode only builds for iOS when the iOS platform matching its
 SDK is installed: `xcodebuild -downloadPlatform iOS`.
 
@@ -45,34 +45,34 @@ Launch arguments put the app in a state for a screenshot or a test:
 
 | Argument | Effect |
 |---|---|
-| `-CraDataDir <path>` or `fresh` | A data folder of its own, or a new empty one |
-| `-CraOpenURL <address>` | Starts with that page in a tab |
-| `-CraType <text>` | Starts with that typed in the search field |
-| `-CraSearch NO` | Launches without the search sheet |
-| `-CraOpenTo spaces` or `search` | App Settings ▸ Open To for this launch: `spaces` opens on the Mac's Spaces when they are on the phone |
-| `-CraShortcut <type>` | Starts as the home-screen quick action of that type would (`change-icon`, `voice-search`, `search`) |
-| `-CraFakeModel YES` | Canned answers in place of the on-device model |
-| `-CraSummarize YES` | Summarizes the first page once it has loaded |
-| `-CraSyncDir <folder>` or `demo` | The folder the Mac's sidebar syncs into, or a made-up sidebar |
-| `-CraHoldConnecting YES` | Keeps the Spaces sheet on "Connecting", for a screenshot |
-| `-CraDemoSpaces <n>` | With `-CraSyncDir demo`, n more empty Spaces, more than the icon bar fits (#885) |
-| `-CraHoldPill YES` | Keeps the New Tab pill pressed in, as under a finger |
-| `-CraSyncDelay <seconds>` | Makes each read of the synced sidebar take that long |
-| `-CraFakeVoice <text>` | What voice search hears instead of the microphone |
-| `-CraShowVoice YES` | Holds the voice overlay up, for a screenshot |
-| `-CraOnboarding YES` | Shows onboarding on a test's data folder |
-| `-CraCountHaptics YES` | Counts each haptic tick in its control's accessibility value and a hidden `haptic-count` element, for UI tests; pull to refresh has no control, so it only adds to the total |
-| `-CraTraceNewTabDrawer YES` | Keeps the new tab drawer's rise, field morph, material, side-button state and plus visibility in hidden `new-tab-drawer-trace` and `new-tab-drawer-drag-trace` elements, for UI tests |
-| `-CraTracePrivateDisk YES` | Lists, in a hidden `private-disk-trace` element, every file written since launch that names an open incognito tab's id or site, and whether its icon and picture are in memory, for UI tests |
+| `-OpenBrowserDataDir <path>` or `fresh` | A data folder of its own, or a new empty one |
+| `-OpenBrowserOpenURL <address>` | Starts with that page in a tab |
+| `-OpenBrowserType <text>` | Starts with that typed in the search field |
+| `-OpenBrowserSearch NO` | Launches without the search sheet |
+| `-OpenBrowserOpenTo spaces` or `search` | App Settings ▸ Open To for this launch: `spaces` opens on the Mac's Spaces when they are on the phone |
+| `-OpenBrowserShortcut <type>` | Starts as the home-screen quick action of that type would (`change-icon`, `voice-search`, `search`) |
+| `-OpenBrowserFakeModel YES` | Canned answers in place of the on-device model |
+| `-OpenBrowserSummarize YES` | Summarizes the first page once it has loaded |
+| `-OpenBrowserSyncDir <folder>` or `demo` | The folder the Mac's sidebar syncs into, or a made-up sidebar |
+| `-OpenBrowserHoldConnecting YES` | Keeps the Spaces sheet on "Connecting", for a screenshot |
+| `-OpenBrowserDemoSpaces <n>` | With `-OpenBrowserSyncDir demo`, n more empty Spaces, more than the icon bar fits (#885) |
+| `-OpenBrowserHoldPill YES` | Keeps the New Tab pill pressed in, as under a finger |
+| `-OpenBrowserSyncDelay <seconds>` | Makes each read of the synced sidebar take that long |
+| `-OpenBrowserFakeVoice <text>` | What voice search hears instead of the microphone |
+| `-OpenBrowserShowVoice YES` | Holds the voice overlay up, for a screenshot |
+| `-OpenBrowserOnboarding YES` | Shows onboarding on a test's data folder |
+| `-OpenBrowserCountHaptics YES` | Counts each haptic tick in its control's accessibility value and a hidden `haptic-count` element, for UI tests; pull to refresh has no control, so it only adds to the total |
+| `-OpenBrowserTraceNewTabDrawer YES` | Keeps the new tab drawer's rise, field morph, material, side-button state and plus visibility in hidden `new-tab-drawer-trace` and `new-tab-drawer-drag-trace` elements, for UI tests |
+| `-OpenBrowserTracePrivateDisk YES` | Lists, in a hidden `private-disk-trace` element, every file written since launch that names an open incognito tab's id or site, and whether its icon and picture are in memory, for UI tests |
 
-Writing a UI test (`iOS/CraUITests`): pages are `data:` addresses passed with `-CraOpenURL`, so
+Writing a UI test (`iOS/OpenBrowserUITests`): pages are `data:` addresses passed with `-OpenBrowserOpenURL`, so
 no test needs the network. The exceptions are the tests that need a real http(s) page (`PopupTests`' form POSTs, `PlainHTTPTests`, `CertificateTests`, `ExternalLinkTests`, `TabSwitcherIconTests`):
 `scripts/ios.sh test` starts `iOS/Tests/popup_server.py` on two free plain-HTTP loopback ports for the run (`RecentTabsTests` uses both), plus an untrusted HTTPS port for `CertificateTests`. XCUITest drops quotes from launch arguments, so a test page has none
 (`<button onclick=alert(1234)>`, not `alert('hi')`), and typed addresses have no spaces
 (attributes separated by slashes). Web content changed by script does not reach the test's view
 of the page: assert on native UI instead (a menu label, a tab card's title).
 
-Data lives in the app's `Application Support/Cra`: `tabs.json` (open and archived tabs),
+Data lives in the app's `Application Support/OpenBrowser`: `tabs.json` (open and archived tabs),
 `settings.json`, and `Snapshots/` with each tab's last picture.
 
 ## Matching Arc Search
@@ -85,7 +85,7 @@ devices, and there is no Mac version. The reference is recorded footage, measure
    a row or column give edges to the pixel.
 2. The same state is put up in an iPhone 15 Pro simulator (3 px per point), and the same band
    of both is stacked at one scale to compare.
-3. The number goes into `Packages/CraCore/Sources/CraCore/Mobile` with a test that states it.
+3. The number goes into `Packages/OpenBrowserCore/Sources/OpenBrowserCore/Mobile` with a test that states it.
 
 Motion is measured the same way: an edge is followed frame by frame (30 a second) and a spring
 is fitted to how fast its distance to rest shrinks (`MobileMotion` has the fitted springs and
@@ -106,8 +106,8 @@ Summarize) used a cloud service that ends on 23 November 2026.
 to App Store Connect; the build number is the commit count. It signs with the Apple ID in
 Xcode ▸ Settings ▸ Accounts, or with an App Store Connect API key given as `ASC_KEY_PATH`,
 `ASC_KEY_ID` and `ASC_ISSUER_ID` (the .p8 stays in `~/.appstoreconnect/private_keys`, never in
-the repo). The app record for `dk.kildahl.cra` has to exist in App Store Connect before the
-first upload. Builds are for iPhone and iPad (`TARGETED_DEVICE_FAMILY = 1,2`); `CRA_IOS_SIM="Cra iPad" scripts/ios.sh test …` runs the UI tests on an iPad simulator.
+the repo). The app record for `io.github.iyasha.openbrowser` has to exist in App Store Connect before the
+first upload. Builds are for iPhone and iPad (`TARGETED_DEVICE_FAMILY = 1,2`); `OPENBROWSER_IOS_SIM="OpenBrowser iPad" scripts/ios.sh test …` runs the UI tests on an iPad simulator.
 Create other iPads (13-inch, mini) by hand with `xcrun simctl create "<name>" <type id>`; names must not contain parentheses.
 
 ### On the iPhone Duo
@@ -126,14 +126,14 @@ Next button and the Spaces buttons are no wider than 540 pt (SheetHost's cap), a
 laid out as on the widest iPhone (440 pt) in the middle of the screen. The closed Duo keeps its status icons following
 the page, and neither screen has a status band. iPads and iPhones keep their layouts.
 
-On the closed screen held upright and on the open screen, Cra's controls stand in a rail beside the status column
+On the closed screen held upright and on the open screen, OpenBrowser's controls stand in a rail beside the status column
 (#1682, `MobileSideRail`; on branch `issue-1682-duo-rail` for Victor to try): the rail is as wide as the column's safe
 area (84 pt closed, 69 pt open), the tabs button, the plus (on its end) and the menu stand one above the other at its
 bottom, and the page is laid out on the rest of the screen, its whole height, with no bar under it and none to collapse.
 The new tab drawer and the page menu come in as sheets of their own rather than growing out of a bar. The closed Duo on
 its side keeps the bottom bar (#1230). The column's clock and signal stand on the rail, so they take the rail's ink
 (`MobileSideRail.lightStatusText`): dark on the light rail beside a light page even under a black header such as
-GitHub's. On a simulator without the Duo runtime, `-CraFakeSideColumn 84` adds the column as a right safe area
+GitHub's. On a simulator without the Duo runtime, `-OpenBrowserFakeSideColumn 84` adds the column as a right safe area
 (`left:84` for the left), which `SideRailTests` uses; its clock test needs the Duo itself.
 
 App Settings ▸ Duo Layout (#1734, `MobileDuoLayout`, shown only where `MobileSideRail.column` finds the Duo's column)
@@ -152,7 +152,7 @@ On the Duo, onboarding's demo phone is a miniature of the Duo's closed or unfold
 The closed-screen harness repro is these two tests, run together on the existing Duo:
 
 ```sh
-CRA_IOS_SIM="Cra Duo" scripts/ios.sh test CraUITests/GestureTests/testFlickingUpFromTheTabButtonTogglesTheTwoLatestTabs CraUITests/BrowseToggleTests/testBrowseForMeCanBeTheSearchEngine
+OPENBROWSER_IOS_SIM="OpenBrowser Duo" scripts/ios.sh test OpenBrowserUITests/GestureTests/testFlickingUpFromTheTabButtonTogglesTheTwoLatestTabs OpenBrowserUITests/BrowseToggleTests/testBrowseForMeCanBeTheSearchEngine
 ```
 
 On the unfixed harness the focused card is sought at an iPhone 17's fixed left edge, and
@@ -162,8 +162,8 @@ Create the Duo explicitly on the installed iOS 27.1 runtime (find its id with
 `xcrun simctl list runtimes`):
 
 ```sh
-xcrun simctl create "Cra Duo" com.apple.CoreSimulator.SimDeviceType.iPhone-Duo <iOS 27.1 runtime id>
-CRA_IOS_SIM="Cra Duo" scripts/ios.sh test CraUITests/GestureTests CraUITests/SettingsTests
+xcrun simctl create "OpenBrowser Duo" com.apple.CoreSimulator.SimDeviceType.iPhone-Duo <iOS 27.1 runtime id>
+OPENBROWSER_IOS_SIM="OpenBrowser Duo" scripts/ios.sh test OpenBrowserUITests/GestureTests OpenBrowserUITests/SettingsTests
 ```
 
 `scripts/ios.sh` would otherwise create an iPhone 17 under that name. Set posture (closed,
@@ -175,7 +175,7 @@ be pressed through Accessibility without the pointer. The closed and open screen
 older SDK does, stamp a copy of the built app with `vtool -set-build-version iossim 17.0 26.5 -replace` and re-sign it
 ad hoc with its entitlements. The harness takes geometry from the app's
 window because `app.frame` is portrait-swapped when open. XCTest screenshots can be black on
-the inner screen; `CRA_IOS_SIM="Cra Duo" scripts/ios.sh shot /tmp/duo.png` is the picture to
+the inner screen; `OPENBROWSER_IOS_SIM="OpenBrowser Duo" scripts/ios.sh shot /tmp/duo.png` is the picture to
 trust. Pass `--display` to `simctl io screenshot` too, or it can return the Duo's unlit display.
 On the open screen, `app.windows.firstMatch.screenshot()` produces pixels. The colour check
 tries screen, window, then app captures and reports which produced pixels. If all are blank,
@@ -236,34 +236,34 @@ Expected failures on the **open and half-open** Duo:
 | `SearchFieldTests/testTheIncognitoMaskIsHollowUntilItIsOn` | XCTest inner-screen capture is rotated against the window, so the pixel check samples the wrong spot |
 
 These lists record the research expectations, not exemptions in the harness. Other failures
-need hierarchy or `simctl` screenshot evidence to distinguish a harness miss from a Cra bug.
+need hierarchy or `simctl` screenshot evidence to distinguish a harness miss from a OpenBrowser bug.
 Locked test bodies and `Tests/promises.lock` stay unchanged.
 
 ## App Store
 
-Cra for iPhone is on the App Store (app 6834101298, "Cra Browser"): 0.1.0 (build 1265) was
+OpenBrowser for iPhone is on the App Store (app 6834101298, "OpenBrowser Browser"): 0.1.0 (build 1265) was
 released on 23 November 2026. Every upload goes to TestFlight first; an App Store version takes
 one of those builds. Once a version is released, Apple takes no more builds with its number, so
-the next submission starts by raising `MARKETING_VERSION` in `iOS/Cra.xcodeproj` (all eight
+the next submission starts by raising `MARKETING_VERSION` in `iOS/OpenBrowser.xcodeproj` (all eight
 build settings, the app and its extensions alike) before archiving. App Store versions keep the
 listing, screenshots and age rating of the last one; only the release notes are new.
-Within half an hour of a version going live, the Cra bot posts it in the Discord server's
+Within half an hour of a version going live, the OpenBrowser bot posts it in the Discord server's
 #announcements with its release notes (docs/release.md, "Discord"), so write them for people.
 
 ## Share extension
 
-`iOS/CraShare` is "Cra" in other apps' share sheets. Done writes the link into
-`share-inbox.json` in the App Group `group.dk.kildahl.cra` (`MobileShareInbox`, a coordinated
+`iOS/OpenBrowserShare` is "OpenBrowser" in other apps' share sheets. Done writes the link into
+`share-inbox.json` in the App Group `group.io.github.iyasha.openbrowser` (`MobileShareInbox`, a coordinated
 read-change-write); the app takes it each time it becomes active (`SharedLinks.swift`). A test
-can put a link in the inbox as the extension would with `-CraFakeShare <url>` (and
-`-CraFakeShareTo favorites`). Signing registers the App Group through the API key, like the
+can put a link in the inbox as the extension would with `-OpenBrowserFakeShare <url>` (and
+`-OpenBrowserFakeShareTo favorites`). Signing registers the App Group through the API key, like the
 iCloud container.
 
 ## Looking at the widgets
 
 A UI test can open the simulator's widget gallery: `XCUIDevice.shared.press(.home)`, then on
 `XCUIApplication(bundleIdentifier: "com.apple.springboard")` long-press an empty spot, tap Edit,
-Add Widget, type "Cra" into the gallery's search field, tap the result and take screenshots
+Add Widget, type "OpenBrowser" into the gallery's search field, tap the result and take screenshots
 (swipe left for the medium one). Keep such a test out of the suite: it leaves the home screen in
 edit mode.
 

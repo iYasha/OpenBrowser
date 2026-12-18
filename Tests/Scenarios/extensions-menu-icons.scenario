@@ -4,10 +4,10 @@
 # On older macOS every icon shows anyway; requestsVisibleImage reads the request there, so this fails without it.
 budget rss=900 stalls50=20
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": true}
-cra://debug?installExtension=${FIXTURES}/Extension
+openbrowser://debug?installExtension=${FIXTURES}/Extension
 relaunch
-cra://open?url=${PAGE}?n=extensions-menu
+openbrowser://open?url=${PAGE}?n=extensions-menu
 expect-log loaded 127\.0\.0\.1
 wait 2
-cra://debug?menuRows=Extensions&icons=visible&label=extensions
-expect-log menu rows extensions: \[icon\]Cra Scenario Fixture\|──\|Add Extension…\|Manage Extensions…\|Pin Extensions…\|Toolbar Icons$
+openbrowser://debug?menuRows=Extensions&icons=visible&label=extensions
+expect-log menu rows extensions: \[icon\]OpenBrowser Scenario Fixture\|──\|Add Extension…\|Manage Extensions…\|Pin Extensions…\|Toolbar Icons$

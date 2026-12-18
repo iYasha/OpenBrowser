@@ -7,18 +7,18 @@ budget rss=900 stalls50=30
 pace 0.5
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "defaultLinkDestination": {"littleWindow": {}}}
 
-cra://open?url=${PAGE}?n=main
+openbrowser://open?url=${PAGE}?n=main
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1
-cra://debug?externalURL=${PAGE}?n=green
+openbrowser://debug?externalURL=${PAGE}?n=green
 wait 3
-cra://debug?littleShown=before
+openbrowser://debug?littleShown=before
 expect-log little shown before: windows=1 space=Personal
-cra://debug?littleWindowZoom=green
+openbrowser://debug?littleWindowZoom=green
 expect-log little window zoom green: clicked [0-9]+x[0-9]+ -> [0-9]+x[0-9]+ fills=1
 wait 1
-cra://debug?littleShown=after
+openbrowser://debug?littleShown=after
 expect-log little shown after: windows=1 space=Personal
-cra://debug?selectedTab=main
+openbrowser://debug?selectedTab=main
 expect-log selected tab main: .*\?n=main$
 reject-log fault:

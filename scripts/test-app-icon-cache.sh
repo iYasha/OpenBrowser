@@ -1,6 +1,6 @@
 #!/bin/bash
 # scripts/compile-app-icon.sh keeps what it made in build/app-icon-cache/<stamp> and gives it back for the same inputs (the
-# build and CraCore's two icon tests ran it in full each time): a copy of the repo's icon and scripts, here.
+# build and OpenBrowserCore's two icon tests ran it in full each time): a copy of the repo's icon and scripts, here.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 T="$(mktemp -d)"
@@ -10,7 +10,7 @@ R="$T/repo"
 mkdir -p "$R/scripts" "$R/resources"
 cp scripts/compile-app-icon.sh scripts/render-icon-as-macos.sh scripts/icon-without-macos27-features.py "$R/scripts/"
 cp -R resources/AppIcon.icon "$R/resources/"
-# What this checks is the cache, not the icon (CraCore's AppIconCatalogTests and AppIconGridTests compile the real one,
+# What this checks is the cache, not the icon (OpenBrowserCore's AppIconCatalogTests and AppIconGridTests compile the real one,
 # and every build does), so the copy compiles with stand-ins: an actool that writes a catalog made from the icon's files,
 # and a drawing that is a resized picture. The real ones took 6 s here and 67 s on CI.
 mkdir -p "$T/tools"

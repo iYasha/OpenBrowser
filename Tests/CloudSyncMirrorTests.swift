@@ -41,7 +41,7 @@ enum CloudSyncMirrorTests {
         let folder: URL
         let mirror: CloudSyncMirror
         init(_ server: InMemoryCloudSyncTransport.Server) throws {
-            folder = FileManager.default.temporaryDirectory.appendingPathComponent("cra-cloud-sync-\(UUID().uuidString)/CloudSync")
+            folder = FileManager.default.temporaryDirectory.appendingPathComponent("openbrowser-cloud-sync-\(UUID().uuidString)/CloudSync")
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             mirror = CloudSyncMirror(folder: folder, transport: InMemoryCloudSyncTransport(server: server))
         }
@@ -232,12 +232,12 @@ enum CloudSyncMirrorTests {
     }
 
     // promise: #1670
-    /// CKContainer traps in a process signed without CloudKit for Cra's container. CRA_SYNC_CLOUDKIT=1 alone made one, so
+    /// CKContainer traps in a process signed without CloudKit for OpenBrowser's container. OPENBROWSER_SYNC_CLOUDKIT=1 alone made one, so
     /// a build signed without the entitlement (a local build, a profile without CloudKit) crashed at launch. This harness
     /// is signed without it: the transport stays off, however the variable is set.
     private static func aBuildWithoutTheEntitlementMakesNoContainer() {
-        setenv("CRA_SYNC_CLOUDKIT", "1", 1)
-        defer { unsetenv("CRA_SYNC_CLOUDKIT") }
+        setenv("OPENBROWSER_SYNC_CLOUDKIT", "1", 1)
+        defer { unsetenv("OPENBROWSER_SYNC_CLOUDKIT") }
         check(!CloudKitSyncTransport.isEnabled, "without the entitlement CloudKit stays off")
         check(CloudKitSyncTransport() == nil, "and nothing makes a CKContainer")
     }
@@ -328,7 +328,7 @@ enum CloudSyncMirrorTests {
     /// A record's path (an easel picture's name) and hash were plain fields, which Apple's servers can read; only the
     /// asset's bytes were encrypted. Both go in `encryptedValues` now, and the transport reads them back from there.
     private static func aRecordsPathAndHashAreEncrypted() throws {
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent("cra-cloud-asset-\(UUID().uuidString)")
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("openbrowser-cloud-asset-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: file) }
         try Data("PNG".utf8).write(to: file)
         let path = "Easels/\(easelID.uuidString)/Holiday.png"

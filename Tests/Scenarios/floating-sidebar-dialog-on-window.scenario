@@ -5,16 +5,16 @@
 # click (GitHub #1519, ikoshura, 0.1.70).
 budget rss=700 stalls50=10
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false}
-cra://open?url=${PAGE}?n=floating-dialog
+openbrowser://open?url=${PAGE}?n=floating-dialog
 expect-log loaded 127\.0\.0\.1
 wait 1
-cra://action/toggleSidebar
+openbrowser://action/toggleSidebar
 wait 1
-cra://debug?floatingSidebar=hold
+openbrowser://debug?floatingSidebar=hold
 wait 1
-cra://debug?dialogOverFloating=delete
+openbrowser://debug?dialogOverFloating=delete
 wait 2
 expect-log dialog over floating delete: on=browser frame kept=1
-cra://debug?answerDialog=Cancel
+openbrowser://debug?answerDialog=Cancel
 expect-log dialog Delete your .* Live Folder\? answered Cancel
-cra://debug?floatingSidebar=release
+openbrowser://debug?floatingSidebar=release

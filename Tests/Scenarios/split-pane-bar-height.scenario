@@ -6,14 +6,14 @@ budget rss=1100 stalls50=40
 pace 0.5
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": true}
 
-cra://debug?windowSize=1200x800
-cra://open?url=${PAGE}?n=one
+openbrowser://debug?windowSize=1200x800
+openbrowser://open?url=${PAGE}?n=one
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1
-cra://action/addSplitView
-cra://navigate?url=${PAGE}?n=two
+openbrowser://action/addSplitView
+openbrowser://navigate?url=${PAGE}?n=two
 expect-log GET /page.html\?n=two
 wait 2
-cra://debug?paneBars=split
+openbrowser://debug?paneBars=split
 expect-log pane bars split: bar=32 page=32 \| bar=32 page=32$
 

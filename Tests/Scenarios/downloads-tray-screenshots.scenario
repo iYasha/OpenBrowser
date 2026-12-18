@@ -5,23 +5,23 @@
 # the real ~/Pictures (Spotlight doesn't index a throwaway home), named the screenshot folder here, as
 # Spotlight looks only in the folders Arc watches (the screenshot folder, the Desktop, Documents and
 # Downloads), and is deleted at the end.
-requires alone failed beside two other Cras on GitHub's virtual Mac and passed there by itself (Nightly 48460755983, then 48480574728, 10 Dec 2026)
+requires alone failed beside two other OpenBrowsers on GitHub's virtual Mac and passed there by itself (Nightly 48460755983, then 48480574728, 10 Dec 2026)
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "mediaLibraryEnabled": true}
-env CRA_TEST_SCREENSHOT_DIR=~/Pictures
+env OPENBROWSER_TEST_SCREENSHOT_DIR=~/Pictures
 budget rss=600 stalls50=5
-cra://debug?fakeScreenshot=Cra%20scenario%20screenshot.png
-expect-log fake screenshot: Cra scenario screenshot.png
+openbrowser://debug?fakeScreenshot=OpenBrowser%20scenario%20screenshot.png
+expect-log fake screenshot: OpenBrowser scenario screenshot.png
 # Spotlight's live update can take half a minute: ask once a second for up to a minute.
 pace 1
-repeat 60 cra://debug?downloadsList=shown
+repeat 60 openbrowser://debug?downloadsList=shown
 pace 0.2
-expect-log downloads list shown: .*screenshot:Cra scenario screenshot.png
-cra://debug?downloads=1
+expect-log downloads list shown: .*screenshot:OpenBrowser scenario screenshot.png
+openbrowser://debug?downloads=1
 wait 1
-cra://debug?downloadsTray=open
+openbrowser://debug?downloadsTray=open
 expect-log downloads tray open: open=true
-cra://debug?downloads=0
-cra://debug?fakeScreenshot=-Cra%20scenario%20screenshot.png
+openbrowser://debug?downloads=0
+openbrowser://debug?fakeScreenshot=-OpenBrowser%20scenario%20screenshot.png
 wait 1
-cra://debug?downloadsList=deleted
-reject-log downloads list deleted: .*screenshot:Cra scenario screenshot.png
+openbrowser://debug?downloadsList=deleted
+reject-log downloads list deleted: .*screenshot:OpenBrowser scenario screenshot.png

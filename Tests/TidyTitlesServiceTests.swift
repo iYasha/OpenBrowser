@@ -10,10 +10,10 @@ enum TidyTitlesServiceTests {
 
     @MainActor
     static func main() async throws {
-        let data = FileManager.default.temporaryDirectory.appendingPathComponent("cra-tidy-titles-\(UUID().uuidString)", isDirectory: true)
+        let data = FileManager.default.temporaryDirectory.appendingPathComponent("openbrowser-tidy-titles-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: data) }
-        setenv("CRA_DATA_DIR", data.path, 1)
-        setenv("CRA_ARC_DIR", data.appendingPathComponent("NoArcProfile").path, 1)
+        setenv("OPENBROWSER_DATA_DIR", data.path, 1)
+        setenv("OPENBROWSER_ARC_DIR", data.appendingPathComponent("NoArcProfile").path, 1)
         await nativeDropOrigin()
         optionDropCopiesTab()
         splitDropEndsPicks()
@@ -205,17 +205,17 @@ enum TidyTitlesServiceTests {
 
     @MainActor
     private static func availabilityRefresh() async {
-        let original = ProcessInfo.processInfo.environment["CRA_TIDY_FAKE_MODEL"]
-        setenv("CRA_TIDY_FAKE_MODEL", "off", 1)
+        let original = ProcessInfo.processInfo.environment["OPENBROWSER_TIDY_FAKE_MODEL"]
+        setenv("OPENBROWSER_TIDY_FAKE_MODEL", "off", 1)
         _ = TidyTabsService.fakeModel // Keep adapter tests on their controlled provider.
         let availability = TidyTabsService.shared
         defer {
             availability.titlesUnavailable = {}
-            if let original { setenv("CRA_TIDY_FAKE_MODEL", original, 1) } else { unsetenv("CRA_TIDY_FAKE_MODEL") }
+            if let original { setenv("OPENBROWSER_TIDY_FAKE_MODEL", original, 1) } else { unsetenv("OPENBROWSER_TIDY_FAKE_MODEL") }
             availability.refresh()
         }
         for completed in [false, true] {
-            setenv("CRA_TIDY_FAKE_MODEL", "1", 1)
+            setenv("OPENBROWSER_TIDY_FAKE_MODEL", "1", 1)
             // First case leaves the cached status off while fresh eligibility has returned.
             if completed { availability.refresh() }
             let f = Fixture()
@@ -227,9 +227,9 @@ enum TidyTitlesServiceTests {
                 await f.resolveForReveal(1, with: "Stale Name")
             }
             // The real refresh must invalidate synchronously, without an actor yield between states.
-            setenv("CRA_TIDY_FAKE_MODEL", "off", 1)
+            setenv("OPENBROWSER_TIDY_FAKE_MODEL", "off", 1)
             availability.refresh()
-            setenv("CRA_TIDY_FAKE_MODEL", "1", 1)
+            setenv("OPENBROWSER_TIDY_FAKE_MODEL", "1", 1)
             availability.refresh()
             if !completed {
                 f.generator.resolve(1, with: "Stale Name")
@@ -247,7 +247,7 @@ enum TidyTitlesServiceTests {
             f.clock.advance(by: 1)
             expect(f.store.item(f.id)?.title == "Current Name" && service.effects[f.id] != nil,
                    "new available work remains independent of the invalidated token")
-            setenv("CRA_TIDY_FAKE_MODEL", "off", 1)
+            setenv("OPENBROWSER_TIDY_FAKE_MODEL", "off", 1)
             availability.refresh()
             expect(service.effects.isEmpty && f.store.item(f.id)?.title == "Current Name",
                    "real unavailable refresh synchronously clears active effects while preserving saved names")
@@ -256,15 +256,15 @@ enum TidyTitlesServiceTests {
 
     @MainActor
     private static func freshAvailabilityBeforeReveal() async {
-        let original = ProcessInfo.processInfo.environment["CRA_TIDY_FAKE_MODEL"]
-        setenv("CRA_TIDY_FAKE_MODEL", "off", 1)
+        let original = ProcessInfo.processInfo.environment["OPENBROWSER_TIDY_FAKE_MODEL"]
+        setenv("OPENBROWSER_TIDY_FAKE_MODEL", "off", 1)
         _ = TidyTabsService.fakeModel
         let availability = TidyTabsService.shared
         defer {
-            if let original { setenv("CRA_TIDY_FAKE_MODEL", original, 1) } else { unsetenv("CRA_TIDY_FAKE_MODEL") }
+            if let original { setenv("OPENBROWSER_TIDY_FAKE_MODEL", original, 1) } else { unsetenv("OPENBROWSER_TIDY_FAKE_MODEL") }
             availability.refresh()
         }
-        setenv("CRA_TIDY_FAKE_MODEL", "1", 1)
+        setenv("OPENBROWSER_TIDY_FAKE_MODEL", "1", 1)
         availability.refresh()
         let f = Fixture()
         let generator = f.generator
@@ -275,7 +275,7 @@ enum TidyTitlesServiceTests {
         f.store.pinTab(f.id)
         await generator.waitFor(1)
         await f.resolveForReveal(1, with: "Unavailable Name")
-        setenv("CRA_TIDY_FAKE_MODEL", "off", 1) // No refresh: cached status still says available.
+        setenv("OPENBROWSER_TIDY_FAKE_MODEL", "off", 1) // No refresh: cached status still says available.
         expect(availability.modelAvailable && !availability.currentModelAvailable,
                "fresh eligibility detects model loss before cached availability refresh")
         f.clock.advance(by: 1)

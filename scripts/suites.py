@@ -8,8 +8,8 @@
 - A free job takes the next suite as soon as any running one ends, not when the oldest does.
 - The longest go first, by their time on this Mac's last run (build/test-times.tsv), so none of them is what is left
   running at the end. A suite with no time yet goes before those with one, then coverage.py's FIRST (CI's longest).
-- With --library, CraCore's library for the harnesses (scripts/harness-cracore.sh) builds as a suite of its own, first,
-  and only the harnesses that link it wait for it; everything else, CraCore's `swift test` included, runs meanwhile.
+- With --library, OpenBrowserCore's library for the harnesses (scripts/harness-openbrowsercore.sh) builds as a suite of its own, first,
+  and only the harnesses that link it wait for it; everything else, OpenBrowserCore's `swift test` included, runs meanwhile.
 - coverage.py's SERIAL (on screen, sheets) run one at a time, never two at once, beside the others.
 - Harnesses compile through scripts/harness-cache/xcrun, which gives back a binary compiled from the same inputs before.
 
@@ -25,7 +25,7 @@ import threading
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TIMES = os.environ.get("CRA_TEST_TIMES") or os.path.join(ROOT, "build", "test-times.tsv")
+TIMES = os.environ.get("OPENBROWSER_TEST_TIMES") or os.path.join(ROOT, "build", "test-times.tsv")
 _spec = importlib.util.spec_from_file_location("coverage", os.path.join(ROOT, "scripts", "coverage.py"))
 coverage = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(coverage)
@@ -58,12 +58,12 @@ def write_times(times):
     os.replace(tmp, TIMES)
 
 
-def links_cracore(cmd):
+def links_openbrowsercore(cmd):
     path = os.path.join(ROOT, cmd[0]) if cmd else ""
     if not (cmd and cmd[0].endswith(".sh") and os.path.isfile(path)):
         return False
     with open(path) as f:
-        return "harness-cracore.sh" in f.read()
+        return "harness-openbrowsercore.sh" in f.read()
 
 
 def command(name, cmd, jobs):
@@ -75,10 +75,10 @@ def command(name, cmd, jobs):
             env["SWIFT_EXEC"] = slim
         return ["swift", "test", "-j", str(jobs), "--disable-index-store"] + cmd[2:], env
     if name == LIBRARY:
-        env["CRA_CRACORE_BUILD_JOBS"] = str(jobs)
+        env["OPENBROWSER_CORE_BUILD_JOBS"] = str(jobs)
     else:
         # N suites at once each compile on one core, or N*N swift-frontends thrash the CPU and memory.
-        env["CRA_SWIFTC_JOBS"] = "1"
+        env["OPENBROWSER_SWIFTC_JOBS"] = "1"
     return cmd, env
 
 
@@ -113,7 +113,7 @@ def run_captured(name, cmd, jobs, failures, times):
 def run_streamed(name, cmd, jobs, failures, times, swiftc_jobs):
     argv, env = command(name, cmd, jobs)
     if name != LIBRARY:
-        env["CRA_SWIFTC_JOBS"] = str(swiftc_jobs)
+        env["OPENBROWSER_SWIFTC_JOBS"] = str(swiftc_jobs)
     print(f"==> {name}", flush=True)
     start = time.monotonic()
     p = subprocess.Popen(argv, cwd=ROOT, env=env, start_new_session=True)
@@ -198,9 +198,9 @@ def run_serial(serial, jobs, failures, times):
 
 
 def serial_lane(suites, library):
-    """coverage.py's SERIAL among suites, in order, those that link CraCore's library last when it is built first: the
-    lane starts beside that build, which they wait for (scripts/harness-cracore.sh), so the others run meanwhile."""
-    return sorted((s for s in suites if s[1][0] in coverage.SERIAL), key=lambda s: library and links_cracore(s[1]))
+    """coverage.py's SERIAL among suites, in order, those that link OpenBrowserCore's library last when it is built first: the
+    lane starts beside that build, which they wait for (scripts/harness-openbrowsercore.sh), so the others run meanwhile."""
+    return sorted((s for s in suites if s[1][0] in coverage.SERIAL), key=lambda s: library and links_openbrowsercore(s[1]))
 
 
 def main(argv):
@@ -229,8 +229,8 @@ def main(argv):
 
     serial = serial_lane(suites, library)
     rest = [s for s in suites if s[1][0] not in coverage.SERIAL]
-    tasks = [(LIBRARY, ["bash", "-c", "source scripts/harness-cracore.sh"], None)] if library else []
-    tasks += [(name, cmd, LIBRARY if library and links_cracore(cmd) else None) for name, cmd in rest]
+    tasks = [(LIBRARY, ["bash", "-c", "source scripts/harness-openbrowsercore.sh"], None)] if library else []
+    tasks += [(name, cmd, LIBRARY if library and links_openbrowsercore(cmd) else None) for name, cmd in rest]
     if jobs == 1:
         for name, cmd, _ in tasks:
             run_streamed(name, cmd, jobs, failures, times, 1)

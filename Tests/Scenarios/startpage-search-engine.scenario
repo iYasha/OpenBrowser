@@ -6,32 +6,32 @@ budget rss=700 stalls50=10
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false}
 
 pace 0.5
-cra://debug?windowSize=1200x800
-cra://open?url=${PAGE}?n=home
+openbrowser://debug?windowSize=1200x800
+openbrowser://open?url=${PAGE}?n=home
 expect-log GET /page\.html\?n=home
 wait 2
-cra://debug?suggest=cra%20browser
-expect-log Cra suggest cra browser .*search=\S*google\.com/search\?q=cra%20browser
+openbrowser://debug?suggest=openbrowser%20browser
+expect-log OpenBrowser suggest openbrowser browser .*search=\S*google\.com/search\?q=openbrowser%20browser
 
 # Default's card: Startpage.
-cra://debug?searchEngine=startpage.com
+openbrowser://debug?searchEngine=startpage.com
 wait 1
-cra://debug?suggest=cra%20startpage
-expect-log Cra suggest cra startpage .*search=https://www\.startpage\.com/sp/search\?query=cra%20startpage
+openbrowser://debug?suggest=openbrowser%20startpage
+expect-log OpenBrowser suggest openbrowser startpage .*search=https://www\.startpage\.com/sp/search\?query=openbrowser%20startpage
 
 # Chromium keeps it as the profile's default across a relaunch.
 relaunch
 wait 3
-cra://debug?suggest=cra%20relaunched
-expect-log Cra suggest cra relaunched .*search=https://www\.startpage\.com/sp/search\?query=cra%20relaunched
+openbrowser://debug?suggest=openbrowser%20relaunched
+expect-log OpenBrowser suggest openbrowser relaunched .*search=https://www\.startpage\.com/sp/search\?query=openbrowser%20relaunched
 
 # Back to Google on the card; a space can still pick Startpage as its own.
-cra://debug?searchEngine=google.com
+openbrowser://debug?searchEngine=google.com
 wait 1
-cra://debug?suggest=cra%20google
-expect-log Cra suggest cra google .*search=\S*google\.com/search\?q=cra%20google
-cra://debug?spaceSearchEngine=startpage.com
+openbrowser://debug?suggest=openbrowser%20google
+expect-log OpenBrowser suggest openbrowser google .*search=\S*google\.com/search\?q=openbrowser%20google
+openbrowser://debug?spaceSearchEngine=startpage.com
 wait 0.5
-cra://debug?suggest=cra%20space
-expect-log Cra suggest cra space .*search=https://www\.startpage\.com/sp/search\?query=cra%20space
+openbrowser://debug?suggest=openbrowser%20space
+expect-log OpenBrowser suggest openbrowser space .*search=https://www\.startpage\.com/sp/search\?query=openbrowser%20space
 reject-log fault:

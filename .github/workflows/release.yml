@@ -14,12 +14,12 @@ name: Release
 #   APPLE_API_KEY_P8             optional, preferred: an App Store Connect API key (.p8 text) with the
 #   APPLE_API_KEY_ID             Developer role, its key id and the issuer id. notarize.sh uses it in
 #   APPLE_API_ISSUER             place of the Apple ID, which breaks with a revoked app password.
-#   SPARKLE_PRIVATE_KEY          EdDSA key that signs updates (generate_keys --account cra -x),
+#   SPARKLE_PRIVATE_KEY          EdDSA key that signs updates (generate_keys --account openbrowser -x),
 #                                required: installed copies only accept updates it signed
-#   MACOS_PROVISIONING_PROFILE   base64 of the Developer ID provisioning profile for dk.kildahl.cra,
+#   MACOS_PROVISIONING_PROFILE   base64 of the Developer ID provisioning profile for io.github.iyasha.openbrowser,
 #                                needed by a signed release: passkeys, iCloud sync, and CloudKit and
 #                                push for Sync through CloudKit (docs/release.md, docs/sync-cloudkit.md)
-#   CRA_GOOGLE_API_KEY           optional, Google API key limited to the Safe Browsing API:
+#   OPENBROWSER_GOOGLE_API_KEY           optional, Google API key limited to the Safe Browsing API:
 #                                turns on Safe Browsing (docs/release.md)
 
 on:
@@ -50,8 +50,8 @@ jobs:
       matrix:
         arch: [arm64, x86_64]
     env:
-      CRA_VERSION: ${{ github.event.inputs.version || github.ref_name }}
-      CRA_ARCHS: ${{ matrix.arch }}
+      OPENBROWSER_VERSION: ${{ github.event.inputs.version || github.ref_name }}
+      OPENBROWSER_ARCHS: ${{ matrix.arch }}
       # The secrets context is not allowed in step `if`s, so resolve it once here.
       HAS_CERT: ${{ secrets.MACOS_CERTIFICATE_P12 != '' }}
     outputs:
@@ -60,7 +60,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Normalise version
-        run: echo "CRA_VERSION=${CRA_VERSION#v}" >> "$GITHUB_ENV"
+        run: echo "OPENBROWSER_VERSION=${OPENBROWSER_VERSION#v}" >> "$GITHUB_ENV"
 
       # build.sh keeps the runner's own CPU in vendor/engine and the other one in vendor/engine-<arch>.
       - name: Cache the engine
@@ -78,8 +78,8 @@ jobs:
           PROFILE_BASE64: ${{ secrets.MACOS_PROVISIONING_PROFILE }}
         run: |
           if [ -n "$PROFILE_BASE64" ]; then
-            echo "$PROFILE_BASE64" | base64 --decode > "$RUNNER_TEMP/Cra.provisionprofile"
-            echo "CRA_PROVISIONING_PROFILE=$RUNNER_TEMP/Cra.provisionprofile" >> "$GITHUB_ENV"
+            echo "$PROFILE_BASE64" | base64 --decode > "$RUNNER_TEMP/OpenBrowser.provisionprofile"
+            echo "OPENBROWSER_PROVISIONING_PROFILE=$RUNNER_TEMP/OpenBrowser.provisionprofile" >> "$GITHUB_ENV"
           fi
           KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
           KEYCHAIN_PASSWORD="$(openssl rand -hex 16)"
@@ -119,21 +119,21 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@v8
         with:
-          name: pending-${{ env.CRA_VERSION }}-${{ matrix.arch }}
+          name: pending-${{ env.OPENBROWSER_VERSION }}-${{ matrix.arch }}
           path: build/pending
 
       - name: Build, sign, notarize, package
         env:
-          CRA_RESUME: ${{ steps.pending.outcome == 'success' && 'build/pending' || '' }}
-          CRA_SIGN_IDENTITY: ${{ steps.cert.outputs.signed == 'true' && secrets.MACOS_SIGN_IDENTITY || '' }}
+          OPENBROWSER_RESUME: ${{ steps.pending.outcome == 'success' && 'build/pending' || '' }}
+          OPENBROWSER_SIGN_IDENTITY: ${{ steps.cert.outputs.signed == 'true' && secrets.MACOS_SIGN_IDENTITY || '' }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
-          CRA_GOOGLE_API_KEY: ${{ secrets.CRA_GOOGLE_API_KEY }}
-          # The repository variable CRA_ALLOW_OLD_ENGINE=1 ships the pinned engine past release.sh's check
+          OPENBROWSER_GOOGLE_API_KEY: ${{ secrets.OPENBROWSER_GOOGLE_API_KEY }}
+          # The repository variable OPENBROWSER_ALLOW_OLD_ENGINE=1 ships the pinned engine past release.sh's check
           # (docs/release.md). Delete the variable after the release.
-          CRA_ALLOW_OLD_ENGINE: ${{ vars.CRA_ALLOW_OLD_ENGINE }}
+          OPENBROWSER_ALLOW_OLD_ENGINE: ${{ vars.OPENBROWSER_ALLOW_OLD_ENGINE }}
         run: scripts/release.sh
 
       - name: Keep a pending notarization
@@ -144,7 +144,7 @@ jobs:
         if: ${{ failure() || cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: pending-${{ env.CRA_VERSION }}-${{ matrix.arch }}
+          name: pending-${{ env.OPENBROWSER_VERSION }}-${{ matrix.arch }}
           path: build/keep
           if-no-files-found: ignore
           overwrite: true
@@ -152,7 +152,7 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: Cra-${{ env.CRA_VERSION }}-${{ matrix.arch }}
+          name: OpenBrowser-${{ env.OPENBROWSER_VERSION }}-${{ matrix.arch }}
           path: build/dist/*
 
   publish:
@@ -164,18 +164,18 @@ jobs:
       # Dispatches discord-release.yml, the one event a GITHUB_TOKEN release can still start.
       actions: write
     env:
-      CRA_VERSION: ${{ github.event.inputs.version || github.ref_name }}
+      OPENBROWSER_VERSION: ${{ github.event.inputs.version || github.ref_name }}
     steps:
       - uses: actions/checkout@v7
 
       - name: Normalise version
-        run: echo "CRA_VERSION=${CRA_VERSION#v}" >> "$GITHUB_ENV"
+        run: echo "OPENBROWSER_VERSION=${OPENBROWSER_VERSION#v}" >> "$GITHUB_ENV"
 
       # Both jobs' files in one folder; each wrote a SHA256SUMS.txt for its own CPU.
       - name: Collect artifacts
         uses: actions/download-artifact@v8
         with:
-          pattern: Cra-*
+          pattern: OpenBrowser-*
           path: dist
           merge-multiple: true
 
@@ -191,7 +191,7 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: Cra-${{ env.CRA_VERSION }}
+          name: OpenBrowser-${{ env.OPENBROWSER_VERSION }}
           path: dist/*
 
       - name: Publish GitHub release
@@ -201,7 +201,7 @@ jobs:
           SIGNED: ${{ needs.build.outputs.signed == 'true' }}
         run: |
           NOTES="$RUNNER_TEMP/notes.md"
-          echo "Cra ${CRA_VERSION} for macOS 14 and later, on Apple silicon and Intel." > "$NOTES"
+          echo "OpenBrowser ${OPENBROWSER_VERSION} for macOS 14 and later, on Apple silicon and Intel." > "$NOTES"
           echo >> "$NOTES"
           # Unsigned builds stay regular releases: releases/latest (the website and
           # scripts/install.sh) skips pre-releases.
@@ -211,9 +211,9 @@ jobs:
             cat .github/release-notes-unsigned.md >> "$NOTES"
           fi
           gh release create "${{ github.ref_name }}" dist/* \
-            --title "Cra ${CRA_VERSION}" --notes-file "$NOTES" --verify-tag
+            --title "OpenBrowser ${OPENBROWSER_VERSION}" --notes-file "$NOTES" --verify-tag
 
-      # The Cra bot announces it in Discord's #announcements once the release notes page is up.
+      # The OpenBrowser bot announces it in Discord's #announcements once the release notes page is up.
       - name: Announce on Discord
         if: ${{ startsWith(github.ref, 'refs/tags/') }}
         env:
@@ -221,7 +221,7 @@ jobs:
           HAS_DISCORD: ${{ secrets.DISCORD_BOT_TOKEN != '' }}
         run: |
           if [ "$HAS_DISCORD" != "true" ]; then
-            echo "::notice::DISCORD_BOT_TOKEN isn't set, so ${CRA_VERSION} isn't announced on Discord"
+            echo "::notice::DISCORD_BOT_TOKEN isn't set, so ${OPENBROWSER_VERSION} isn't announced on Discord"
             exit 0
           fi
-          gh workflow run discord-release.yml --ref main -f version="${CRA_VERSION}"
+          gh workflow run discord-release.yml --ref main -f version="${OPENBROWSER_VERSION}"

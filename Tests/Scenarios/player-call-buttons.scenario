@@ -7,54 +7,54 @@
 budget rss=1200 stalls50=60
 pace 0.5
 arg --use-fake-device-for-media-stream
-cra://open?url=file://${FIXTURES}/Pages/call.html
+openbrowser://open?url=file://${FIXTURES}/Pages/call.html
 expect-log loaded file:
 wait 2
-cra://debug?cdp=Runtime.evaluate&params={"expression":"join();'calling'","returnByValue":true,"userGesture":true}
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"join();'calling'","returnByValue":true,"userGesture":true}
 expect-log "value":"calling"
 wait 2
-cra://debug?permissionCard=Allow
+openbrowser://debug?permissionCard=Allow
 expect-log permission card: .*; pressed Allow
 expect-log tab \S+ uses the camera or microphone
 wait 2
-cra://debug?cdp=Runtime.evaluate&params={"expression":"document.title","returnByValue":true}
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"document.title","returnByValue":true}
 expect-log "value":"Call joined mic=on camera=on"
 # Another tab: the call goes off screen and its card shows the call.
-cra://open?url=${PAGE}?n=away
+openbrowser://open?url=${PAGE}?n=away
 expect-log GET /page\.html\?n=away
 wait 3
-cra://debug?nowPlaying=state&label=call
-expect-log Cra nowPlaying\[call\] file: playing=1 .* call=mic:on,camera:on
+openbrowser://debug?nowPlaying=state&label=call
+expect-log OpenBrowser nowPlaying\[call\] file: playing=1 .* call=mic:on,camera:on
 snapshot NowPlayingCardView player-call-card
 # The card's microphone button mutes the call through the page's handler; the card follows the page.
-cra://debug?nowPlaying=mic
+openbrowser://debug?nowPlaying=mic
 wait 2
-cra://debug?nowPlaying=state&label=muted
-expect-log Cra nowPlaying\[muted\] file: .* call=mic:off,camera:on
-cra://debug?nowPlaying=camera
+openbrowser://debug?nowPlaying=state&label=muted
+expect-log OpenBrowser nowPlaying\[muted\] file: .* call=mic:off,camera:on
+openbrowser://debug?nowPlaying=camera
 wait 2
-cra://debug?nowPlaying=state&label=camera-off
-expect-log Cra nowPlaying\[camera-off\] file: .* call=mic:off,camera:off
+openbrowser://debug?nowPlaying=state&label=camera-off
+expect-log OpenBrowser nowPlaying\[camera-off\] file: .* call=mic:off,camera:off
 snapshot NowPlayingCardView player-call-card-off
 # Back in the call, unmuted with the page's own button, then away again: the card shows it.
-cra://action/closeTab
+openbrowser://action/closeTab
 wait 2
-cra://debug?cdp=Runtime.evaluate&params={"expression":"pageMute()","returnByValue":true,"userGesture":true}
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"pageMute()","returnByValue":true,"userGesture":true}
 expect-log "value":"unmuted"
-cra://open?url=${PAGE}?n=away-again
+openbrowser://open?url=${PAGE}?n=away-again
 expect-log GET /page\.html\?n=away-again
 wait 3
-cra://debug?nowPlaying=state&label=unmuted
-expect-log Cra nowPlaying\[unmuted\] file: .* call=mic:on,camera:off
+openbrowser://debug?nowPlaying=state&label=unmuted
+expect-log OpenBrowser nowPlaying\[unmuted\] file: .* call=mic:on,camera:off
 # The call ends in the page: the capture stops and the card goes.
-cra://action/closeTab
+openbrowser://action/closeTab
 wait 2
-cra://debug?cdp=Runtime.evaluate&params={"expression":"hangUp()","returnByValue":true}
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"hangUp()","returnByValue":true}
 expect-log "value":"ended"
 expect-log tab \S+ stopped using the camera and microphone
-cra://open?url=${PAGE}?n=after
+openbrowser://open?url=${PAGE}?n=after
 expect-log GET /page\.html\?n=after
 wait 3
-cra://debug?nowPlaying=state&label=ended
-expect-log Cra nowPlaying\[ended\] none
+openbrowser://debug?nowPlaying=state&label=ended
+expect-log OpenBrowser nowPlaying\[ended\] none
 reject-log fault:

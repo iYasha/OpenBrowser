@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Does Cra's engine have every security fix Chrome stable has shipped? Run through scripts/check-engine-update.sh.
+"""Does OpenBrowser's engine have every security fix Chrome stable has shipped? Run through scripts/check-engine-update.sh.
 
   scripts/check-engine-update.sh           print the engine, Chrome stable and each recent security fix
   scripts/check-engine-update.sh --check   exit 1 when the engine lacks a fix or is older than stable (release.sh)
@@ -19,11 +19,11 @@ Three sources, all public:
 
 A post's fix is in the engine when the post's build is on the engine's branch and not newer than the engine, when a
 commit in the engine's tag names the bug, when the fix landed on main before the engine's branch left it, or when one
-of Cra's patches (engine/chromium/patches/series) carries Chromium's commit: its header, above the diff, keeps the
+of OpenBrowser's patches (engine/chromium/patches/series) carries Chromium's commit: its header, above the diff, keeps the
 commit's Bug: line (#1086: 159.0.8154.74 lacked fixes merged to its branch after the tag). The old
 check compared version numbers only: on 159 Beta it took 158.0.8127.88's critical fix (CVE-2026-134401) as old.
 
-CRA_ENGINE_SECURITY_DATA=<folder> reads the sources from files instead (Tests/Fixtures/EngineSecurity):
+OPENBROWSER_ENGINE_SECURITY_DATA=<folder> reads the sources from files instead (Tests/Fixtures/EngineSecurity):
 stable-releases.json, feed.json, tags.txt (git ls-remote) and log-<version>.txt (git log records).
 """
 from __future__ import annotations
@@ -165,19 +165,19 @@ def parse_log(text: str) -> list:
 
 
 class Source:
-    """The three sources: live, or from CRA_ENGINE_SECURITY_DATA's files."""
+    """The three sources: live, or from OPENBROWSER_ENGINE_SECURITY_DATA's files."""
 
     def __init__(self, data: Path | None = None, cache: Path | None = None):
         self.data = Path(data) if data else None
-        self.cache = cache or Path(os.environ.get("CRA_CHROMIUM_LOG_CACHE",
-                                                  Path.home() / ".cache/cra/chromium-log.git"))
+        self.cache = cache or Path(os.environ.get("OPENBROWSER_CHROMIUM_LOG_CACHE",
+                                                  Path.home() / ".cache/openbrowser/chromium-log.git"))
         self._logs = {}
 
     def _get(self, url: str, name: str, what: str) -> dict:
         try:
             if self.data:
                 return json.loads((self.data / name).read_text())
-            request = urllib.request.Request(url, headers={"User-Agent": "cra-engine-security"})
+            request = urllib.request.Request(url, headers={"User-Agent": "openbrowser-engine-security"})
             with urllib.request.urlopen(request, timeout=60) as reply:
                 return json.load(reply)
         except Exception as error:
@@ -318,7 +318,7 @@ def assess(source: Source, engine: Version, patched: dict | None = None) -> Repo
                     fix.status, fix.why = UNVERIFIED, f"{where} (V8, Skia, ANGLE, ICU… or before that branch)"
     for fix in fixes:
         if fix.status != IN_ENGINE and str(fix.bug) in (patched or {}):
-            fix.status, fix.fixed_in, fix.why = IN_ENGINE, None, f"Cra's patch {patched[str(fix.bug)]}"
+            fix.status, fix.fixed_in, fix.why = IN_ENGINE, None, f"OpenBrowser's patch {patched[str(fix.bug)]}"
     target = None
     if stable > engine:
         target = stable
@@ -375,7 +375,7 @@ def issue_title(report: Report) -> str:
 
 def issue_body(report: Report) -> str:
     fixes = report.open_fixes
-    out = [f"Cra's engine is built from Chrome `{show(report.engine)}`. Chrome stable for macOS is serving "
+    out = [f"OpenBrowser's engine is built from Chrome `{show(report.engine)}`. Chrome stable for macOS is serving "
            f"{serving_text(report)}."]
     if fixes:
         out += ["", f"**The engine lacks {len(fixes)} security fix{'es' if len(fixes) > 1 else ''} Chrome stable "
@@ -388,14 +388,14 @@ def issue_body(report: Report) -> str:
     if report.target:
         same = branch(report.target) == branch(report.engine)
         kind = ("a newer build of the same Chrome version, so the build reuses the checkout" if same else
-                "a different Chrome version, so Cra's patches may need rebasing and the build compiles everything")
+                "a different Chrome version, so OpenBrowser's patches may need rebasing and the build compiles everything")
         out += ["", f"Move to **`{show(report.target)}`**: {kind}. On the Mac that builds the engine "
                     "(docs/chromium-engine.md):", "", "```sh",
                 f"CHROMIUM_TAG={show(report.target)} scripts/build-chromium.sh all",
-                f"CHROMIUM_TAG={show(report.target)} CRA_ARCH=x64 scripts/build-chromium.sh all",
+                f"CHROMIUM_TAG={show(report.target)} OPENBROWSER_ARCH=x64 scripts/build-chromium.sh all",
                 "scripts/publish-engine.sh && ENGINE_CPU=x64 scripts/publish-engine.sh", "```", "",
                 f"Then set `ENGINE_VERSION={show(report.target)}` in `scripts/fetch-engine.sh` (and `CHROMIUM_TAG` in "
-                "`scripts/build-chromium.sh`), run the scenarios on `build/Cra.app`, commit and release."]
+                "`scripts/build-chromium.sh`), run the scenarios on `build/OpenBrowser.app`, commit and release."]
     else:
         out += ["", f"No build of the engine's branch (`{show(branch(report.engine))}`) has every fix yet. Watch for a "
                     f"newer tag, or move to Chrome stable `{show(report.stable)}`."]
@@ -451,9 +451,9 @@ def pinned_engine() -> Version:
 
 def main(argv: list) -> int:
     mode = argv[1] if len(argv) > 1 else ""
-    data = os.environ.get("CRA_ENGINE_SECURITY_DATA")
+    data = os.environ.get("OPENBROWSER_ENGINE_SECURITY_DATA")
     try:
-        patches = Path(os.environ.get("CRA_ENGINE_PATCHES") or ROOT / "engine/chromium/patches")
+        patches = Path(os.environ.get("OPENBROWSER_ENGINE_PATCHES") or ROOT / "engine/chromium/patches")
         report = assess(Source(Path(data) if data else None), pinned_engine(), patched_bugs(patches))
     except Unreadable as error:
         print(error, file=sys.stderr)

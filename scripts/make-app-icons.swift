@@ -10,7 +10,7 @@
 // WebKit draws them so the ribbons' multiply blending survives (see brand/README.md).
 //   swift scripts/make-app-icons.swift
 // With --ios it renders Midnight, Mono and Violet for the iPhone app instead: 1024 px, square and opaque,
-// into iOS/Cra/Resources/Assets.xcassets as the pictures the in-app icon picker shows. The icons themselves
+// into iOS/OpenBrowser/Resources/Assets.xcassets as the pictures the in-app icon picker shows. The icons themselves
 // are Icon Composer icons (GitHub #952, #1399), kept by scripts/render-app-icon-preview.sh, which also
 // pictures Segments.
 //   swift scripts/make-app-icons.swift --ios
@@ -21,9 +21,9 @@ let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingL
 func brand(_ name: String) -> String { try! String(contentsOf: root.appendingPathComponent("brand/\(name).svg"), encoding: .utf8) }
 
 let sand = ##"<stop offset="0" stop-color="#f2e3c4"/><stop offset="1" stop-color="#e8d3aa"/>"##
-let segments = brand("cra-segments-icon")
+let segments = brand("openbrowser-segments-icon")
 // The mono mark's ribbons, white, with the icon's drop shadow under them.
-let monoRibbons = brand("cra-segments-mono")
+let monoRibbons = brand("openbrowser-segments-mono")
     .replacingOccurrences(of: #"^<svg[^>]*>"#, with: "", options: .regularExpression)
     .replacingOccurrences(of: "</svg>", with: "")
     .replacingOccurrences(of: "currentColor", with: "#fff")
@@ -54,7 +54,7 @@ let icons: [String: String] = [
 
 let forIOS = CommandLine.arguments.contains("--ios")
 let forICNS = CommandLine.arguments.contains("--icns")
-let iosCatalog = root.appendingPathComponent("iOS/Cra/Resources/Assets.xcassets")
+let iosCatalog = root.appendingPathComponent("iOS/OpenBrowser/Resources/Assets.xcassets")
 /// The iOS icon set each id is: the app's own icon, and its alternates by name.
 let iosIconNames = ["midnight": "AppIcon-Midnight", "mono": "AppIcon-Mono", "violet": "AppIcon-Violet"]
 

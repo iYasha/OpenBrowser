@@ -1,5 +1,5 @@
 name: Feature request
-description: Something Arc did that Cra doesn't do yet.
+description: Something Arc did that OpenBrowser doesn't do yet.
 labels: [enhancement]
 body:
   - type: dropdown
@@ -28,4 +28,4 @@ body:
   - type: markdown
     attributes:
       value: |
-        An idea Arc never had goes in [Ideas](https://github.com/VictorKildahl/cra/discussions/categories/ideas) instead, where others can upvote it. Cra has no cloud AI (only the device's own Apple Intelligence), no account and no telemetry, so requests in those directions will be closed. The [roadmap](https://github.com/iYasha/openbrowser/issues) lists what's already planned.
+        An idea Arc never had goes in [Ideas](https://github.com/iYasha/openbrowser/discussions/categories/ideas) instead, where others can upvote it. OpenBrowser has no cloud AI (only the device's own Apple Intelligence), no account and no telemetry, so requests in those directions will be closed. The [roadmap](https://github.com/iYasha/openbrowser/issues) lists what's already planned.

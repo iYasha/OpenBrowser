@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
-DIR="$(mktemp -d /tmp/cra-feed-counts.XXXXXX)"
+DIR="$(mktemp -d /tmp/openbrowser-feed-counts.XXXXXX)"
 trap 'rm -rf "$DIR"' EXIT
 
 REPO_COPY="$DIR/repo"
@@ -46,11 +46,11 @@ case "\$1 \$2" in
     cat <<'JSON'
 {"assets": [
   {"name": "appcast.xml", "download_count": 1243},
-  {"name": "Cra.zip", "download_count": 466},
+  {"name": "OpenBrowser.zip", "download_count": 466},
   {"name": "appcast-stable.xml", "download_count": 31},
   {"name": "appcast-intel.xml", "download_count": 35},
   {"name": "appcast-stable-intel.xml", "download_count": 0},
-  {"name": "Cra.dmg", "download_count": 161}
+  {"name": "OpenBrowser.dmg", "download_count": 161}
 ]}
 JSON
     ;;
@@ -87,7 +87,7 @@ check "the counts are kept before the upload starts them over" "$(grep '^kept be
   "kept before upload: 4"
 check "promoting still uploads the feeds" "$(grep -c '^release upload -R VictorKildahl/cra v0.1.46 --clobber' "$LOG")" 1
 check "promoting still sets stable-version" "$(cat "$REPO_COPY/scripts/stable-version")" 0.1.43
-check "promoting commits" "$(git -C "$REPO_COPY" log -1 --format=%s)" "Stable is Cra 0.1.43"
+check "promoting commits" "$(git -C "$REPO_COPY" log -1 --format=%s)" "Stable is OpenBrowser 0.1.43"
 check "the commit holds stable-version and the counts, nothing else" \
   "$(git -C "$REPO_COPY" show --name-only --format= HEAD | tr '\n' ' ')" "scripts/feed-counts.tsv scripts/stable-version "
 check "other work in the checkout stays staged and uncommitted" "$(git -C "$REPO_COPY" diff --cached --name-only)" other.txt
@@ -104,6 +104,6 @@ check "nor is anything uploaded for it" "$(grep -c '^release upload' "$LOG" || t
 WEB_FEATURES=none "$REPO_COPY/scripts/promote.sh" 0.1.43 > /dev/null 2>&1 && refused=no || refused=yes
 check "a release whose web features never ran isn't promoted" "$refused" yes
 check "and no commit is made" "$(commits)" 3
-WEB_FEATURES=none CRA_PROMOTE_UNTESTED="from before the check" "$REPO_COPY/scripts/promote.sh" 0.1.43 > /dev/null
-check "CRA_PROMOTE_UNTESTED promotes it anyway" "$(commits)" 4
+WEB_FEATURES=none OPENBROWSER_PROMOTE_UNTESTED="from before the check" "$REPO_COPY/scripts/promote.sh" 0.1.43 > /dev/null
+check "OPENBROWSER_PROMOTE_UNTESTED promotes it anyway" "$(commits)" 4
 exit $FAILED

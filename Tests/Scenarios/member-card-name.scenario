@@ -8,27 +8,27 @@
 budget rss=600 stalls50=10
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "memberName": "Ada Lovelace"}
 
-cra://debug?settingsPane=sync
+openbrowser://debug?settingsPane=sync
 wait 2
-cra://debug?memberNameReadout=chosen
+openbrowser://debug?memberNameReadout=chosen
 expect-log member name chosen: Ada Lovelace$
-cra://debug?memberCardName=chosen
+openbrowser://debug?memberCardName=chosen
 expect-log member card name chosen: Ada Lovelace$
-cra://debug?settingsTitle=chosen
+openbrowser://debug?settingsTitle=chosen
 expect-log settings title chosen: Ada$
 
 # Empty means "use macOS's name", the same as a settings file written before this option existed.
-cra://debug?memberName=
+openbrowser://debug?memberName=
 wait 1
-cra://debug?memberNameReadout=cleared
+openbrowser://debug?memberNameReadout=cleared
 expect-log member name cleared: .+$
-cra://debug?memberCardName=cleared
+openbrowser://debug?memberCardName=cleared
 expect-log member card name cleared: .+$
 
 # A chosen name is set through the same path the editor uses.
-cra://debug?memberName=Grace Hopper
+openbrowser://debug?memberName=Grace Hopper
 wait 1
-cra://debug?memberCardName=typed
+openbrowser://debug?memberCardName=typed
 expect-log member card name typed: Grace Hopper$
-cra://debug?settingsTitle=typed
+openbrowser://debug?settingsTitle=typed
 expect-log settings title typed: Grace$

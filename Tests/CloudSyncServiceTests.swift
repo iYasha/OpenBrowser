@@ -2,7 +2,7 @@ import Foundation
 
 /// Settings ▸ Sync through CloudKit (#1670), wired: SettingsSyncService keeping "Sync with iCloud"'s bundle in the mirror
 /// folder, CloudSyncMirror rounds moving it through the in-memory zone, two Macs, one with iCloud Drive off
-/// (scripts/test-cloud-sync.sh). The rules themselves are CraCore's CloudSyncTests; the mirror alone is
+/// (scripts/test-cloud-sync.sh). The rules themselves are OpenBrowserCore's CloudSyncTests; the mirror alone is
 /// CloudSyncMirrorTests.
 @main
 @MainActor
@@ -10,12 +10,12 @@ enum CloudSyncServiceTests {
     private static var checks = 0
 
     static func main() async {
-        let data = FileManager.default.temporaryDirectory.appendingPathComponent("cra-cloud-service-\(UUID().uuidString)", isDirectory: true)
+        let data = FileManager.default.temporaryDirectory.appendingPathComponent("openbrowser-cloud-service-\(UUID().uuidString)", isDirectory: true)
         try? FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: data) }
-        setenv("CRA_DATA_DIR", data.path, 1)
+        setenv("OPENBROWSER_DATA_DIR", data.path, 1)
         await twoMacsSyncThroughCloudKitWithICloudDriveOff(data)
-        await anOlderCraOnTheDocumentsContainerKeepsSyncing(data)
+        await anOlderOpenBrowserOnTheDocumentsContainerKeepsSyncing(data)
         await theIPhonesPinsReachAMacOnCloudKit(data)
         await aRateLimitHoldsEveryRoundUntilCloudKitsWaitIsOver(data)
         await whySyncStoppedIsSaidUnderTheSwitch(data)
@@ -112,15 +112,15 @@ enum CloudSyncServiceTests {
         a.store.flushSaves()
         try? FileManager.default.removeItem(at: AppPaths.file("sidebar.json"))
         let container = data.appendingPathComponent("container", isDirectory: true)
-        setenv("CRA_SYNC_ICLOUD_DIR", container.path, 1)
+        setenv("OPENBROWSER_SYNC_ICLOUD_DIR", container.path, 1)
         let b = Mac("MacBook", server: server, data: data, drive: true, push: false, clock: ManualScheduler(now: start))
         await b.sync.refreshCloudAccount()
-        unsetenv("CRA_SYNC_ICLOUD_DIR")
+        unsetenv("OPENBROWSER_SYNC_ICLOUD_DIR")
         expect(b.pushes == 0, "without the push entitlement nothing registers; the poll runs the rounds")
         expect(b.sync.enableICloud() == .downloading, "the second Mac waits for its first round")
         await b.settle()
         expect(b.sync.pendingChoice?.device == "Studio", "the first Mac's bundle came down, and the second Mac is asked about it")
-        let copied = container.appendingPathComponent("Documents/Cra/\(SettingsSync.manifestName)")
+        let copied = container.appendingPathComponent("Documents/OpenBrowser/\(SettingsSync.manifestName)")
         expect(FileManager.default.fileExists(atPath: copied.path),
                "with iCloud Drive on, the bundle is also in the Documents container, where the iPhone reads it")
         b.sync.useRemote()
@@ -172,13 +172,13 @@ enum CloudSyncServiceTests {
 
     // promise: #1670
     /// Option A (Victor, 15 Dec 2026): a Mac on CloudKit also reads the iCloud Documents container while it keeps a copy
-    /// there, so a Mac still on an older Cra, which syncs only through that container, keeps syncing both ways. Before,
+    /// there, so a Mac still on an older OpenBrowser, which syncs only through that container, keeps syncing both ways. Before,
     /// the older Mac's changes reached no Mac on CloudKit, and the next copy wrote over them.
-    private static func anOlderCraOnTheDocumentsContainerKeepsSyncing(_ data: URL) async {
+    private static func anOlderOpenBrowserOnTheDocumentsContainerKeepsSyncing(_ data: URL) async {
         let server = InMemoryCloudSyncTransport.Server()
         let start = Date(timeIntervalSince1970: 1_800_100_000)
         let container = data.appendingPathComponent("container-older", isDirectory: true)
-        let documents = container.appendingPathComponent("Documents/Cra", isDirectory: true)
+        let documents = container.appendingPathComponent("Documents/OpenBrowser", isDirectory: true)
         try? FileManager.default.removeItem(at: AppPaths.file("sidebar.json"))
 
         // Two Macs on CloudKit: one with iCloud Drive off, one with it on (which keeps the Documents container).
@@ -189,8 +189,8 @@ enum CloudSyncServiceTests {
         await a.settle()
         a.store.flushSaves()
         try? FileManager.default.removeItem(at: AppPaths.file("sidebar.json"))
-        setenv("CRA_SYNC_ICLOUD_DIR", container.path, 1)
-        defer { unsetenv("CRA_SYNC_ICLOUD_DIR") }
+        setenv("OPENBROWSER_SYNC_ICLOUD_DIR", container.path, 1)
+        defer { unsetenv("OPENBROWSER_SYNC_ICLOUD_DIR") }
         let b = Mac("Laptop", server: server, data: data, drive: true, push: false, clock: ManualScheduler(now: start))
         await b.sync.refreshCloudAccount()
         _ = b.sync.enableICloud()
@@ -199,41 +199,41 @@ enum CloudSyncServiceTests {
         await b.settle()
         expect(sidebarHolds("Office Space", in: documents), "the Mac with iCloud Drive on copies the bundle into the Documents container")
 
-        // A third Mac still on an older Cra: it knows only the Documents container.
+        // A third Mac still on an older OpenBrowser: it knows only the Documents container.
         b.store.flushSaves()
         try? FileManager.default.removeItem(at: AppPaths.file("sidebar.json"))
         let oldClock = ManualScheduler(now: b.clock.now)
         let oldStore = SidebarStore(clock: oldClock)
         let old = SettingsSyncService(store: oldStore, clock: oldClock, device: "Old iMac", deviceID: "oldimac",
                                       easels: data.appendingPathComponent("Old iMac/Easels", isDirectory: true))
-        guard case .bundleFound = old.enableICloud() else { return expect(false, "the older Cra is asked about the copied bundle") }
+        guard case .bundleFound = old.enableICloud() else { return expect(false, "the older OpenBrowser is asked about the copied bundle") }
         old.useRemote()
-        expect(oldStore.orderedSpaces.map(\.title).contains("Office Space"), "the older Cra takes it")
+        expect(oldStore.orderedSpaces.map(\.title).contains("Office Space"), "the older OpenBrowser takes it")
 
-        // The older Cra changes something: it writes into the Documents container only.
-        _ = oldStore.createSpace(title: "Old Cra Space", emoji: "🖥️")
+        // The older OpenBrowser changes something: it writes into the Documents container only.
+        _ = oldStore.createSpace(title: "Old OpenBrowser Space", emoji: "🖥️")
         oldClock.advance(by: SettingsSync.writeSoonDelay + 1)
-        expect(sidebarHolds("Old Cra Space", in: documents), "the older Cra wrote its bundle into the Documents container")
+        expect(sidebarHolds("Old OpenBrowser Space", in: documents), "the older OpenBrowser wrote its bundle into the Documents container")
         b.clock.advance(by: SettingsSyncService.pollInterval)
         await b.settle()
-        expect(b.store.orderedSpaces.map(\.title).contains("Old Cra Space"),
-               "the Mac on CloudKit with iCloud Drive on takes the older Cra's bundle from the Documents container")
-        expect(server.data(path: SettingsSync.sidebarName).map { String(decoding: $0, as: UTF8.self).contains("Old Cra Space") } == true,
+        expect(b.store.orderedSpaces.map(\.title).contains("Old OpenBrowser Space"),
+               "the Mac on CloudKit with iCloud Drive on takes the older OpenBrowser's bundle from the Documents container")
+        expect(server.data(path: SettingsSync.sidebarName).map { String(decoding: $0, as: UTF8.self).contains("Old OpenBrowser Space") } == true,
                "and sends it up to the zone")
         a.sync.remoteNotification()
         await a.settle()
-        expect(a.store.orderedSpaces.map(\.title).contains("Old Cra Space"), "so a Mac with iCloud Drive off gets the older Cra's change too")
+        expect(a.store.orderedSpaces.map(\.title).contains("Old OpenBrowser Space"), "so a Mac with iCloud Drive off gets the older OpenBrowser's change too")
 
-        // A change on CloudKit reaches the older Cra through the copy.
-        _ = a.store.createSpace(title: "New Cra Space", emoji: "✨")
+        // A change on CloudKit reaches the older OpenBrowser through the copy.
+        _ = a.store.createSpace(title: "New OpenBrowser Space", emoji: "✨")
         a.clock.advance(by: SettingsSync.writeSoonDelay + 1)
         await a.settle()
         b.sync.remoteNotification()
         await b.settle()
-        expect(sidebarHolds("New Cra Space", in: documents) && sidebarHolds("Old Cra Space", in: documents),
-               "the copy in the Documents container holds both changes; nothing of the older Cra's was written over")
+        expect(sidebarHolds("New OpenBrowser Space", in: documents) && sidebarHolds("Old OpenBrowser Space", in: documents),
+               "the copy in the Documents container holds both changes; nothing of the older OpenBrowser's was written over")
         oldClock.advance(by: SettingsSyncService.pollInterval)
-        expect(oldStore.orderedSpaces.map(\.title).contains("New Cra Space"), "the older Cra gets the change from CloudKit")
+        expect(oldStore.orderedSpaces.map(\.title).contains("New OpenBrowser Space"), "the older OpenBrowser gets the change from CloudKit")
 
         // In step: no bundle goes back and forth.
         let saves = server.saves
@@ -250,27 +250,27 @@ enum CloudSyncServiceTests {
     }
 
     // promise: #1670
-    /// Trying CloudKit sync with two test copies on Victor's own Mac and Apple ID (CRA_SYNC_CLOUDKIT_ZONE) must not touch
+    /// Trying CloudKit sync with two test copies on Victor's own Mac and Apple ID (OPENBROWSER_SYNC_CLOUDKIT_ZONE) must not touch
     /// his real sync. A copy on a test zone, with iCloud Drive on, writes nothing into the iCloud Documents container and
-    /// takes nothing from it, though a released Cra syncs a bundle there; `zone=` in the readout says which zone it uses;
-    /// `deleteTestZone` deletes the test zone and forgets it, and never deletes CraSync. A copy that names a test zone but
+    /// takes nothing from it, though a released OpenBrowser syncs a bundle there; `zone=` in the readout says which zone it uses;
+    /// `deleteTestZone` deletes the test zone and forgets it, and never deletes OpenBrowserSync. A copy that names a test zone but
     /// runs without CloudKit can't turn "Sync with iCloud" on.
     private static func aTestZoneStaysOutOfTheDocumentsContainerAndCanBeDeleted(_ data: URL) async {
         let start = Date(timeIntervalSince1970: 1_800_500_000)
         let container = data.appendingPathComponent("container-test-zone", isDirectory: true)
-        let documents = container.appendingPathComponent("Documents/Cra", isDirectory: true)
+        let documents = container.appendingPathComponent("Documents/OpenBrowser", isDirectory: true)
         try? FileManager.default.removeItem(at: AppPaths.file("sidebar.json"))
-        setenv("CRA_SYNC_ICLOUD_DIR", container.path, 1)
-        defer { unsetenv("CRA_SYNC_ICLOUD_DIR") }
+        setenv("OPENBROWSER_SYNC_ICLOUD_DIR", container.path, 1)
+        defer { unsetenv("OPENBROWSER_SYNC_ICLOUD_DIR") }
 
-        // The released Cra on the same Apple ID syncs its bundle through the Documents container.
+        // The released OpenBrowser on the same Apple ID syncs its bundle through the Documents container.
         let realClock = ManualScheduler(now: start)
         let realStore = SidebarStore(clock: realClock)
         _ = realStore.createSpace(title: "Real Space", emoji: "🏠")
         let real = SettingsSyncService(store: realStore, clock: realClock, device: "Real Mac", deviceID: "realmac",
                                        easels: data.appendingPathComponent("Real Mac/Easels", isDirectory: true))
         _ = real.enableICloud()
-        expect(sidebarHolds("Real Space", in: documents), "the released Cra's bundle is in the Documents container")
+        expect(sidebarHolds("Real Space", in: documents), "the released OpenBrowser's bundle is in the Documents container")
         let manifestURL = documents.appendingPathComponent(SettingsSync.manifestName)
         let sidebarURL = documents.appendingPathComponent(SettingsSync.sidebarName)
         let realManifest = try? Data(contentsOf: manifestURL), realSidebar = try? Data(contentsOf: sidebarURL)
@@ -279,14 +279,14 @@ enum CloudSyncServiceTests {
         try? FileManager.default.removeItem(at: AppPaths.file("sidebar.json"))
 
         // A test copy, iCloud Drive on, on the test zone.
-        let zone = CloudSyncZone.test("CraSyncTest")!
+        let zone = CloudSyncZone.test("OpenBrowserSyncTest")!
         let server = InMemoryCloudSyncTransport.Server()
         let a = Mac("Test A", server: server, data: data, drive: true, push: false, clock: ManualScheduler(now: start),
                     transport: InMemoryCloudSyncTransport(server: server, zone: zone))
         _ = a.store.createSpace(title: "Test Space", emoji: "🧪")
         await a.sync.refreshCloudAccount()
         expect(a.sync.cloudAvailability == .cloudKit, "the test copy syncs through CloudKit")
-        expect(a.sync.readout().contains(" zone=CraSyncTest ") && a.sync.readout().contains("copiesToDocuments=false"),
+        expect(a.sync.readout().contains(" zone=OpenBrowserSyncTest ") && a.sync.readout().contains("copiesToDocuments=false"),
                "the readout names the test zone, and no Documents copy though iCloud Drive is on")
         _ = a.sync.enableICloud()
         await a.settle()
@@ -300,19 +300,19 @@ enum CloudSyncServiceTests {
         expect(server.data(path: SettingsSync.sidebarName).map { String(decoding: $0, as: UTF8.self).contains("Second Test Space") } == true,
                "a change goes up to the test zone")
         expect((try? Data(contentsOf: manifestURL)) == realManifest && (try? Data(contentsOf: sidebarURL)) == realSidebar,
-               "nothing of the test copy reached the Documents container: the released Cra's bundle there is as it wrote it")
+               "nothing of the test copy reached the Documents container: the released OpenBrowser's bundle there is as it wrote it")
         expect(!a.store.orderedSpaces.map(\.title).contains("Real Space"), "and nothing was taken from it")
 
         // Done: turn sync off, then delete the test zone. It goes from iCloud and from cloud-sync.json.
         a.sync.disable()
         let deleted = await a.sync.deleteTestZone()
-        expect(deleted == "deleted zone=CraSyncTest syncOn=false", "deleteTestZone says what it did: \(deleted)")
+        expect(deleted == "deleted zone=OpenBrowserSyncTest syncOn=false", "deleteTestZone says what it did: \(deleted)")
         expect(server.paths.isEmpty, "the test zone's records are gone")
         let stateFile = data.appendingPathComponent("Test A/\(CloudSync.mirrorFolderName)/\(CloudSync.stateFileName)")
         let saved = (try? Data(contentsOf: stateFile)).flatMap { try? JSONDecoder().decode(CloudSyncState.self, from: $0) }
         expect(saved == CloudSyncState() && a.sync.cloud?.state == CloudSyncState(), "cloud-sync.json forgot the zone")
 
-        // A copy on CraSync: deleteTestZone asks nothing of CloudKit and deletes nothing.
+        // A copy on OpenBrowserSync: deleteTestZone asks nothing of CloudKit and deletes nothing.
         a.store.flushSaves()
         try? FileManager.default.removeItem(at: AppPaths.file("sidebar.json"))
         let realServer = InMemoryCloudSyncTransport.Server()
@@ -321,12 +321,12 @@ enum CloudSyncServiceTests {
         await b.sync.refreshCloudAccount()
         _ = b.sync.enableICloud()
         await b.settle()
-        expect(b.sync.readout().contains(" zone=CraSync "), "a copy without the switch uses CraSync")
+        expect(b.sync.readout().contains(" zone=OpenBrowserSync "), "a copy without the switch uses OpenBrowserSync")
         let paths = realServer.paths, requests = realServer.requests
         b.sync.disable()
         let refused = await b.sync.deleteTestZone()
-        expect(refused == "refused: zone=CraSync is not a test zone", "never CraSync: \(refused)")
-        expect(!paths.isEmpty && realServer.paths == paths && realServer.requests == requests, "CraSync's records stay, nothing was asked")
+        expect(refused == "refused: zone=OpenBrowserSync is not a test zone", "never OpenBrowserSync: \(refused)")
+        expect(!paths.isEmpty && realServer.paths == paths && realServer.requests == requests, "OpenBrowserSync's records stay, nothing was asked")
 
         // A copy that names a test zone but has no CloudKit can't sync through the Documents container.
         b.store.flushSaves()
@@ -345,18 +345,18 @@ enum CloudSyncServiceTests {
     }
 
     // promise: #1670
-    /// A CRA_SYNC_CLOUDKIT_ZONE that isn't a test zone's name ("CraSync Test") must not fall back to CraSync, the zone
-    /// Victor's released Cra syncs through, nor to the Documents container: such a copy can't turn "Sync with iCloud" on,
+    /// A OPENBROWSER_SYNC_CLOUDKIT_ZONE that isn't a test zone's name ("OpenBrowserSync Test") must not fall back to OpenBrowserSync, the zone
+    /// Victor's released OpenBrowser syncs through, nor to the Documents container: such a copy can't turn "Sync with iCloud" on,
     /// sends nothing to CloudKit and writes nothing into the Documents folder, and its readout says `zone=invalid`.
     private static func anInvalidTestZoneSyncsNothing(_ data: URL) async {
         let start = Date(timeIntervalSince1970: 1_800_600_000)
         let container = data.appendingPathComponent("container-invalid-zone", isDirectory: true)
         let documents = container.appendingPathComponent("Documents", isDirectory: true)
         try? FileManager.default.removeItem(at: AppPaths.file("sidebar.json"))
-        setenv("CRA_SYNC_ICLOUD_DIR", container.path, 1)
-        defer { unsetenv("CRA_SYNC_ICLOUD_DIR") }
-        let invalid = CloudSyncZone.from(environment: [CloudSyncZone.environmentKey: "CraSync Test"])
-        let line = CloudSyncZone.invalidLine("CraSync Test")
+        setenv("OPENBROWSER_SYNC_ICLOUD_DIR", container.path, 1)
+        defer { unsetenv("OPENBROWSER_SYNC_ICLOUD_DIR") }
+        let invalid = CloudSyncZone.from(environment: [CloudSyncZone.environmentKey: "OpenBrowserSync Test"])
+        let line = CloudSyncZone.invalidLine("OpenBrowserSync Test")
 
         // With CloudKit, iCloud Drive on, the account there: the switch stays off.
         let server = InMemoryCloudSyncTransport.Server()
@@ -373,7 +373,7 @@ enum CloudSyncServiceTests {
         a.clock.advance(by: SettingsSyncService.pollInterval)
         await a.settle()
         expect(server.requests == 0 && server.paths.isEmpty && server.subscriptions == 0 && server.saves == 0,
-               "nothing was sent to CloudKit, CraSync or any other zone")
+               "nothing was sent to CloudKit, OpenBrowserSync or any other zone")
         expect(await a.sync.deleteTestZone() == "refused: zone=invalid", "and no zone is deleted")
         expect(!FileManager.default.fileExists(atPath: documents.path), "nothing was written into the Documents folder")
         a.store.flushSaves()
@@ -401,7 +401,7 @@ enum CloudSyncServiceTests {
         let server = InMemoryCloudSyncTransport.Server()
         let start = Date(timeIntervalSince1970: 1_800_200_000)
         let container = data.appendingPathComponent("container-phone", isDirectory: true)
-        let documents = container.appendingPathComponent("Documents/Cra", isDirectory: true)
+        let documents = container.appendingPathComponent("Documents/OpenBrowser", isDirectory: true)
         try? FileManager.default.removeItem(at: AppPaths.file("sidebar.json"))
 
         let a = Mac("Desk", server: server, data: data, drive: false, push: true, clock: ManualScheduler(now: start))
@@ -411,8 +411,8 @@ enum CloudSyncServiceTests {
         await a.settle()
         a.store.flushSaves()
         try? FileManager.default.removeItem(at: AppPaths.file("sidebar.json"))
-        setenv("CRA_SYNC_ICLOUD_DIR", container.path, 1)
-        defer { unsetenv("CRA_SYNC_ICLOUD_DIR") }
+        setenv("OPENBROWSER_SYNC_ICLOUD_DIR", container.path, 1)
+        defer { unsetenv("OPENBROWSER_SYNC_ICLOUD_DIR") }
         let b = Mac("Travel", server: server, data: data, drive: true, push: false, clock: ManualScheduler(now: start))
         await b.sync.refreshCloudAccount()
         _ = b.sync.enableICloud()
@@ -583,7 +583,7 @@ enum CloudSyncServiceTests {
     }
 
     // promise: #1670
-    /// `CKContainer.accountStatus()` can hang. Cra waited on it for ever: the switch stayed as it was, with no line and no
+    /// `CKContainer.accountStatus()` can hang. OpenBrowser waited on it for ever: the switch stayed as it was, with no line and no
     /// sync, until the account changed. Now no answer within 10 s counts as "couldn't say": the line says so, and the
     /// next poll asks again (waiting on the same check, not piling up new ones). Once iCloud answers, sync runs.
     private static func anAccountCheckThatNeverAnswersGivesUpAndAsksAgain(_ data: URL) async {
@@ -602,11 +602,11 @@ enum CloudSyncServiceTests {
         expect(transport.asked == 1 && !refreshed, "CloudKit is asked about the account, and doesn't answer")
         a.clock.advance(by: CloudSyncAvailability.Account.deadline - 1)
         await turns { refreshed }
-        expect(!refreshed, "Cra waits for it for 10 s")
+        expect(!refreshed, "OpenBrowser waits for it for 10 s")
         a.clock.advance(by: 1)
         await turns { refreshed }
         expect(refreshed, "then gives up on it")
-        expect(a.sync.cloudAvailability == .unavailable("iCloud can't be reached right now. Cra tries again by itself.")
+        expect(a.sync.cloudAvailability == .unavailable("iCloud can't be reached right now. OpenBrowser tries again by itself.")
                && !a.sync.iCloudAvailable, "as an account CloudKit couldn't say anything about, with the line that says so")
 
         // The next poll asks again: the check still out is waited on, not asked a second time.
@@ -615,7 +615,7 @@ enum CloudSyncServiceTests {
         a.clock.advance(by: CloudSyncAvailability.Account.deadline)
         await turns { false }
         expect(transport.asked == 1, "a check still out isn't asked again on top of itself")
-        expect(a.sync.cloudAvailability == .unavailable("iCloud can't be reached right now. Cra tries again by itself."),
+        expect(a.sync.cloudAvailability == .unavailable("iCloud can't be reached right now. OpenBrowser tries again by itself."),
                "and still no answer")
 
         // iCloud answers: the next poll's check turns the switch on, and sync runs.
@@ -679,7 +679,7 @@ enum CloudSyncServiceTests {
 
     // promise: #1670
     /// Settings ▸ Sync ▸ Details…, with CloudKit: the last attempt and success, what the last round did, records sent,
-    /// received and waiting, the last error in plain words, the account and push, the same in `cra://debug?sync=`; Copy
+    /// received and waiting, the last error in plain words, the account and push, the same in `openbrowser://debug?sync=`; Copy
     /// Report holds no file's contents and no path on this Mac; Fetch Everything Again reads the whole zone again.
     private static func theDetailsSheetSaysWhatTheRoundsDid(_ data: URL) async {
         let server = InMemoryCloudSyncTransport.Server()
@@ -696,7 +696,7 @@ enum CloudSyncServiceTests {
                "the first round sent every record of the bundle, and nothing waits")
         expect(d.lastAttempt == a.clock.now && d.lastSuccess == a.clock.now, "attempted and went through now")
         expect(a.sync.readout().contains("lastRound=uploaded sent=\(d.sent) received=0 waiting=0 lastError=- account=available push=true"),
-               "cra://debug?sync= reports the same")
+               "openbrowser://debug?sync= reports the same")
 
         // A change that can't go up: it waits, and the last error says why.
         let success = a.clock.now
@@ -782,7 +782,7 @@ enum CloudSyncServiceTests {
         let server = InMemoryCloudSyncTransport.Server()
         let start = Date(timeIntervalSince1970: 1_800_600_000)
         let container = data.appendingPathComponent("container-switch", isDirectory: true)
-        let documents = container.appendingPathComponent("Documents/Cra", isDirectory: true)
+        let documents = container.appendingPathComponent("Documents/OpenBrowser", isDirectory: true)
         try? FileManager.default.removeItem(at: AppPaths.file("sidebar.json"))
         try? FileManager.default.removeItem(at: AppPaths.file("sync.json"))
 
@@ -797,8 +797,8 @@ enum CloudSyncServiceTests {
         try? FileManager.default.removeItem(at: AppPaths.file("sidebar.json"))
 
         // This Mac, iCloud Drive on, a build signed for CloudKit with the switch off: the Documents container, as before.
-        setenv("CRA_SYNC_ICLOUD_DIR", container.path, 1)
-        defer { unsetenv("CRA_SYNC_ICLOUD_DIR") }
+        setenv("OPENBROWSER_SYNC_ICLOUD_DIR", container.path, 1)
+        defer { unsetenv("OPENBROWSER_SYNC_ICLOUD_DIR") }
         let held = HeldFetchTransport(server: server)
         let a = Mac("Switch Desk", server: server, data: data, drive: true, push: false, clock: ManualScheduler(now: start), transport: held, offered: true)
         _ = a.store.createSpace(title: "Desk Space", emoji: "🗄️")

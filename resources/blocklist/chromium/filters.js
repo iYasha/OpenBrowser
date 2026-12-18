@@ -75,7 +75,7 @@ const SESSION_SENTINEL_RULE = {
     id: SESSION_SENTINEL_ID,
     priority: 1,
     action: { type: 'allow' },
-    condition: { requestDomains: ['cra-session-sentinel.invalid'], resourceTypes: ['other'] },
+    condition: { requestDomains: ['openbrowser-session-sentinel.invalid'], resourceTypes: ['other'] },
 };
 
 function replacement(old, next) {
@@ -118,7 +118,7 @@ async function applySnapshot(snapshot) {
     }
     // A cache write failure only means the next connection will reconcile again.
     try { await storage.set({ appliedFilterRevision: revision }); }
-    catch (error) { console.warn('Cra filter revision cache:', error.message); }
+    catch (error) { console.warn('OpenBrowser filter revision cache:', error.message); }
 }
 
 // An agent's header rule reaches only the tabs it names (PR #1721): one without tab IDs would change
@@ -186,7 +186,7 @@ function connect() {
         updates = updates.then(async () => {
             if (current()) await task(current);
         }).catch(error => {
-            console.error('Cra network filters:', error.message);
+            console.error('OpenBrowser network filters:', error.message);
             if (current()) connection.postMessage({ failed: id });
         });
     }
@@ -196,7 +196,7 @@ function connect() {
         updates = updates.then(async () => {
             if (current()) await task(current);
         }).catch(error => {
-            console.error('Cra header rules:', error.message);
+            console.error('OpenBrowser header rules:', error.message);
             if (current()) connection.postMessage({ headerFailed: id, error: String(error && error.message || error).slice(0, 200) });
         });
     }
@@ -258,7 +258,7 @@ function connect() {
 }
 if (chrome.commands && chrome.commands.onCommand) {
     chrome.commands.onCommand.addListener((command, tab) => {
-        if (typeof command !== 'string' || !command.startsWith('cra-tab-probe:')) return;
+        if (typeof command !== 'string' || !command.startsWith('openbrowser-tab-probe:')) return;
         const tabId = tab && typeof tab.id === 'number' ? tab.id : -1;
         connect();
         if (port) {

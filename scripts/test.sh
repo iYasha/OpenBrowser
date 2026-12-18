@@ -2,17 +2,17 @@
 # Every test that runs without Chromium, a window server session or a profile: what CI runs
 # on each pull request. Seconds, and no vendor/engine needed.
 #   scripts/test.sh           all of them
-#   scripts/test.sh core      only Packages/CraCore (swift test)
+#   scripts/test.sh core      only Packages/OpenBrowserCore (swift test)
 # A new harness is one more `suite` line below.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/cra-test-sh.XXXXXX")"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/openbrowser-test-sh.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 # Most suites wait (on launches, the file coordinator, a clock) more than they compute: 8 at once ran the whole list in
 # 67 s on the M2 Max where 4 took 94 s, and 12 no faster than 8 (6 Dec 2026).
-JOBS="${CRA_TEST_JOBS:-$(sysctl -n hw.ncpu)}"
-[ "$JOBS" -gt 8 ] && [ -z "${CRA_TEST_JOBS:-}" ] && JOBS=8
+JOBS="${OPENBROWSER_TEST_JOBS:-$(sysctl -n hw.ncpu)}"
+[ "$JOBS" -gt 8 ] && [ -z "${OPENBROWSER_TEST_JOBS:-}" ] && JOBS=8
 # Each `suite` line only lists the suite; scripts/suites.py runs them, JOBS at a time, longest first, and the
 # on-screen ones (scripts/coverage.py's SERIAL) one at a time beside them.
 LIST="$WORK/suites"
@@ -22,12 +22,12 @@ suite() {
   { printf '%s' "$name"; printf '\x1f%s' "$@"; printf '\n'; } >> "$LIST"
 }
 
-suite "CraCore" swift test --package-path Packages/CraCore
+suite "OpenBrowserCore" swift test --package-path Packages/OpenBrowserCore
 suite "Shipped-issue tests" scripts/promises.py
 suite "Shipped-issue lock" python3 Tests/test_promises.py
 suite "Engine element checks" python3 Tests/test_element_checks.py
 suite "Engine patches apply again" python3 Tests/test_apply_patches.py
-suite "Engine strings say Cra in every language (#1768)" python3 Tests/test_rebrand_strings.py
+suite "Engine strings say OpenBrowser in every language (#1768)" python3 Tests/test_rebrand_strings.py
 suite "Adaptive dark mode engine" python3 Tests/test_adaptive_dark_engine.py
 suite "Chromium filter worker and loader" Tests/test-filter-worker.sh
 suite "Filter list scriptlets (#845)" node --test Tests/ScriptletTests.js
@@ -44,7 +44,7 @@ suite "Discord iPhone release post" python3 Tests/test_discord_release_ios.py
 suite "Notarize dist (#720)" scripts/test-notarize-dist.sh
 suite "Load paths (#720)" scripts/test-load-paths.sh
 suite "Mach-O files (one file call)" scripts/test-macho-files.sh
-suite "Install app (CRA_INSTALL_DIR)" scripts/test-install-app.sh
+suite "Install app (OPENBROWSER_INSTALL_DIR)" scripts/test-install-app.sh
 suite "Linked SDK (#876)" scripts/test-sdk-version.sh
 suite "Release entitlements (passkeys, sync)" scripts/test-entitlements.sh
 suite "SwiftPM bin folder, asked once" scripts/test-swift-bin-path.sh
@@ -52,7 +52,7 @@ suite "Dev app (dev.sh on the engine)" scripts/test-dev-app.sh
 suite "Back-deployed Date operators (crash-date-compare-27-2-beta)" scripts/test-weak-imports.sh
 suite "Scenario files" scripts/test-scenario-files.sh
 suite "Scenario helpers, built once" scripts/test-scenario-helper.sh
-suite "Scenario runs stop when the Mac starts no Cra" scripts/test-scenario-wedge.sh
+suite "Scenario runs stop when the Mac starts no OpenBrowser" scripts/test-scenario-wedge.sh
 suite "Scenario lines" scripts/test-scenario-line.sh
 suite "Scenario stalls" scripts/test-scenario-stalls.sh
 if [ "${1:-}" != core ]; then
@@ -66,8 +66,8 @@ if [ "${1:-}" != core ]; then
   suite "Live Calendar lifecycle" scripts/test-live-calendar-lifecycle.sh
   suite "iOS popup ownership" scripts/test-mobile-popup.sh
   suite "iPhone SDK check" scripts/test-ios-sdk-check.sh
-  suite "CraCore for iPhone" scripts/test-cracore-ios.sh
-  suite "CraCore for iPhone check" scripts/test-cracore-ios-check.sh
+  suite "OpenBrowserCore for iPhone" scripts/test-openbrowsercore-ios.sh
+  suite "OpenBrowserCore for iPhone check" scripts/test-openbrowsercore-ios-check.sh
   suite "TestFlight upload" scripts/test-ios-testflight.sh
   suite "Floating sidebar" scripts/test-floating-sidebar.sh
   suite "Space pages mask" scripts/test-pager-mask.sh
@@ -149,5 +149,5 @@ if [ "${1:-}" != core ]; then
   suite "Lint" scripts/lint.py
 fi
 
-# Without `core`, CraCore's library for the harnesses builds once, as the first suite (scripts/harness-cracore.sh).
+# Without `core`, OpenBrowserCore's library for the harnesses builds once, as the first suite (scripts/harness-openbrowsercore.sh).
 python3 -I scripts/suites.py "$LIST" "$JOBS" $([ "${1:-}" != core ] && echo --library)

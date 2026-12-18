@@ -4,22 +4,22 @@
   scripts/coverage.py                 against origin/main
   scripts/coverage.py --base <ref>
 
-Runs every harness (scripts/test-*.sh, Tests/test-*.sh) compiled with coverage, plus CraCore's
-`swift test --enable-code-coverage` when Packages/CraCore exists, and reports:
+Runs every harness (scripts/test-*.sh, Tests/test-*.sh) compiled with coverage, plus OpenBrowserCore's
+`swift test --enable-code-coverage` when Packages/OpenBrowserCore exists, and reports:
 
   - each measured source file's line coverage;
   - changed lines: of the lines this branch added or changed in files a harness compiles,
     how many ran. Below 70 % fails: new code pays its own way, nothing old has to be backfilled;
-  - CraCore below 85 % fails (pure code, every line a decision);
+  - OpenBrowserCore below 85 % fails (pure code, every line a decision);
   - changed files no harness compiles (views, bridge glue) are listed, not counted: they are
     covered by scenarios (scripts/scenario.sh), not by percentages.
 
 It is also CI's one run of those tests: a failing test fails it, with that suite's output, after
 every suite has run. Lint is separate (scripts/lint.py).
 
-Suites run CRA_TEST_JOBS at a time (default: one per core), CraCore's `swift test` among them;
+Suites run OPENBROWSER_TEST_JOBS at a time (default: one per core), OpenBrowserCore's `swift test` among them;
 most of a harness's time is waiting, not computing. The longest start first (FIRST), the harnesses
-that link CraCore once its library is built (scripts/harness-cracore.sh), and the ones in SERIAL
+that link OpenBrowserCore once its library is built (scripts/harness-openbrowsercore.sh), and the ones in SERIAL
 (on screen, sheets, git) one at a time, never two at once, beside the others.
 
 The summary goes to stdout and, in CI, to the job summary (GITHUB_STEP_SUMMARY). Progress and
@@ -39,14 +39,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHANGED_MIN = 70.0
 CORE_MIN = 85.0
 NOT_HARNESSES = {"scripts/test-update.sh", "scripts/test.sh"}
-JOBS = max(1, int(os.environ.get("CRA_TEST_JOBS") or os.cpu_count() or 1))
+JOBS = max(1, int(os.environ.get("OPENBROWSER_TEST_JOBS") or os.cpu_count() or 1))
 # One at a time, never two at once, beside the other suites: windows ordered on screen or sheets that need the
 # key window, and the two that failed while another run of every suite shared the Mac.
 SERIAL = ["scripts/test-dialogs.sh", "scripts/test-pager-mask.sh",
           "scripts/test-pip-overlay.sh", "scripts/test-chromium-window-corners.sh", "scripts/test-feed-counts.sh"]
 # Started first, so none of them is what is left running at the end: the longest on CI (28 Nov 2026).
-LIBRARY = "CraCore library for the harnesses"
-FIRST = ["CraCore", LIBRARY, "scripts/test-store.sh", "Tests/test-browser-manager.sh", "scripts/test-easel-canvas.sh",
+LIBRARY = "OpenBrowserCore library for the harnesses"
+FIRST = ["OpenBrowserCore", LIBRARY, "scripts/test-store.sh", "Tests/test-browser-manager.sh", "scripts/test-easel-canvas.sh",
          "scripts/test-link-summary-image.sh"]
 PRINT = threading.Lock()
 
@@ -55,7 +55,7 @@ def run(cmd, **kw):
     return subprocess.run(cmd, cwd=ROOT, check=True, text=True, capture_output=True, **kw).stdout
 
 
-TIMES = os.environ.get("CRA_TEST_TIMES") or os.path.join(ROOT, "build", "test-times.tsv")
+TIMES = os.environ.get("OPENBROWSER_TEST_TIMES") or os.path.join(ROOT, "build", "test-times.tsv")
 SECONDS = {}  # each harness's time this run, by script, for the next run's order (scripts/suites.py keeps the same file)
 
 
@@ -137,41 +137,41 @@ def run_all(tasks, jobs):
     return results
 
 
-def links_cracore(harness):
+def links_openbrowsercore(harness):
     with open(os.path.join(ROOT, harness)) as f:
-        return "harness-cracore.sh" in f.read()
+        return "harness-openbrowsercore.sh" in f.read()
 
 
 def all_coverage(work, failures):
-    """({file: {line: count}} over every harness binary, the same for CraCore's own tests)."""
+    """({file: {line: count}} over every harness binary, the same for OpenBrowserCore's own tests)."""
     keep = os.path.join(work, "bin")
     os.makedirs(keep)
-    # Parallel harnesses each get CRA_SWIFTC_JOBS=1 so N worker threads don't spawn N*N swift-frontend processes
-    # (which caused severe CPU/RAM thrashing on CI runners). LIBRARY builds CraCore once with capped parallelism.
+    # Parallel harnesses each get OPENBROWSER_SWIFTC_JOBS=1 so N worker threads don't spawn N*N swift-frontend processes
+    # (which caused severe CPU/RAM thrashing on CI runners). LIBRARY builds OpenBrowserCore once with capped parallelism.
     build_jobs = str(max(1, min(4, JOBS)))
     # Harnesses compile through scripts/harness-cache/xcrun: the same inputs as a compile before give back its binary.
-    env = dict(os.environ, CRA_TEST_SWIFTC_FLAGS="-profile-generate -profile-coverage-mapping",
-               CRA_TEST_KEEP=keep, LLVM_PROFILE_FILE=os.path.join(work, "%p-%m.profraw"),
-               CRA_SWIFTC_JOBS="1", PATH=os.path.join(ROOT, "scripts", "harness-cache") + os.pathsep + os.environ.get("PATH", ""))
-    lib_env = dict(env, CRA_CRACORE_BUILD_JOBS=build_jobs)
+    env = dict(os.environ, OPENBROWSER_TEST_SWIFTC_FLAGS="-profile-generate -profile-coverage-mapping",
+               OPENBROWSER_TEST_KEEP=keep, LLVM_PROFILE_FILE=os.path.join(work, "%p-%m.profraw"),
+               OPENBROWSER_SWIFTC_JOBS="1", PATH=os.path.join(ROOT, "scripts", "harness-cache") + os.pathsep + os.environ.get("PATH", ""))
+    lib_env = dict(env, OPENBROWSER_CORE_BUILD_JOBS=build_jobs)
     scripts = sorted(glob.glob(os.path.join(ROOT, "scripts/test-*.sh")) + glob.glob(os.path.join(ROOT, "Tests/test-*.sh")))
     harnesses = [os.path.relpath(s, ROOT) for s in scripts]
     harnesses = [h for h in harnesses if h not in NOT_HARNESSES]
-    # CraCore's library once, before the harnesses that link it, so they don't all build it at once.
-    tasks = [("CraCore", lambda: core_coverage(failures, build_jobs), None),
-             (LIBRARY, lambda: suite(LIBRARY, ["bash", "-c", "source scripts/harness-cracore.sh"], failures, env=lib_env), None)]
-    tasks += [(h, lambda h=h: suite(h, ["bash", h], failures, env=env), LIBRARY if links_cracore(h) else None)
+    # OpenBrowserCore's library once, before the harnesses that link it, so they don't all build it at once.
+    tasks = [("OpenBrowserCore", lambda: core_coverage(failures, build_jobs), None),
+             (LIBRARY, lambda: suite(LIBRARY, ["bash", "-c", "source scripts/harness-openbrowsercore.sh"], failures, env=lib_env), None)]
+    tasks += [(h, lambda h=h: suite(h, ["bash", h], failures, env=env), LIBRARY if links_openbrowsercore(h) else None)
               for h in harnesses if h not in SERIAL]
     # FIRST, then the longest by the last run's times (build/test-times.tsv), then those with none, in order.
     times = read_times()
     tasks.sort(key=lambda t: (FIRST.index(t[0]), 0) if t[0] in FIRST else (len(FIRST), -times.get(t[0], 0.0)))
-    # SERIAL one after another, beside the rest (they waited for all of it before, 7 Dec 2026), those that link CraCore's
-    # library last: the lane starts beside LIBRARY's build, which they wait for (scripts/harness-cracore.sh).
-    serial = sorted((h for h in harnesses if h in SERIAL), key=links_cracore)
+    # SERIAL one after another, beside the rest (they waited for all of it before, 7 Dec 2026), those that link OpenBrowserCore's
+    # library last: the lane starts beside LIBRARY's build, which they wait for (scripts/harness-openbrowsercore.sh).
+    serial = sorted((h for h in harnesses if h in SERIAL), key=links_openbrowsercore)
     lane = threading.Thread(target=lambda: [suite(h, ["bash", h], failures, env=env) for h in serial], daemon=True)
     lane.start()
     try:
-        core = run_all(tasks, JOBS)["CraCore"]
+        core = run_all(tasks, JOBS)["OpenBrowserCore"]
     finally:
         lane.join()
         write_times()
@@ -186,30 +186,30 @@ def all_coverage(work, failures):
 
 
 def slim_swift_exec():
-    """build/slim-module.xctoolchain's swiftc (scripts/slim-app-module.sh), made if needed, for CraCore's `swift test`:
-    its frontend writes CraCoreTests' module without bodies, which nothing imports. That job was 24 of the 35 s the
-    tests took to build on a fresh clone with the last run's .build (CI, 8 Dec 2026). None with CRA_FULL_MODULE=1."""
+    """build/slim-module.xctoolchain's swiftc (scripts/slim-app-module.sh), made if needed, for OpenBrowserCore's `swift test`:
+    its frontend writes OpenBrowserCoreTests' module without bodies, which nothing imports. That job was 24 of the 35 s the
+    tests took to build on a fresh clone with the last run's .build (CI, 8 Dec 2026). None with OPENBROWSER_FULL_MODULE=1."""
     script = 'ROOT="$1"; source "$1/scripts/slim-app-module.sh"; unset SWIFT_EXEC; slim_app_module; printf %s "${SWIFT_EXEC:-}"'
     out = subprocess.run(["bash", "-c", script, "bash", ROOT], capture_output=True, text=True).stdout.strip()
     return out or None
 
 
 def core_coverage(failures, build_jobs="4"):
-    pkg = os.path.join(ROOT, "Packages/CraCore")
+    pkg = os.path.join(ROOT, "Packages/OpenBrowserCore")
     if not os.path.isdir(pkg):
         return {}
     # File hashing: CI restores the last run's .build onto a fresh checkout, where every source is newer than its
     # object; with hashes only the files whose bytes changed compile again (all touched: 86 s -> 37 s here). Only
     # here, not in test.sh: a plain `swift test` with other flags would build everything again after this one.
     slim = slim_swift_exec()
-    suite("CraCore", ["swift", "test", "-j", build_jobs, "--disable-index-store",
+    suite("OpenBrowserCore", ["swift", "test", "-j", build_jobs, "--disable-index-store",
                       "--package-path", pkg, "--enable-code-coverage",
                       "-Xswiftc", "-enable-incremental-file-hashing"], failures,
           env=dict(os.environ, SWIFT_EXEC=slim) if slim else None)
-    if "CraCore" in failures:
+    if "OpenBrowserCore" in failures:
         return {}
     # Per line, as the harnesses are: the JSON's segments only mark where regions start, so the
-    # other lines kept the 0 of a harness that compiles CraCore without running it.
+    # other lines kept the 0 of a harness that compiles OpenBrowserCore without running it.
     codecov = os.path.dirname(run(["swift", "test", "--package-path", pkg, "--show-codecov-path"]).strip())
     bin_path = run(["swift", "build", "--package-path", pkg, "--show-bin-path"]).strip()
     binary = next(b for b in glob.glob(os.path.join(bin_path, "*Tests.xctest/Contents/MacOS/*")) if not b.endswith(".dSYM"))
@@ -252,7 +252,7 @@ def pct(hit, total):
 
 def main():
     base = sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else "origin/main"
-    work = tempfile.mkdtemp(prefix="cra-coverage.")
+    work = tempfile.mkdtemp(prefix="openbrowser-coverage.")
     failures = []
     try:
         cov, core = all_coverage(work, failures)
@@ -279,9 +279,9 @@ def main():
     core_lines = [c for f, lines in core.items() if "/Sources/" in f for c in lines.values()]
     if core_lines:
         core_pct = pct(sum(1 for c in core_lines if c > 0), len(core_lines))
-        report.append(f"CraCore: {core_pct:.1f} % of {len(core_lines)} lines (minimum {CORE_MIN:.0f} %)")
+        report.append(f"OpenBrowserCore: {core_pct:.1f} % of {len(core_lines)} lines (minimum {CORE_MIN:.0f} %)")
         if core_pct < CORE_MIN:
-            failed.append(f"CraCore coverage {core_pct:.1f} % < {CORE_MIN:.0f} %")
+            failed.append(f"OpenBrowserCore coverage {core_pct:.1f} % < {CORE_MIN:.0f} %")
 
     changed = changed_lines(base)
     measured, hit, uncovered, unmeasured = 0, 0, [], []

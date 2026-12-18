@@ -6,18 +6,18 @@
 # is such a host. A Today tab's same link is a tab, which always had the referrer.
 budget rss=1000 stalls50=20
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false}
-cra://open?url=${ORIGIN}/page.html?n=post
+openbrowser://open?url=${ORIGIN}/page.html?n=post
 expect-log GET /page\.html\?n=post
 wait 2
-cra://action/pinTab
+openbrowser://action/pinTab
 wait 1
-cra://debug?cdp=Runtime.evaluate&params={"expression":"const a=document.createElement('a');a.href='/picture?id=1';a.target='_blank';a.rel='noopener ugc';a.textContent='comment picture';a.style='position:fixed;left:0;top:0;width:300px;height:300px;display:block;z-index:99999';document.body.appendChild(a);'picture link ready'"}
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"const a=document.createElement('a');a.href='/picture?id=1';a.target='_blank';a.rel='noopener ugc';a.textContent='comment picture';a.style='position:fixed;left:0;top:0;width:300px;height:300px;display:block;z-index:99999';document.body.appendChild(a);'picture link ready'"}
 expect-log picture link ready
-cra://debug?cdp=Input.dispatchMouseEvent&params={"type":"mousePressed","x":50,"y":50,"button":"left","buttons":1,"clickCount":1}
-cra://debug?cdp=Input.dispatchMouseEvent&params={"type":"mouseReleased","x":50,"y":50,"button":"left","buttons":0,"clickCount":1}
+openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mousePressed","x":50,"y":50,"button":"left","buttons":1,"clickCount":1}
+openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mouseReleased","x":50,"y":50,"button":"left","buttons":0,"clickCount":1}
 expect-log picture: referred by http://127\.0\.0\.1:[0-9]+/page\.html\?n=post
 wait 3
-cra://debug?peeks=open
-expect-log Cra peeks open: shown \S+/picture\?id=1
+openbrowser://debug?peeks=open
+expect-log OpenBrowser peeks open: shown \S+/picture\?id=1
 reject-log picture: no referrer
 reject-log GET /page\.html\?n=comment-page

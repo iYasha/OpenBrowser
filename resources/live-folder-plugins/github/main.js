@@ -134,7 +134,7 @@ function parseHTML(html) {
     return unique(items);
 }
 function read(url) {
-    const response = cra.session.fetch(url, {headers: {Accept: "application/json", "X-Requested-With": "XMLHttpRequest", "GitHub-Verified-Fetch": "true"}});
+    const response = openbrowser.session.fetch(url, {headers: {Accept: "application/json", "X-Requested-With": "XMLHttpRequest", "GitHub-Verified-Fetch": "true"}});
     const body = response.body, path = response.url.replace(/^https?:\/\/[^/]+/, "").split(/[?#]/)[0];
     const enterprise = /^\/enterprises\/([^/]+)\/sso$/.exec(path)?.[1];
     if (enterprise) currentState.enterprise = enterprise;
@@ -182,7 +182,7 @@ function ssoOrganizations(body) {
 // answer said, the page itself does. Best effort: the searches already decided the folder's items.
 function pageSSO() {
     try {
-        const response = cra.session.fetch("https://github.com/pulls", {headers: {Accept: "text/html"}});
+        const response = openbrowser.session.fetch("https://github.com/pulls", {headers: {Accept: "text/html"}});
         return response.status >= 200 && response.status < 300 && /^https:\/\/github\.com\/pulls(?:[?#]|$)/.test(response.url)
             ? ssoOrganizations(response.body) : [];
     } catch (_) { return []; }
@@ -278,7 +278,7 @@ function parseChecks(html) {
 function checks(input) {
     if (typeof input.url !== "string" || !/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/.test(input.url)) return {};
     try {
-        const response = cra.session.fetch(input.url + "/checks", {headers: {
+        const response = openbrowser.session.fetch(input.url + "/checks", {headers: {
             Accept: "application/json", "X-Requested-With": "XMLHttpRequest", "GitHub-Verified-Fetch": "true"
         }});
         if (response.status < 200 || response.status >= 300 ||

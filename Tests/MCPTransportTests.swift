@@ -8,11 +8,11 @@ enum MCPTransportTests {
             MCPConnection.bridge(path: CommandLine.arguments[2])
         }
         // A bridge that answers the handshake itself and reaches the socket on the first tool call (MCPOnDemand, #1570),
-        // as one that would open Cra does (mcp_bridge_test.py); this test binary is in no app, so it can't open one.
+        // as one that would open OpenBrowser does (mcp_bridge_test.py); this test binary is in no app, so it can't open one.
         if CommandLine.arguments.count == 3, CommandLine.arguments[1] == "--mcp-on-demand" {
             MCPConnection.bridge(path: CommandLine.arguments[2], start: { _ in nil }, connect: MCPConnection.connectSocket)
         }
-        // `Cra --cli`, on a socket of the test's own (mcp_cli_test.py). The installed `cra` script puts --cli first.
+        // `OpenBrowser --cli`, on a socket of the test's own (mcp_cli_test.py). The installed `openbrowser` script puts --cli first.
         let words = CommandLine.arguments.dropFirst().drop { $0 == "--cli" }
         if words.count >= 2, words.first == "--cli-at" {
             MCPConnection.command(Array(words.dropFirst(2)), path: words.dropFirst().first!)
@@ -22,7 +22,7 @@ enum MCPTransportTests {
             _ = try MCPConnection.address(String(repeating: "x", count: 110))
             fatalError("Overlong socket path accepted")
         } catch {}
-        let folder = URL(fileURLWithPath: "/tmp").appendingPathComponent("cra-listener-" + UUID().uuidString)
+        let folder = URL(fileURLWithPath: "/tmp").appendingPathComponent("openbrowser-listener-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
         defer { try? FileManager.default.removeItem(at: folder) }
         let path = folder.appendingPathComponent("mcp.sock").path
@@ -77,7 +77,7 @@ enum MCPTransportTests {
     }
 
     // promise: crash-mcp-bridge-closed-stderr
-    /// An agent launched `Cra --mcp` with its stderr closed while Cra's MCP was off (0.1.50 crash
+    /// An agent launched `OpenBrowser --mcp` with its stderr closed while OpenBrowser's MCP was off (0.1.50 crash
     /// reports): the "unavailable" line went through FileHandle.standardError, whose write raises
     /// on a closed descriptor, and the bridge aborted with a crash report instead of failing.
     static func bridgeWithoutStderr() {
@@ -87,7 +87,7 @@ enum MCPTransportTests {
         posix_spawn_file_actions_addopen(&actions, STDIN_FILENO, "/dev/null", O_RDONLY, 0)
         posix_spawn_file_actions_addopen(&actions, STDOUT_FILENO, "/dev/null", O_WRONLY, 0)
         posix_spawn_file_actions_addclose(&actions, STDERR_FILENO)
-        let args = [CommandLine.arguments[0], "--mcp", "/tmp/cra-no-mcp-\(UUID().uuidString).sock"]
+        let args = [CommandLine.arguments[0], "--mcp", "/tmp/openbrowser-no-mcp-\(UUID().uuidString).sock"]
         var argv: [UnsafeMutablePointer<CChar>?] = args.map { strdup($0) } + [nil]
         defer { argv.forEach { free($0) } }
         var pid: pid_t = 0
@@ -96,17 +96,17 @@ enum MCPTransportTests {
         precondition(waitpid(pid, &status, 0) == pid)
         let signal = status & 0x7f, code = (status >> 8) & 0xff
         precondition(signal == 0 && code == 1, "a bridge without stderr exits 1, not on signal \(signal) (code \(code))")
-        print("MCP bridge without stderr: Cra unavailable exits 1, no crash")
+        print("MCP bridge without stderr: OpenBrowser unavailable exits 1, no crash")
     }
 
     // promise: #459
     /// Every agent session keeps its connection for as long as it runs, mostly idle, so eight
-    /// sessions filled Cra and the ninth was closed with no word: its agent showed only
+    /// sessions filled OpenBrowser and the ninth was closed with no word: its agent showed only
     /// "Connection closed". Room for many idle sessions, and past the limit the agent and the
     /// bridge's stderr say why.
     static func fullServerSaysWhy() throws {
         precondition(MCPProtocol.clientLimit >= 32)
-        let folder = URL(fileURLWithPath: "/tmp").appendingPathComponent("cra-full-" + UUID().uuidString)
+        let folder = URL(fileURLWithPath: "/tmp").appendingPathComponent("openbrowser-full-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
         defer { try? FileManager.default.removeItem(at: folder) }
         let path = folder.appendingPathComponent("mcp.sock").path
@@ -143,13 +143,13 @@ enum MCPTransportTests {
         print("MCP full server: room for \(MCPProtocol.clientLimit) agents; past that the agent and stderr say why")
     }
 
-    /// Passive preflight for `cra doctor --mcp`: checks address, parent directory (including symlinks and permissions),
+    /// Passive preflight for `openbrowser doctor --mcp`: checks address, parent directory (including symlinks and permissions),
     /// non-socket endpoints, socket permissions, and proves zero socket connections hit a listening socket.
     static func doctorPreflightChecks() throws {
         let tooLong = MCPConnection.doctor(path: "/tmp/" + String(repeating: "a", count: 110) + "/mcp.sock")
         precondition(tooLong.status == "path_too_long" && tooLong.exit == .unreachable)
 
-        let root = URL(fileURLWithPath: "/tmp").appendingPathComponent("cra-doctor-" + UUID().uuidString)
+        let root = URL(fileURLWithPath: "/tmp").appendingPathComponent("openbrowser-doctor-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
         defer {
             try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: root.path)

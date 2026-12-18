@@ -72,7 +72,7 @@ enum FieldTypingUndoTests {
 
     /// The bar closes (the home page's or the command bar's field goes away) while its window stays: its typing steps
     /// leave the window's undo manager with it. The undo manager doesn't retain a step's target, so ⌘Z in that window
-    /// afterwards called into the freed FieldTypingUndo and Cra crashed.
+    /// afterwards called into the freed FieldTypingUndo and OpenBrowser crashed.
     // promise: crash-command-bar-undo-after-close
     @MainActor
     private static func undoAfterTheBarIsGoneDoesNothing() {

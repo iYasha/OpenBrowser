@@ -1,18 +1,18 @@
-# Contributing to Cra
+# Contributing to OpenBrowser
 
 Thanks for helping. Bug reports with steps to repeat them are the most useful thing
 you can send. Code is welcome too, within the few rules below.
 
 ## What fits
 
-- **Arc parity by default.** Where Arc had a feature, Cra matches it: the same layout,
+- **Arc parity by default.** Where Arc had a feature, OpenBrowser matches it: the same layout,
   shortcuts, animations and hover states. When you change one, compare it with Arc and
   include a screenshot or clip of both. Arc isn't the only source of truth, though: if
   Arc's way is unintuitive or worse than it could be, open an issue that makes the case,
   and we'll decide it on its merits.
 - **New ideas go to Discussions.** A feature Arc never had goes in
   [Ideas](https://github.com/VictorKildahl/cra/discussions/categories/ideas), where others
-  can upvote it. Issues are for bugs and for Arc features Cra is missing; an idea opened as
+  can upvote it. Issues are for bugs and for Arc features OpenBrowser is missing; an idea opened as
   an issue is labelled `not now` and closed, and may be moved there. An idea is closed
   when it ships, when it's declined, or when it's still under 5 upvotes after 60 days
   (`scripts/ideas-housekeeping.py`, weekly); one labelled `planned` stays open. What makes
@@ -27,13 +27,13 @@ you can send. Code is welcome too, within the few rules below.
 - **English only, for now.** Like Arc, the interface isn't translated: keeping every
   language in step with a UI that changes most days is more than one maintainer can carry.
   Web pages and Chromium's own dialogs already follow the system language. If you'd like
-  Cra in your language, upvote the
+  OpenBrowser in your language, upvote the
   [localization idea](https://github.com/VictorKildahl/cra/discussions/240) instead of
   opening an issue or a PR.
 - **No account, and nothing shared without asking.** Everything stays on the user's Mac. The
   one exception is opt-in: anonymous usage stats and crash reports, off until the user turns
   them on ([docs/sharing.md](docs/sharing.md)). A feature doesn't add to what they send.
-- **Native first.** The app is AppKit and SwiftUI; web content is Chromium, Chrome's own framework with a thin layer of Cra's.
+- **Native first.** The app is AppKit and SwiftUI; web content is Chromium, Chrome's own framework with a thin layer of OpenBrowser's.
 
 For anything bigger than a bug fix, open an issue or a
 [discussion](https://github.com/VictorKildahl/cra/discussions) first, so we can agree on
@@ -42,7 +42,7 @@ the shape before you spend the time.
 ### Features Arc never had
 
 Parity comes first: Arc is sunset on 22 December 2026, so the first job is that everything
-Arc did works in Cra, the way Arc did it. Arc is the reference, not the ceiling, though, and a
+Arc did works in OpenBrowser, the way Arc did it. Arc is the reference, not the ceiling, though, and a
 new feature fits when:
 
 - **It solves a real problem.** Start from what gets in your way, not from a feature another
@@ -59,42 +59,42 @@ new feature fits when:
   off, like Tidy Tabs.
 - **It stays out of the way.** People who never use it don't see new settings, badges or
   prompts.
-- **One person can keep it working.** Cra has one maintainer and a UI that changes most
+- **One person can keep it working.** OpenBrowser has one maintainer and a UI that changes most
   days, which counts against anything that needs constant upkeep (it's why translations are
   "not now").
 
 What feels out of place: anything that needs a sign-in or a server, AI that sends pages
 away, a second design language, or a feature that's mostly settings.
 
-Where Cra already differs from Arc, it's one decision at a time with a reason: favorites
+Where OpenBrowser already differs from Arc, it's one decision at a time with a reason: favorites
 belong to each space, and a collapsed space header keeps the space's icon.
 
 To propose one, post it in
 [Ideas](https://github.com/VictorKildahl/cra/discussions/categories/ideas): the problem,
-which part of Cra it extends, and roughly how it would look. This list grows as original
+which part of OpenBrowser it extends, and roughly how it would look. This list grows as original
 features ship and there are real examples to point at
 ([#284](https://github.com/VictorKildahl/cra/discussions/284) is where it started).
 
 ## Getting set up
 
     git clone https://github.com/VictorKildahl/cra.git
-    cd cra
-    scripts/build.sh          # fetches the engine on first run, builds build/Cra.app
+    cd openbrowser
+    scripts/build.sh          # fetches the engine on first run, builds build/OpenBrowser.app
     scripts/build.sh debug    # debug build
-    scripts/dev.sh            # dev loop: debug CraDev.app, rebuilds + relaunches on save
+    scripts/dev.sh            # dev loop: debug OpenBrowserDev.app, rebuilds + relaunches on save
 
 You need macOS 14+ on Apple silicon and Xcode 16+. With
 [just](https://just.systems) (`brew install just`), `just` lists every script with what it
 does, and `just build debug` runs `scripts/build.sh debug`.
-[docs/development.md](docs/development.md) has the code layout, the `cra://` scripting
-hooks and how to run a test instance next to your daily Cra.
+[docs/development.md](docs/development.md) has the code layout, the `openbrowser://` scripting
+hooks and how to run a test instance next to your daily OpenBrowser.
 
 The iPhone app needs no Chromium, only Xcode 26 with the iOS platform
 (`xcodebuild -downloadPlatform iOS`):
 
     scripts/ios.sh build                          # builds into build/ios
-    scripts/ios.sh run -CraOpenURL https://example.com
-    scripts/ios.sh test CraUITests/PageMenuTests  # one UI test class
+    scripts/ios.sh run -OpenBrowserOpenURL https://example.com
+    scripts/ios.sh test OpenBrowserUITests/PageMenuTests  # one UI test class
 
 It matches Arc Search where the Mac app matches Arc; [docs/ios.md](docs/ios.md) has its layout
 and [docs/ios-parity.md](docs/ios-parity.md) what's done and what's missing. Bugs and requests
@@ -105,7 +105,7 @@ for either app use the same issue forms, which ask which app it is.
 1. Fork, branch from `main`, keep the change to one thing.
 2. Match the code around you: naming, comments and structure. Doc comments say *why*,
    not what.
-3. Run it, and `scripts/test.sh`. CI builds and signs Cra, runs those tests and launches the
+3. Run it, and `scripts/test.sh`. CI builds and signs OpenBrowser, runs those tests and launches the
    app, but none of that sees the screen: say in the PR how you tested it, and add a
    screenshot or a short clip for anything visible. A fix for a bug that a test could
    have caught comes with that test ([docs/development.md](docs/development.md#tests)).
@@ -119,8 +119,8 @@ A Boost for the local gallery needs no Swift: one `boost.json` in
 
 ## Chromium
 
-The engine is Chrome's own framework, built from a Chrome stable tag with Cra's layer
-(`engine/chromium/cra`), H.264/AAC and the patches in `engine/chromium/patches`
+The engine is Chrome's own framework, built from a Chrome stable tag with OpenBrowser's layer
+(`engine/chromium/openbrowser`), H.264/AAC and the patches in `engine/chromium/patches`
 ([docs/chromium-engine.md](docs/chromium-engine.md)). Its version is pinned in
 `scripts/fetch-engine.sh`, which downloads the build from this repository's releases, so you
 never need to build Chromium yourself. If your fix needs a change inside the engine, say so in
@@ -129,7 +129,7 @@ through each Chrome update.
 
 ## Conduct and governance
 
-Everyone in Cra's spaces follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+Everyone in OpenBrowser's spaces follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 [GOVERNANCE.md](GOVERNANCE.md) says who decides what, and how.
 
 ## Security
@@ -138,8 +138,8 @@ Please don't open public issues for vulnerabilities. See [SECURITY.md](SECURITY.
 
 ## Licence
 
-Cra is published under the [MIT licence](LICENSE). Before your first pull request lands, you
+OpenBrowser is published under the [MIT licence](LICENSE). Before your first pull request lands, you
 sign the [Contributor License Agreement](CLA.md): a bot asks on the pull request, and you sign
 by commenting the sentence it gives. It transfers the copyright in your contribution to Cra's
-owner, so all of Cra has one owner, and licenses it back to you so you can keep using your own
+owner, so all of OpenBrowser has one owner, and licenses it back to you so you can keep using your own
 work however you like. You sign once, and it covers everything you've sent, before and after.

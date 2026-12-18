@@ -1,5 +1,5 @@
 #!/bin/bash
-# Copies a built app into a folder, as build.sh's CRA_INSTALL_DIR does:
+# Copies a built app into a folder, as build.sh's OPENBROWSER_INSTALL_DIR does:
 #   scripts/install-app.sh <App.app> <dir>      → <dir>/<App.app's name>
 # An existing copy keeps its folder (LaunchServices otherwise launches duplicate instances) and gets the new
 # Contents, as APFS clones where it can. A folder that already holds the app is left alone: replacing its Contents

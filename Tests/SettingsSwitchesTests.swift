@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// Settings' switches are the macOS switch (an NSSwitch), small, in the system's accent colour, as Arc's Settings (#1772):
-/// the switch row, the switch line and the tile row each hold one, its state the setting's. Cra drew its own capsule.
+/// the switch row, the switch line and the tile row each hold one, its state the setting's. OpenBrowser drew its own capsule.
 @main
 struct SettingsSwitchesTests {
     @MainActor static func main() {
@@ -20,7 +20,7 @@ struct SettingsSwitchesTests {
         }
     }
 
-    /// `settingsLabelLines` counts the lines a label takes, for `cra://debug?settingsLabels`: Tab size's "Corners" came out
+    /// `settingsLabelLines` counts the lines a label takes, for `openbrowser://debug?settingsLabels`: Tab size's "Corners" came out
     /// as "Corner" over "s" when its slider squeezed it. A name that keeps its own width beside a slider reads 1, the
     /// same name held narrower than the word reads 2, and a label that leaves the page is no longer counted.
     @MainActor static func settingsLabelsCountTheirLines() {

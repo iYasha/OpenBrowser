@@ -1,0 +1,45 @@
+import OpenBrowserCore
+import Testing
+
+/// Chromium's pages read and type as openbrowser://, as Arc's do as arc:// (GitHub #944).
+struct ChromePageAddressTests {
+    @Test(Upstream.issue(944))
+    func chromiumPagesShowAsOpenBrowser() {
+        #expect(ChromePageAddress.display("chrome://settings/searchEngines") == "openbrowser://settings/searchEngines")
+        #expect(ChromePageAddress.display("chrome://extensions") == "openbrowser://extensions")
+        // Not Chromium's pages: extensions' own, websites, OpenBrowser's.
+        #expect(ChromePageAddress.display("chrome-extension://abc/popup.html") == "chrome-extension://abc/popup.html")
+        #expect(ChromePageAddress.display("https://example.com/chrome://x") == "https://example.com/chrome://x")
+    }
+
+    @Test(Upstream.issue(944))
+    func typedOpenBrowserOpensTheChromiumPage() {
+        #expect(TypedURL.looksLikeURL("openbrowser://settings"))
+        #expect(TypedURL.fromInput("openbrowser://settings") == "chrome://settings")
+        #expect(TypedURL.fromInput("OPENBROWSER://flags/#smooth-scrolling") == "chrome://flags/#smooth-scrolling")
+        #expect(TypedURL.fromInput(" openbrowser://history ") == "chrome://history")
+        #expect(TypedURL.fromInput("chrome://version") == "chrome://version")
+        // A typed openbrowser:// is never one of OpenBrowser's own command URLs.
+        #expect(TypedURL.fromInput("openbrowser://open?url=file:///etc/passwd") == "chrome://open?url=file:///etc/passwd")
+        #expect(TypedURL.pinnedDestination("openbrowser://downloads") == "chrome://downloads")
+    }
+
+    @Test(Upstream.issue(944))
+    func chromeTypedFindsWhatShowsAsOpenBrowser() {
+        #expect(ChromePageAddress.query("chrome://sett") == "openbrowser://sett")
+        #expect(ChromePageAddress.query("openbrowser://sett") == "openbrowser://sett")
+        #expect(ChromePageAddress.query("settings") == "settings")
+    }
+
+    /// Arc's own name for these pages opens them too, typed or from a history row Arc's import brought (#1768).
+    @Test(Upstream.issue(1768))
+    func arcAddressesOpenTheChromiumPage() {
+        #expect(TypedURL.fromInput("arc://settings/appearance") == "chrome://settings/appearance")
+        #expect(TypedURL.fromInput("ARC://extensions") == "chrome://extensions")
+        #expect(TypedURL.navigation(typed: "arc://sett", rowURL: "arc://settings/downloads", rowIsForTyped: true)
+            == "chrome://settings/downloads")
+        #expect(TypedURL.navigation(typed: "exa", rowURL: "https://example.com/", rowIsForTyped: true) == "https://example.com/")
+        // Only the scheme: a page about arc:// stays where it is.
+        #expect(TypedURL.fromInput("https://example.com/arc://x") == "https://example.com/arc://x")
+    }
+}

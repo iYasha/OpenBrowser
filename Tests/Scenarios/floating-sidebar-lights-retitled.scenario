@@ -5,17 +5,17 @@
 # the row, until the sidebar went and came out again (GitHub #1306, ikoshura). Now the row takes them back at once.
 budget rss=600 stalls50=20
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
-cra://open?url=${PAGE}?n=main
+openbrowser://open?url=${PAGE}?n=main
 wait 3
-cra://action/toggleSidebar
+openbrowser://action/toggleSidebar
 wait 2
-cra://debug?floatingSidebar=hold
+openbrowser://debug?floatingSidebar=hold
 wait 1
-cra://debug?windowState=out
+openbrowser://debug?windowState=out
 expect-log window lights out: main0 floatLights=1\.0\+,1\.0\+,1\.0\+@20,24 
-cra://debug?floatingSidebar=retitle
+openbrowser://debug?floatingSidebar=retitle
 wait 1
-cra://debug?windowState=retitled
+openbrowser://debug?windowState=retitled
 expect-log window lights retitled: main0 floatLights=1\.0\+,1\.0\+,1\.0\+@20,24 
-cra://debug?floatingSidebar=release
-cra://debug?floatingSidebar=0
+openbrowser://debug?floatingSidebar=release
+openbrowser://debug?floatingSidebar=0

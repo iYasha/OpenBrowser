@@ -1,8 +1,8 @@
 // GitHub #578: an extension makes a normal window on about:blank and goes on using its id, as BrowserSkill's
-// Agent Window does. In Chrome the id names a window until the extension (or the user) closes it. Cra keeps
+// Agent Window does. In Chrome the id names a window until the extension (or the user) closes it. OpenBrowser keeps
 // the window out of sight, but the id has to keep working: windows.get finds it, windows.getAll lists it,
 // tabs.create puts a tab in it, tabs.query finds that tab there and windows.remove closes it (onRemoved fires).
-// A normal window on a page is the other case: its page becomes a Cra tab, and Chrome's window stays as the window
+// A normal window on a page is the other case: its page becomes a OpenBrowser tab, and Chrome's window stays as the window
 // that tab is in until the tab closes (#1269).
 const settle = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -33,10 +33,10 @@ chrome.runtime.onMessage.addListener((message, sender) => {
     for (let i = 0; i < 30 && !removed; i++) await settle(100);
     answers.push('removed-' + removed);
 
-    // GitHub #1269: the window stays, unseen, and lists the tab its page runs in, which Cra shows as one of its own
+    // GitHub #1269: the window stays, unseen, and lists the tab its page runs in, which OpenBrowser shows as one of its own
     // tabs. An extension that finds its tab by the window's id (Trezor Connect's) looks it up there; the page's own
     // tab id (from its content script) has to be the one tabs.query gives. Closing that tab closes the window.
-    // Focused, as Trezor Connect's: Chrome shows the window and attaches its page to it before Cra takes the page, which
+    // Focused, as Trezor Connect's: Chrome shows the window and attaches its page to it before OpenBrowser takes the page, which
     // switched the page's own drawing off for good (white tab on 0.1.67).
     const page = await chrome.windows.create({ type: 'normal', url: `${origin}/page.html?n=adopted` });
     chrome.windows.onRemoved.addListener((id) => {

@@ -13,101 +13,101 @@
 # promise: #1518
 # promise: #1651
 requires screen
-# Cra has to come to the front to have a key window; a page only takes focus in a key window.
-env CRA_TEST_BACKGROUND=0
+# OpenBrowser has to come to the front to have a key window; a page only takes focus in a key window.
+env OPENBROWSER_TEST_BACKGROUND=0
 budget rss=900 stalls50=40
 pace 0.5
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "autoPictureInPicture": true, "fullscreenVideosOwnSpace": true}
-cra://debug?windowSize=1200x800
-cra://open?url=${ORIGIN}/features.html?n=behind
+openbrowser://debug?windowSize=1200x800
+openbrowser://open?url=${ORIGIN}/features.html?n=behind
 expect-log GET /features.html\?n=behind
-cra://open?url=${ORIGIN}/sound-video.html?n=video
+openbrowser://open?url=${ORIGIN}/sound-video.html?n=video
 expect-log GET /sound-video.html\?n=video
 wait 2
-cra://debug?activate=1
+openbrowser://debug?activate=1
 wait 1
-cra://debug?cdp=Runtime.evaluate&params={"expression":"unmute()","userGesture":true,"awaitPromise":true}
-expect-log Cra cdp Runtime.evaluate .*"value":"unmuted"
-cra://debug?cdp=Runtime.evaluate&params={"expression":"(Object.assign(document.getElementById('v').style,{width:'50vw',height:'50vh'}),'half')"}
-expect-log Cra cdp Runtime.evaluate .*"value":"half"
-cra://debug?cdp=Runtime.evaluate&params={"expression":"document.documentElement.requestFullscreen().then(()=>'entered')","awaitPromise":true,"userGesture":true}
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"unmute()","userGesture":true,"awaitPromise":true}
+expect-log OpenBrowser cdp Runtime.evaluate .*"value":"unmuted"
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(Object.assign(document.getElementById('v').style,{width:'50vw',height:'50vh'}),'half')"}
+expect-log OpenBrowser cdp Runtime.evaluate .*"value":"half"
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"document.documentElement.requestFullscreen().then(()=>'entered')","awaitPromise":true,"userGesture":true}
 expect-log "value":"entered"
 expect-log page full screen in its own Space
 expect-log video space: full screen
 wait 2
 # The video alone is full screen, in its window; the browser window is not, and its tab shows the card.
-cra://debug?videoSpace=entered
+openbrowser://debug?videoSpace=entered
 expect-log video space entered: main0 spaces=1 standIns=1 window fullscreen=0 [0-9A-F]{8} fullscreen=1 key=1 page=1 barFill=solid_backing=opaque
 expect-log video space entered: key=video
 # The pointer resting at the top of the video's Space: the bar that slides down is drawn solid, not see-through (#1651).
 click screen-top move
 wait 2
-cra://debug?videoSpace=top
+openbrowser://debug?videoSpace=top
 expect-log video space top: main0 spaces=1 .* barFill=solid_backing=opaque_pixel=[0-9A-F]{6}FF_shown=
-cra://debug?windowState=entered
+openbrowser://debug?windowState=entered
 expect-log window state entered: main0 fullscreen=0 visible=1
 
 # Another tab shown in the browser window (⌃Tab): the video stays full screen in its Space, playing, with no Picture in
 # Picture.
-cra://action/recentTab
+openbrowser://action/recentTab
 wait 3
-cra://debug?videoSpace=other
+openbrowser://debug?videoSpace=other
 expect-log video space other: main0 spaces=1 standIns=0 window fullscreen=0 [0-9A-F]{8} fullscreen=1 key=[01] page=1
-cra://debug?pip=other
-expect-log Cra pip other: windows=0
+openbrowser://debug?pip=other
+expect-log OpenBrowser pip other: windows=0
 
 # Back on the video's tab: its card stands in; Go to Video takes the keys back to the video's Space.
-cra://action/recentTab
+openbrowser://action/recentTab
 wait 2
-cra://debug?videoSpace=back
+openbrowser://debug?videoSpace=back
 expect-log video space back: main0 spaces=1 standIns=1
-cra://debug?videoSpace=go&go=1
+openbrowser://debug?videoSpace=go&go=1
 wait 2
-cra://debug?videoSpace=went
+openbrowser://debug?videoSpace=went
 expect-log video space went: key=video
 
 # Esc in the video's Space: the page leaves its full screen and comes back into its tab; the browser window has the keys.
-cra://debug?key=%1B,53,0&page=1&target=videoSpace
+openbrowser://debug?key=%1B,53,0&page=1&target=videoSpace
 expect-log video space: closes, the page comes back into its tab
 expect-log page back in its tab from its own Space
 wait 3
-cra://debug?videoSpace=home
+openbrowser://debug?videoSpace=home
 expect-log video space home: main0 spaces=0 standIns=0 window fullscreen=0
 expect-log video space home: key=main .*videoWindows=0$
-cra://debug?cdp=Runtime.evaluate&params={"expression":"'home:'+location.search+' '+!!document.fullscreenElement+' '+(document.getElementById('v').getBoundingClientRect().width>0)"}
-expect-log Cra cdp Runtime.evaluate .*"value":"home:\?n=video false true"
-cra://debug?fullScreenSpaces=home
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'home:'+location.search+' '+!!document.fullscreenElement+' '+(document.getElementById('v').getBoundingClientRect().width>0)"}
+expect-log OpenBrowser cdp Runtime.evaluate .*"value":"home:\?n=video false true"
+openbrowser://debug?fullScreenSpaces=home
 expect-log full screen spaces home: extra=[-0-9]+ windows=0 browser=1
 
 # The page came home with the keys, as after a full screen in Chrome: with no click on it, it may go full screen again.
 # Without them Chromium refused ("not granted"), and Space or F reached nothing.
 # Its Space's green button (out of full screen another way): the page leaves its full screen too and comes home.
-cra://debug?cdp=Runtime.evaluate&params={"expression":"document.documentElement.requestFullscreen().then(()=>'again')","awaitPromise":true,"userGesture":true}
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"document.documentElement.requestFullscreen().then(()=>'again')","awaitPromise":true,"userGesture":true}
 expect-log "value":"again"
 wait 3
-cra://debug?videoSpace=again
+openbrowser://debug?videoSpace=again
 expect-log video space again: main0 spaces=1
-cra://debug?videoSpace=leave&leave=1
+openbrowser://debug?videoSpace=leave&leave=1
 expect-log video space: left by the user, the page comes back into its tab
 wait 3
-cra://debug?videoSpace=left
+openbrowser://debug?videoSpace=left
 expect-log video space left: main0 spaces=0 standIns=0 window fullscreen=0
 expect-log video space left: key=.*videoWindows=0$
-cra://debug?cdp=Runtime.evaluate&params={"expression":"'left:'+!!document.fullscreenElement"}
-expect-log Cra cdp Runtime.evaluate .*"value":"left:false"
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'left:'+!!document.fullscreenElement"}
+expect-log OpenBrowser cdp Runtime.evaluate .*"value":"left:false"
 
 # ⌘W on the video's tab while it is in its Space: the Space closes with it, and the browser window stays as it was.
-cra://debug?cdp=Runtime.evaluate&params={"expression":"document.documentElement.requestFullscreen().then(()=>'third')","awaitPromise":true,"userGesture":true}
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"document.documentElement.requestFullscreen().then(()=>'third')","awaitPromise":true,"userGesture":true}
 expect-log "value":"third"
 wait 3
-cra://debug?activate=1
+openbrowser://debug?activate=1
 wait 1
-cra://action/closeTab
+openbrowser://action/closeTab
 expect-log video space: closes, the page went with its tab
 wait 3
-cra://debug?videoSpace=closed
+openbrowser://debug?videoSpace=closed
 expect-log video space closed: main0 spaces=0 standIns=0 window fullscreen=0
 expect-log video space closed: key=.*videoWindows=0$
-cra://debug?fullScreenSpaces=closed
+openbrowser://debug?fullScreenSpaces=closed
 expect-log full screen spaces closed: extra=[-0-9]+ windows=0 browser=1
 reject-log fault:

@@ -1,4 +1,4 @@
-// Which release Sparkle (vendor/sparkle, the 2.10 every Cra since 0.1.2 ships) offers a Cra at a given build, from a
+// Which release Sparkle (vendor/sparkle, the 2.10 every OpenBrowser since 0.1.2 ships) offers a OpenBrowser at a given build, from a
 // feed. usage: feedcheck <stub.app>   prints FOUND <version> <build> | NONE | ERROR <message>
 import AppKit
 import Sparkle

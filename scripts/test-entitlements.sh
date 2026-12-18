@@ -11,8 +11,8 @@ trap 'rm -rf "$T"' EXIT
 PB=/usr/libexec/PlistBuddy
 fail() { echo "check-entitlements: $*" >&2; exit 1; }
 
-APP_ID=673A7J2J54.dk.kildahl.cra
-# profile <file> <expires> [pkc] [services] [aps]: a stand-in profile (plain plist) for dk.kildahl.cra; `services`: the
+APP_ID=673A7J2J54.io.github.iyasha.openbrowser
+# profile <file> <expires> [pkc] [services] [aps]: a stand-in profile (plain plist) for io.github.iyasha.openbrowser; `services`: the
 # icloud-services value as plist XML, `aps`: grants aps-environment.
 profile() {
   cat > "$1" <<EOF
@@ -23,7 +23,7 @@ profile() {
   <key>Entitlements</key><dict>
     <key>com.apple.application-identifier</key><string>$APP_ID</string>
     <key>keychain-access-groups</key><array><string>673A7J2J54.*</string></array>
-    <key>com.apple.developer.ubiquity-container-identifiers</key><array><string>iCloud.dk.kildahl.cra</string></array>
+    <key>com.apple.developer.ubiquity-container-identifiers</key><array><string>iCloud.io.github.iyasha.openbrowser</string></array>
     ${3:+<key>com.apple.developer.web-browser.public-key-credential</key><true/>}
     ${4:+<key>com.apple.developer.icloud-services</key>$4}
     ${5:+<key>com.apple.developer.aps-environment</key><string>production</string>}
@@ -35,8 +35,8 @@ EOF
 # empty claims CloudKit and push as build.sh does for a profile that grants them, `no-aps` CloudKit alone, `none` neither.
 app() {
   rm -rf "$1" && mkdir -p "$1/Contents/MacOS"
-  cp /usr/bin/true "$1/Contents/MacOS/Cra"
-  $PB -c "Add :CFBundleIdentifier string $2" -c "Add :CFBundleExecutable string Cra" "$1/Contents/Info.plist" > /dev/null
+  cp /usr/bin/true "$1/Contents/MacOS/OpenBrowser"
+  $PB -c "Add :CFBundleIdentifier string $2" -c "Add :CFBundleExecutable string OpenBrowser" "$1/Contents/Info.plist" > /dev/null
   E="$T/app.entitlements"
   rm -f "$E"
   $PB -c "Add :com.apple.application-identifier string $APP_ID" \
@@ -45,11 +45,11 @@ app() {
       -c "Add :keychain-access-groups:2 string $APP_ID.unexportable-keys" \
       -c "Add :keychain-access-groups:3 string $APP_ID.secure-payment-confirmation" \
       -c "Add :com.apple.developer.ubiquity-container-identifiers array" \
-      -c "Add :com.apple.developer.ubiquity-container-identifiers:0 string iCloud.dk.kildahl.cra" "$E" > /dev/null
+      -c "Add :com.apple.developer.ubiquity-container-identifiers:0 string iCloud.io.github.iyasha.openbrowser" "$E" > /dev/null
   [ -z "$3" ] || $PB -c "Add :com.apple.developer.web-browser.public-key-credential bool true" "$E"
   if [ "${4:-}" != none ]; then
     $PB -c "Add :com.apple.developer.icloud-container-identifiers array" \
-        -c "Add :com.apple.developer.icloud-container-identifiers:0 string iCloud.dk.kildahl.cra" \
+        -c "Add :com.apple.developer.icloud-container-identifiers:0 string iCloud.io.github.iyasha.openbrowser" \
         -c "Add :com.apple.developer.icloud-services array" -c "Add :com.apple.developer.icloud-services:0 string CloudDocuments" \
         -c "Add :com.apple.developer.icloud-services:1 string CloudKit" "$E"
     [ "${4:-}" = no-aps ] || $PB -c "Add :com.apple.developer.aps-environment string production" "$E"
@@ -65,36 +65,36 @@ profile "$T/new.plist" "$LATER" pkc "$ANY" aps
 profile "$T/old.plist" "$LATER" "" "$ANY" aps
 profile "$T/soon.plist" "$SOON" pkc "$ANY" aps
 
-app "$T/Cra.app" dk.kildahl.cra pkc
-cp "$T/new.plist" "$T/Cra.app/Contents/embedded.provisionprofile"
-passes "$T/Cra.app" || { scripts/check-entitlements.sh "$T/Cra.app" || true; fail "a complete release build stopped"; }
+app "$T/OpenBrowser.app" io.github.iyasha.openbrowser pkc
+cp "$T/new.plist" "$T/OpenBrowser.app/Contents/embedded.provisionprofile"
+passes "$T/OpenBrowser.app" || { scripts/check-entitlements.sh "$T/OpenBrowser.app" || true; fail "a complete release build stopped"; }
 
-app "$T/Cra.app" dk.kildahl.cra pkc
-passes "$T/Cra.app" && fail "a build without embedded.provisionprofile passed"
+app "$T/OpenBrowser.app" io.github.iyasha.openbrowser pkc
+passes "$T/OpenBrowser.app" && fail "a build without embedded.provisionprofile passed"
 
-app "$T/Cra.app" dk.kildahl.cra ""
-cp "$T/old.plist" "$T/Cra.app/Contents/embedded.provisionprofile"
-passes "$T/Cra.app" && fail "a build with a profile that lacks web-browser.public-key-credential passed"
+app "$T/OpenBrowser.app" io.github.iyasha.openbrowser ""
+cp "$T/old.plist" "$T/OpenBrowser.app/Contents/embedded.provisionprofile"
+passes "$T/OpenBrowser.app" && fail "a build with a profile that lacks web-browser.public-key-credential passed"
 
-app "$T/Cra.app" dk.kildahl.cra ""
-cp "$T/new.plist" "$T/Cra.app/Contents/embedded.provisionprofile"
-passes "$T/Cra.app" && fail "a build that doesn't claim web-browser.public-key-credential passed"
+app "$T/OpenBrowser.app" io.github.iyasha.openbrowser ""
+cp "$T/new.plist" "$T/OpenBrowser.app/Contents/embedded.provisionprofile"
+passes "$T/OpenBrowser.app" && fail "a build that doesn't claim web-browser.public-key-credential passed"
 
-app "$T/Cra.app" dk.kildahl.cra.engine pkc
-cp "$T/new.plist" "$T/Cra.app/Contents/embedded.provisionprofile"
-passes "$T/Cra.app" && fail "a build whose profile is for another bundle id passed"
+app "$T/OpenBrowser.app" io.github.iyasha.openbrowser.engine pkc
+cp "$T/new.plist" "$T/OpenBrowser.app/Contents/embedded.provisionprofile"
+passes "$T/OpenBrowser.app" && fail "a build whose profile is for another bundle id passed"
 
 # 0.1.68's groups: .webauthn alone.
-app "$T/Cra.app" dk.kildahl.cra pkc
+app "$T/OpenBrowser.app" io.github.iyasha.openbrowser pkc
 $PB -c "Delete :keychain-access-groups" -c "Add :keychain-access-groups array" \
     -c "Add :keychain-access-groups:0 string $APP_ID.webauthn" "$T/app.entitlements"
-codesign --force --sign - --entitlements "$T/app.entitlements" "$T/Cra.app" 2> /dev/null
-cp "$T/new.plist" "$T/Cra.app/Contents/embedded.provisionprofile"
-passes "$T/Cra.app" && fail "a build that claims only the .webauthn keychain group passed"
+codesign --force --sign - --entitlements "$T/app.entitlements" "$T/OpenBrowser.app" 2> /dev/null
+cp "$T/new.plist" "$T/OpenBrowser.app/Contents/embedded.provisionprofile"
+passes "$T/OpenBrowser.app" && fail "a build that claims only the .webauthn keychain group passed"
 
-app "$T/Cra.app" dk.kildahl.cra pkc
-cp "$T/soon.plist" "$T/Cra.app/Contents/embedded.provisionprofile"
-passes "$T/Cra.app" && fail "a build whose profile expires in 10 days passed"
+app "$T/OpenBrowser.app" io.github.iyasha.openbrowser pkc
+cp "$T/soon.plist" "$T/OpenBrowser.app/Contents/embedded.provisionprofile"
+passes "$T/OpenBrowser.app" && fail "a build whose profile expires in 10 days passed"
 
 # CloudKit sync (#1670): every release, since any Mac can turn Settings ▸ Sync ▸ Sync through CloudKit on.
 LISTED='<array><string>CloudDocuments</string><string>CloudKit</string></array>'
@@ -112,30 +112,30 @@ scripts/check-cloudkit-profile.sh "$T/ck-documents.plist" 2> /dev/null && fail "
 scripts/check-cloudkit-profile.sh "$T/ck-nopush.plist" 2> /dev/null && fail "a profile without aps-environment passed the CloudKit check"
 { scripts/check-cloudkit-profile.sh "$T/ck-nopush.plist" 2>&1 || true; } | grep -q "aps-environment" || fail "the refusal doesn't say what's missing"
 
-# A profile without CloudKit (a release before 16 Dec 2026's profile) stops every release, CRA_SYNC_CLOUDKIT or not.
-app "$T/Cra.app" dk.kildahl.cra pkc none
-cp "$T/ck-none.plist" "$T/Cra.app/Contents/embedded.provisionprofile"
-passes "$T/Cra.app" && fail "a release whose profile grants no CloudKit passed"
-CRA_SYNC_CLOUDKIT=0 passes "$T/Cra.app" && fail "a release without CRA_SYNC_CLOUDKIT and a profile without CloudKit passed"
+# A profile without CloudKit (a release before 16 Dec 2026's profile) stops every release, OPENBROWSER_SYNC_CLOUDKIT or not.
+app "$T/OpenBrowser.app" io.github.iyasha.openbrowser pkc none
+cp "$T/ck-none.plist" "$T/OpenBrowser.app/Contents/embedded.provisionprofile"
+passes "$T/OpenBrowser.app" && fail "a release whose profile grants no CloudKit passed"
+OPENBROWSER_SYNC_CLOUDKIT=0 passes "$T/OpenBrowser.app" && fail "a release without OPENBROWSER_SYNC_CLOUDKIT and a profile without CloudKit passed"
 
 for p in ck ck-listed; do
-  app "$T/Cra.app" dk.kildahl.cra pkc
-  cp "$T/$p.plist" "$T/Cra.app/Contents/embedded.provisionprofile"
-  passes "$T/Cra.app" || { scripts/check-entitlements.sh "$T/Cra.app" || true; fail "a release that claims CloudKit and push as its profile ($p) grants stopped"; }
+  app "$T/OpenBrowser.app" io.github.iyasha.openbrowser pkc
+  cp "$T/$p.plist" "$T/OpenBrowser.app/Contents/embedded.provisionprofile"
+  passes "$T/OpenBrowser.app" || { scripts/check-entitlements.sh "$T/OpenBrowser.app" || true; fail "a release that claims CloudKit and push as its profile ($p) grants stopped"; }
 done
-scripts/check-entitlements.sh "$T/Cra.app" | grep -q "CloudKit and push" || fail "the check doesn't say it checked CloudKit"
+scripts/check-entitlements.sh "$T/OpenBrowser.app" | grep -q "CloudKit and push" || fail "the check doesn't say it checked CloudKit"
 
-app "$T/Cra.app" dk.kildahl.cra pkc no-aps
-cp "$T/ck.plist" "$T/Cra.app/Contents/embedded.provisionprofile"
-passes "$T/Cra.app" && fail "a release that doesn't claim aps-environment passed"
+app "$T/OpenBrowser.app" io.github.iyasha.openbrowser pkc no-aps
+cp "$T/ck.plist" "$T/OpenBrowser.app/Contents/embedded.provisionprofile"
+passes "$T/OpenBrowser.app" && fail "a release that doesn't claim aps-environment passed"
 
-app "$T/Cra.app" dk.kildahl.cra pkc none
-cp "$T/ck.plist" "$T/Cra.app/Contents/embedded.provisionprofile"
-passes "$T/Cra.app" && fail "a release that doesn't claim CloudKit passed"
+app "$T/OpenBrowser.app" io.github.iyasha.openbrowser pkc none
+cp "$T/ck.plist" "$T/OpenBrowser.app/Contents/embedded.provisionprofile"
+passes "$T/OpenBrowser.app" && fail "a release that doesn't claim CloudKit passed"
 
-app "$T/Cra.app" dk.kildahl.cra pkc
-cp "$T/ck-nopush.plist" "$T/Cra.app/Contents/embedded.provisionprofile"
-passes "$T/Cra.app" && fail "a release whose profile has no push passed"
+app "$T/OpenBrowser.app" io.github.iyasha.openbrowser pkc
+cp "$T/ck-nopush.plist" "$T/OpenBrowser.app/Contents/embedded.provisionprofile"
+passes "$T/OpenBrowser.app" && fail "a release whose profile has no push passed"
 
 # Hardened-runtime exceptions (#1793): Chrome's set passes; CEF's cefclient set on the app or a helper, JIT on the plain
 # helper, library validation off on the Alerts one, or a GPU helper without JIT stops. Stand-ins signed as build.sh signs
@@ -143,12 +143,12 @@ passes "$T/Cra.app" && fail "a release whose profile has no push passed"
 bundle() {  # bundle <dir> <executable name>
   mkdir -p "$1/Contents/MacOS"
   cp /usr/bin/true "$1/Contents/MacOS/$2"
-  $PB -c "Add :CFBundleIdentifier string dk.kildahl.cra.test" -c "Add :CFBundleExecutable string $2" "$1/Contents/Info.plist" > /dev/null
+  $PB -c "Add :CFBundleIdentifier string io.github.iyasha.openbrowser.test" -c "Add :CFBundleExecutable string $2" "$1/Contents/Info.plist" > /dev/null
 }
 signed() {  # signed <bundle> [entitlements]
   if [ -n "${2:-}" ]; then codesign --force --sign - --entitlements "$2" "$1" 2> /dev/null; else codesign --force --sign - "$1" 2> /dev/null; fi
 }
-HR="$T/hr/Cra.app"
+HR="$T/hr/OpenBrowser.app"
 HELPERS="$HR/Contents/Frameworks/Cra Framework.framework/Versions/1.0/Helpers"
 hardened_app() {
   rm -rf "$T/hr"
@@ -157,14 +157,14 @@ hardened_app() {
     bundle "$HELPERS/$name.app" "$name"
     signed "$HELPERS/$name.app" "$(scripts/helper-entitlements.sh "$HELPERS/$name.app")"
   done
-  main_signed resources/Cra.entitlements
+  main_signed resources/OpenBrowser.entitlements
 }
 # The app's own binary, signed as a bundle of its own and copied in: codesign won't sign an app around a stand-in
 # framework, and the check reads each binary's embedded signature.
 main_signed() {
-  rm -rf "$T/main" && bundle "$T/main/Cra.app" Cra
-  signed "$T/main/Cra.app" "$1"
-  mkdir -p "$HR/Contents/MacOS" && cp "$T/main/Cra.app/Contents/MacOS/Cra" "$HR/Contents/MacOS/Cra"
+  rm -rf "$T/main" && bundle "$T/main/OpenBrowser.app" OpenBrowser
+  signed "$T/main/OpenBrowser.app" "$1"
+  mkdir -p "$HR/Contents/MacOS" && cp "$T/main/OpenBrowser.app/Contents/MacOS/OpenBrowser" "$HR/Contents/MacOS/OpenBrowser"
 }
 hr_passes() { scripts/check-hardened-runtime.sh "$HR" > /dev/null 2>&1; }
 $PB -c "Add :com.apple.security.cs.allow-jit bool true" \
@@ -180,10 +180,10 @@ hardened_app
 signed "$HELPERS/Cra Helper (Renderer).app" "$T/cefclient.entitlements"
 hr_passes && fail "a Renderer helper with CEF's cefclient exceptions passed"
 hardened_app
-signed "$HELPERS/Cra Helper.app" resources/CraHelperJIT.entitlements
+signed "$HELPERS/Cra Helper.app" resources/OpenBrowserHelperJIT.entitlements
 hr_passes && fail "a plain helper with JIT passed"
 hardened_app
-signed "$HELPERS/Cra Helper (Alerts).app" resources/CraHelperPlugin.entitlements
+signed "$HELPERS/Cra Helper (Alerts).app" resources/OpenBrowserHelperPlugin.entitlements
 hr_passes && fail "an Alerts helper with library validation off passed"
 hardened_app
 signed "$HELPERS/Cra Helper (GPU).app"

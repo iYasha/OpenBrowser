@@ -5,30 +5,30 @@
 # page ended it: a click in the sidebar's own window never moved the keys from the field.
 budget rss=800 stalls50=20
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "editAddressInPlace": true}
-cra://debug?windowSize=1200x800
-cra://open?url=${PAGE}?n=edit
+openbrowser://debug?windowSize=1200x800
+openbrowser://open?url=${PAGE}?n=edit
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 2
-cra://debug?urlFieldEdit=click
+openbrowser://debug?urlFieldEdit=click
 expect-log url field click: editing .*n=edit, command bar closed
-cra://debug?clickAt=120,600
+openbrowser://debug?clickAt=120,600
 wait 1
-cra://debug?urlFieldEdit=state
+openbrowser://debug?urlFieldEdit=state
 expect-log url field state: not editing, command bar closed
 
 # The hidden sidebar, out at the edge.
-cra://action/toggleSidebar
+openbrowser://action/toggleSidebar
 wait 1
-cra://debug?floatingSidebar=hold
+openbrowser://debug?floatingSidebar=hold
 wait 1
-cra://debug?urlFieldEdit=click
+openbrowser://debug?urlFieldEdit=click
 expect-log url field click: editing .*n=edit, command bar closed
-cra://debug?floatingSidebar=release
-cra://debug?floatingSidebar=pointerAway
+openbrowser://debug?floatingSidebar=release
+openbrowser://debug?floatingSidebar=pointerAway
 wait 1
-cra://debug?floatingSidebar=state:editing
+openbrowser://debug?floatingSidebar=state:editing
 expect-log floating sidebar editing: out$
-cra://debug?clickAt=120,600&target=floating
+openbrowser://debug?clickAt=120,600&target=floating
 wait 1
-cra://debug?urlFieldEdit=state
+openbrowser://debug?urlFieldEdit=state
 expect-log url field state: not editing, command bar closed

@@ -8,34 +8,34 @@ budget rss=600 stalls50=10
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "edgeToEdgeContent": true, "showToolbar": false}
 # Light websites, whatever the Mac's appearance: under dark ones a page never shown gets a black bar while it loads
 # (#1024), and the light page's bar below would be light ink on it (failed on a dark Mac from 0.1.61).
-cra://action/appearanceLight
+openbrowser://action/appearanceLight
 # The pill pulses for the first 3 s of a load, then widens into the track whether or not the page answered (#942).
-cra://open?url=${STALL}
+openbrowser://open?url=${STALL}
 wait 1.5
-cra://debug?windowState=edge-waiting
+openbrowser://debug?windowState=edge-waiting
 expect-log window state edge-waiting: main0 .* card=[0-9]+,0,0,0 r0 fills=1 .* loading=0,0,132x10 ink=[a-z]+ shown=1 phase=waiting
 
-cra://open?url=${ORIGIN}/loading-light.html
+openbrowser://open?url=${ORIGIN}/loading-light.html
 wait 4
-cra://debug?windowState=edge-page-light
+openbrowser://debug?windowState=edge-page-light
 expect-log window state edge-page-light: main0 .* fills=1 .* loading=0,0,132x10 ink=dark shown=1 phase=loading
 
 # The bar takes a page's colour when its load ends, as Arc (#629): a dark page that finished gives the
 # tab its dark bar, which it keeps while the next page in it loads.
-cra://open?url=${ORIGIN}/page.html?bg=121212
+openbrowser://open?url=${ORIGIN}/page.html?bg=121212
 wait 3
-cra://navigate?url=${ORIGIN}/loading-dark.html
+openbrowser://navigate?url=${ORIGIN}/loading-dark.html
 wait 4
-cra://debug?windowState=edge-page-dark
+openbrowser://debug?windowState=edge-page-dark
 expect-log window state edge-page-dark: main0 .* fills=1 .* loading=0,0,132x10 ink=light shown=1 phase=loading
 
-cra://action/toggleToolbar
+openbrowser://action/toggleToolbar
 wait 2
-cra://debug?windowState=edge-toolbar-dark
+openbrowser://debug?windowState=edge-toolbar-dark
 expect-log window state edge-toolbar-dark: main0 .* fills=1 .* loading=0,0,132x10 ink=light shown=1 phase=loading
 
-cra://open?url=${ORIGIN}/loading-light.html
+openbrowser://open?url=${ORIGIN}/loading-light.html
 wait 4
-cra://debug?windowState=edge-toolbar-light
+openbrowser://debug?windowState=edge-toolbar-light
 expect-log window state edge-toolbar-light: main0 .* fills=1 .* loading=0,0,132x10 ink=dark shown=1 phase=loading
-cra://action/appearanceAutomatic
+openbrowser://action/appearanceAutomatic

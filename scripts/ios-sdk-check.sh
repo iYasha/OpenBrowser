@@ -6,13 +6,13 @@
 # window in the middle of the open screen, while every build from source (iOS 27 SDK) filled both.
 # scripts/ios-testflight.sh runs it on the archive before uploading.
 #
-#   scripts/ios-sdk-check.sh <Cra.app>
+#   scripts/ios-sdk-check.sh <OpenBrowser.app>
 set -euo pipefail
 
 # The iPhone Duo came with iOS 27.1 (its simulator needs that runtime or newer).
 MIN_SDK="27.1"
 
-app="${1:?usage: scripts/ios-sdk-check.sh <Cra.app>}"
+app="${1:?usage: scripts/ios-sdk-check.sh <OpenBrowser.app>}"
 bundles=("$app")
 for extension in "$app"/PlugIns/*.appex; do
   [ -d "$extension" ] && bundles+=("$extension")

@@ -1,11 +1,11 @@
-"""Chromium's product strings say Cra (#1768): chrome://settings/help's "About Cra", "The Cra Authors", the menus,
+"""Chromium's product strings say OpenBrowser (#1768): chrome://settings/help's "About OpenBrowser", "The Chromium Authors", the menus,
 dialogs and error pages that name the browser, in every language Chrome ships. Run by apply-patches.py on its
 scratch copies of Chrome's own files, so a second run writes nothing.
 
-The rule (`rebrand`): the product name Chromium becomes Cra, also inside a translated word ("Chromiums" in Danish
-and Swedish is Chromium's and becomes "Cras", Finnish "Chromiumin" becomes "Crain"). Two Chromiums stay: the name
+The rule (`rebrand`): the product name Chromium becomes OpenBrowser, also inside a translated word ("Chromiums" in Danish
+and Swedish is Chromium's and becomes "OpenBrowsers", Finnish "Chromiumin" becomes "OpenBrowserin"). Two Chromiums stay: the name
 of ChromiumOS ("Chromium OS" in most translations), and the linked word of the license line, so chrome://settings/help
-still credits the project: "Cra is made possible by the <a>Chromium</a> open source project and other open source
+still credits the project: "OpenBrowser is made possible by the <a>Chromium</a> open source project and other open source
 software." Only message text changes; names, descriptions and meanings stay Chrome's.
 
 THE TRAP: grit matches a translation (<translation id="…"> in an .xtb) to its English message by an id it computes
@@ -23,7 +23,8 @@ from typing import Callable
 # The grd files whose messages name the product, with their <part> files and the .xtb files they list.
 GRDS = ("chrome/app/chromium_strings.grd", "components/components_chromium_strings.grd")
 
-NAME = re.compile(r"Chromium(?!\s?OS)")
+# Product names may change. Keep Chromium's copyright attribution intact.
+NAME = re.compile(r"Chromium(?!\s?OS|\s+Authors\b)")
 # The license line's link to the Chromium project: <ph name="BEGIN_LINK_CHROMIUM">…</ph>Chromium<ph
 # name="END_LINK_CHROMIUM"> in a grd, <ph name="BEGIN_LINK_CHROMIUM" />Chromium<ph name="END_LINK_CHROMIUM" /> in an xtb.
 LINK = re.compile(r'(<ph name="BEGIN_LINK_CHROMIUM".*?<ph name="END_LINK_CHROMIUM")', re.S)
@@ -36,9 +37,9 @@ Ids = Callable[[pathlib.Path], list[tuple[str, str]]]
 
 
 def rebrand(text: str) -> str:
-    """A message's text, Chromium → Cra, outside the license line's link."""
+    """A message's text, Chromium → OpenBrowser, outside the license line's link."""
     pieces = LINK.split(text)
-    return "".join(p if i % 2 else NAME.sub("Cra", p) for i, p in enumerate(pieces))
+    return "".join(p if i % 2 else NAME.sub("OpenBrowser", p) for i, p in enumerate(pieces))
 
 
 def rebrand_grd(text: str) -> str:

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Post a Cra release to the Discord server's #announcements, as the Cra bot.
+"""Post a OpenBrowser release to the Discord server's #announcements, as the OpenBrowser bot.
 
     scripts/discord-release.py 0.1.65              wait for the release notes page, then post
     scripts/discord-release.py v0.1.65 --dry-run   print what it would post, post nothing
-    scripts/discord-release.py ios [--dry-run]     post the App Store's live Cra for iPhone, if new
+    scripts/discord-release.py ios [--dry-run]     post the App Store's live OpenBrowser for iPhone, if new
 
 iPhone (`ios`, run every 30 minutes by .github/workflows/discord-release-ios.yml): the App Store
 has no release event, so Apple's public lookup says which version is live. A version the channel
-hasn't announced ("Cra for iPhone <version> is out", newer than every one it has) is posted with
+hasn't announced ("OpenBrowser for iPhone <version> is out", newer than every one it has) is posted with
 its What's New and the App Store link, whose card is the picture. TestFlight builds aren't in the
 lookup and post nothing; a lookup that fails or comes back empty posts nothing either.
 
@@ -18,7 +18,7 @@ The words come from the GitHub release's notes: the "## " title, the paragraph u
 first three bold names under **Highlights**, and the "Release notes:" link, whose page card is
 the post's picture. The website goes up after the GitHub release, so the post waits until that
 page answers (every minute, three hours at most, then it links the release notes index), or
-Discord would keep the 404's card. Nothing is posted twice: a "Cra <version> is out" already in
+Discord would keep the 404's card. Nothing is posted twice: a "OpenBrowser <version> is out" already in
 the channel's last 50 messages ends it. Pre-releases and tags other than v<version> post nothing.
 
 Environment: DISCORD_BOT_TOKEN; DISCORD_ANNOUNCE_CHANNEL_ID (default #announcements); GH_TOKEN for `gh api`.
@@ -32,22 +32,22 @@ import time
 import urllib.error
 import urllib.request
 
-REPO = "VictorKildahl/cra"
+REPO = "iYasha/openbrowser"
 API = "https://discord.com/api/v10"
 NOTES_INDEX = "https://github.com/iYasha/openbrowser/releases"
-ANNOUNCEMENTS = "1574814965100060774"  # the Cra server's #announcements
-USER_AGENT = "DiscordBot (https://github.com/VictorKildahl/cra, 1.0)"
+ANNOUNCEMENTS = "1574814965100060774"  # the OpenBrowser server's #announcements
+USER_AGENT = "DiscordBot (https://github.com/iYasha/openbrowser, 1.0)"
 WAIT_SECONDS = 3 * 60 * 60
 POLL_SECONDS = 60
-UPDATE_LINE = "Cra updates by itself, or Cra ▸ Check for Updates…"
-IOS_LOOKUP = "https://itunes.apple.com/lookup?id=6834101298&country=us"  # "Cra Browser" on the App Store
+UPDATE_LINE = "OpenBrowser updates by itself, or OpenBrowser ▸ Check for Updates…"
+IOS_LOOKUP = "https://itunes.apple.com/lookup?id=6834101298&country=us"  # "OpenBrowser Browser" on the App Store
 IOS_UPDATE_LINE = "Your iPhone updates it by itself, or open the App Store ▸ Updates."
 IOS_LINES = 5  # What's New lines in the post
 IOS_LINE_CHARS = 280
 
 
 def tag_for(version):
-    """v0.1.65 for "0.1.65" or "v0.1.65"; None for anything that isn't a Cra release tag."""
+    """v0.1.65 for "0.1.65" or "v0.1.65"; None for anything that isn't a OpenBrowser release tag."""
     version = version.strip()
     if re.fullmatch(r"\d+\.\d+\.\d+", version):
         version = "v" + version
@@ -88,7 +88,7 @@ def parse(body):
 
 def message(version, parts, notes_url):
     """The post: Discord's content, no mentions of anyone."""
-    head = f"**Cra {version} is out**"
+    head = f"**OpenBrowser {version} is out**"
     if parts["title"]:
         head += f": {parts['title']}"
     lines = [head]
@@ -153,7 +153,7 @@ def recent_posts(channel, auth):
 
 
 def already_posted(version, channel, auth):
-    needle = f"Cra {version} is out"
+    needle = f"OpenBrowser {version} is out"
     return any(needle in text for text in recent_posts(channel, auth))
 
 
@@ -187,7 +187,7 @@ def version_key(version):
 
 def ios_message(app):
     """The iPhone post: the first lines of What's New and the App Store link, no mentions."""
-    head = f"**Cra for iPhone {app['version']} is out**"
+    head = f"**OpenBrowser for iPhone {app['version']} is out**"
     notes = [line.strip() for line in (app.get("releaseNotes") or "").replace("\r\n", "\n").split("\n") if line.strip()]
     notes = [line if len(line) <= IOS_LINE_CHARS else line[:IOS_LINE_CHARS - 1].rstrip() + "…" for line in notes[:IOS_LINES]]
     link = (app.get("trackViewUrl") or "https://apps.apple.com/app/id6834101298").split("?")[0]
@@ -207,12 +207,12 @@ def run_ios(dry):
         print(json.dumps(payload, ensure_ascii=False, indent=2))
         return payload
     channel, auth = discord()
-    announced = [version_key(v) for v in re.findall(r"Cra for iPhone (\d+(?:\.\d+)*) is out", "\n".join(recent_posts(channel, auth)))]
+    announced = [version_key(v) for v in re.findall(r"OpenBrowser for iPhone (\d+(?:\.\d+)*) is out", "\n".join(recent_posts(channel, auth)))]
     if announced and max(announced) >= version_key(app["version"]):
-        print(f"discord-release: Cra for iPhone {app['version']} is already announced")
+        print(f"discord-release: OpenBrowser for iPhone {app['version']} is already announced")
         return None
     post(payload, channel, auth)
-    print(f"discord-release: announced Cra for iPhone {app['version']}")
+    print(f"discord-release: announced OpenBrowser for iPhone {app['version']}")
     return payload
 
 
@@ -225,7 +225,7 @@ def run(argv, sleep=time.sleep, clock=time.monotonic):
         return run_ios(dry)
     tag = tag_for(args[0])
     if tag is None:
-        print(f"discord-release: {args[0]} isn't a Cra release tag, nothing to post")
+        print(f"discord-release: {args[0]} isn't a OpenBrowser release tag, nothing to post")
         return None
     release = gh_release(tag)
     if release.get("prerelease") or release.get("draft"):
@@ -240,18 +240,18 @@ def run(argv, sleep=time.sleep, clock=time.monotonic):
         return payload
     channel, auth = discord()
     if already_posted(version, channel, auth):
-        print(f"discord-release: Cra {version} is already announced")
+        print(f"discord-release: OpenBrowser {version} is already announced")
         return None
     if notes_url != NOTES_INDEX and not wait_for(notes_url, sleep, clock):
         print(f"discord-release: {notes_url} never answered, linking {NOTES_INDEX}")
         notes_url = NOTES_INDEX
     # Another run may have posted while this one waited.
     if already_posted(version, channel, auth):
-        print(f"discord-release: Cra {version} is already announced")
+        print(f"discord-release: OpenBrowser {version} is already announced")
         return None
     payload = message(version, parts, notes_url)
     post(payload, channel, auth)
-    print(f"discord-release: announced Cra {version}")
+    print(f"discord-release: announced OpenBrowser {version}")
     return payload
 
 

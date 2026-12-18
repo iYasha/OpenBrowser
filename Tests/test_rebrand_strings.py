@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""engine/chromium/rebrand_strings.py (#1768): Chromium's product strings say Cra, and every language keeps its
+"""engine/chromium/rebrand_strings.py (#1768): Chromium's product strings say OpenBrowser, and every language keeps its
 translations. grit matches a translation to its English message by an id computed from the English text, so a
 rebrand that changed only the English would put every language back to English. CI has no Chromium checkout and so
 no grit: the made-up grd and xtb files in Tests/Fixtures/RebrandStrings carry ids from `fake_ids` below, which
@@ -49,20 +49,20 @@ class RebrandStrings(unittest.TestCase):
     def xtb(self, path):
         return dict(TRANSLATION.findall((self.work / path).read_text()))
 
-    def test_the_english_says_cra(self):
+    def test_the_english_says_openbrowser(self):
         rb.apply(self.work, fake_ids)
         chrome = english(self.work / "chrome/app/chromium_strings.grd")
-        self.assertEqual(chrome["IDS_PRODUCT_NAME"], "Cra")
-        self.assertEqual(chrome["IDS_SETTINGS_ABOUT_PROGRAM"], "About Cra")
-        self.assertIn("The Cra Authors. All rights reserved.", chrome["IDS_ABOUT_VERSION_COPYRIGHT"])
-        self.assertIn("Cra's downloads go to", chrome["IDS_SETTINGS_SAVE_IN"])
+        self.assertEqual(chrome["IDS_PRODUCT_NAME"], "OpenBrowser")
+        self.assertEqual(chrome["IDS_SETTINGS_ABOUT_PROGRAM"], "About OpenBrowser")
+        self.assertIn("The Chromium Authors. All rights reserved.", chrome["IDS_ABOUT_VERSION_COPYRIGHT"])
+        self.assertIn("OpenBrowser's downloads go to", chrome["IDS_SETTINGS_SAVE_IN"])
         # ChromiumOS is another product.
         self.assertEqual(chrome["IDS_CROS_ONLY"], "ChromiumOS is up to date.")
         components = english(self.work / "components/components_chromium_strings.grd")
-        self.assertEqual(components["IDS_SHORT_PRODUCT_LOGO_ALT_TEXT"], "Cra logo")
+        self.assertEqual(components["IDS_SHORT_PRODUCT_LOGO_ALT_TEXT"], "OpenBrowser logo")
         # The license line still credits the Chromium project, as its link.
         license = components["IDS_VERSION_UI_LICENSE"]
-        self.assertTrue(license.startswith("Cra is made possible by the <ph name=\"BEGIN_LINK_CHROMIUM\">"), license)
+        self.assertTrue(license.startswith("OpenBrowser is made possible by the <ph name=\"BEGIN_LINK_CHROMIUM\">"), license)
         self.assertIn('</ph>Chromium<ph name="END_LINK_CHROMIUM">', license)
         # Names and descriptions stay Chrome's.
         grdp = (self.work / "chrome/app/settings_chromium_strings.grdp").read_text()
@@ -86,23 +86,23 @@ class RebrandStrings(unittest.TestCase):
                         self.assertIn(new, now, f"{x} lost its translation of {name}")
                 self.assertEqual(len(now), len(had[x]))
 
-    def test_the_translations_say_cra(self):
+    def test_the_translations_say_openbrowser(self):
         rb.apply(self.work, fake_ids)
         ids = dict(fake_ids(self.work / "chrome/app/chromium_strings.grd"))
         da, ja = self.xtb("chrome/app/resources/chromium_strings_da.xtb"), self.xtb(
             "chrome/app/resources/chromium_strings_ja.xtb")
-        self.assertEqual(da[ids["IDS_SETTINGS_ABOUT_PROGRAM"]], "Om Cra")
-        self.assertEqual(ja[ids["IDS_SETTINGS_ABOUT_PROGRAM"]], "Cra について")
+        self.assertEqual(da[ids["IDS_SETTINGS_ABOUT_PROGRAM"]], "Om OpenBrowser")
+        self.assertEqual(ja[ids["IDS_SETTINGS_ABOUT_PROGRAM"]], "OpenBrowser について")
         # Inside a word: Danish "Chromiums" is Chromium's.
-        self.assertEqual(da[ids["IDS_SETTINGS_SAVE_IN"]], 'Cras downloads gemmes i <ph name="FOLDER" />')
-        self.assertIn("The Cra Authors", da[ids["IDS_ABOUT_VERSION_COPYRIGHT"]])
+        self.assertEqual(da[ids["IDS_SETTINGS_SAVE_IN"]], 'OpenBrowsers downloads gemmes i <ph name="FOLDER" />')
+        self.assertIn("The Chromium Authors", da[ids["IDS_ABOUT_VERSION_COPYRIGHT"]])
         self.assertEqual(da[ids["IDS_CROS_ONLY"]], "Chromium OS er opdateret.")
         self.assertEqual(da[ids["IDS_NO_NAME"]], "Åbn i ny fane")
         # A translation of a message the grd no longer has keeps its id (grit never asks for it).
-        self.assertEqual(da["1"], "Cra gammel")
+        self.assertEqual(da["1"], "OpenBrowser gammel")
         c = dict(fake_ids(self.work / "components/components_chromium_strings.grd"))
         license = self.xtb("components/strings/components_chromium_strings_da.xtb")[c["IDS_VERSION_UI_LICENSE"]]
-        self.assertTrue(license.startswith("Cra er realiseret ved hjælp af"), license)
+        self.assertTrue(license.startswith("OpenBrowser er realiseret ved hjælp af"), license)
         # A translation that puts a space inside the link keeps the link's word too.
         self.assertIn('<ph name="BEGIN_LINK_CHROMIUM" />Chromium <ph name="END_LINK_CHROMIUM" />', license)
 
@@ -121,10 +121,10 @@ class RebrandStrings(unittest.TestCase):
         self.assertEqual({p: p.read_bytes() for p in self.work.rglob("*") if p.is_file()}, once)
 
     def test_two_messages_on_one_id_stop_it(self):
-        # "About Chromium" and "About Cra" would both become "About Cra": their translations can't both keep it.
+        # "About Chromium" and "About OpenBrowser" would both become "About OpenBrowser": their translations can't both keep it.
         grdp = self.work / "chrome/app/settings_chromium_strings.grdp"
-        grdp.write_text(grdp.read_text().replace("</grit-part>", '''  <message name="IDS_ALREADY_CRA" desc="">
-    About Cra
+        grdp.write_text(grdp.read_text().replace("</grit-part>", '''  <message name="IDS_ALREADY_OPENBROWSER" desc="">
+    About OpenBrowser
   </message>
 </grit-part>'''))
         with self.assertRaises(SystemExit):

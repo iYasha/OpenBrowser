@@ -4,41 +4,41 @@
 # window after its last tab closes. With Home Page the page is back in the window with no tab.
 budget rss=700 stalls50=10
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "searchSuggestions": false}
-cra://debug?windowSize=1280x800
+openbrowser://debug?windowSize=1280x800
 wait 2
-cra://debug?homePage=start
+openbrowser://debug?homePage=start
 expect-log home page start: shown=0 bar=0
-cra://action/newTab
+openbrowser://action/newTab
 wait 1
-cra://debug?commandPanelShown=start-cmdt
+openbrowser://debug?commandPanelShown=start-cmdt
 expect-log command panel shown start-cmdt: visible=1 .*open=1 pageSearch=0
-cra://debug?homePage=start-cmdt
+openbrowser://debug?homePage=start-cmdt
 expect-log home page start-cmdt: shown=0 bar=1
-cra://commandbar?query=${PAGE}?n=one
+openbrowser://commandbar?query=${PAGE}?n=one
 wait 1
-cra://debug?commandBarReturn=one
+openbrowser://debug?commandBarReturn=one
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
-cra://debug?commandPanelShown=one-loaded
+openbrowser://debug?commandPanelShown=one-loaded
 expect-log command panel shown one-loaded: visible=0
 # The last tab closed: Arc's empty card again, and ⌘T is the bar.
-cra://action/closeTab
+openbrowser://action/closeTab
 wait 1
-cra://debug?homePage=closed
+openbrowser://debug?homePage=closed
 expect-log home page closed: shown=0 bar=0
-cra://action/newTab
+openbrowser://action/newTab
 wait 1
-cra://debug?commandPanelShown=closed-cmdt
+openbrowser://debug?commandPanelShown=closed-cmdt
 expect-log command panel shown closed-cmdt: visible=1 .*open=1 pageSearch=0
-cra://dismiss
+openbrowser://dismiss
 wait 1
 # Home Page: the window with no tab shows the page.
-cra://debug?newTabOpens=homePage
+openbrowser://debug?newTabOpens=homePage
 expect-log new tab opens: homePage
 wait 1
-cra://debug?homePage=home
+openbrowser://debug?homePage=home
 expect-log home page home: shown=1 on=none
-cra://debug?newTabOpens=commandBar
+openbrowser://debug?newTabOpens=commandBar
 expect-log new tab opens: commandBar
 wait 1
-cra://debug?homePage=back
+openbrowser://debug?homePage=back
 expect-log home page back: shown=0 bar=0

@@ -8,18 +8,18 @@
 # promise: #895
 home
 budget rss=600 stalls50=5
-cra://open?url=${TRICKLE}/quiet.bin
+openbrowser://open?url=${TRICKLE}/quiet.bin
 wait 2
-cra://debug?downloadState=started
+openbrowser://debug?downloadState=started
 expect-log download state started: running=true progress=0.007 rows=\["0\.1/10\.0 MB
-cra://action/closeTab
+openbrowser://action/closeTab
 wait 10
-cra://debug?downloadState=quiet
+openbrowser://debug?downloadState=quiet
 expect-log download state quiet: running=true progress=0.007 rows=\["0\.1/10\.0 MB
-cra://open?url=${PAGE}?n=after-quiet
+openbrowser://open?url=${PAGE}?n=after-quiet
 wait 2
-cra://debug?download=cancel
+openbrowser://debug?download=cancel
 expect-log download control: cancel
 wait 1
-cra://debug?downloadState=cancelled
+openbrowser://debug?downloadState=cancelled
 expect-log download state cancelled: running=false progress=none rows=\["Cancelled"\]

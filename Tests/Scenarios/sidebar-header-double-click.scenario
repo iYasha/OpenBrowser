@@ -7,33 +7,33 @@
 # without the fix on any macOS (`SidebarGlyphButton`); the real double click only zooms on macOS 27.
 budget rss=600 stalls50=6
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false}
-cra://open?url=${PAGE}?n=one
+openbrowser://open?url=${PAGE}?n=one
 wait 3
-cra://debug?cdp=Runtime.evaluate&params={"expression":"location.href='${PAGE}?n=two'","userGesture":true}
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"location.href='${PAGE}?n=two'","userGesture":true}
 wait 1.5
-cra://debug?cdp=Runtime.evaluate&params={"expression":"location.href='${PAGE}?n=three'","userGesture":true}
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"location.href='${PAGE}?n=three'","userGesture":true}
 wait 1.5
-cra://debug?back=before
+openbrowser://debug?back=before
 expect-log back before: selected=\S+n=three back=1 today=1$
 
-cra://debug?titlebarZoomTargets=header
+openbrowser://debug?titlebarZoomTargets=header
 expect-log titlebar zoom targets header: none$
 
 # Both clicks are Back's: two pages back, and the window as it was.
-cra://debug?sidebarDoubleClick=back&on=back
+openbrowser://debug?sidebarDoubleClick=back&on=back
 expect-log sidebar double click back: zoomed=0 resized=0
 wait 1.5
-cra://debug?back=twice
+openbrowser://debug?back=twice
 expect-log back twice: selected=\S+n=one back=0 today=1$
 
-cra://debug?sidebarDoubleClick=forward&on=forward
+openbrowser://debug?sidebarDoubleClick=forward&on=forward
 expect-log sidebar double click forward: zoomed=0 resized=0
 wait 1.5
-cra://debug?back=forward
+openbrowser://debug?back=forward
 expect-log back forward: selected=\S+n=three back=1 today=1$
 
 # Edge to edge the page reaches the band too, beside the header.
-cra://debug?edgeToEdgeSetting=on
+openbrowser://debug?edgeToEdgeSetting=on
 wait 1.5
-cra://debug?titlebarZoomTargets=edge
+openbrowser://debug?titlebarZoomTargets=edge
 expect-log titlebar zoom targets edge: none$

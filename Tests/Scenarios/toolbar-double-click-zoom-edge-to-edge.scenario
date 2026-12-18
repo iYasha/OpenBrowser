@@ -5,17 +5,17 @@
 # in the hidden title bar's band at the window's top.
 requires real-mac passes on a Mac; on GitHub's virtual Mac it fails every night (no readout toolbar zoom real, 7 Dec 2026)
 requires screen
-env CRA_TEST_BACKGROUND=0
+env OPENBROWSER_TEST_BACKGROUND=0
 budget rss=600 stalls50=10
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": true, "edgeToEdgeContent": true}
 pace 0.5
-cra://open?url=${PAGE}?n=zoom
+openbrowser://open?url=${PAGE}?n=zoom
 wait 2
-cra://debug?mainFrame=100,100,1000,700
+openbrowser://debug?mainFrame=100,100,1000,700
 wait 1
-cra://debug?activate=1
+openbrowser://debug?activate=1
 wait 1
 click toolbar-empty double
 wait 2
-cra://debug?toolbarZoom=real
+openbrowser://debug?toolbarZoom=real
 expect-log toolbar zoom real: zoomed=1 grew=1

@@ -7,17 +7,17 @@
 # A Chromium page answers 'userAgentData' in navigator with true, a WebKit page with false.
 budget rss=900 stalls50=40
 pace 0.5
-cra://open?url=${ORIGIN}/redirect?to=${WEBKIT}/page.html
+openbrowser://open?url=${ORIGIN}/redirect?to=${WEBKIT}/page.html
 expect-log GET /redirect\?to=
 expect-log moves to WebKit for localhost
 wait 2
-cra://debug?cdp=Runtime.evaluate&params={"expression":"[location.host.split(':')[0],'userAgentData' in navigator].join()"}
-expect-log Cra cdp Runtime.evaluate .*"value":"localhost,false"
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"[location.host.split(':')[0],'userAgentData' in navigator].join()"}
+expect-log OpenBrowser cdp Runtime.evaluate .*"value":"localhost,false"
 # A redirect between pages Chromium keeps stays there.
-cra://open?url=${ORIGIN}/redirect?to=/page.html
+openbrowser://open?url=${ORIGIN}/redirect?to=/page.html
 expect-log GET /page.html HTTP
 wait 2
-cra://debug?cdp=Runtime.evaluate&params={"expression":"[location.host.split(':')[0],'userAgentData' in navigator].join()"}
-expect-log Cra cdp Runtime.evaluate .*"value":"127\.0\.0\.1,true"
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"[location.host.split(':')[0],'userAgentData' in navigator].join()"}
+expect-log OpenBrowser cdp Runtime.evaluate .*"value":"127\.0\.0\.1,true"
 reject-log moves to WebKit for 127\.0\.0\.1
 reject-log fault:

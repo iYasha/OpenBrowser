@@ -6,26 +6,26 @@
 budget rss=900 stalls50=20
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false}
 pace 0.5
-cra://debug?mainFrame=0,0,900,700
-cra://open?url=${PAGE}?n=behind
+openbrowser://debug?mainFrame=0,0,900,700
+openbrowser://open?url=${PAGE}?n=behind
 expect-log loaded 127\.0\.0\.1
 wait 1
-cra://action/toggleSidebar
+openbrowser://action/toggleSidebar
 wait 1
-cra://action/newWindow
+openbrowser://action/newWindow
 wait 2
-cra://open?url=${PAGE}?n=front
+openbrowser://open?url=${PAGE}?n=front
 wait 2
-cra://debug?frontWindow=before
+openbrowser://debug?frontWindow=before
 expect-log front window before: main1 of 2
-cra://debug?floatingSidebar=1&window=0
+openbrowser://debug?floatingSidebar=1&window=0
 wait 1.5
 expect-log floating sidebar out: a scenario
-cra://debug?frontWindow=out
-cra://debug?appWindows=out
+openbrowser://debug?frontWindow=out
+openbrowser://debug?appWindows=out
 expect-log front window out: main1 of 2
-cra://debug?floatingSidebar=0&window=0
+openbrowser://debug?floatingSidebar=0&window=0
 wait 1
-cra://debug?frontWindow=back
+openbrowser://debug?frontWindow=back
 expect-log front window back: main1 of 2
 reject-log fault:

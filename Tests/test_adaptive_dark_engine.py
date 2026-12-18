@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Tests Cra's engine-level Adaptive Dark Mode policy header (adaptive_dark_policy.h)
-and verifies that cra-adaptive-dark-mode.patch and its Chromium hook wiring stay intact
+"""Tests OpenBrowser's engine-level Adaptive Dark Mode policy header (adaptive_dark_policy.h)
+and verifies that openbrowser-adaptive-dark-mode.patch and its Chromium hook wiring stay intact
 and touch only web preferences (never reading page content)."""
 import pathlib
 import subprocess
@@ -8,12 +8,12 @@ import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-POLICY_HEADER = ROOT / "engine/chromium/cra/adaptive_dark_policy.h"
-PATCH = ROOT / "engine/chromium/patches/cra-adaptive-dark-mode.patch"
+POLICY_HEADER = ROOT / "engine/chromium/openbrowser/adaptive_dark_policy.h"
+PATCH = ROOT / "engine/chromium/patches/openbrowser-adaptive-dark-mode.patch"
 SERIES = ROOT / "engine/chromium/patches/series"
-HOOKS = ROOT / "engine/chromium/hooks/cra_engine_hooks.h"
-BRIDGE = ROOT / "engine/chromium/cra/bridge.mm"
-CEF_HEADER = ROOT / "Sources/CraCEF/include/CraCEF.h"
+HOOKS = ROOT / "engine/chromium/hooks/openbrowser_engine_hooks.h"
+BRIDGE = ROOT / "engine/chromium/openbrowser/bridge.mm"
+CEF_HEADER = ROOT / "Sources/OpenBrowserCEF/include/OpenBrowserCEF.h"
 
 CPP_HARNESS = r'''
 #include <cassert>
@@ -21,7 +21,7 @@ CPP_HARNESS = r'''
 #include <string>
 #include "adaptive_dark_policy.h"
 
-using namespace cra::adaptive_dark;
+using namespace openbrowser::adaptive_dark;
 
 int main() {
   // Scheme coverage.
@@ -30,7 +30,7 @@ int main() {
   assert(CoversScheme("file"));
   assert(!CoversScheme("chrome"));
   assert(!CoversScheme("chrome-extension"));
-  assert(!CoversScheme("cra"));
+  assert(!CoversScheme("openbrowser"));
   assert(!CoversScheme("about"));
 
   // Host validation and caps.
@@ -123,11 +123,11 @@ class AdaptiveDarkEngineTests(unittest.TestCase):
 
     def test_patch_and_hook_wiring(self):
         series_lines = [l.strip() for l in SERIES.read_text().splitlines() if l.strip() and not l.startswith("#")]
-        self.assertIn("cra-adaptive-dark-mode.patch", series_lines)
+        self.assertIn("openbrowser-adaptive-dark-mode.patch", series_lines)
 
         patch_text = PATCH.read_text()
         self.assertIn("chrome/browser/chrome_content_browser_client.cc", patch_text)
-        self.assertIn("cra::g_adaptive_dark_web_content", patch_text)
+        self.assertIn("openbrowser::g_adaptive_dark_web_content", patch_text)
         self.assertIn("PreferredColorScheme::kDark", patch_text)
         self.assertIn("web_prefs->force_dark_mode_enabled", patch_text)
         self.assertIn("prefs_changed |= web_prefs->force_dark_mode_enabled != adaptive_dark", patch_text)

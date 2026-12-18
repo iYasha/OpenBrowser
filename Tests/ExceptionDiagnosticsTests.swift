@@ -1,8 +1,8 @@
 import AppKit
 
-/// A view that threw in -layout stopped Cra on macOS 27 with nothing in the report: AppKit catches the exception in
+/// A view that threw in -layout stopped OpenBrowser on macOS 27 with nothing in the report: AppKit catches the exception in
 /// _NSViewLayout and calls +[NSApplication _crashOnException:] after the stack that threw is gone, so the report had
-/// no name, no reason and no backtrace (crash-window-layout-exception, 0.1.63 and 0.1.70). Cra now ends the app there
+/// no name, no reason and no backtrace (crash-window-layout-exception, 0.1.63 and 0.1.70). OpenBrowser now ends the app there
 /// itself, with all three as the termination reason. These checks run that path for real in a child process (a view in
 /// a real window throws in layout under Chrome's NSApplicationCrashOnExceptions) and read the report macOS writes.
 @main
@@ -28,25 +28,25 @@ enum ExceptionDiagnosticsTests {
         let method = class_getClassMethod(NSApplication.self, NSSelectorFromString("_crashOnException:"))
         expect(method != nil, "AppKit still has +[NSApplication _crashOnException:]")
         let before = method.map(method_getImplementation)
-        expect(craInstallExceptionDiagnostics(), "Cra's version goes in")
-        expect(method.map(method_getImplementation) != before, "AppKit's method now runs Cra's")
+        expect(openbrowserInstallExceptionDiagnostics(), "OpenBrowser's version goes in")
+        expect(method.map(method_getImplementation) != before, "AppKit's method now runs OpenBrowser's")
         let installed = method.map(method_getImplementation)
-        expect(craInstallExceptionDiagnostics(), "a second install is harmless")
+        expect(openbrowserInstallExceptionDiagnostics(), "a second install is harmless")
         expect(method.map(method_getImplementation) == installed, "and doesn't wrap twice")
     }
 
     private static func recordedTextNamesTheException() {
-        expect(craRecordedFatalException() == nil, "nothing is kept before an exception")
+        expect(openbrowserRecordedFatalException() == nil, "nothing is kept before an exception")
         let exception = NSException(name: .internalInconsistencyException, reason: "the view needed layout again", userInfo: nil)
-        craRecordFatalException(exception)
-        let text = craRecordedFatalException().map { String(cString: $0) }
-        expect(text == "Cra stopped on NSInternalInconsistencyException: the view needed layout again",
+        openbrowserRecordFatalException(exception)
+        let text = openbrowserRecordedFatalException().map { String(cString: $0) }
+        expect(text == "OpenBrowser stopped on NSInternalInconsistencyException: the view needed layout again",
                "the name and reason are kept (no frames for an exception never raised): \(text ?? "nil")")
     }
 
     private static func longReasonsAreCut() {
-        let text = craFatalExceptionDescription(NSException(name: .genericException, reason: String(repeating: "x", count: 10_000), userInfo: nil))
-        expect(text == "Cra stopped on NSGenericException: " + String(repeating: "x", count: 400) + "…",
+        let text = openbrowserFatalExceptionDescription(NSException(name: .genericException, reason: String(repeating: "x", count: 10_000), userInfo: nil))
+        expect(text == "OpenBrowser stopped on NSGenericException: " + String(repeating: "x", count: 400) + "…",
                "a long reason is cut to 400 characters (\(text.count))")
     }
 
@@ -66,10 +66,10 @@ enum ExceptionDiagnosticsTests {
         let image = (CommandLine.arguments[0] as NSString).lastPathComponent
 
         expect(child.terminationReason == .uncaughtSignal && child.terminationStatus == SIGABRT,
-               "Cra ends the app itself (SIGABRT), not AppKit (\(child.terminationReason.rawValue), \(child.terminationStatus)):\n\(stderr)")
-        let recorded = stderr.components(separatedBy: "\n").drop { !$0.hasPrefix("Cra stopped on ") }.joined(separator: "\n")
+               "OpenBrowser ends the app itself (SIGABRT), not AppKit (\(child.terminationReason.rawValue), \(child.terminationStatus)):\n\(stderr)")
+        let recorded = stderr.components(separatedBy: "\n").drop { !$0.hasPrefix("OpenBrowser stopped on ") }.joined(separator: "\n")
             .trimmingCharacters(in: .newlines)
-        expect(recorded.hasPrefix("Cra stopped on CraLayoutTest: a view threw in layout\nthrown at:\n"),
+        expect(recorded.hasPrefix("OpenBrowser stopped on OpenBrowserLayoutTest: a view threw in layout\nthrown at:\n"),
                "the exception's name, reason and frames are recorded:\n\(stderr)")
         expect(recorded.contains("\n  \(image)+0x"), "among the frames the view's own code, as image+offset:\n\(recorded)")
         expect(!recorded.contains("objc_exception_throw") && !recorded.contains("/"), "no symbols or paths:\n\(recorded)")
@@ -97,7 +97,7 @@ enum ExceptionDiagnosticsTests {
         expect(reasons == lines, "the report's termination reason is the recorded text:\n\(reasons)\n\(lines)")
         let threads = report["threads"] as? [[String: Any]] ?? []
         let faulting = (report["faultingThread"] as? Int).flatMap { threads.indices.contains($0) ? threads[$0] : nil }
-        expect(faulting?["queue"] as? String == "Cra stopped on CraLayoutTest: a view threw in layout",
+        expect(faulting?["queue"] as? String == "OpenBrowser stopped on OpenBrowserLayoutTest: a view threw in layout",
                "and the crashed thread's queue names it too: \(faulting?["queue"] ?? "none")")
     }
 
@@ -147,7 +147,7 @@ enum ExceptionDiagnosticsTests {
         UserDefaults.standard.register(defaults: ["NSApplicationCrashOnExceptions": true])
         _ = NSApplication.shared
         NSApp.setActivationPolicy(.prohibited)
-        _ = craInstallExceptionDiagnostics()
+        _ = openbrowserInstallExceptionDiagnostics()
         // Borderless and far off screen: nothing shows.
         let window = NSWindow(contentRect: NSRect(x: -10_000, y: -10_000, width: 200, height: 100),
                               styleMask: [.borderless], backing: .buffered, defer: false)
@@ -170,6 +170,6 @@ enum ExceptionDiagnosticsTests {
 private final class ThrowingView: NSView {
     override func layout() {
         super.layout()
-        NSException(name: NSExceptionName("CraLayoutTest"), reason: "a view threw in layout", userInfo: nil).raise()
+        NSException(name: NSExceptionName("OpenBrowserLayoutTest"), reason: "a view threw in layout", userInfo: nil).raise()
     }
 }

@@ -1,13 +1,13 @@
-// Cra's scriptlets (#845). Copyright Cra contributors, MIT License (written for Cra; it shares only the
+// OpenBrowser's scriptlets (#845). Copyright Cra contributors, MIT License (written for Cra; it shares only the
 // scriptlets' names and argument conventions with the filter lists that call them).
 //
-// Runs in every frame's main world before the page's own scripts. Cra calls it with the table of the lists in use
-// (CraCore ScriptletTable.json): strings of lines it looks up for the frame's host alone, so a table naming
+// Runs in every frame's main world before the page's own scripts. OpenBrowser calls it with the table of the lists in use
+// (OpenBrowserCore ScriptletTable.json): strings of lines it looks up for the frame's host alone, so a table naming
 // thousands of sites costs a frame a few searches, not a parse of all of it:
 //   h "\n<host>\t<i>,<j>\n"  r "\n<i>\t<[name, args…]>\n"  x "\n<host>\t<[exception keys]>\n"
 //   e "\n<host>\t<i>\t<[excluded hosts]>\n"  p [paused hosts]
 // It runs the calls for the frame's host, each on its own, so one failing leaves the rest.
-(function craScriptlets(table, scope) {
+(function openbrowserScriptlets(table, scope) {
     'use strict';
     if (!table || typeof table !== 'object' || typeof table.h !== 'string') return;
     const win = scope;
@@ -190,7 +190,7 @@
         return true;
     }
 
-    const magic = 'cra' + Math.random().toString(36).slice(2);
+    const magic = 'openbrowser' + Math.random().toString(36).slice(2);
     const abortError = () => new win.ReferenceError(magic);
     try {
         const previous = win.onerror;
@@ -602,14 +602,14 @@
     const nodeTextEdits = [];
     let nodeWatch = null;
     // A page that requires Trusted Types (YouTube does) refuses a script's text as a plain string, so a rewritten
-    // script goes in through a policy of Cra's own.
+    // script goes in through a policy of OpenBrowser's own.
     let scriptPolicy;
     function scriptText(text) {
         if (scriptPolicy === undefined) {
             scriptPolicy = null;
             try {
                 const tt = win.trustedTypes;
-                if (tt && tt.createPolicy) scriptPolicy = tt.createPolicy('cra-scriptlets', { createScript: s => s });
+                if (tt && tt.createPolicy) scriptPolicy = tt.createPolicy('openbrowser-scriptlets', { createScript: s => s });
             } catch (_) {}
         }
         return scriptPolicy ? scriptPolicy.createScript(text) : text;

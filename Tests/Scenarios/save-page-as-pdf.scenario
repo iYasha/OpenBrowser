@@ -3,9 +3,9 @@
 # Chrome's ⌘S do: not the Format sheet's web archive of Chrome's PDF viewer (GitHub #1699). On a web page it still
 # asks for a format (save-page-as-html).
 budget rss=900 stalls50=40
-cra://open?url=${ORIGIN}/drop-file.pdf
+openbrowser://open?url=${ORIGIN}/drop-file.pdf
 wait 3
-cra://action/savePageAs
+openbrowser://action/savePageAs
 expect-log save page as: application/pdf downloads itself
 wait 3
 expect-file home/Downloads/drop-file.pdf ^%PDF

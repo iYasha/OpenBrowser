@@ -62,12 +62,12 @@ jobs:
 
       # A tar keeps the bundle's symlinks and modes, which an artifact's zip drops.
       - name: Pack
-        run: tar -cf build/Cra.tar -C build Cra.app
+        run: tar -cf build/OpenBrowser.tar -C build OpenBrowser.app
 
       - uses: actions/upload-artifact@v7
         with:
-          name: cra-release
-          path: build/Cra.tar
+          name: openbrowser-release
+          path: build/OpenBrowser.tar
           retention-days: 1
           compression-level: 1
 
@@ -79,7 +79,7 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: ${{ fromJSON(needs.slots.outputs.scenarios) }}
-      # Four jobs per backdrop share the list (CRA_SCENARIO_SHARD): one ran out of its hour after 118 of 321.
+      # Four jobs per backdrop share the list (OPENBROWSER_SCENARIO_SHARD): one ran out of its hour after 118 of 321.
       matrix:
         backdrop: [layer, material]
         # A run by hand for a few scenarios needs one job per backdrop, and nothing else holding the runners.
@@ -89,11 +89,11 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
-          name: cra-release
+          name: openbrowser-release
           path: build
 
       - name: Unpack the build
-        run: tar -xf build/Cra.tar -C build && rm build/Cra.tar
+        run: tar -xf build/OpenBrowser.tar -C build && rm build/OpenBrowser.tar
 
       # GitHub's macOS runners have one small 1x screen, where a scenario's 1200x800 window doesn't fit; the
       # scenarios run on a virtual 1728x1117 Retina display instead (scripts/virtual-display.sh).
@@ -102,22 +102,22 @@ jobs:
 
       - name: Scenarios
         env:
-          CRA_FLAGS: backdrop=${{ matrix.backdrop }}
-          CRA_TEST_SCREEN: Cra Test Display
+          OPENBROWSER_FLAGS: backdrop=${{ matrix.backdrop }}
+          OPENBROWSER_TEST_SCREEN: OpenBrowser Test Display
           ONLY: ${{ github.event.inputs.scenarios }}
-          CRA_SCENARIO_SCREEN: "1"
+          OPENBROWSER_SCENARIO_SCREEN: "1"
           # This is GitHub's virtual Mac: a scenario that says "requires real-mac" can't pass on it and is skipped.
-          CRA_SCENARIO_VM: "1"
-          # Its Reduce transparency and Reduce motion are on; the scenarios were written on Macs with them off, so Cra
-          # takes them as off (ReduceMotion.testOff). A scenario turns either on with cra://debug?reduceTransparency=on.
-          CRA_TEST_REDUCE: "off"
+          OPENBROWSER_SCENARIO_VM: "1"
+          # Its Reduce transparency and Reduce motion are on; the scenarios were written on Macs with them off, so OpenBrowser
+          # takes them as off (ReduceMotion.testOff). A scenario turns either on with openbrowser://debug?reduceTransparency=on.
+          OPENBROWSER_TEST_REDUCE: "off"
           # Budgets and snapshots were set on a Mac; on this VM they go in the summary, and only
           # what the app does fails the job (scripts/scenario.sh).
-          CRA_BUDGETS: report
-          CRA_SCENARIO_SHARD: ${{ matrix.shard }}/4
+          OPENBROWSER_BUDGETS: report
+          OPENBROWSER_SCENARIO_SHARD: ${{ matrix.shard }}/4
           # The scenarios that don't take the screen run three at a time (scripts/scenario.sh all);
           # one at a time, a job got through 108 of its ~228 in the hour.
-          CRA_LANES: "3"
+          OPENBROWSER_LANES: "3"
         run: |
           {
             echo "## Scenarios, backdrop=${{ matrix.backdrop }}, shard ${{ matrix.shard }}/4"
@@ -125,9 +125,9 @@ jobs:
             echo "| Scenario | Result | Longest stall / over 50 ms | Memory | Problems |"
             echo "|---|---|---|---|---|"
           } >> "$GITHUB_STEP_SUMMARY"
-          # A fresh runner's first Cra launch pages CEF in from disk on the main thread (1.1–2.7 s
+          # A fresh runner's first OpenBrowser launch pages CEF in from disk on the main thread (1.1–2.7 s
           # at start-up, 3–6 Nov) whatever the scenario; one throwaway run first, so the start-up
-          # budget measures Cra, not the runner's cold disk.
+          # budget measures OpenBrowser, not the runner's cold disk.
           scripts/scenario.sh solid-spaces > /dev/null 2>&1 || true
           if [ -n "$ONLY" ]; then
             # A run by hand for a few scenarios: the first job of each backdrop runs them, the others nothing.
@@ -163,12 +163,12 @@ jobs:
       - uses: actions/checkout@v7
       - name: Harnesses
         env:
-          CRA_TEST_SWIFTC_FLAGS: -sanitize=${{ matrix.sanitizer }}
+          OPENBROWSER_TEST_SWIFTC_FLAGS: -sanitize=${{ matrix.sanitizer }}
         run: |
           for t in scripts/test-*.sh Tests/test-*.sh; do
             case "$t" in scripts/test-update.sh|scripts/test.sh) continue ;; esac
             # One that never reads the flags runs here exactly as on CI (Tests/test_harnesses.py).
-            grep -qE 'CRA_TEST_SWIFTC_FLAGS|harness-cracore.sh' "$t" || continue
+            grep -qE 'OPENBROWSER_TEST_SWIFTC_FLAGS|harness-openbrowsercore.sh' "$t" || continue
             echo "== $t"; bash "$t"
           done
 
@@ -181,8 +181,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: 400 000 mutated inputs under AddressSanitizer
         env:
-          CRA_FUZZ_ITERATIONS: "400000"
-          CRA_FUZZ_SEED: ${{ github.run_id }}
+          OPENBROWSER_FUZZ_ITERATIONS: "400000"
+          OPENBROWSER_FUZZ_SEED: ${{ github.run_id }}
         run: scripts/fuzz.sh
       - name: Keep the crashing input
         if: failure()
@@ -202,5 +202,5 @@ jobs:
       # ISO week) runs until the time is up, and the score is over the ones it reached.
       - name: Mutants of the pure code (70 % must be caught)
         env:
-          CRA_MUTATION_MINUTES: "70"
+          OPENBROWSER_MUTATION_MINUTES: "70"
         run: scripts/mutate.py

@@ -1,5 +1,5 @@
 // link-drag <pid> <fx> <fy> <url> [front|behind]: a link dragged from another app onto <pid>'s main window, through the window server
-// as a hand drags it (#1332: whether the drop brings Cra forward). A small window of its own, just right of the target,
+// as a hand drags it (#1332: whether the drop brings OpenBrowser forward). A small window of its own, just right of the target,
 // holds the link and comes to the front, so <pid> is in the background; the drag goes from it to fractions fx, fy of
 // <pid>'s largest window and lets go. Drags only when <pid>'s window is the one in front at the drop point and its own at
 // the start (the pointer, the Dock's and Notification Centre's layers aside), so it never drops into another app.

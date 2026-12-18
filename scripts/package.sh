@@ -1,6 +1,6 @@
 #!/bin/bash
 # Packages build/OpenBrowser.app into build/dist/: a zip, a DMG with the drag-to-install
-# window (resources/dmg), and SHA-256 checksums. Signs the DMG when CRA_SIGN_IDENTITY is set.
+# window (resources/dmg), and SHA-256 checksums. Signs the DMG when OPENBROWSER_SIGN_IDENTITY is set.
 #   scripts/package.sh [path/to/OpenBrowser.app]
 # An Apple silicon app becomes OpenBrowser.zip and OpenBrowser.dmg, an Intel one OpenBrowser-Intel.zip and
 # OpenBrowser-Intel.dmg. Each run replaces only its own files, so both can sit in build/dist.
@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 APP="${1:-build/OpenBrowser.app}"
 [ -d "$APP" ] || { echo "No app at $APP. Run scripts/build.sh first." >&2; exit 1; }
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")"
-IDENTITY="${CRA_SIGN_IDENTITY:--}"
+IDENTITY="${OPENBROWSER_SIGN_IDENTITY:--}"
 DIST="build/dist"
 SUFFIX="$(scripts/asset-suffix.sh "$APP")"
 ZIP="$DIST/OpenBrowser$SUFFIX.zip"

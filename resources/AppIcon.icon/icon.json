@@ -25,7 +25,7 @@
       "layers": [
         {
           "name": "overlap-12",
-          "image-name": "cra-overlap-12.svg",
+          "image-name": "openbrowser-overlap-12.svg",
           "position": {
             "scale": 4,
             "translation-in-points": [
@@ -75,8 +75,8 @@
               }
             }
           ],
-          "image-name": "cra-1.svg",
-          "name": "cra-1",
+          "image-name": "openbrowser-1.svg",
+          "name": "openbrowser-1",
           "position": {
             "scale": 4,
             "translation-in-points": [
@@ -138,7 +138,7 @@
       "layers": [
         {
           "name": "overlap-23",
-          "image-name": "cra-overlap-23.svg",
+          "image-name": "openbrowser-overlap-23.svg",
           "position": {
             "scale": 4,
             "translation-in-points": [
@@ -188,8 +188,8 @@
               }
             }
           ],
-          "image-name": "cra-2.svg",
-          "name": "cra-2",
+          "image-name": "openbrowser-2.svg",
+          "name": "openbrowser-2",
           "position": {
             "scale": 4,
             "translation-in-points": [
@@ -251,7 +251,7 @@
       "layers": [
         {
           "name": "overlap-34",
-          "image-name": "cra-overlap-34.svg",
+          "image-name": "openbrowser-overlap-34.svg",
           "position": {
             "scale": 4,
             "translation-in-points": [
@@ -291,8 +291,8 @@
               }
             }
           ],
-          "image-name": "cra-3.svg",
-          "name": "cra-3",
+          "image-name": "openbrowser-3.svg",
+          "name": "openbrowser-3",
           "position": {
             "scale": 4,
             "translation-in-points": [
@@ -328,8 +328,8 @@
               }
             }
           ],
-          "image-name": "cra-4.svg",
-          "name": "cra-4",
+          "image-name": "openbrowser-4.svg",
+          "name": "openbrowser-4",
           "position": {
             "scale": 4,
             "translation-in-points": [
@@ -412,7 +412,7 @@
           ],
           "glass": true,
           "hidden": false,
-          "image-name": "cra.bubble.3.svg",
+          "image-name": "openbrowser.bubble.3.svg",
           "name": "bubble",
           "position-specializations": [
             {

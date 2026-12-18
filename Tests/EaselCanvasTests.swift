@@ -192,7 +192,7 @@ enum EaselCanvasTests {
 
     // promise: #580
     /// A long text widens its box up to 560 pt, then wraps and grows down; Return adds a line; a box saved
-    /// by older Cra as one 240 pt line is fitted to its text when the easel opens (#580: "…hover over" lost "over").
+    /// by older OpenBrowser as one 240 pt line is fitted to its text when the easel opens (#580: "…hover over" lost "over").
     @MainActor
     static func longText() {
         let long = String(repeating: "Lorem ipsum dolor sit amet, hover over ", count: 4)
@@ -649,7 +649,7 @@ enum EaselCanvasTests {
         // Another app's crafted items naming a file outside the easel's folder paste nothing.
         let crafted = EaselClip(easel: UUID(), items: [Easel.Item(kind: .image(file: "../../../../etc/hosts"), frame: .init(x: 0, y: 0, width: 10, height: 10))])
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setData(try! JSONEncoder().encode(crafted), forType: .craEaselItems)
+        NSPasteboard.general.setData(try! JSONEncoder().encode(crafted), forType: .openbrowserEaselItems)
         let count = sheet.document.items.count
         sheet.paste(nil)
         precondition(sheet.document.items.count == count, "a pasted item may only name plain picture files")

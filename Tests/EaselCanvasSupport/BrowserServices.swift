@@ -1,5 +1,5 @@
 import AppKit
-import CraCEF
+import OpenBrowserCEF
 
 @MainActor
 protocol NativePage: AnyObject {
@@ -8,7 +8,7 @@ protocol NativePage: AnyObject {
 
 @MainActor
 enum PageEngines {
-    static var nativePage: ((NSRect, String, CraBrowserDelegate?, Bool, String?) -> CraBrowser?)?
+    static var nativePage: ((NSRect, String, OpenBrowserPageDelegate?, Bool, String?) -> OpenBrowserPage?)?
     static var isNativePage: ((String) -> Bool)?
 }
 
@@ -17,7 +17,7 @@ enum SettingsSync {
 }
 
 enum AppPaths {
-    static let supportDir = URL(fileURLWithPath: ProcessInfo.processInfo.environment["CRA_DATA_DIR"]!)
+    static let supportDir = URL(fileURLWithPath: ProcessInfo.processInfo.environment["OPENBROWSER_DATA_DIR"]!)
 }
 
 final class JSONStore<T: Codable> {

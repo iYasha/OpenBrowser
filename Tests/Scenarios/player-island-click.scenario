@@ -8,35 +8,35 @@ budget rss=900 stalls50=60
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "nowPlayingStyle": "island"}
 pace 0.5
 
-cra://open?url=${ORIGIN}/now-playing.html
+openbrowser://open?url=${ORIGIN}/now-playing.html
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1
-cra://debug?cdp=Runtime.evaluate&params={"userGesture":true,"awaitPromise":true,"returnByValue":true,"expression":"play()"}
+openbrowser://debug?cdp=Runtime.evaluate&params={"userGesture":true,"awaitPromise":true,"returnByValue":true,"expression":"play()"}
 expect-log "value":"song:playing"
 # Enough tabs after it that rows fill the list behind the open island.
 pace 0.3
-repeat 24 cra://open?url=${PAGE}?n=${i}
+repeat 24 openbrowser://open?url=${PAGE}?n=${i}
 wait 3
-cra://debug?nowPlaying=state&label=rest
-expect-log Cra nowPlaying\[rest\] card island h=30 open=0 line="Slow Tides.{2}Harbour Lights"
+openbrowser://debug?nowPlaying=state&label=rest
+expect-log OpenBrowser nowPlaying\[rest\] card island h=30 open=0 line="Slow Tides.{2}Harbour Lights"
 
-cra://debug?nowPlaying=open&label=open
+openbrowser://debug?nowPlaying=open&label=open
 wait 1
-cra://debug?nowPlaying=state&label=opened
-expect-log Cra nowPlaying\[opened\] card island h=144 open=1
-cra://debug?nowPlayingHits=open
+openbrowser://debug?nowPlaying=state&label=opened
+expect-log OpenBrowser nowPlaying\[opened\] card island h=144 open=1
+openbrowser://debug?nowPlayingHits=open
 expect-log island hits open: cover=NowPlayingCoverView title=card artist=card times=card edge=card moves=0$
 
 # Clicks through the window's event queue, as the pointer's. One on the times, over the list, does nothing: the open
 # tab stays, not a row behind the island.
-cra://debug?nowPlayingClick=times
+openbrowser://debug?nowPlayingClick=times
 expect-log island click times at
 wait 1
-cra://debug?selectedTab=times
+openbrowser://debug?selectedTab=times
 expect-log selected tab times: \S+/page\.html\?n=24$
 # One on the artist goes back to the playing tab, as one on the title does.
-cra://debug?nowPlayingClick=artist
+openbrowser://debug?nowPlayingClick=artist
 expect-log island click artist at
 wait 1
-cra://debug?selectedTab=artist
+openbrowser://debug?selectedTab=artist
 expect-log selected tab artist: \S+/now-playing\.html$

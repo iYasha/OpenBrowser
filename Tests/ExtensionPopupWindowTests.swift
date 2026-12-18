@@ -1,12 +1,12 @@
 import AppKit
-import CraCEF
+import OpenBrowserCEF
 
 
 // Keep persisted popup geometry in the harness’s temporary data directory.
 enum AppPaths {
     static func file(_ name: String) -> URL {
-        guard let directory = ProcessInfo.processInfo.environment["CRA_POPUP_TEST_DATA_DIR"] else {
-            fatalError("Popup window tests require CRA_POPUP_TEST_DATA_DIR")
+        guard let directory = ProcessInfo.processInfo.environment["OPENBROWSER_POPUP_TEST_DATA_DIR"] else {
+            fatalError("Popup window tests require OPENBROWSER_POPUP_TEST_DATA_DIR")
         }
         return URL(fileURLWithPath: directory, isDirectory: true).appendingPathComponent(name)
     }
@@ -108,7 +108,7 @@ enum ExtensionPopupWindowTests {
     }
 
     // promise: #531
-    /// A press in a window of Cra's that doesn't become key for it (the floating sidebar's panel takes
+    /// A press in a window of OpenBrowser's that doesn't become key for it (the floating sidebar's panel takes
     /// focus only when a click needs it) closes the popup too. Chrome closes it only when it loses focus,
     /// so the popup stayed up over the sidebar. Presses in the popup itself keep it.
     @MainActor
@@ -161,7 +161,7 @@ enum ExtensionPopupWindowTests {
 
     // promise: #701
     /// Inspect in a popup's menu opens Chromium's own DevTools window ("DevTools - chrome-extension://…"), which
-    /// takes focus: the popup stays open while it's inspected, as in Chrome, and clicks in DevTools keep it. Cra
+    /// takes focus: the popup stays open while it's inspected, as in Chrome, and clicks in DevTools keep it. OpenBrowser
     /// closed it as for any other window, so Inspect did nothing. Another window taking focus still closes it.
     @MainActor
     private static func staysOpenForItsDevTools() async {
@@ -179,10 +179,10 @@ enum ExtensionPopupWindowTests {
         expect(frame.isVisible && page.parent === frame, "a click in its DevTools keeps it open")
         let other = NSWindow(contentRect: NSRect(x: -12000, y: -10000, width: 300, height: 200),
                              styleMask: [.titled], backing: .buffered, defer: false)
-        other.title = "Cra"
+        other.title = "OpenBrowser"
         other.isReleasedWhenClosed = false
         NotificationCenter.default.post(name: NSWindow.didBecomeKeyNotification, object: other)
-        expect(!frame.isVisible && page.parent == nil, "another of Cra's windows taking focus closes it")
+        expect(!frame.isVisible && page.parent == nil, "another of OpenBrowser's windows taking focus closes it")
     }
 
     /// "Sign in with a passkey" in a password manager's popup: Chrome presents macOS's passkey sheet on the page's own
@@ -207,13 +207,13 @@ enum ExtensionPopupWindowTests {
         page.endSheet(sheet)
         let other = NSWindow(contentRect: NSRect(x: -12000, y: -10000, width: 300, height: 200),
                              styleMask: [.titled], backing: .buffered, defer: false)
-        other.title = "Cra"
+        other.title = "OpenBrowser"
         other.isReleasedWhenClosed = false
         NotificationCenter.default.post(name: NSWindow.didBecomeKeyNotification, object: other)
-        expect(!frame.isVisible && page.parent == nil, "another of Cra's windows taking focus closes it")
+        expect(!frame.isVisible && page.parent == nil, "another of OpenBrowser's windows taking focus closes it")
     }
 
-    /// #1498, from Cra 1.0.0's log: macOS's passkey prompt is a sheet on a sheet. An AppKit window hangs on the bubble
+    /// #1498, from OpenBrowser 1.0.0's log: macOS's passkey prompt is a sheet on a sheet. An AppKit window hangs on the bubble
     /// and took the keys (kept), then the prompt itself (NSWindow.ViewBridge.rendezvous) hung on that window and took
     /// them 0.3 s later, and closed the popup: one look up found no popup. The popup stays for both; a sheet on a sheet
     /// on some other window still closes it.
@@ -322,7 +322,7 @@ enum ExtensionPopupWindowTests {
         defaults.set("{107, -14}", forKey: "extensionPopupWindowOffset")
         let (first, firstFrame) = presentPopup(anchor: anchor)
         expect(ExtensionPopupWindow.placement(anchor: anchor, width: 300) == NSPoint(x: anchor.x - 300 + 107, y: anchor.y - 14),
-               "a place the user dragged popups to on an earlier Cra is kept after the update")
+               "a place the user dragged popups to on an earlier OpenBrowser is kept after the update")
         firstFrame.performClose(nil)
         _ = first
         // One saved under the key 0.1.52 used (01a099af) comes back too, unless there is an older one.
@@ -491,7 +491,7 @@ enum ExtensionPopupWindowTests {
     }
 
     // promise: #786
-    /// Cra drags the frame by its title bar itself and moves the page with it in the same step: on macOS 27.2 the page
+    /// OpenBrowser drags the frame by its title bar itself and moves the page with it in the same step: on macOS 27.2 the page
     /// trailed behind the frame in a drag macOS ran, and the click after missed (MotasR, 0.1.58; not on macOS 26). Each
     /// step of the drag finds the page in its frame, also when Chrome took the bubble in between; the frame follows the
     /// pointer, and the drop is where later popups hang.
@@ -658,7 +658,7 @@ enum ExtensionPopupWindowTests {
         window.performClose(nil)
     }
 
-    /// #1654: the popup on screen names its extension, so its action run again closes it, and keys pressed in it reach Cra.
+    /// #1654: the popup on screen names its extension, so its action run again closes it, and keys pressed in it reach OpenBrowser.
     @MainActor
     private static func knowsWhoseItIsAndClosesForItsAction() {
         let page = NSWindow(contentRect: NSRect(x: -10000, y: -10000, width: 314, height: 214),
@@ -702,7 +702,7 @@ enum ExtensionPopupWindowTests {
 
 
     // promise: #1787
-    /// "Attach popups to their icon" with no tab open: the popup's page shows in Cra's own window, a popover. The page lay
+    /// "Attach popups to their icon" with no tab open: the popup's page shows in OpenBrowser's own window, a popover. The page lay
     /// inside the popover's material (an NSVisualEffectView), which blended into it, a light grey wash over a dark
     /// popup (#1787). It lies beside the material now, above it, and rounds its own corners as the body did.
     @MainActor
@@ -750,10 +750,10 @@ enum ExtensionPopupWindowTests {
         let profile = "test"
         let method = "Runtime.evaluate"
 
-        func open(firstFrame: Bool = true, profilePath: String = "test") -> (ExtensionPageWindow, CraBrowser) {
-            var captured: CraBrowser?
-            CraBrowser.extensionPageCreated = { captured = $0 }
-            defer { CraBrowser.extensionPageCreated = nil }
+        func open(firstFrame: Bool = true, profilePath: String = "test") -> (ExtensionPageWindow, OpenBrowserPage) {
+            var captured: OpenBrowserPage?
+            OpenBrowserPage.extensionPageCreated = { captured = $0 }
+            defer { OpenBrowserPage.extensionPageCreated = nil }
             ExtensionPageWindow.open(url: url, anchor: anchor, app: app, owner: owner, profilePath: profilePath,
                                      triggerFrame: owner.convertToScreen(button), showOnFirstFrame: firstFrame)
             guard let popup = owner.childWindows?.first(where: { $0 is ExtensionPageWindow }) as? ExtensionPageWindow,
@@ -763,7 +763,7 @@ enum ExtensionPopupWindowTests {
             return (popup, captured)
         }
 
-        func sample(_ popup: ExtensionPageWindow, _ browser: CraBrowser, width: Int = 340, height: Int,
+        func sample(_ popup: ExtensionPageWindow, _ browser: OpenBrowserPage, width: Int = 340, height: Int,
                     signature: String?, startup: String?) throws {
             popup.browser(browser, didFinishLoadingURL: url, title: "", statusCode: 200)
             expect(browser.hasPending(method), "popup asks Chromium for its layout")
@@ -825,7 +825,7 @@ enum ExtensionPopupWindowTests {
         expect(cold.parent === owner, "a click inside its own page frame does not dismiss the popup")
         NSApp.sendEvent(click(at: NSPoint(x: button.midX, y: button.midY), in: owner))
         expect(cold.parent == nil && coldBrowser.closeRequested, "a repeat click on the button closes the fallback")
-        expect(CraLog.notes.contains("extension page window toggled closed at its button"),
+        expect(OpenBrowserLog.notes.contains("extension page window toggled closed at its button"),
                "the repeated click is consumed rather than reopening the popup")
 
         let (warm, warmBrowser) = open()
@@ -836,7 +836,7 @@ enum ExtensionPopupWindowTests {
         try sample(warm, warmBrowser, height: 258, signature: "stable", startup: "full")
         NSApp.sendEvent(click(at: NSPoint(x: 40, y: 40), in: owner))
         expect(warm.parent == nil && warmBrowser.closeRequested, "a different owner control dismisses the popup")
-        expect(CraLog.notes.contains("extension page window closed by an outside click"), "the outside press is passed through")
+        expect(OpenBrowserLog.notes.contains("extension page window closed by an outside click"), "the outside press is passed through")
 
         let (match, matchBrowser) = open()
         try sample(match, matchBrowser, height: 258, signature: "stable", startup: "full")
@@ -880,15 +880,15 @@ final class PopupTestStore {
 
 final class PopupTestMainWindow {
     func showWindow(_ sender: Any?) {}
-    func browserManager(download: CraDownloadInfo) {}
+    func browserManager(download: OpenBrowserDownloadInfo) {}
 }
 
 enum HitchMonitor {
     static func mark(_ message: String) {}
 }
 
-/// cra.log, kept for the checks.
-enum CraLog {
+/// openbrowser.log, kept for the checks.
+enum OpenBrowserLog {
     static var notes: [String] = []
     static func note(_ s: String) { notes.append(s) }
 }
@@ -901,8 +901,8 @@ enum ChromiumChildHover {
     static func setDocked(_ docked: Bool, for window: NSWindow) {}
 }
 
-extension CraBrowser {
-    convenience init(frame: NSRect, url: String, delegate: CraBrowserDelegate) {
+extension OpenBrowserPage {
+    convenience init(frame: NSRect, url: String, delegate: OpenBrowserPageDelegate) {
         self.init(frame: frame, url: url, delegate: delegate, incognito: false, profilePath: nil)
     }
 }

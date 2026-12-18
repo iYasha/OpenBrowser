@@ -2,7 +2,7 @@
 # Each window keeps its own open and closed folders, as in Arc (#1664, Arc 1.177 checked in an offline copy on 14 Dec 2026):
 # a new window opens with the folders of the window it was opened from, and a folder closed with a click in one window
 # stays open in the other. Before, one set was shared and a click closed the folder in every window. The decision is
-# FolderState (CraCore, WindowFoldersTests); this is the wiring: each window's list, its clicks and its readout.
+# FolderState (OpenBrowserCore, WindowFoldersTests); this is the wiring: each window's list, its clicks and its readout.
 budget rss=1200 stalls50=40
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "autoArchiveEnabled": false}
 seed windows.json {"expandedFolders":["F0000000-0000-0000-0000-000000000001"]}
@@ -10,31 +10,31 @@ seed sidebar.json {"version":1,"spaceOrder":["A0000000-0000-0000-0000-0000000000
 wait 3
 
 # A windows.json from before keeps its open folder: the one window has Project open.
-cra://debug?browserWindows=start
-expect-log Cra browser windows start: .* openFolders=1/1
+openbrowser://debug?browserWindows=start
+expect-log OpenBrowser browser windows start: .* openFolders=1/1
 
 # A new window opens with Project open, as the window it came from has it.
-cra://action/newWindow
+openbrowser://action/newWindow
 wait 2
-cra://dismiss
+openbrowser://dismiss
 wait 0.5
-cra://debug?browserWindows=new
-expect-log Cra browser windows new: .* openFolders=1/1 .* active=1
-expect-log Cra browser windows new: .* openFolders=1/1 .* active=0
+openbrowser://debug?browserWindows=new
+expect-log OpenBrowser browser windows new: .* openFolders=1/1 .* active=1
+expect-log OpenBrowser browser windows new: .* openFolders=1/1 .* active=0
 
 # A click on Project's row in the new window closes it there, and only there.
-cra://debug?clickRow=F0000000-0000-0000-0000-000000000001
+openbrowser://debug?clickRow=F0000000-0000-0000-0000-000000000001
 wait 1
-cra://debug?browserWindows=closed
-expect-log Cra browser windows closed: .* openFolders=0/1 .* active=1
-expect-log Cra browser windows closed: .* openFolders=1/1 .* active=0
-cra://debug?groupRows=closed
+openbrowser://debug?browserWindows=closed
+expect-log OpenBrowser browser windows closed: .* openFolders=0/1 .* active=1
+expect-log OpenBrowser browser windows closed: .* openFolders=1/1 .* active=0
+openbrowser://debug?groupRows=closed
 expect-log group rows closed: Project d0, Fixture loose d0$
 
 # A second click opens it again in the new window; the first window's stays as it was.
-cra://debug?clickRow=F0000000-0000-0000-0000-000000000001
+openbrowser://debug?clickRow=F0000000-0000-0000-0000-000000000001
 wait 1
-cra://debug?browserWindows=reopened
-expect-log Cra browser windows reopened: .* openFolders=1/1 .* active=1
-reject-log Cra browser windows reopened: .* openFolders=0/1
-cra://debug?checkStore=1
+openbrowser://debug?browserWindows=reopened
+expect-log OpenBrowser browser windows reopened: .* openFolders=1/1 .* active=1
+reject-log OpenBrowser browser windows reopened: .* openFolders=0/1
+openbrowser://debug?checkStore=1

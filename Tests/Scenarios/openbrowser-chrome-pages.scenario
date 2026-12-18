@@ -1,0 +1,32 @@
+# promise: #944
+# Chromium's pages go by openbrowser://, as Arc's go by arc:// (giladgd, #944): openbrowser://version typed in the command bar opens
+# Chromium's chrome://version, ⌘L on it shows openbrowser://version, and typing openbrowser:// (or chrome://) finds it among the tabs.
+budget rss=650 stalls50=12
+seed settings.json {"hasSeenImportPrompt":true,"toolbarDefaultMigrated":true,"showToolbar":false,"searchSuggestions":false}
+openbrowser://commandbar?query=openbrowser%3A%2F%2Fversion
+wait 1
+openbrowser://debug?commandBarRows=typed
+expect-log OpenBrowser command bar rows typed: open=1 mode=newTab selected=0 other:chrome://version
+openbrowser://debug?commandBarReturn=go
+expect-log loaded version
+wait 2
+openbrowser://commandbar?mode=edit
+wait 1
+openbrowser://debug?commandBarScope=field
+expect-log command bar field: "openbrowser://version"$
+openbrowser://dismiss
+wait 1
+# Another tab in front: ⌘T lists the open tabs but the one in use.
+openbrowser://open?url=${PAGE}?n=openbrowser-pages
+expect-log loaded 127\.0\.0\.1
+wait 1
+openbrowser://commandbar?query=openbrowser%3A%2F%2Fvers
+wait 1
+openbrowser://debug?commandBarRows=openbrowser
+expect-log OpenBrowser command bar rows openbrowser: open=1 .*tab:chrome://version
+openbrowser://dismiss
+wait 1
+openbrowser://commandbar?query=chrome%3A%2F%2Fvers
+wait 1
+openbrowser://debug?commandBarRows=chrome
+expect-log OpenBrowser command bar rows chrome: open=1 .*tab:chrome://version

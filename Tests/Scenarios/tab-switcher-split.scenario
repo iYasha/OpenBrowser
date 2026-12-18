@@ -7,25 +7,25 @@
 budget rss=600 stalls50=10
 pace 0.5
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false}
-cra://debug?windowSize=1200x800
-cra://open?url=${PAGE}?n=solo
+openbrowser://debug?windowSize=1200x800
+openbrowser://open?url=${PAGE}?n=solo
 wait 1
-cra://open?url=${PAGE}?n=left
+openbrowser://open?url=${PAGE}?n=left
 wait 1
-cra://action/addSplitView
-cra://navigate?url=${PAGE}?n=right
+openbrowser://action/addSplitView
+openbrowser://navigate?url=${PAGE}?n=right
 wait 2
-cra://open?url=${PAGE}?n=front
+openbrowser://open?url=${PAGE}?n=front
 wait 2
-cra://action/recentTab
+openbrowser://action/recentTab
 wait 1
-cra://debug?cdp=Runtime.evaluate&params={"expression":"'split:'+location.search"}
-expect-log Cra cdp Runtime.evaluate .*"value":"split:\?n=right"
-cra://action/recentTab
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'split:'+location.search"}
+expect-log OpenBrowser cdp Runtime.evaluate .*"value":"split:\?n=right"
+openbrowser://action/recentTab
 wait 1
-cra://debug?cdp=Runtime.evaluate&params={"expression":"'back:'+location.search"}
-expect-log Cra cdp Runtime.evaluate .*"value":"back:\?n=front"
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'back:'+location.search"}
+expect-log OpenBrowser cdp Runtime.evaluate .*"value":"back:\?n=front"
 # Open, it shows three cards (the debug hook opens it without a held key, on the split).
-cra://debug?switcher=1
+openbrowser://debug?switcher=1
 expect-log tab switcher: 3 cards: Fixture front, split\(Fixture left \| Fixture right\), Fixture solo$
 snapshot TabSwitcherView tab-switcher-split

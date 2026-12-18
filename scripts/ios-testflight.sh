@@ -9,13 +9,13 @@
 # when these are set, an App Store Connect API key (Users and Access ▸ Integrations ▸ Keys,
 # role App Manager or Admin):
 #   ASC_KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_XXXX.p8 ASC_KEY_ID=XXXX ASC_ISSUER_ID=…
-# The app record (bundle id dk.kildahl.cra) has to exist in App Store Connect first.
+# The app record (bundle id io.github.iyasha.openbrowser) has to exist in App Store Connect first.
 # The build number is the commit count, so every upload from a newer commit is accepted.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 TEAM="673A7J2J54"
-ARCHIVE="build/ios-archive/Cra.xcarchive"
+ARCHIVE="build/ios-archive/OpenBrowser.xcarchive"
 EXPORT="build/ios-export"
 BUILD_NUMBER="$(git rev-list --count HEAD)"
 destination="upload"
@@ -28,18 +28,18 @@ fi
 
 rm -rf "$ARCHIVE" "$EXPORT"
 echo "archiving build ${BUILD_NUMBER}…"
-xcodebuild -project iOS/Cra.xcodeproj -scheme Cra -configuration Release \
+xcodebuild -project iOS/OpenBrowser.xcodeproj -scheme OpenBrowser -configuration Release \
   -destination "generic/platform=iOS" -archivePath "$ARCHIVE" \
   CURRENT_PROJECT_VERSION="$BUILD_NUMBER" "${auth[@]}" archive 2>&1 |
   grep -E "error|ARCHIVE (SUCCEEDED|FAILED)" || true
 [ -d "$ARCHIVE" ] || { echo "archive failed" >&2; exit 1; }
 # An SDK older than the newest iPhones' puts the app in compatibility mode on them (0.1.2 on the Duo).
-scripts/ios-sdk-check.sh "$ARCHIVE/Products/Applications/Cra.app"
+scripts/ios-sdk-check.sh "$ARCHIVE/Products/Applications/OpenBrowser.app"
 # No call to a symbol a beta of the newest iOS can lack: Xcode 27.2 back-deploys Date <= / >= through weak symbols.
-scripts/ios-weak-imports.sh "$ARCHIVE/Products/Applications/Cra.app"
+scripts/ios-weak-imports.sh "$ARCHIVE/Products/Applications/OpenBrowser.app"
 
-options="$(mktemp -t cra-export).plist"
-log="$(mktemp -t cra-export-log)"
+options="$(mktemp -t openbrowser-export).plist"
+log="$(mktemp -t openbrowser-export-log)"
 trap 'rm -f "$options" "$log"' EXIT
 cat > "$options" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -72,7 +72,7 @@ if [ "$destination" = "upload" ]; then
   # An upload that went through can still be rejected in processing (ITMS errors by email):
   # wait for the verdict, which needs the API key.
   if [ -n "${ASC_KEY_PATH:-}" ]; then
-    swift scripts/ios-build-status.swift "${CRA_ASC_APP_ID:-6834101298}" "$BUILD_NUMBER"
+    swift scripts/ios-build-status.swift "${OPENBROWSER_ASC_APP_ID:-6834101298}" "$BUILD_NUMBER"
   else
     echo "(no API key given: check the build's state in App Store Connect before calling it done)"
   fi

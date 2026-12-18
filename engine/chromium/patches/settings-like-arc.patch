@@ -1,9 +1,9 @@
-Cra: chrome://settings leaves out what Arc's arc://settings leaves out (#1768).
-Appearance keeps Mode (Cra's View > Appearance, #630), Font size, Customize
+OpenBrowser: chrome://settings leaves out what Arc's arc://settings leaves out (#1768).
+Appearance keeps Mode (OpenBrowser's View > Appearance, #630), Font size, Customize
 fonts, Page zoom and the rows after them: the theme, toolbar, home button,
 bookmarks bar, tab strip, side panel and hover card rows set Chrome's own
-window, which Cra never shows. Downloads drops "Show downloads when they're
-done": Chrome's download bubble, which Cra turns off (profile_prefs.mm).
+window, which OpenBrowser never shows. Downloads drops "Show downloads when they're
+done": Chrome's download bubble, which OpenBrowser turns off (profile_prefs.mm).
 
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
@@ -12,10 +12,10 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.h
    return html`<!--_html_template_start_-->
  <settings-section page-title="$i18n{appearancePageTitle}">
    <div route-path="default">
-+    <!-- Cra: as Arc, no theme or toolbar rows, nor the bookmarks bar, tab strip, side panel and hover card rows below
-+         Mode: they set Chrome's own window, which Cra never shows (#1768). Mode stays: it is Cra's View > Appearance
++    <!-- OpenBrowser: as Arc, no theme or toolbar rows, nor the bookmarks bar, tab strip, side panel and hover card rows below
++         Mode: they set Chrome's own window, which OpenBrowser never shows (#1768). Mode stays: it is OpenBrowser's View > Appearance
 +         (#630). Hidden, not removed: the page's code still finds them, and search skips them. -->
-+    <div id="craThemeRows" hidden>
++    <div id="openbrowserThemeRows" hidden>
      <div class="settings-row first" id="themeRow"
          ?hidden="${!this.pageVisibility_.setTheme}">
        <cr-link-row id="openTheme" class="first"
@@ -31,7 +31,7 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.h
          `)}
        </select>
      </div>
-+    <div id="craChromeWindowRows" hidden>
++    <div id="openbrowserChromeWindowRows" hidden>
      <div class="hr"
          ?hidden="${!this.showHr_(
              this.pageVisibility_.setTheme, this.pageVisibility_.homeButton)}">
@@ -48,7 +48,7 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.h
      </settings-toggle-button>
  </if>
 -    <div class="cr-row">
-+    <!-- Cra: the line under Mode, which the hidden rows drew. -->
++    <!-- OpenBrowser: the line under Mode, which the hidden rows drew. -->
 +    <div class="cr-row hr">
        <div class="flex cr-padded-text" aria-hidden="true">
          $i18n{fontSize}
@@ -61,7 +61,7 @@ diff --git a/chrome/browser/resources/settings/downloads_page/downloads_page.htm
    ` : ''}
    ${this.downloadBubblePartialViewControlledByPref_ ? html`
 -    <settings-toggle-button id="showDownloadsToggle" class="hr"
-+    <!-- Cra: no Show downloads when they're done, as Arc: Chrome's download bubble never shows in Cra (#1768). -->
++    <!-- OpenBrowser: no Show downloads when they're done, as Arc: Chrome's download bubble never shows in OpenBrowser (#1768). -->
 +    <settings-toggle-button id="showDownloadsToggle" class="hr" hidden
          pref-key="download_bubble.partial_view_enabled"
          label="$i18n{showDownloadsWhenFinished}">

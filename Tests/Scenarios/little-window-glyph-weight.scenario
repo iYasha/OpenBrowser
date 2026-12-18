@@ -5,9 +5,9 @@ budget rss=700 stalls50=20
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "defaultLinkDestination": {"littleWindow": {}}}
 pace 0.5
 
-cra://debug?externalURL=${PAGE}?e=glyphs
+openbrowser://debug?externalURL=${PAGE}?e=glyphs
 expect-log "GET /page.html\?e=glyphs
-cra://debug?littleShown=glyphs
+openbrowser://debug?littleShown=glyphs
 expect-log little shown glyphs: windows=1
-cra://debug?littleGlyphs=drawn
+openbrowser://debug?littleGlyphs=drawn
 expect-log little glyphs drawn: puzzle=medium link=medium$

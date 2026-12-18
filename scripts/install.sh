@@ -1,9 +1,9 @@
 #!/bin/bash
-# Installs or updates Cra from the latest GitHub release.
-#   curl -fsSL https://raw.githubusercontent.com/VictorKildahl/cra/main/scripts/install.sh | bash
+# Installs or updates OpenBrowser from the latest GitHub release.
+#   curl -fsSL https://raw.githubusercontent.com/iYasha/openbrowser/main/scripts/install.sh | bash
 # Files downloaded with curl carry no quarantine flag, so macOS opens the
 # unnotarized build without the Gatekeeper prompt a browser download triggers.
-# Overrides: CRA_DOWNLOAD_URL (zip to install), CRA_INSTALL_DIR, CRA_NO_OPEN=1.
+# Overrides: OPENBROWSER_DOWNLOAD_URL (zip to install), OPENBROWSER_INSTALL_DIR, OPENBROWSER_NO_OPEN=1.
 set -euo pipefail
 
 say() { printf '\033[1m%s\033[0m\n' "$*"; }
@@ -11,14 +11,14 @@ fail() { printf '\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
 
 # Everything runs from main so a partially downloaded script never executes.
 main() {
-  [ "$(uname -s)" = Darwin ] || fail "Cra runs on macOS only."
+  [ "$(uname -s)" = Darwin ] || fail "OpenBrowser runs on macOS only."
   # hw.optional.arm64 is 1 on Apple silicon even when this shell runs under Rosetta.
-  local asset=Cra-Intel.zip
-  [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ] && asset=Cra.zip
-  local url="${CRA_DOWNLOAD_URL:-https://github.com/VictorKildahl/cra/releases/latest/download/$asset}"
-  local dir="${CRA_INSTALL_DIR:-}"
+  local asset=OpenBrowser-Intel.zip
+  [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ] && asset=OpenBrowser.zip
+  local url="${OPENBROWSER_DOWNLOAD_URL:-https://github.com/iYasha/openbrowser/releases/latest/download/$asset}"
+  local dir="${OPENBROWSER_INSTALL_DIR:-}"
 
-  [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 14 ] || fail "Cra needs macOS 14 Sonoma or later."
+  [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 14 ] || fail "OpenBrowser needs macOS 14 Sonoma or later."
 
   if [ -z "$dir" ]; then
     if [ -w /Applications ]; then dir=/Applications; else dir="$HOME/Applications"; fi
@@ -28,24 +28,24 @@ main() {
   TMP="$(mktemp -d)"
   trap 'rm -rf "$TMP"' EXIT
 
-  say "Downloading Cra…"
-  curl -fL --progress-bar -o "$TMP/Cra.zip" "$url" || fail "The download failed. Check your connection and run the command again."
-  ditto -x -k "$TMP/Cra.zip" "$TMP" || fail "The download was damaged. Run the command again."
-  [ -d "$TMP/Cra.app" ] || fail "The download did not contain Cra.app."
+  say "Downloading OpenBrowser…"
+  curl -fL --progress-bar -o "$TMP/OpenBrowser.zip" "$url" || fail "The download failed. Check your connection and run the command again."
+  ditto -x -k "$TMP/OpenBrowser.zip" "$TMP" || fail "The download was damaged. Run the command again."
+  [ -d "$TMP/OpenBrowser.app" ] || fail "The download did not contain OpenBrowser.app."
 
-  if pgrep -xq Cra; then
-    say "Quitting Cra to update it…"
-    osascript -e 'quit app "Cra"' >/dev/null 2>&1 || true
-    for _ in $(seq 20); do pgrep -xq Cra || break; sleep 0.5; done
-    pgrep -xq Cra && fail "Cra is still running. Quit it and run the command again."
+  if pgrep -xq OpenBrowser; then
+    say "Quitting OpenBrowser to update it…"
+    osascript -e 'quit app "OpenBrowser"' >/dev/null 2>&1 || true
+    for _ in $(seq 20); do pgrep -xq OpenBrowser || break; sleep 0.5; done
+    pgrep -xq OpenBrowser && fail "OpenBrowser is still running. Quit it and run the command again."
   fi
 
-  rm -rf "$dir/Cra.app"
-  mv "$TMP/Cra.app" "$dir/"
-  xattr -dr com.apple.quarantine "$dir/Cra.app" 2>/dev/null || true
+  rm -rf "$dir/OpenBrowser.app"
+  mv "$TMP/OpenBrowser.app" "$dir/"
+  xattr -dr com.apple.quarantine "$dir/OpenBrowser.app" 2>/dev/null || true
 
-  say "Cra is installed in $dir. Run this command again any time to update."
-  [ -n "${CRA_NO_OPEN:-}" ] || open "$dir/Cra.app"
+  say "OpenBrowser is installed in $dir. Run this command again any time to update."
+  [ -n "${OPENBROWSER_NO_OPEN:-}" ] || open "$dir/OpenBrowser.app"
 }
 
 main "$@"

@@ -5,27 +5,27 @@
 # goes to the key window's canvas, so this copy takes the screen (a background copy has no key window). Redo is
 # chosen from the menu: a posted ⇧⌘Z doesn't match the menu as a typed one does (a typed one redoes, checked by hand).
 requires screen
-env CRA_TEST_BACKGROUND=0
+env OPENBROWSER_TEST_BACKGROUND=0
 budget rss=700 stalls50=10
-cra://open?url=${PAGE}?n=closed
+openbrowser://open?url=${PAGE}?n=closed
 wait 3
-cra://action/closeTab
+openbrowser://action/closeTab
 wait 1
-cra://action/newEasel
+openbrowser://action/newEasel
 wait 2
-cra://debug?activate=1
+openbrowser://debug?activate=1
 wait 1
-cra://debug?easelDraw=1
+openbrowser://debug?easelDraw=1
 wait 1
-cra://debug?easels=open&as=drawn
+openbrowser://debug?easels=open&as=drawn
 expect-log easel open drawn: shown=4 
-cra://debug?key=z,6,1048576
+openbrowser://debug?key=z,6,1048576
 wait 1
-cra://debug?easels=open&as=undone
+openbrowser://debug?easels=open&as=undone
 expect-log easel open undone: shown=3 
-cra://debug?browserWindows=undone
+openbrowser://debug?browserWindows=undone
 expect-log browser windows undone: kind=normal .*tabs=\[easel://[0-9A-F-]{36}\] open=easel://
-cra://debug?menuPress=Edit/Redo
+openbrowser://debug?menuPress=Edit/Redo
 wait 1
-cra://debug?easels=open&as=redone
+openbrowser://debug?easels=open&as=redone
 expect-log easel open redone: shown=4 

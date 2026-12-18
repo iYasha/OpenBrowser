@@ -8,9 +8,9 @@ index 3e54281..21a9441 100644
    // If the tab is not the active tab in its window, then the window becoming
 -  // occluded or unoccluded shouldn't trigger anything.
 -  if (!tab_observer_helper_->IsTabActivated()) {
-+  // occluded or unoccluded shouldn't trigger anything. Cra: nor while the
++  // occluded or unoccluded shouldn't trigger anything. OpenBrowser: nor while the
 +  // embedder keeps it out of sight; it says when it's shown.
-+  if (!tab_observer_helper_->IsTabActivated() || cra_hidden_) {
++  if (!tab_observer_helper_->IsTabActivated() || openbrowser_hidden_) {
      return;
    }
  
@@ -18,7 +18,7 @@ index 3e54281..21a9441 100644
  }
  
  bool AutoPictureInPictureTabHelper::IsTabActiveAndVisible() const {
-+  if (cra_hidden_) {
++  if (openbrowser_hidden_) {
 +    return false;
 +  }
    return tab_observer_helper_->IsTabActivated() &&
@@ -28,7 +28,7 @@ index 3e54281..21a9441 100644
  #endif  // !BUILDFLAG(IS_ANDROID)
  }
  
-+bool AutoPictureInPictureTabHelper::CraOnTabHidden() {
++bool AutoPictureInPictureTabHelper::OpenBrowserOnTabHidden() {
 +  // Only what qualifies now (a call: the camera or microphone in use). A page
 +  // that only plays sound waits for a Safe Browsing check in Chrome; the
 +  // embedder asks its video instead.
@@ -36,11 +36,11 @@ index 3e54281..21a9441 100644
 +          /*should_record_blocking_metrics=*/false)) {
 +    return false;
 +  }
-+  // Its tab can stay the active tab of its Chrome window: Cra showed a page of
++  // Its tab can stay the active tab of its Chrome window: OpenBrowser showed a page of
 +  // another profile's window, or none (another space). Out of sight all the
 +  // same until the embedder shows it again, so the window isn't closed as it
 +  // opens (GitHub #1044).
-+  cra_hidden_ = true;
++  openbrowser_hidden_ = true;
 +  MaybeEnterAutoPictureInPicture();
 +  return true;
 +}
@@ -52,7 +52,7 @@ index 3e54281..21a9441 100644
    }
  #endif  // BUILDFLAG(IS_ANDROID)
  
-+  cra_hidden_ = false;
++  openbrowser_hidden_ = false;
    // We're the newly active tab, possibly before we've been notified by the tab
    // strip helper.  See if there's an autopip instance to close, and close it.
    // We may be called more than once for the same tab switch operation, once
@@ -64,12 +64,12 @@ index cc3e5c3..4235550 100644
    // any auto-pip window we have open, though there might also not be one.
    void OnTabBecameActive();
  
-+  // Cra: the embedder hid this tab (CEF has no tab strip for this helper to
++  // OpenBrowser: the embedder hid this tab (CEF has no tab strip for this helper to
 +  // observe). Does what a tab switch away from it does: if the tab is eligible,
 +  // opens the window in which the browser authorizes the page's Picture in
 +  // Picture and sends the page the enterpictureinpicture media session action.
 +  // Returns whether the page was asked. OnTabBecameActive() closes the window.
-+  bool CraOnTabHidden();
++  bool OpenBrowserOnTabHidden();
 +
    void set_clock_for_testing(const base::TickClock* testing_clock) {
      clock_ = testing_clock;
@@ -78,9 +78,9 @@ index cc3e5c3..4235550 100644
    // to autopip.
    bool is_in_auto_picture_in_picture_ = false;
  
-+  // Cra: CraOnTabHidden() entered automatic Picture in Picture and the embedder
++  // OpenBrowser: OpenBrowserOnTabHidden() entered automatic Picture in Picture and the embedder
 +  // hasn't shown the tab again (OnTabBecameActive()).
-+  bool cra_hidden_ = false;
++  bool openbrowser_hidden_ = false;
 +
    // This is used to determine whether the website has used an
    // EnterAutoPictureInPicture action handler to open a picture-in-picture

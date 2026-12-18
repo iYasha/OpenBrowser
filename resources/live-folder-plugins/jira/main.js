@@ -36,7 +36,7 @@ function serverOf(settings) {
 }
 
 function read(url) {
-    const response = cra.session.fetch(url, {headers: {Accept: "application/json"}});
+    const response = openbrowser.session.fetch(url, {headers: {Accept: "application/json"}});
     if (response.status === 0) fail("network");
     if (response.status === 401) fail("notSignedIn");
     if (response.status === 429) fail("rateLimited");

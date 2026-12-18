@@ -9,9 +9,9 @@ enum PageWatchServiceTests {
 
     @MainActor
     static func main() async {
-        let data = FileManager.default.temporaryDirectory.appendingPathComponent("cra-page-watch-\(UUID().uuidString)", isDirectory: true)
+        let data = FileManager.default.temporaryDirectory.appendingPathComponent("openbrowser-page-watch-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: data) }
-        setenv("CRA_DATA_DIR", data.path, 1)
+        setenv("OPENBROWSER_DATA_DIR", data.path, 1)
         await nothingRunsWhileOffOrWithoutTheModel()
         await theFirstCheckIsABaselineThatOnlyReadsTheSentence()
         await anUnchangedPageAsksNothing()
@@ -32,7 +32,7 @@ enum PageWatchServiceTests {
         await aRedirectAwayFromThePageIsAFailure()
         await checkNowChecksAPageNotDue()
         await aStuckCheckTimesOut()
-        await addingAsksForPermissionOnceAndRefusesWhatCraCoreRefuses()
+        await addingAsksForPermissionOnceAndRefusesWhatOpenBrowserCoreRefuses()
         await theWatchesSurviveARelaunch()
         await aLimitAlreadyMetIsSaidWhenTheWatchBegins()
         await onlyALimitIsAskedAboutAtTheBaseline()
@@ -52,14 +52,14 @@ enum PageWatchServiceTests {
     }
 
     // promise: #1310
-    /// Notify Me posts on Cra's UNUserNotificationCenter, the one Chromium's page banners go through from Cra's process
-    /// (CraModernNotifications): macOS refuses an app's NSUserNotificationCenter banners for good once it has used the
+    /// Notify Me posts on OpenBrowser's UNUserNotificationCenter, the one Chromium's page banners go through from OpenBrowser's process
+    /// (OpenBrowserModernNotifications): macOS refuses an app's NSUserNotificationCenter banners for good once it has used the
     /// newer center (#1310). The relay stays that center's delegate whoever sets one, hands Chromium its notifications,
     /// and keeps Notify Me's to itself.
     @MainActor
     static func notifyMeAndPageBannersShareOneCenter() async {
         let alloc = (UNUserNotificationCenter.self as AnyObject).perform(NSSelectorFromString("alloc"))?.takeUnretainedValue() as? NSObject
-        let made = alloc?.perform(NSSelectorFromString("initWithBundleIdentifier:"), with: "dk.kildahl.cra.harness")
+        let made = alloc?.perform(NSSelectorFromString("initWithBundleIdentifier:"), with: "io.github.iyasha.openbrowser.harness")
         guard let center = made?.takeUnretainedValue() as? UNUserNotificationCenter else {
             return expect(false, "a notification center for the harness")
         }
@@ -93,11 +93,11 @@ enum PageWatchServiceTests {
         func presented(_ note: UNNotification) async -> UNNotificationPresentationOptions {
             await withCheckedContinuation { done in relay.userNotificationCenter(center, willPresent: note) { done.resume(returning: $0) } }
         }
-        expect(await presented(page) == ChromiumDelegate.options, "a page's banner shows as Chromium says, Cra in front or not")
+        expect(await presented(page) == ChromiumDelegate.options, "a page's banner shows as Chromium says, OpenBrowser in front or not")
         expect(chromium.presented == ["slack-1"], "Chromium is asked about its own banner only: \(chromium.presented)")
-        expect(await presented(own) == [.list], "no Notify Me banner while Cra is in front (the toast says it)")
+        expect(await presented(own) == [.list], "no Notify Me banner while OpenBrowser is in front (the toast says it)")
         active = false
-        expect(await presented(own).contains(.banner), "a Notify Me banner while Cra is behind")
+        expect(await presented(own).contains(.banner), "a Notify Me banner while OpenBrowser is behind")
         expect(relay.debugState.hasSuffix("page banners presented 1"), "macOS presenting a page's banner is counted: \(relay.debugState)")
 
         // Its service goes: nothing to hand on to, and the relay still answers.
@@ -244,7 +244,7 @@ enum PageWatchServiceTests {
         let fileName: String
         let notifier: PageWatchNotifier
         var service: PageWatchService!
-        /// What Cra showed of each match (the unread dot and toast).
+        /// What OpenBrowser showed of each match (the unread dot and toast).
         var shown: [PageWatchNotification.Content] = []
 
         init(fileName: String = "page-watches-\(UUID().uuidString).json") {
@@ -255,7 +255,7 @@ enum PageWatchServiceTests {
             makeService()
         }
 
-        /// A service on the same file, as Cra relaunched.
+        /// A service on the same file, as OpenBrowser relaunched.
         func makeService() {
             let site = self.site, model = self.model, notifier = self.notifier
             service = PageWatchService(clock: clock, file: JSONStore(fileName), load: { await site.load($0, $1) },
@@ -372,7 +372,7 @@ enum PageWatchServiceTests {
         expect(f.center.posted.first?.title == "Kettle | Example Shop" && f.center.posted.first?.body == "$95, was $120",
                "titled by the page, the amounts compared: \(f.center.posted.first.map { "\($0.title) / \($0.body)" } ?? "none")")
         expect(f.center.posted.first?.info[PageWatchNotifier.urlKey] == kettle, "a click opens the page")
-        expect(f.shown.map(\.body) == ["$95, was $120"], "Cra shows it too")
+        expect(f.shown.map(\.body) == ["$95, was $120"], "OpenBrowser shows it too")
         let now = f.current(w.id)
         expect(now?.snapshot == after && now?.lastEvent?.outcome == .matched && now?.lastEvent?.summary == "$95, was $120",
                "the snapshot moves on and the history says what matched")
@@ -716,7 +716,7 @@ enum PageWatchServiceTests {
     }
 
     @MainActor
-    private static func addingAsksForPermissionOnceAndRefusesWhatCraCoreRefuses() async {
+    private static func addingAsksForPermissionOnceAndRefusesWhatOpenBrowserCoreRefuses() async {
         let f = Fixture()
         f.center.answer = .denied
         f.site.serve(before)
@@ -731,12 +731,12 @@ enum PageWatchServiceTests {
             f.service.add(url: "http://localhost:3000/", title: "", profileID: nil, lookFor: "", interval: .daily, incognito: false),
             f.service.add(url: "https://c.example.com/", title: "", profileID: nil, lookFor: "", interval: .daily, incognito: true),
         ].map { result -> PageWatchAddRefusal? in if case .failure(let r) = result { return r } else { return nil } }
-        expect(refusals == [.alreadyWatched, .notAllowed(.localNetwork), .notAllowed(.incognito)], "CraCore's refusals: \(refusals)")
+        expect(refusals == [.alreadyWatched, .notAllowed(.localNetwork), .notAllowed(.incognito)], "OpenBrowserCore's refusals: \(refusals)")
         expect(f.service.watches.watches.count == 2 && f.service.watch(url: kettle, profileID: nil)?.id == w.id, "nothing more added")
-        // Denied: matches still show in Cra.
+        // Denied: matches still show in OpenBrowser.
         f.site.serve(after)
         await f.untilDue(w.id)
-        expect(f.shown.count == 1, "in Cra without permission")
+        expect(f.shown.count == 1, "in OpenBrowser without permission")
         let target = PageWatchNotifier.target(of: f.center.posted.last?.info ?? [:])
         expect(target?.url == kettle && target?.profileID == nil, "a click finds the page")
         expect(PageWatchNotifier.target(of: ["pageWatchURL": "file:///etc/passwd"]) == nil, "and only a web page")
@@ -927,7 +927,7 @@ enum PageWatchServiceTests {
         expect(now?.failures == PageWatch.failuresBeforeTelling && now?.isBroken == true && now?.lastEvent?.reason == .signIn, "enough in a row, a sign-in page")
         expect(f.center.posted.count == 1 && f.center.posted.first?.title == "Kettle | Example Shop"
             && f.center.posted.first?.body.contains("sign in") == true, "says so, with why: \(f.center.posted.first?.body ?? "none")")
-        expect(f.center.posted.first?.info[PageWatchNotifier.urlKey] == kettle && f.shown.count == 1, "a click opens the page, and Cra shows it")
+        expect(f.center.posted.first?.info[PageWatchNotifier.urlKey] == kettle && f.shown.count == 1, "a click opens the page, and OpenBrowser shows it")
         expect(f.notifier.brokenCount == 1 && f.notifier.deliveredCount == 0, "counted apart from matches")
         expect(PageWatchStatus.line(for: now!, now: f.clock.now).hasPrefix("The page asked to sign in"), "the list says the same")
         expect(now?.snapshot == before && now?.history.filter { $0.outcome == .failed }.count == 1, "the snapshot is kept and the failures share one event")

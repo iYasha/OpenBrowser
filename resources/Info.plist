@@ -31,7 +31,7 @@
 	<string>AppIcon</string>
 	<!-- Keeps the icon picked in Settings in the Dock while OpenBrowser is not running. -->
 	<key>NSDockTilePlugIn</key>
-	<string>CraDockTile.docktileplugin</string>
+	<string>OpenBrowserDockTile.docktileplugin</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>14.0</string>
 	<key>LSApplicationCategoryType</key>
@@ -39,9 +39,9 @@
 	<key>NSAppleScriptEnabled</key>
 	<true/>
 	<key>OSAScriptingDefinition</key>
-	<string>Cra.sdef</string>
+	<string>OpenBrowser.sdef</string>
 	<key>NSPrincipalClass</key>
-	<string>CraBrowserApplication</string>
+	<string>OpenBrowserDesktopApplication</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSSupportsAutomaticGraphicsSwitching</key>

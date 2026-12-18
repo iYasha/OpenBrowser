@@ -1,9 +1,9 @@
-# Settings ▸ General ▸ "Show loaded tabs in closed folders" (Cra's own, not in Arc, Discussion #1031, off by default). The
+# Settings ▸ General ▸ "Show loaded tabs in closed folders" (OpenBrowser's own, not in Arc, Discussion #1031, off by default). The
 # pinned folder Project and the Tidy Tabs group Reading (on Open folders on cards, so it closes as a folder does) each
 # hold a loaded tab and one that never loaded, and close with the open tab elsewhere. Off, as in Arc, neither keeps a
 # tab in sight. On, each keeps its loaded tab in sight one level in, and the one with no page stays inside; off again, Arc's
 # again. A tab put to sleep goes back inside, in every window: a second window, with no page of its own, kept it in sight
-# until a page event of its own (Greptile on #1208). The decision is FolderPeek.shown (CraCore, ClosedFolderLoadedTabsTests);
+# until a page event of its own (Greptile on #1208). The decision is FolderPeek.shown (OpenBrowserCore, ClosedFolderLoadedTabsTests);
 # this is the wiring: the windows' live pages, the list, the switch.
 budget rss=1200 stalls50=40
 port 47152
@@ -14,69 +14,69 @@ seed sidebar.json {"version":1,"spaceOrder":["A0000000-0000-0000-0000-0000000000
 wait 3
 
 # Fixture overview and Fixture wiki load while Project and Reading are open; Fixture mock and Fixture news never do.
-cra://debug?selectTab=n=overview
+openbrowser://debug?selectTab=n=overview
 expect-log n=overview HTTP
 wait 1
-cra://debug?selectTab=n=wiki
+openbrowser://debug?selectTab=n=wiki
 expect-log n=wiki HTTP
 wait 1
-cra://debug?selectTab=n=loose
+openbrowser://debug?selectTab=n=loose
 expect-log n=loose HTTP
 wait 1
 
 # Both closed with the open tab elsewhere. Off, as in Arc: nothing stays in sight under them.
-cra://debug?clickRow=F0000000-0000-0000-0000-000000000001
+openbrowser://debug?clickRow=F0000000-0000-0000-0000-000000000001
 wait 1
-cra://debug?clickRow=F0000000-0000-0000-0000-000000000005
+openbrowser://debug?clickRow=F0000000-0000-0000-0000-000000000005
 wait 1
-cra://debug?closedFolderTabs=off
+openbrowser://debug?closedFolderTabs=off
 expect-log closed folder tabs off: Project: Fixture overview hidden loaded, Fixture mock hidden \| Reading: Fixture wiki hidden loaded, Fixture news hidden$
 
 # On: each keeps its loaded tab in sight, one level in; the tab with no page stays inside.
-cra://debug?showLoadedTabsInClosedFolders=on
+openbrowser://debug?showLoadedTabsInClosedFolders=on
 wait 1
-cra://debug?closedFolderTabs=on
+openbrowser://debug?closedFolderTabs=on
 expect-log closed folder tabs on: Project: Fixture overview shown loaded, Fixture mock hidden \| Reading: Fixture wiki shown loaded, Fixture news hidden$
-cra://debug?groupRows=on
+openbrowser://debug?groupRows=on
 expect-log group rows on: Project d0, Fixture overview d1, Reading d0 glyph=closed, Fixture wiki d1, Fixture loose d0$
 
 # Off again: Arc's again.
-cra://debug?showLoadedTabsInClosedFolders=off
+openbrowser://debug?showLoadedTabsInClosedFolders=off
 wait 1
-cra://debug?closedFolderTabs=off-again
+openbrowser://debug?closedFolderTabs=off-again
 expect-log closed folder tabs off-again: Project: Fixture overview hidden loaded, Fixture mock hidden \| Reading: Fixture wiki hidden loaded, Fixture news hidden$
 
 # On, then both loaded tabs put to sleep (one tab-sleeping pass with a one-second threshold): they go back inside.
-cra://debug?showLoadedTabsInClosedFolders=on
+openbrowser://debug?showLoadedTabsInClosedFolders=on
 wait 2
-cra://debug?sleepTabs=1
+openbrowser://debug?sleepTabs=1
 expect-log tab sleep (unloads|discards)
 wait 2
-cra://debug?closedFolderTabs=slept
+openbrowser://debug?closedFolderTabs=slept
 expect-log closed folder tabs slept: Project: Fixture overview hidden, Fixture mock hidden \| Reading: Fixture wiki hidden, Fixture news hidden$
 
 # Two windows. Fixture overview loads again in this window, with Project open, and goes behind Fixture loose; Project
 # closes again: it keeps the page in sight. Opened while Project is closed, Fixture overview would be peeked (Arc's
 # FolderPeek), and a peeked tab stays in sight asleep or awake.
-cra://debug?clickRow=F0000000-0000-0000-0000-000000000001
+openbrowser://debug?clickRow=F0000000-0000-0000-0000-000000000001
 wait 1
-cra://debug?selectTab=n=overview
+openbrowser://debug?selectTab=n=overview
 wait 2
-cra://debug?selectTab=n=loose
+openbrowser://debug?selectTab=n=loose
 wait 1
-cra://debug?clickRow=F0000000-0000-0000-0000-000000000001
+openbrowser://debug?clickRow=F0000000-0000-0000-0000-000000000001
 wait 1
-cra://debug?closedFolderTabs=woken
+openbrowser://debug?closedFolderTabs=woken
 expect-log closed folder tabs woken: Project: Fixture overview shown loaded, Fixture mock hidden \| Reading: Fixture wiki hidden, Fixture news hidden$
 # A second window, in front with no page of its own, lists the first window's page the same way.
-cra://action/newWindow
+openbrowser://action/newWindow
 wait 2
-cra://debug?closedFolderTabs=second-window
+openbrowser://debug?closedFolderTabs=second-window
 expect-log closed folder tabs second-window: Project: Fixture overview shown loaded, Fixture mock hidden \| Reading: Fixture wiki hidden, Fixture news hidden$
 # Fixture overview sleeps in the first window (a pass of one page, not the two above): it goes back inside in the second
 # window too. Each window refreshed its loaded tabs only on its own page events, so the second one kept it in sight.
-cra://debug?sleepTabs=1
+openbrowser://debug?sleepTabs=1
 expect-log tab sleep (unloads|discards) [^×(]+ \(hidden
 wait 2
-cra://debug?closedFolderTabs=slept-elsewhere
+openbrowser://debug?closedFolderTabs=slept-elsewhere
 expect-log closed folder tabs slept-elsewhere: Project: Fixture overview hidden, Fixture mock hidden \| Reading: Fixture wiki hidden, Fixture news hidden$

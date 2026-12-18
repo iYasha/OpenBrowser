@@ -3,21 +3,21 @@
 # in front, so ⌘W in Settings closed the tab you were on and left Settings open.
 budget rss=600 stalls50=10
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
-cra://open?url=${PAGE}?n=kept
+openbrowser://open?url=${PAGE}?n=kept
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1
-cra://debug?settingsPane=general
+openbrowser://debug?settingsPane=general
 wait 1
-cra://debug?windowState=open
+openbrowser://debug?windowState=open
 expect-log window state open: settings visible=1 front=1
-cra://action/closeTab
+openbrowser://action/closeTab
 wait 1
-cra://debug?windowState=closed
+openbrowser://debug?windowState=closed
 expect-log window state closed: settings visible=0
-cra://debug?browserWindows=after
+openbrowser://debug?browserWindows=after
 expect-log browser windows after: kind=normal .*tabs=\[\S*n=kept\] open=\S*n=kept
 # With Settings gone, ⌘W is the browser window's again: the tab closes.
-cra://action/closeTab
+openbrowser://action/closeTab
 wait 1
-cra://debug?browserWindows=tab-closed
+openbrowser://debug?browserWindows=tab-closed
 expect-log browser windows tab-closed: kind=normal .*tabs=\[\] open=-

@@ -11,7 +11,7 @@ enum FloatingSidebarTests {
     private static func liftsOverPictureInPicture(window: NSWindow, sidebar: FloatingSidebarController, panel: NSWindow) {
         let panels = window.childWindows ?? []
         let normal = panel.level
-        sidebar.craInFront = { true }
+        sidebar.openbrowserInFront = { true }
         sidebar.liftOverPictureInPicture(true)
         expect(panels.allSatisfy { $0.level.rawValue > PictureInPictureReturn.systemWindowLevel },
                "the sidebar and its shadow go over the system's Picture in Picture window while the video comes back")
@@ -21,10 +21,10 @@ enum FloatingSidebarTests {
         sidebar.liftOverPictureInPicture(true)
         NotificationCenter.default.post(name: NSApplication.didResignActiveNotification, object: NSApp)
         expect(panel.level == normal, "another app coming forward ends it at once")
-        sidebar.craInFront = { false }
+        sidebar.openbrowserInFront = { false }
         sidebar.liftOverPictureInPicture(true)
         expect(panel.level == normal, "with another app in front the sidebar never goes over its windows")
-        sidebar.craInFront = { true }
+        sidebar.openbrowserInFront = { true }
     }
 
     @MainActor
@@ -199,7 +199,7 @@ enum FloatingSidebarTests {
         expect(!sidebar.isPolling, "leaving the app stops it")
         theWaitEndsOnTime(window: window, sidebar: sidebar)
 
-        // With the sidebar anchored there is nothing to float: no timer, so an idle Cra in front
+        // With the sidebar anchored there is nothing to float: no timer, so an idle OpenBrowser in front
         // doesn't wake 30 times a second for it.
         var hidden = false
         sidebar.sidebarHidden = { hidden }
@@ -218,9 +218,9 @@ enum FloatingSidebarTests {
     }
 
     // promise: #1765
-    /// A scenario's pointer (cra://debug?hoverPointer=) stands for someone using Cra: a view whose hover needs Cra active
+    /// A scenario's pointer (openbrowser://debug?hoverPointer=) stands for someone using OpenBrowser: a view whose hover needs OpenBrowser active
     /// (the Home Page's rows, the Library's grids) hovers under it in a test copy behind other apps, and stops once the
-    /// real pointer is back while Cra isn't active. The harness app is never active.
+    /// real pointer is back while OpenBrowser isn't active. The harness app is never active.
     @MainActor
     private static func scenarioPointerStandsForAnActiveUser() {
         final class Row: NSView, PointerHovering {
@@ -239,10 +239,10 @@ enum FloatingSidebarTests {
         expect(!NSApp.isActive, "the harness app is in the background, as a scenario's test copy")
         PointerHover.pointer = { _ in NSPoint(x: 50, y: 50) }
         row.recheckPointer()
-        expect(PointerHover.scenarioPointer && row.on, "a scenario's pointer on a view that needs Cra active hovers it")
+        expect(PointerHover.scenarioPointer && row.on, "a scenario's pointer on a view that needs OpenBrowser active hovers it")
         PointerHover.useRealPointer()
         row.recheckPointer()
-        expect(!PointerHover.scenarioPointer && !row.on, "the real pointer back, Cra in the background, it doesn't")
+        expect(!PointerHover.scenarioPointer && !row.on, "the real pointer back, OpenBrowser in the background, it doesn't")
     }
 
     /// The native menu lives outside the panel's hit region. It owns the sidebar during
@@ -434,14 +434,14 @@ enum FloatingSidebarTests {
     /// The reporter's steps: the floating sidebar out, the pointer moved in over it (not left at the
     /// screen's edge), into the Library and out with two fingers. The sidebar goes with the pointer
     /// resting over where it was; only the edge strip (or a throw past the window's edge) brings it out
-    /// again, and cra.log now says what did, with the pointer's place, so a report can show it.
+    /// again, and openbrowser.log now says what did, with the pointer's place, so a report can show it.
     @MainActor
     private static func aPointerInsideTheSidebarBringsNothingOut(window: NSWindow, sidebar: FloatingSidebarController) {
         var clock: TimeInterval = 950
         sidebar.now = { clock }
         sidebar.keyWindow = { window }
         sidebar.hide(animated: false)
-        CraLog.notes = []
+        OpenBrowserLog.notes = []
         let inside = CGPoint(x: 150, y: sidebar.shell.bounds.midY)
         func sample(_ p: CGPoint, at t: TimeInterval) {
             clock = t
@@ -451,16 +451,16 @@ enum FloatingSidebarTests {
         for t in [950.0, 950.3, 951.0, 952.0] { sample(inside, at: t) }
         expect(!sidebar.isShown, "the pointer resting over where the sidebar was brings nothing out")
         for (i, x) in [150.0, 120, 90, 60, 30].enumerated() { sample(CGPoint(x: x, y: inside.y), at: 953 + Double(i) * 0.1) }
-        expect(!sidebar.isShown && !CraLog.notes.contains { $0.hasPrefix("floating sidebar out") },
+        expect(!sidebar.isShown && !OpenBrowserLog.notes.contains { $0.hasPrefix("floating sidebar out") },
                "moving over the page, short of the edge strip, brings nothing out either")
         let edge = CGPoint(x: 3, y: inside.y)
         sample(edge, at: 954)
         sample(edge, at: 954.3)
         expect(sidebar.isShown, "the edge strip brings it out after its wait")
-        expect(CraLog.notes.contains { $0.hasPrefix("floating sidebar out: the edge strip, pointer at 3,") },
-               "cra.log says the strip brought it out, and where the pointer was: \(CraLog.notes)")
+        expect(OpenBrowserLog.notes.contains { $0.hasPrefix("floating sidebar out: the edge strip, pointer at 3,") },
+               "openbrowser.log says the strip brought it out, and where the pointer was: \(OpenBrowserLog.notes)")
         sidebar.hide(animated: true)
-        expect(CraLog.notes.last == "floating sidebar in", "and that it went in")
+        expect(OpenBrowserLog.notes.last == "floating sidebar in", "and that it went in")
         drainAnimations()
         sidebar.now = { ProcessInfo.processInfo.systemUptime }
     }
@@ -533,7 +533,7 @@ enum FloatingSidebarTests {
         key = front
         expect(!sidebar.isKey, "another window being key does not count as the browser window")
         key = nil
-        expect(!sidebar.isKey, "Cra has no key window while inactive")
+        expect(!sidebar.isKey, "OpenBrowser has no key window while inactive")
         window.removeChildWindow(page)
         page.close()
         front.close()
@@ -541,7 +541,7 @@ enum FloatingSidebarTests {
 
     // promise: #1068
     /// In front with the sidebar hidden, mouse events bring the pointer's moves and the timer is a slow backstop: it
-    /// looked 30 times a second, most of an idle Cra's wake-ups. At the edge it looks at its full beat.
+    /// looked 30 times a second, most of an idle OpenBrowser's wake-ups. At the edge it looks at its full beat.
     @MainActor
     private static func inFrontEventsBringTheMoves(window: NSWindow, sidebar: FloatingSidebarController, hide: (Bool) -> Void) {
         let bounds = sidebar.shell.bounds
@@ -566,7 +566,7 @@ enum FloatingSidebarTests {
     // promise: #1229
     /// The edge's wait ends on time: in front, the sidebar comes out 0.1 s after the pointer reached the strip and
     /// rested there, not at the 30 Hz timer's next look after that, which came up to ~43 ms late with its tolerance.
-    /// The reporter measured Cra ~0.13 s behind Arc from the edge to the first move on the same Mac.
+    /// The reporter measured OpenBrowser ~0.13 s behind Arc from the edge to the first move on the same Mac.
     @MainActor
     private static func theWaitEndsOnTime(window: NSWindow, sidebar: FloatingSidebarController) {
         let bounds = sidebar.shell.bounds
@@ -615,7 +615,7 @@ enum FloatingSidebarTests {
             behind.append(shownAt - ((reference.firstObject as? TimeInterval) ?? shownAt))
             sidebar.hide(animated: false)
         }
-        if ProcessInfo.processInfo.environment["CRA_SIDEBAR_TIMING"] != nil { print("reveal late by \(late), behind by \(behind)") }
+        if ProcessInfo.processInfo.environment["OPENBROWSER_SIDEBAR_TIMING"] != nil { print("reveal late by \(late), behind by \(behind)") }
         expect(late.allSatisfy { $0 >= 0 }, "the wait is never cut short: \(late)")
         // The timer's next look comes ~20 ms after the wait in the middle run (half its beat, plus its tolerance); the
         // look at the wait's end comes with the timer due then. Measured against that timer, not the clock: CI's coverage
@@ -630,7 +630,7 @@ enum FloatingSidebarTests {
 
     // promise: #1528
     /// With the Dock hidden on the sidebar's side, pushing the pointer to the screen's edge brings the Dock up over the
-    /// strip. Arc's sidebar still comes out, under the Dock; Cra's saw the Dock's window under the pointer, counted the
+    /// strip. Arc's sidebar still comes out, under the Dock; OpenBrowser's saw the Dock's window under the pointer, counted the
     /// edge as covered (#82) and waited until the Dock went away. The Dock's bar is seen through; what lies under it
     /// decides, so another app's window there still covers the edge, and so does Mission Control.
     @MainActor
@@ -669,7 +669,7 @@ enum FloatingSidebarTests {
         expect(!look([missionControl, window.windowNumber]), "the Dock's other windows (Mission Control) still cover the edge")
         expect(!look([other, window.windowNumber]), "another app's window covers the edge (#82)")
         // The real look: the browser window is no Dock's bar, nor is a window number that names no window.
-        expect(window.windowNumber > 0 && !FloatingSidebarController.isDockBar(window.windowNumber), "Cra's own window is not the Dock's bar")
+        expect(window.windowNumber > 0 && !FloatingSidebarController.isDockBar(window.windowNumber), "OpenBrowser's own window is not the Dock's bar")
         expect(!FloatingSidebarController.isDockBar(0), "no window is not the Dock's bar")
         sidebar.isDockBar = FloatingSidebarController.isDockBar
         sidebar.windowNumberAt = { NSWindow.windowNumber(at: $0, belowWindowWithWindowNumber: $1) }
@@ -770,7 +770,7 @@ enum FloatingSidebarTests {
     // promise: #350
     /// GitHub #350: a pointer thrown past the window's left edge brings the hidden sidebar out, and it
     /// stays out while the pointer is beside the window, as in Arc 1.172.2 (the reporter's recording,
-    /// and Arc driven at 120 fps, 11 Nov 2026). Cra revealed only in a 14 pt strip at the edge, so a
+    /// and Arc driven at 120 fps, 11 Nov 2026). OpenBrowser revealed only in a 14 pt strip at the edge, so a
     /// hand that overshot a window standing clear of the screen's edge got nothing.
     @MainActor
     private static func pointerPastTheLeftEdge(window: NSWindow, sidebar: FloatingSidebarController) {
@@ -856,12 +856,12 @@ enum FloatingSidebarTests {
         expect(!sidebar.isShown, "on to the page sends it away")
         sidebar.hide(animated: false)
         // Another app comes to the front with the pointer beside the window: the sidebar goes (Arc: 85 ms
-        // later). Cra's poll stops then, so nothing else would send it away.
+        // later). OpenBrowser's poll stops then, so nothing else would send it away.
         sample(300, mid, at: 535)
         for t in [535.03, 535.2] { sample(-100, mid, at: t) }
         expect(sidebar.isShown, "out, the pointer beside the window")
         sidebar.resignedActive(pointerAt: CGPoint(x: -100, y: mid))
-        expect(!sidebar.isShown, "Cra no longer the active app: it goes")
+        expect(!sidebar.isShown, "OpenBrowser no longer the active app: it goes")
         sidebar.hide(animated: false)
         sidebar.show()
         sidebar.resignedActive(pointerAt: CGPoint(x: 120, y: mid))
@@ -878,7 +878,7 @@ enum FloatingSidebarTests {
 
     // promise: #350
     /// GitHub #350, seen by Victor in the fixed build: the reveal's spring swings past the sidebar's
-    /// resting place (Arc 1.172.2: 274 for 270). Cra's panel ended at the resting edge, so the
+    /// resting place (Arc 1.172.2: 274 for 270). OpenBrowser's panel ended at the resting edge, so the
     /// sidebar's right side was cut off there while its shadow swung on, and its left side, resting 8 pt
     /// in, uncovered 2-3 pt of the page. The panel has room for the swing while the spring runs, and
     /// the sidebar rests 5 pt in, as Arc's does.
@@ -1076,7 +1076,7 @@ enum FloatingSidebarTests {
     }
 
     /// The window buttons the floating sidebar carries can outlive the window they act on. Holding it unowned, a press
-    /// on the red button then quit Cra (swift_abortRetainUnowned in FloatingTrafficLights.closeWindow, a 0.1.63 crash
+    /// on the red button then quit OpenBrowser (swift_abortRetainUnowned in FloatingTrafficLights.closeWindow, a 0.1.63 crash
     /// report). Now the press does nothing.
     // promise: crash-floating-lights-window-gone
     @MainActor
@@ -1111,7 +1111,7 @@ enum FloatingSidebarTests {
         panel.layoutIfNeeded()
         guard let close = panel.standardWindowButton(.closeButton) else { fatalError("missing native close button") }
         let frame = close.convert(close.bounds, to: slider)
-        expect(frame.minX == TrafficLightLayout.leading && frame.midY == slider.bounds.maxY - CraMetrics.titleRowCenter,
+        expect(frame.minX == TrafficLightLayout.leading && frame.midY == slider.bounds.maxY - OpenBrowserMetrics.titleRowCenter,
                "the lights line up with the docked sidebar after the window lays out its title bar")
         expect(!panel.styleMask.contains(.resizable), "only the sidebar's resize handle changes its width")
         for type in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
@@ -1387,7 +1387,7 @@ enum FloatingSidebarTests {
     }
 
     /// GitHub #1689: Arc's floating sidebar is faintly tinted by the page behind it. Kept under the live capture once
-    /// the panel was out, #1608's base hid the capture, and Cra's panel was flat grey over any page. The base goes once
+    /// the panel was out, #1608's base hid the capture, and OpenBrowser's panel was flat grey over any page. The base goes once
     /// the panel is out, stays gone when the ground is drawn again (a theme change), and comes back at the next reveal.
     // promise: #1689
     @MainActor
@@ -1416,15 +1416,15 @@ enum FloatingSidebarTests {
 
     /// GitHub #1491: a click in the floating sidebar of a window in the background brings that window into use, as
     /// in Arc; the panel doesn't activate the app, and clicks there left it unfocused. Right-clicks too (a context
-    /// menu), not the traffic lights, not once Cra is in use.
+    /// menu), not the traffic lights, not once OpenBrowser is in use.
     // promise: #1491
     @MainActor
     private static func clicksFocusTheWindow(panel: NSWindow, window: NSWindow) {
         var focused: [NSWindow] = [], active = false
-        let savedFocus = FloatingSidebarPanel.focusBrowserWindow, savedActive = FloatingSidebarPanel.craIsActive
+        let savedFocus = FloatingSidebarPanel.focusBrowserWindow, savedActive = FloatingSidebarPanel.openbrowserIsActive
         FloatingSidebarPanel.focusBrowserWindow = { focused.append($0) }
-        FloatingSidebarPanel.craIsActive = { active }
-        defer { FloatingSidebarPanel.focusBrowserWindow = savedFocus; FloatingSidebarPanel.craIsActive = savedActive }
+        FloatingSidebarPanel.openbrowserIsActive = { active }
+        defer { FloatingSidebarPanel.focusBrowserWindow = savedFocus; FloatingSidebarPanel.openbrowserIsActive = savedActive }
         func press(_ type: NSEvent.EventType, at p: NSPoint) {
             let e = NSEvent.mouseEvent(with: type, location: p, modifierFlags: [], timestamp: 0, windowNumber: panel.windowNumber,
                                        context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
@@ -1434,8 +1434,8 @@ enum FloatingSidebarTests {
         press(.leftMouseDown, at: middle)
         press(.leftMouseUp, at: middle)
         expect(focused.count == 1 && focused.first === window, "a click in the background sidebar focuses its browser window (#1491)")
-        expect((panel as? FloatingSidebarPanel)?.craWasActiveAtPress == false,
-               "the press remembers Cra was behind, for a row's click from behind (#1070)")
+        expect((panel as? FloatingSidebarPanel)?.openbrowserWasActiveAtPress == false,
+               "the press remembers OpenBrowser was behind, for a row's click from behind (#1070)")
         press(.rightMouseDown, at: middle)
         press(.rightMouseUp, at: middle)
         expect(focused.count == 2, "a right-click (its context menu) focuses the window too (#1491)")
@@ -1451,8 +1451,8 @@ enum FloatingSidebarTests {
         active = true
         press(.leftMouseDown, at: middle)
         press(.leftMouseUp, at: middle)
-        expect(focused.count == 2, "a click once Cra is in use leaves the windows as they are (#1491)")
-        expect((panel as? FloatingSidebarPanel)?.craWasActiveAtPress == true, "and remembers Cra was in use")
+        expect(focused.count == 2, "a click once OpenBrowser is in use leaves the windows as they are (#1491)")
+        expect((panel as? FloatingSidebarPanel)?.openbrowserWasActiveAtPress == true, "and remembers OpenBrowser was in use")
     }
 
     private static func expect(_ condition: @autoclosure () -> Bool, _ message: String) {
@@ -1607,7 +1607,7 @@ extension FloatingSidebarTests {
         sidebar.pressedMouseButtons = { 0 }
         sidebar.sidebarHidden = { true }
         sidebar.show()
-        func last() -> String { CraLog.notes.last { $0.hasPrefix("floating sidebar backdrop:") } ?? "none" }
+        func last() -> String { OpenBrowserLog.notes.last { $0.hasPrefix("floating sidebar backdrop:") } ?? "none" }
         shell.windowActive = false
         sidebar.refreshBackdrop()
         expect(last().hasSuffix("ground flat, inactive, dim 1.00"), "inactive, the panel lies on the docked flat ground (\(last()))")
@@ -1815,10 +1815,10 @@ extension FloatingSidebarTests {
         f.sidebar.recordColour("static-fixture", seconds: 0.25, verifyTransition: true)
         let line = "floating sidebar transition static-fixture: "
         let deadline = Date(timeIntervalSinceNow: 3)
-        while !CraLog.notes.contains(where: { $0.hasPrefix(line) }), Date() < deadline {
+        while !OpenBrowserLog.notes.contains(where: { $0.hasPrefix(line) }), Date() < deadline {
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.025))
         }
-        expect(CraLog.notes.contains(where: { $0.hasPrefix(line + "fail") }),
+        expect(OpenBrowserLog.notes.contains(where: { $0.hasPrefix(line + "fail") }),
                "a stationary or unavailable window sample must never pass as a crossfade")
 
         // #1651's bar readout: a window's own middle pixel with its alpha, and what the screen shows there. Off every
@@ -1849,7 +1849,7 @@ extension FloatingSidebarTests {
     // promise: #1651
     @MainActor
     private static func fullScreenTitleBarBacking() {
-        // #1651 on macOS 27: Cra's own opaque backing in the bar behind the lights, right on macOS's fill (the bar's
+        // #1651 on macOS 27: OpenBrowser's own opaque backing in the bar behind the lights, right on macOS's fill (the bar's
         // bottom view), in the fill's colour for the bar's appearance; gone again when the bar is clear.
         let titled = NSWindow(contentRect: NSRect(x: -6000, y: -6000, width: 400, height: 200),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
@@ -1896,8 +1896,8 @@ extension FloatingSidebarTests {
 
 // Lightweight dependencies for compiling the production controller without CEF.
 // They provide layout/theme data only; lifecycle and animation code is not copied.
-/// cra.log, kept for the checks.
-enum CraLog {
+/// openbrowser.log, kept for the checks.
+enum OpenBrowserLog {
     static var notes: [String] = []
     static func note(_ s: String) { notes.append(s) }
 }
@@ -1917,13 +1917,13 @@ enum LittleWindow {
     static func cornerRadius(of window: NSWindow) -> CGFloat { 16 }
 }
 
-enum CraMetrics {
+enum OpenBrowserMetrics {
     static let contentInset: CGFloat = 10
     static let titleRowCenter: CGFloat = 24
 }
 
-final class CraTuning {
-    static let shared = CraTuning()
+final class OpenBrowserTuning {
+    static let shared = OpenBrowserTuning()
     let material: NSVisualEffectView.Material = .sidebar
     let darkBlur = false
     let liftActive: CGFloat = 0.1

@@ -1,19 +1,19 @@
 import AppKit
-import CraCEF
+import OpenBrowserCEF
 import JavaScriptCore
 import Observation
 
 @main
 enum BrowserManagerLifecycleTests {
     private static let idleReply = #"{"result":{"type":"string","value":""}}"#
-    private static let isolatedProbe = "cra:Runtime.evaluate"
+    private static let isolatedProbe = "openbrowser:Runtime.evaluate"
     private static var checks = 0
 
     /// An Option-clicked link, which Chromium makes a download, opens in Split View instead
     /// (#298); other downloads, and a closed page's, go ahead as downloads.
     // promise: #298
     @MainActor
-    private static func optionClickSplitCase(_ manager: BrowserManager, _ observer: Observer, live: CraBrowser, closed: CraBrowser, tab: UUID) async {
+    private static func optionClickSplitCase(_ manager: BrowserManager, _ observer: Observer, live: OpenBrowserPage, closed: OpenBrowserPage, tab: UUID) async {
         let option = UInt(NSEvent.ModifierFlags.option.rawValue)
         let before = observer.splitLinks.count
         expect(manager.browser(live, opensSplitForDownloadURL: "https://example.test/option", clickModifiers: option, clickAge: 0.05),
@@ -49,12 +49,12 @@ enum BrowserManagerLifecycleTests {
         expect(manager.visibleTabID(ofPageView: NSView()) == nil, "a view of no page on screen is no tab's")
     }
 
-    /// A page window.open made and its opener holds stays the page Chromium made, wherever Cra shows it (a tab, a pinned
+    /// A page window.open made and its opener holds stays the page Chromium made, wherever OpenBrowser shows it (a tab, a pinned
     /// tab's Peek), so the opener can still drive it: Lexware Office sends its print page on to the PDF (#1530). A page
     /// that is no tab's any more keeps nothing.
     // promise: #1530
     @MainActor
-    private static func openedPageKeptCase(_ manager: BrowserManager, live: CraBrowser, closed: CraBrowser) {
+    private static func openedPageKeptCase(_ manager: BrowserManager, live: OpenBrowserPage, closed: OpenBrowserPage) {
         expect(manager.browser(live, keepsOpenedPageForURL: "https://example.test/print-placeholder"),
                "a tab's page keeps the page it opened and holds (#1530)")
         expect(!manager.browser(closed, keepsOpenedPageForURL: "https://example.test/print-placeholder"),
@@ -66,7 +66,7 @@ enum BrowserManagerLifecycleTests {
     // promise: #373
     @MainActor
     private static func optionCommandLittleWindowCase(_ manager: BrowserManager, _ store: SidebarStore, _ observer: Observer,
-                                                      live: CraBrowser, closed: CraBrowser, tab: UUID) {
+                                                      live: OpenBrowserPage, closed: OpenBrowserPage, tab: UUID) {
         let optionCommand = UInt(NSEvent.ModifierFlags([.option, .command]).rawValue)
         let command = UInt(NSEvent.ModifierFlags.command.rawValue)
         let link = "https://example.test/little"
@@ -757,7 +757,7 @@ enum BrowserManagerLifecycleTests {
         received.removeAll()
         manager.askOnPageSnapshot(context) { received.append($0) }
         expect(received.count == 1 && received[0] == nil, "an obsolete request is rejected before page evaluation")
-        let internalPage = store.createTab(url: "cra://settings").id
+        let internalPage = store.createTab(url: "openbrowser://settings").id
         manager.show(internalPage, focus: false)
         expect(manager.askOnPageContext() == nil, "internal browser pages are ineligible before extraction")
         for (url, mime, privatePage) in [
@@ -1017,7 +1017,7 @@ enum BrowserManagerLifecycleTests {
     }
 
     // promise: #80
-    /// The line cra.log gets about a page on screen (#80): how many frames the page was asked
+    /// The line openbrowser.log gets about a page on screen (#80): how many frames the page was asked
     /// for, and which display's refresh rate its window follows.
     @MainActor
     private static func pageProbeCase() async {
@@ -1079,8 +1079,8 @@ enum BrowserManagerLifecycleTests {
             }
             expect(arrivals.count == 1 && arrivals[0].0 == tab && arrivals[0].1 == source.windowID,
                    "runtime reparenting delivers the exact tab and old window once for source migration")
-            runtime.browser.delegate?.browser(runtime.browser, didUpdateDownload: CraDownloadInfo())
-            runtime.browser.delegate?.browser(runtime.browser, didUpdateDownload: CraDownloadInfo())
+            runtime.browser.delegate?.browser(runtime.browser, didUpdateDownload: OpenBrowserDownloadInfo())
+            runtime.browser.delegate?.browser(runtime.browser, didUpdateDownload: OpenBrowserDownloadInfo())
             expect(reportedTabs == [tab, tab] && staleReports == 0 && destination.downloadSourceTab == nil,
                    "progress and terminal reports follow the adopted page's manager with its stable tab identity")
             _ = destination.ensureRuntime(for: tab)
@@ -1250,8 +1250,8 @@ enum BrowserManagerLifecycleTests {
         _ = manager.browser(page, popupHostForURL: "https://example.test/front", inBackground: false)
         manager.browser(page, requestsNewTabWithURL: "https://example.test/front2", inBackground: false)
         expect(observer.backgroundTabs.count == 2, "a tab opened in front is no background tab")
-        manager.browser(page, requestsNewTabWithURL: "cra://action/nextTab", inBackground: true)
-        expect(observer.backgroundTabs.count == 2, "a cra:// link opens nothing, so nothing is said")
+        manager.browser(page, requestsNewTabWithURL: "openbrowser://action/nextTab", inBackground: true)
+        expect(observer.backgroundTabs.count == 2, "a openbrowser:// link opens nothing, so nothing is said")
         manager.closeAll()
     }
 
@@ -1361,7 +1361,7 @@ enum BrowserManagerLifecycleTests {
     /// in the Peek (#1545: a pinned Reddit tab's comment picture, loaded afresh by the Peek, came back as the comment).
     // promise: #1545
     @MainActor
-    private static func newTabLinkPageCase(_ manager: BrowserManager, _ page: CraBrowser, _ store: SidebarStore, _ observer: Observer) {
+    private static func newTabLinkPageCase(_ manager: BrowserManager, _ page: OpenBrowserPage, _ store: SidebarStore, _ observer: Observer) {
         let peeks = observer.peekLinks.count
         expect(!manager.browser(page, opensPeekForURL: "https://example.test/new-tab", shiftClick: false, newTab: true)
                && store.groupLinkClickRequests.isEmpty && observer.peekLinks.count == peeks,
@@ -1369,7 +1369,7 @@ enum BrowserManagerLifecycleTests {
     }
 
     /// Settings ▸ Links ▸ "⌥⇧-click opens tab in group" (after Dia): a Shift-click the store places at the end of the page's
-    /// group (SidebarStore.groupLinkClickSlot, decided by CraCore's GroupLinkClick) opens the link as a tab in that slot,
+    /// group (SidebarStore.groupLinkClickSlot, decided by OpenBrowserCore's GroupLinkClick) opens the link as a tab in that slot,
     /// behind the page, and no Peek. One it doesn't place, and a click that isn't a Shift-click, go to the Peek as before.
     @MainActor
     private static func optionShiftClickInGroupCase() {
@@ -1474,7 +1474,7 @@ enum BrowserManagerLifecycleTests {
         let page = manager.runtime(for: source)!.browser
         expect(!page.startedHidden, "a tab shown in front starts shown")
         func tab(_ url: String) -> UUID? { store.items.values.first { $0.tab?.url == url }?.id }
-        func opened(_ url: String) -> CraBrowser? { tab(url).flatMap { manager.runtime(for: $0)?.browser } }
+        func opened(_ url: String) -> OpenBrowserPage? { tab(url).flatMap { manager.runtime(for: $0)?.browser } }
 
         manager.browser(page, requestsNewTabWithURL: "https://example.test/behind", inBackground: true)
         let behind = opened("https://example.test/behind")
@@ -1550,7 +1550,7 @@ enum BrowserManagerLifecycleTests {
         expect(manager.visibleTabIDs == [site, other] && manager.visibleTabID == other, "the split keeps its panes, order and focus")
         chromium.finishClose()
 
-        // Cra's own navigation in a WebKit page (the URL bar) to another site goes back to Chromium.
+        // OpenBrowser's own navigation in a WebKit page (the URL bar) to another site goes back to Chromium.
         expect(manager.browser(moved!, handsOffNavigationToURL: "https://example.test/typed", method: "GET"),
                "a typed address WebKit doesn't show moves to Chromium")
         expect(!manager.browser(moved!, handsOffNavigationToURL: "https://www.netflix.com/title/1", method: "GET"),
@@ -1565,7 +1565,7 @@ enum BrowserManagerLifecycleTests {
         expect(manager.runtime(for: hidden.tabID)?.browser is WebKitBrowser && !manager.visibleTabIDs.contains(hidden.tabID),
                "a hidden tab is reopened in WebKit and stays hidden")
 
-        // WebKit's own fullscreen window covers Cra's: the video is on screen, so no Picture in Picture.
+        // WebKit's own fullscreen window covers OpenBrowser's: the video is on screen, so no Picture in Picture.
         store.settings.autoPictureInPicture = true
         let player2 = store.createTab(url: "https://www.netflix.com/watch/1").id
         manager.show(player2, focus: false)
@@ -1616,20 +1616,20 @@ enum BrowserManagerLifecycleTests {
         let tab = store.createTab(url: url).id
         let other = store.createTab(url: "https://example.test/b").id
         manager.show([tab, other], focused: other, focus: false)
-        func pending(_ browser: CraBrowser, _ method: String) -> Int { browser.replies.filter { $0.method == method }.count }
+        func pending(_ browser: OpenBrowserPage, _ method: String) -> Int { browser.replies.filter { $0.method == method }.count }
         let page = manager.runtime(for: tab)!.browser
         page.navigate(to: url)
-        expect(!(page is WebKitBrowser) && pending(page, "cra:Runtime.evaluate") == 1 && page.lastIsolatedParams.contains("drmFailNext"),
+        expect(!(page is WebKitBrowser) && pending(page, "openbrowser:Runtime.evaluate") == 1 && page.lastIsolatedParams.contains("drmFailNext"),
                "an ordinary site's page opens in Chromium, watched for Widevine that fails")
 
         // Nothing failed (the page went away, the watch answered empty): nothing moves.
-        page.reply(to: "cra:Runtime.evaluate", with: #"{"result":{"type":"string","value":""}}"#)
+        page.reply(to: "openbrowser:Runtime.evaluate", with: #"{"result":{"type":"string","value":""}}"#)
         await drainMainQueue()
         expect(manager.runtime(for: tab)?.browser === page && PageEngines.sites.engine(for: url) != .webKit, "an empty answer moves nothing")
 
         // It failed: the site plays in WebKit from now on, signed in, in its pane.
         page.navigate(to: url)
-        page.reply(to: "cra:Runtime.evaluate", with: #"{"result":{"type":"string","value":"\#(url)"}}"#)
+        page.reply(to: "openbrowser:Runtime.evaluate", with: #"{"result":{"type":"string","value":"\#(url)"}}"#)
         await drainMainQueue()
         expect(PageEngines.sites.engine(for: "https://drm.example.test/other") == .webKit, "the site is chosen for Safari's engine")
         expect(pending(page, "Network.getAllCookies") == 1, "the page is asked for the cookies it sends")
@@ -1665,36 +1665,36 @@ enum BrowserManagerLifecycleTests {
         let other = store.createTab(url: "https://example.test/b").id
         manager.show([tab, other], focused: other, focus: false)
         func answer(_ value: String) -> String { #"{"result":{"type":"string","value":"\#(value)"}}"# }
-        func pending(_ browser: CraBrowser, _ method: String) -> Int { browser.replies.filter { $0.method == method }.count }
+        func pending(_ browser: OpenBrowserPage, _ method: String) -> Int { browser.replies.filter { $0.method == method }.count }
         let sites = PageEngines.sites
 
         // Only a mixed site's Chromium page is asked to tell when it wants Widevine; an ordinary
         // site's is only watched for Widevine that fails (widevineFailureCase).
         let plain = manager.runtime(for: other)!.browser
         plain.navigate(to: "https://example.test/c")
-        expect(pending(plain, "cra:Runtime.evaluate") == 1 && !plain.lastIsolatedParams.contains("drmNext") && plain.lastIsolatedParams.contains("drmFailNext"),
+        expect(pending(plain, "openbrowser:Runtime.evaluate") == 1 && !plain.lastIsolatedParams.contains("drmNext") && plain.lastIsolatedParams.contains("drmFailNext"),
                "an ordinary site's page isn't asked about Widevine, only watched for Widevine that fails")
         let chromium = manager.runtime(for: tab)!.browser
         expect(!(chromium is WebKitBrowser), "a mixed site's page opens in Chromium")
         chromium.navigate(to: film)
-        expect(pending(chromium, "cra:Runtime.evaluate") == 1 && chromium.lastIsolatedParams.contains("drmNext"),
+        expect(pending(chromium, "openbrowser:Runtime.evaluate") == 1 && chromium.lastIsolatedParams.contains("drmNext"),
                "a mixed site's page is asked to tell when it wants Widevine, and left waiting")
 
         // It asks: the window is told, and the page is asked for its next request.
         observer.protectedVideoPrompts = []
-        chromium.reply(to: "cra:Runtime.evaluate", with: answer(film))
+        chromium.reply(to: "openbrowser:Runtime.evaluate", with: answer(film))
         await drainMainQueue()
         expect(observer.protectedVideoPrompts == [tab], "the window is told a prompt is due")
         expect(PageEngines.videoPages.prompt(tab: tab, url: film, incognito: false, sites: sites)?.choices == [.once, .always], "Once and Always")
-        expect(pending(chromium, "cra:Runtime.evaluate") == 1, "the page is asked for the request after this one")
+        expect(pending(chromium, "openbrowser:Runtime.evaluate") == 1, "the page is asked for the request after this one")
         expect(manager.runtime(for: tab)?.browser === chromium, "nothing moves before the answer")
 
         // Once: its place in the video and the site's cookies go along, and the pane keeps its place.
-        chromium.reply(to: "cra:Runtime.evaluate", with: answer(""))  // the waiting ask, taken over
+        chromium.reply(to: "openbrowser:Runtime.evaluate", with: answer(""))  // the waiting ask, taken over
         manager.switchToSafariEngine(tab, how: .once)
         manager.switchToSafariEngine(tab, how: .once)
-        expect(pending(chromium, "cra:Runtime.evaluate") == 1 && pending(chromium, "Network.getAllCookies") == 1, "asked once for its time and its cookies")
-        chromium.reply(to: "cra:Runtime.evaluate", with: #"{"result":{"type":"number","value":754.6}}"#)
+        expect(pending(chromium, "openbrowser:Runtime.evaluate") == 1 && pending(chromium, "Network.getAllCookies") == 1, "asked once for its time and its cookies")
+        chromium.reply(to: "openbrowser:Runtime.evaluate", with: #"{"result":{"type":"number","value":754.6}}"#)
         chromium.reply(to: "Network.getAllCookies", with: #"{"cookies":[{"name":"SID","value":"s","domain":".youtube.com","path":"/","expires":-1,"session":true},{"name":"SID","value":"g","domain":".google.com","path":"/","expires":-1,"session":true},{"name":"bank","value":"b","domain":".bank.example","path":"/","expires":-1,"session":true}]}"#)
         await drainMainQueue()
         let moved = manager.runtime(for: tab)?.browser
@@ -1725,11 +1725,11 @@ enum BrowserManagerLifecycleTests {
         PageEngines.switchProtectedVideos(true, on: youTube)
         back.navigate(to: film)
         observer.protectedVideoPrompts = []
-        back.reply(to: "cra:Runtime.evaluate", with: answer(film))
+        back.reply(to: "openbrowser:Runtime.evaluate", with: answer(film))
         await drainMainQueue()
         expect(PageEngines.videoPages.prompt(tab: tab, url: film, incognito: false, sites: sites) == nil, "with Always there is no prompt")
-        back.reply(to: "cra:Runtime.evaluate", with: answer(""))
-        back.reply(to: "cra:Runtime.evaluate", with: #"{"result":{"type":"number","value":-1}}"#)
+        back.reply(to: "openbrowser:Runtime.evaluate", with: answer(""))
+        back.reply(to: "openbrowser:Runtime.evaluate", with: #"{"result":{"type":"number","value":-1}}"#)
         back.fail("Network.getAllCookies", with: "no cookies today")
         await drainMainQueue()
         let always = manager.runtime(for: tab)?.browser
@@ -1739,12 +1739,12 @@ enum BrowserManagerLifecycleTests {
         // The row turned off on the switched page: back to Chromium, and that page isn't asked about again.
         PageEngines.switchProtectedVideos(false, on: youTube)
         manager.returnToChromium(tab)
-        always!.reply(to: "cra:Runtime.evaluate", with: #"{"result":{"type":"number","value":90}}"#)
+        always!.reply(to: "openbrowser:Runtime.evaluate", with: #"{"result":{"type":"number","value":90}}"#)
         await drainMainQueue()
         let returned = manager.runtime(for: tab)!.browser
         expect(!(returned is WebKitBrowser) && returned.currentURL == film + "&t=90s", "turned off, the page is Chromium's again, at its time")
         returned.navigate(to: film + "&t=90s")
-        returned.reply(to: "cra:Runtime.evaluate", with: answer(film))
+        returned.reply(to: "openbrowser:Runtime.evaluate", with: answer(film))
         await drainMainQueue()
         expect(PageEngines.videoPages.prompt(tab: tab, url: film, incognito: false, sites: sites) == nil && manager.runtime(for: tab)?.browser === returned,
                "a page taken back isn't asked about again")
@@ -1915,7 +1915,7 @@ enum BrowserManagerLifecycleTests {
         let leftPage = manager.runtime(for: left)!.browser, rightPage = manager.runtime(for: right)!.browser
         let hiddenPage = manager.ensureRuntime(for: hidden)!.browser
         func last() -> (message: String, tab: UUID?)? { observer.statuses.last }
-        func hover(_ page: CraBrowser, _ link: String) { manager.browser(page, didChangeStatusMessage: link) }
+        func hover(_ page: OpenBrowserPage, _ link: String) { manager.browser(page, didChangeStatusMessage: link) }
 
         observer.statuses.removeAll()
         hover(hiddenPage, "https://example.test/late")
@@ -1997,7 +1997,7 @@ enum BrowserManagerLifecycleTests {
             }
         }
         // The boost stylesheet a page was last given.
-        func boostSheet(_ page: CraBrowser) -> String? { page.isolatedParams.last { $0.contains("__craBoost") } }
+        func boostSheet(_ page: OpenBrowserPage) -> String? { page.isolatedParams.last { $0.contains("__openbrowserBoost") } }
         defer { BrowserManager.boostFor = nil; manager.closeAll() }
 
         // A link through Google's redirect: the commit comes while the page still shows the redirect's address.
@@ -2040,7 +2040,7 @@ enum BrowserManagerLifecycleTests {
         let manager = BrowserManager(store: store, favicons: FaviconCache(), container: NSView())
         let listed = manager.ensureRuntime(for: store.createTab(url: "https://light.test/a").id)!
         let other = manager.ensureRuntime(for: store.createTab(url: "https://other.test/b").id)!
-        let sheets = { (rt: TabRuntime) in rt.browser.isolatedParams.filter { $0.contains("__craKeptLight") } }
+        let sheets = { (rt: TabRuntime) in rt.browser.isolatedParams.filter { $0.contains("__openbrowserKeptLight") } }
         store.settings.darkenWebsites = true
         store.settings.keptLightHosts = ["light.test"]
         manager.browser(listed.browser, didChangeCommittedLoad: true)
@@ -2071,7 +2071,7 @@ enum BrowserManagerLifecycleTests {
         let manager = BrowserManager(store: store, favicons: FaviconCache(), container: NSView())
         manager.engineHandlesAdaptiveDark = true
         let listed = manager.ensureRuntime(for: store.createTab(url: "https://light.test/a").id)!
-        let sheets = { (rt: TabRuntime) in rt.browser.isolatedParams.filter { $0.contains("__craKeptLight") } }
+        let sheets = { (rt: TabRuntime) in rt.browser.isolatedParams.filter { $0.contains("__openbrowserKeptLight") } }
         store.settings.darkenWebsites = true
         store.settings.keptLightHosts = ["light.test"]
         manager.browser(listed.browser, didChangeCommittedLoad: true)
@@ -2088,7 +2088,7 @@ enum BrowserManagerLifecycleTests {
     }
 
     /// Arc's "Allow websites to get your theme data" (on by default): each page that commits gets the
-    /// space's palette as `--arc-palette-*` variables from Cra's world; off, pages get none.
+    /// space's palette as `--arc-palette-*` variables from OpenBrowser's world; off, pages get none.
     @MainActor
     private static func themeDataCase() {
         let store = SidebarStore()
@@ -2108,7 +2108,7 @@ enum BrowserManagerLifecycleTests {
         // Arc's "Block Cookie Banners", off by default: on, a committed page gets the banner rules.
         store.settings.blockCookieBanners = true
         manager.browser(rt.browser, didChangeCommittedLoad: true)
-        expect(themed() == before + 2 && rt.browser.lastIsolatedParams.contains("__craCookieBanners")
+        expect(themed() == before + 2 && rt.browser.lastIsolatedParams.contains("__openbrowserCookieBanners")
                && rt.browser.lastIsolatedParams.contains("#onetrust-banner-sdk"), "blocking cookie banners hides them on every committed page")
         // Arc's Boosts: a committed page on a boosted site gets the boost's stylesheet and script.
         BrowserManager.boostFor = { url, engineTints in
@@ -2118,8 +2118,8 @@ enum BrowserManagerLifecycleTests {
         rt.browser.navigate(to: "https://example.test/themed")
         manager.browser(rt.browser, didChangeCommittedLoad: true)
         expect(rt.browser.replies.contains { $0.method == isolatedProbe }
-               && rt.browser.isolatedParams.contains { $0.contains("__craBoost") && $0.contains("h1 { color: red }") }
-               && !rt.browser.isolatedParams.contains { $0.contains("__craBoostCanvas") }
+               && rt.browser.isolatedParams.contains { $0.contains("__openbrowserBoost") && $0.contains("h1 { color: red }") }
+               && !rt.browser.isolatedParams.contains { $0.contains("__openbrowserBoostCanvas") }
                && rt.browser.scripts.last.map(boostBody) == "window.boosted = 1",
                "a boosted site's page gets its CSS and script (run only on its own site, #1740), with no Canvas fallback for a boost without a filter")
         expect(rt.browser.boostTint == "0.7,0.125,0.27,0.5,0.108,0.838", "and the engine its colours, drawn around images (#602)")
@@ -2137,13 +2137,13 @@ enum BrowserManagerLifecycleTests {
         defer { BlockLists.shared.styles = [:]; BlockLists.shared.procedurals = [:]; BrowserManager.boostFor = nil; manager.closeAll() }
         let rt = manager.ensureRuntime(for: store.createTab(url: "https://hide.test/a").id)!
         rt.browser.navigate(to: "https://hide.test/a")
-        let sheets = { rt.browser.isolatedParams.filter { $0.contains("__craListFilters") } }
-        let procedural = { rt.browser.isolatedParams.filter { $0.contains("cra-procedural:") } }
+        let sheets = { rt.browser.isolatedParams.filter { $0.contains("__openbrowserListFilters") } }
+        let procedural = { rt.browser.isolatedParams.filter { $0.contains("openbrowser-procedural:") } }
         BlockLists.shared.styles["hide.test"] = ".promo-slot { display: none !important; }"
         BlockLists.shared.procedurals["hide.test"] = ["div:has-text(Sponsored)"]
         manager.browser(rt.browser, didChangeCommittedLoad: true)
-        expect(sheets().count == 1 && sheets()[0].contains("@layer cra-list-filters") && sheets()[0].contains(".promo-slot"),
-               "a committed page gets its site's hiding, in Cra's layer")
+        expect(sheets().count == 1 && sheets()[0].contains("@layer openbrowser-list-filters") && sheets()[0].contains(".promo-slot"),
+               "a committed page gets its site's hiding, in OpenBrowser's layer")
         expect(procedural().count == 1 && procedural()[0].contains("Sponsored"), "and its procedural hiding")
         BlockLists.shared.styles = [:]
         BlockLists.shared.procedurals = [:]
@@ -2154,14 +2154,14 @@ enum BrowserManagerLifecycleTests {
         expect(sheets().count == 2 && procedural().count == 2, "once taken back, a refresh runs nothing more")
         BrowserManager.boostFor = { url, _ in url.contains("hide.test") ? (css: "html { filter: invert(1) }", js: "", tint: nil) : nil }
         manager.reapplyBoosts(host: "other.test")
-        expect(!rt.browser.isolatedParams.contains { $0.contains("__craBoost") }, "another site's boost leaves the page alone")
+        expect(!rt.browser.isolatedParams.contains { $0.contains("__openbrowserBoost") }, "another site's boost leaves the page alone")
         manager.reapplyBoosts(host: "hide.test")
-        expect(rt.browser.isolatedParams.contains { $0.contains("__craBoost") && $0.contains("invert(1)") }, "its site's boost goes on the page")
-        expect(rt.browser.isolatedParams.contains { $0.contains("__craBoostCanvas") }, "and a filter asks whether the page needs the Canvas background")
+        expect(rt.browser.isolatedParams.contains { $0.contains("__openbrowserBoost") && $0.contains("invert(1)") }, "its site's boost goes on the page")
+        expect(rt.browser.isolatedParams.contains { $0.contains("__openbrowserBoostCanvas") }, "and a filter asks whether the page needs the Canvas background")
     }
 
     // promise: #1741
-    /// A filtered boost asks once whether the page needs Cra's Canvas background, and the answer can come seconds later
+    /// A filtered boost asks once whether the page needs OpenBrowser's Canvas background, and the answer can come seconds later
     /// (after the page's load). If the boost was switched off, or edited to drop its filter, by then, the answer adds no
     /// Canvas background to a page that no longer has the boost. It's kept for the document, so the filter coming back
     /// gets the background without asking again (#846).
@@ -2174,15 +2174,15 @@ enum BrowserManagerLifecycleTests {
         let filtered: (String, Bool) -> (css: String, js: String, tint: String?)? = { url, _ in
             url.contains("slow.test") ? (css: "html { filter: invert(1) }", js: "", tint: nil) : nil
         }
-        let canvasOn = { rt.browser.isolatedParams.filter { $0.contains("__craBoostCanvas") && $0.contains("Canvas !important") }.count }
-        let probes = { rt.browser.isolatedParams.filter { $0.contains("__craBoostCanvas") && $0.contains("getComputedStyle") }.count }
+        let canvasOn = { rt.browser.isolatedParams.filter { $0.contains("__openbrowserBoostCanvas") && $0.contains("Canvas !important") }.count }
+        let probes = { rt.browser.isolatedParams.filter { $0.contains("__openbrowserBoostCanvas") && $0.contains("getComputedStyle") }.count }
         for (change, later) in [("switched off", nil), ("edited to drop its filter", "h1 { color: red }")] as [(String, String?)] {
             BrowserManager.boostFor = nil
             rt.browser.navigate(to: "https://slow.test/a")
             manager.browser(rt.browser, didChangeCommittedLoad: true)
             BrowserManager.boostFor = filtered
             manager.reapplyBoosts(host: "slow.test")
-            guard let probe = rt.browser.replies.firstIndex(where: { $0.params.contains("__craBoostCanvas") && $0.params.contains("getComputedStyle") }) else {
+            guard let probe = rt.browser.replies.firstIndex(where: { $0.params.contains("__openbrowserBoostCanvas") && $0.params.contains("getComputedStyle") }) else {
                 expect(false, "a filtered boost asks whether the page needs the Canvas background"); return
             }
             let before = canvasOn(), asked = probes()
@@ -2219,7 +2219,7 @@ enum BrowserManagerLifecycleTests {
         let rt = manager.adopt(browser, for: id, style: style)
         expect(rt.style === style, "the tab keeps the page's PageStyle")
         expect(browser.scripts.map(boostBody).filter { $0 == "window.boosted = 1" }.count == 1, "and doesn't run the boost's script again")
-        expect(browser.lastIsolatedParams.contains("__craArcTheme") && !browser.lastIsolatedParams.contains("--arc-palette-title"),
+        expect(browser.lastIsolatedParams.contains("__openbrowserArcTheme") && !browser.lastIsolatedParams.contains("--arc-palette-title"),
                "the tab's space gives no theme data here, so what the Little Window's gave is taken back")
     }
 
@@ -2238,7 +2238,7 @@ enum BrowserManagerLifecycleTests {
         }
         manager.browser(rt.browser, didChangeCommittedLoad: true)
         // The boost sheet among the page's isolated calls: other probes (DRM) can run after it on a navigation.
-        func boostSheet() -> String? { rt.browser.isolatedParams.last { $0.contains("__craBoost") } }
+        func boostSheet() -> String? { rt.browser.isolatedParams.last { $0.contains("__openbrowserBoost") } }
         expect(boostSheet() == nil, "the redirector's page gets no boost")
         rt.browser.navigate(to: "https://www.scaler.test/problems/151")
         expect(boostSheet()?.contains(".day { display: none") == true
@@ -2278,7 +2278,7 @@ enum BrowserManagerLifecycleTests {
 
     /// Answers the steps after the page's own probes: Chromium's freezing reasons, then the discard.
     @MainActor
-    private static func finishSleep(_ browser: CraBrowser, reasons: String = #"{"reasons":[]}"#,
+    private static func finishSleep(_ browser: OpenBrowserPage, reasons: String = #"{"reasons":[]}"#,
                                     discard: String? = discardedReply, discardError: String? = nil) async {
         if browser.replies.contains(where: { $0.method == "Cra.getFreezingState" }) {
             browser.reply(to: "Cra.getFreezingState", with: reasons)
@@ -2374,8 +2374,8 @@ enum BrowserManagerLifecycleTests {
         }
         expect(replies.count == 2, "both hidden pages got a freezing vote")
 
-        CraLog.flush()
-        CraLog.startSession(owner: false)
+        OpenBrowserLog.flush()
+        OpenBrowserLog.startSession(owner: false)
         // Hold the main queue until both bridge replies finish; the flag and the log belong to the main actor.
         let delivered = DispatchSemaphore(value: 0)
         DispatchQueue.global().async {
@@ -2385,8 +2385,8 @@ enum BrowserManagerLifecycleTests {
         expect(delivered.wait(timeout: .now() + 5) == .success, "both freezing failures returned from the bridge")
         expect(!BrowserManager.loggedFreezingError, "the bridge replies leave the shared freezing warning to the main actor")
         await drainMainQueue()
-        CraLog.flush()
-        let log = (try? String(contentsOf: CraLog.file, encoding: .utf8)) ?? ""
+        OpenBrowserLog.flush()
+        let log = (try? String(contentsOf: OpenBrowserLog.file, encoding: .utf8)) ?? ""
         let warnings = log.split(separator: "\n").filter { $0.contains("tab freezing unavailable:") }
         expect(BrowserManager.loggedFreezingError && warnings.count == 1 && warnings[0].hasSuffix("unsupported vote 0"),
                "the main actor logs only the first freezing failure")
@@ -2977,7 +2977,7 @@ enum BrowserManagerLifecycleTests {
         let observer = Observer()
         manager.delegate = observer
         // A live page from elsewhere, already in the state its engine left it; this window heard none of it.
-        func page(_ url: String, mediaSession: Bool, audible: Bool) -> (UUID, CraBrowser) {
+        func page(_ url: String, mediaSession: Bool, audible: Bool) -> (UUID, OpenBrowserPage) {
             let id = store.createTab(url: url).id
             let browser = origin.ensureRuntime(for: id)!.browser
             _ = origin.release(id)
@@ -3091,7 +3091,7 @@ enum BrowserManagerLifecycleTests {
     }
 
     /// #38: an extension's chrome.tabs.update({active: true}) (SwitchyOmega's Options on its open
-    /// settings tab) selects that Cra tab, and only while its page is the tab's live one.
+    /// settings tab) selects that OpenBrowser tab, and only while its page is the tab's live one.
     // promise: #38
     @MainActor
     private static func extensionTabActivationCase() {
@@ -3342,10 +3342,10 @@ enum BrowserManagerLifecycleTests {
         let right = store.createTab(url: "https://example.test/right").id
         manager.show([left, right], focused: left, focus: false)
         let a = manager.runtime(for: left)!.browser, b = manager.runtime(for: right)!.browser
-        func videoReply(_ page: CraBrowser) -> (String?, String?) -> Void {
+        func videoReply(_ page: OpenBrowserPage) -> (String?, String?) -> Void {
             // The harness records every isolated expression and its callback in the same order.
             // Other page features also leave a watch pending after a load.
-            guard let index = page.isolatedParams.lastIndex(where: { $0.contains("__craVideo") }) else {
+            guard let index = page.isolatedParams.lastIndex(where: { $0.contains("__openbrowserVideo") }) else {
                 expect(false, "the visible page watches playback after it loads")
                 return { _, _ in }
             }
@@ -3473,7 +3473,7 @@ enum BrowserManagerLifecycleTests {
         await drainMainQueue()
         ra.browser.replies.removeAll()
         manager.performNowPlaying(a, .togglePlayback)
-        ra.browser.reply(to: "cra:Runtime.evaluate", with: #"{"result":{"type":"string","value":"playing"}}"#)
+        ra.browser.reply(to: "openbrowser:Runtime.evaluate", with: #"{"result":{"type":"string","value":"playing"}}"#)
         await drainMainQueue()
         ra.browser.reply(to: "Cra.mediaSession", with: #"{"handled":true,"pictureInPicture":false}"#)
         await drainMainQueue()
@@ -3709,7 +3709,7 @@ enum BrowserManagerLifecycleTests {
 
     /// A WebKit page's video is in the system's Picture in Picture window. Its back-to-tab button
     /// did nothing, because WebKit asks for the page to be shown first and its tab stayed hidden.
-    /// WebKit says when the button is pressed, and the tab is selected as Back to Tab on Cra's own
+    /// WebKit says when the button is pressed, and the tab is selected as Back to Tab on OpenBrowser's own
     /// window selects a Chromium page's (#585). WebKit moves the video itself.
     // promise: #585
     @MainActor
@@ -3812,11 +3812,11 @@ enum BrowserManagerLifecycleTests {
         manager.closeAll()
     }
 
-    /// Back on a tab Cra asked for its video on leaving, the video comes out of Picture in Picture even when Cra
+    /// Back on a tab OpenBrowser asked for its video on leaving, the video comes out of Picture in Picture even when OpenBrowser
     /// never heard the window open (#1061: YouTube stayed on "Playing in picture-in-picture" after a few switches).
     /// Once the tab is in front the page is asked, through a guarded evaluation, what it has in Picture in Picture;
     /// "out" is logged and every frame gets the exit. A tab left again before the page answers is left alone, and
-    /// a tab Cra never asked isn't asked on the way back.
+    /// a tab OpenBrowser never asked isn't asked on the way back.
     // promise: #1061
     @MainActor
     private static func returnTakesBackUnheardPictureInPictureCase() async {
@@ -3830,7 +3830,7 @@ enum BrowserManagerLifecycleTests {
         let world = "\(PageScript.world):Runtime.evaluate"
         rb.browser.guardedEvaluations.removeAll()
 
-        // Left: Cra asks for the video. The window opens, but Cra never hears it.
+        // Left: OpenBrowser asks for the video. The window opens, but OpenBrowser never hears it.
         manager.show(b, focus: false)
         expect(ra.browser.automaticPictureInPictureRequests == 0 && ra.browser.hasPending("Runtime.evaluate"),
                "leaving the tab looks for its video")
@@ -3845,7 +3845,7 @@ enum BrowserManagerLifecycleTests {
                "the page's own world checks for a video in Picture in Picture and lets it go")
         ra.browser.reply(to: world, with: #"{"result":{"type":"string","value":"out"}}"#)
         await drainMainQueue()
-        expect(ra.browser.pictureInPictureExits == exits + 1, "a video Cra never heard enter Picture in Picture comes home")
+        expect(ra.browser.pictureInPictureExits == exits + 1, "a video OpenBrowser never heard enter Picture in Picture comes home")
 
         // Left and back again, then left once more before the page is asked: the video stays in its window.
         manager.show(b, focus: false)
@@ -3857,7 +3857,7 @@ enum BrowserManagerLifecycleTests {
         await drainMainQueue()
         expect(ra.browser.pictureInPictureExits == exits + 1, "and its video stays in Picture in Picture")
 
-        // A tab Cra didn't ask on leaving (the setting off) isn't asked on the way back.
+        // A tab OpenBrowser didn't ask on leaving (the setting off) isn't asked on the way back.
         store.settings.autoPictureInPicture = false
         manager.show(a, focus: false)
         await drainMainQueue()
@@ -3865,9 +3865,9 @@ enum BrowserManagerLifecycleTests {
         manager.show(b, focus: false)
         manager.show(a, focus: false)
         await drainMainQueue()
-        expect(ra.browser.guardedEvaluations.isEmpty, "a tab Cra didn't ask on leaving isn't asked on the way back")
+        expect(ra.browser.guardedEvaluations.isEmpty, "a tab OpenBrowser didn't ask on leaving isn't asked on the way back")
 
-        // cra://debug?pipForget=1 forgets a window Cra heard open, as if it never had (the scenario's way in).
+        // openbrowser://debug?pipForget=1 forgets a window OpenBrowser heard open, as if it never had (the scenario's way in).
         ra.browser.isInPictureInPicture = true
         manager.browser(ra.browser, didChangePictureInPicture: true)
         manager.debugForgetPictureInPicture()
@@ -4158,11 +4158,11 @@ enum BrowserManagerLifecycleTests {
         expect(ra.browser.lastParams == #"{"action":"nexttrack"}"#, "next track runs the page's handler")
         ra.browser.reply(to: "Cra.mediaSession", with: #"{"handled":true,"pictureInPicture":false}"#)
         await drainMainQueue()
-        expect(!ra.browser.replies.contains { $0.method == "cra:Runtime.evaluate" }, "and nothing else")
+        expect(!ra.browser.replies.contains { $0.method == "openbrowser:Runtime.evaluate" }, "and nothing else")
 
         manager.performNowPlaying(a, .togglePlayback)
         expect(ra.browser.lastIsolatedParams.contains(#"(\"state\")"#), "play/pause first reads whether the page plays")
-        ra.browser.reply(to: "cra:Runtime.evaluate", with: #"{"result":{"type":"string","value":"playing"}}"#)
+        ra.browser.reply(to: "openbrowser:Runtime.evaluate", with: #"{"result":{"type":"string","value":"playing"}}"#)
         await drainMainQueue()
         expect(ra.browser.lastParams == #"{"action":"pause"}"#, "a playing page is paused through its handler")
         ra.browser.reply(to: "Cra.mediaSession", with: #"{"handled":true,"pictureInPicture":false}"#)
@@ -4170,12 +4170,12 @@ enum BrowserManagerLifecycleTests {
         expect(np.entries.first?.playing == false && ra.browser.replies.isEmpty, "the card shows it paused")
 
         manager.performNowPlaying(a, .togglePlayback)
-        ra.browser.reply(to: "cra:Runtime.evaluate", with: #"{"result":{"type":"string","value":"paused"}}"#)
+        ra.browser.reply(to: "openbrowser:Runtime.evaluate", with: #"{"result":{"type":"string","value":"paused"}}"#)
         await drainMainQueue()
         ra.browser.reply(to: "Cra.mediaSession", with: #"{"handled":false,"pictureInPicture":false}"#)
         await drainMainQueue()
         expect(ra.browser.lastIsolatedParams.contains(#"(\"play\")"#), "without a handler the page's media elements play")
-        ra.browser.reply(to: "cra:Runtime.evaluate", with: #"{"result":{"type":"string","value":"playing"}}"#)
+        ra.browser.reply(to: "openbrowser:Runtime.evaluate", with: #"{"result":{"type":"string","value":"playing"}}"#)
         await drainMainQueue()
         expect(np.entries.first?.playing == true, "the card shows it playing")
         manager.closeAll()
@@ -4599,7 +4599,7 @@ enum BrowserManagerLifecycleTests {
 
     // promise: #629
     /// The toolbar takes its colour from the page's pixels when the load ends, as Arc does
-    /// (GitHub's light header under its dark theme-color gave Cra a dark bar, #629). A page that
+    /// (GitHub's light header under its dark theme-color gave OpenBrowser a dark bar, #629). A page that
     /// loads behind is read when it comes on screen (a hidden page paints nothing to read), and
     /// a reading that lands after the page moved on is dropped.
     @MainActor
@@ -4740,8 +4740,8 @@ enum BrowserManagerLifecycleTests {
     /// captured nothing for that minute: no thumbnail, no toolbar colour.
     @MainActor
     private static func captureAfterAGonePageCase() {
-        func page() -> CraBrowser {
-            CraBrowser(frame: .zero, url: nil, delegate: nil, incognito: false, profilePath: nil)
+        func page() -> OpenBrowserPage {
+            OpenBrowserPage(frame: .zero, url: nil, delegate: nil, incognito: false, profilePath: nil)
         }
         var stuck = 0
         for _ in 0..<50 {
@@ -4953,7 +4953,7 @@ enum BrowserManagerLifecycleTests {
         expect(browser.replies.isEmpty, "parked Peek step drains all CDP requests")
         window.alphaValue = 1
 
-        let agent = CraBrowser(frame: NSRect(x: 0, y: 0, width: 1280, height: 800), url: nil, delegate: nil, incognito: false, profilePath: nil)
+        let agent = OpenBrowserPage(frame: NSRect(x: 0, y: 0, width: 1280, height: 800), url: nil, delegate: nil, incognito: false, profilePath: nil)
         agent.isAgent = true
         agent.captureScreenshot(params: beyondParams) { _, _ in }
         expect(agent.replies.count == 1 && PageCaptureFreeze.capturesBeyondViewport(paramsJSON: agent.replies[0].params)
@@ -5347,7 +5347,7 @@ enum BrowserManagerLifecycleTests {
     }
 
     @MainActor
-    private static func page(_ manager: BrowserManager, _ id: UUID) -> CraBrowser { manager.runtime(for: id)!.browser }
+    private static func page(_ manager: BrowserManager, _ id: UUID) -> OpenBrowserPage { manager.runtime(for: id)!.browser }
 
     /// #273: a tab's back and forward list comes from its page a second after it settles and when
     /// it goes off screen, and a new page for the tab (after a relaunch, a close, a wake) opens with
@@ -5366,7 +5366,7 @@ enum BrowserManagerLifecycleTests {
         first.setLoading(true)
         first.setLoading(false)
         clock.advance(by: 1)
-        expect(first.replies.contains { $0.method == "Cra.getHistory" }, "a second after the page settles, Cra asks for its list")
+        expect(first.replies.contains { $0.method == "Cra.getHistory" }, "a second after the page settles, OpenBrowser asks for its list")
         let list = Data([9, 8, 7]).base64EncodedString()
         first.reply(to: "Cra.getHistory", with: #"{"history":"\#(list)","index":1,"url":"https://example.test/b"}"#)
 
@@ -5572,8 +5572,8 @@ enum BrowserManagerLifecycleTests {
         expect(store.spaceID(ofItem: deletedTab.id) == pro, "missing/deleted target space stays in source space")
 
         let aboutBefore = store.items.count
-        manager.openLinkTab("cra://open?url=scaler.com", from: sheet, inBackground: false)
-        expect(store.items.count == aboutBefore, "cra:// links are ignored")
+        manager.openLinkTab("openbrowser://open?url=scaler.com", from: sheet, inBackground: false)
+        expect(store.items.count == aboutBefore, "openbrowser:// links are ignored")
         manager.openLinkTab("about:blank", from: sheet, inBackground: false)
         let blankURLTab = store.items.values.first { $0.tab?.url == "about:blank" }!
         expect(store.spaceID(ofItem: blankURLTab.id) == pro, "non-http(s) about:blank stays in source space")
@@ -5699,18 +5699,18 @@ private final class Observer: BrowserManagerDelegate {
     var activatedTabs: [UUID] = []
     var activatedByPage: [Bool] = []
     var onPageWindowsChanged: (() -> Void)?
-    var onDownload: ((CraDownloadInfo) -> Void)?
+    var onDownload: ((OpenBrowserDownloadInfo) -> Void)?
     var updatedTabs: [UUID] = []
     func browserManagerDidUpdate(_ tabID: UUID) { updatedTabs.append(tabID) }
     var statuses: [(message: String, tab: UUID?)] = []
     func browserManager(statusMessage: String, tabID: UUID?) { statuses.append((statusMessage, tabID)) }
     var findStates: [AskOnPage.FindState] = []
-    var findActions: [CraFindAction] = []
+    var findActions: [OpenBrowserFindAction] = []
     func browserManager(findState state: AskOnPage.FindState) { findStates.append(state) }
     var findPagesLoaded: [UUID] = []
     func browserManager(findPageLoaded tabID: UUID) { findPagesLoaded.append(tabID) }
-    func browserManager(findAction action: CraFindAction) { findActions.append(action) }
-    func browserManager(download: CraDownloadInfo) { onDownload?(download) }
+    func browserManager(findAction action: OpenBrowserFindAction) { findActions.append(action) }
+    func browserManager(download: OpenBrowserDownloadInfo) { onDownload?(download) }
     var fullscreenChanges: [(fullscreen: Bool, tab: UUID)] = []
     func browserManager(fullscreen: Bool, tabID: UUID) { fullscreenChanges.append((fullscreen, tabID)) }
     func browserManager(exclusiveAccessToast toast: ExclusiveAccessNotice.Toast, tabID: UUID) {}
@@ -5752,7 +5752,7 @@ private final class Observer: BrowserManagerDelegate {
     /// The pop-ups asked about for a Peek (#1371), in order; none peeks here, so each still becomes a tab.
     var peekPopups: [(url: String, tab: UUID, reopened: Bool)] = []
     func browserManagerPeekPopupHost(url: String, fromTab tabID: UUID, pageURL: String, reopenedFromBlocked: Bool,
-                                     opener: CraBrowser) -> CraBrowser? {
+                                     opener: OpenBrowserPage) -> OpenBrowserPage? {
         peekPopups.append((url, tabID, reopenedFromBlocked))
         return nil
     }
@@ -5761,9 +5761,9 @@ private final class Observer: BrowserManagerDelegate {
         littleWindowLinks.append((url, tabID))
         return true
     }
-    var openedLinks: [(url: String, kind: CraLinkWindow, space: UUID?, incognito: Bool)] = []
+    var openedLinks: [(url: String, kind: OpenBrowserLinkWindow, space: UUID?, incognito: Bool)] = []
     var capturedImages: [(point: NSPoint, tab: UUID)] = []
-    func browserManagerOpenLink(_ url: String, in kind: CraLinkWindow, space: UUID?, fromIncognito: Bool) {
+    func browserManagerOpenLink(_ url: String, in kind: OpenBrowserLinkWindow, space: UUID?, fromIncognito: Bool) {
         openedLinks.append((url, kind, space, fromIncognito))
     }
     func browserManagerCaptureImage(at point: NSPoint, tabID: UUID) { capturedImages.append((point, tabID)) }

@@ -11,42 +11,42 @@ seed sidebar.json {"version":1,"spaceOrder":["A0000000-0000-0000-0000-0000000000
 wait 3
 
 # Trip's plain tab and its cart are loaded, the cart open, with a click on it.
-cra://debug?selectTab=n=plain
+openbrowser://debug?selectTab=n=plain
 wait 2
-cra://debug?selectTab=n=cart
+openbrowser://debug?selectTab=n=cart
 wait 2
-cra://debug?cdp=Input.dispatchMouseEvent&params={"type":"mousePressed","x":300,"y":400,"button":"left","clickCount":1}
-cra://debug?cdp=Input.dispatchMouseEvent&params={"type":"mouseReleased","x":300,"y":400,"button":"left","clickCount":1}
+openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mousePressed","x":300,"y":400,"button":"left","clickCount":1}
+openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mouseReleased","x":300,"y":400,"button":"left","clickCount":1}
 wait 0.5
 
 # The ✕: the cart asks, and Trip stays whole while it does. Cancel keeps it.
-cra://debug?pressGroupClose=Trip
+openbrowser://debug?pressGroupClose=Trip
 expect-log group close Trip: pressed$
 wait 1.5
-cra://debug?pageDialogs=ask
+openbrowser://debug?pageDialogs=ask
 expect-log page dialog ask: alert .*text=Leave site\?.*buttons=Cancel\|Leave
-cra://debug?pageDialogs=stay&press=Cancel
+openbrowser://debug?pageDialogs=stay&press=Cancel
 expect-log page dialogs stay: pressed Cancel
 expect-log close tab: the page asked, Cancel keeps the tab
 wait 1
-cra://debug?groupRows=stayed
+openbrowser://debug?groupRows=stayed
 expect-log group rows stayed: Fixture keep d0, Trip d0, Fixture cart d1, Fixture plain d1$
-cra://debug?selectedTab=stayed
+openbrowser://debug?selectedTab=stayed
 expect-log selected tab stayed: .*n=cart
 
 # Close in its menu asks the same way (the page needs another click); Leave takes Trip and both tabs.
-cra://debug?cdp=Input.dispatchMouseEvent&params={"type":"mousePressed","x":300,"y":400,"button":"left","clickCount":1}
-cra://debug?cdp=Input.dispatchMouseEvent&params={"type":"mouseReleased","x":300,"y":400,"button":"left","clickCount":1}
+openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mousePressed","x":300,"y":400,"button":"left","clickCount":1}
+openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mouseReleased","x":300,"y":400,"button":"left","clickCount":1}
 wait 0.5
-cra://debug?folderMenu=1&label=close&run=Close
+openbrowser://debug?folderMenu=1&label=close&run=Close
 expect-log folder menu close: .*\|──\|Close$
 wait 1.5
-cra://debug?pageDialogs=leave&press=Leave
+openbrowser://debug?pageDialogs=leave&press=Leave
 expect-log page dialogs leave: pressed Leave
 wait 1.5
-cra://debug?groupRows=left
+openbrowser://debug?groupRows=left
 expect-log group rows left: Fixture keep d0$
-cra://debug?selectedTab=left
+openbrowser://debug?selectedTab=left
 expect-log selected tab left: .*n=keep
-cra://debug?checkStore=1
+openbrowser://debug?checkStore=1
 reject-log fault:

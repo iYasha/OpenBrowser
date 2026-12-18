@@ -1,7 +1,7 @@
 import Foundation
 
-/// When the first Safe Browsing list update after a launch goes out (Sources/CraCEF/CraSafeBrowsingUpdate.h, built
-/// into Chrome's framework by safe-browsing-launch-update.patch). Every Cra shares one API key's daily quota.
+/// When the first Safe Browsing list update after a launch goes out (Sources/OpenBrowserCEF/OpenBrowserSafeBrowsingUpdate.h, built
+/// into Chrome's framework by safe-browsing-launch-update.patch). Every OpenBrowser shares one API key's daily quota.
 @main
 enum SafeBrowsingUpdateTests {
     private static var checks = 0
@@ -16,12 +16,12 @@ enum SafeBrowsingUpdateTests {
     }
 
     private static func delay(lastUpdate: Int64, listMissing: Bool = false) -> Int64 {
-        CraSafeBrowsingFirstUpdateDelayMs(launch, now, lastUpdate, listMissing ? 1 : 0)
+        OpenBrowserSafeBrowsingFirstUpdateDelayMs(launch, now, lastUpdate, listMissing ? 1 : 0)
     }
 
     // promise: #1444
     /// A relaunch soon after an update doesn't update again: it waits until a day after the last one, so an install
-    /// costs about one update a day however often Cra restarts (a quit, a crash, a Sparkle update).
+    /// costs about one update a day however often OpenBrowser restarts (a quit, a crash, a Sparkle update).
     private static func aLaunchWithinADayWaitsForTheRestOfIt() {
         expect(delay(lastUpdate: now - hour) == 23 * hour, "updated an hour ago: next in 23 h, got \(delay(lastUpdate: now - hour) / minute) min")
         expect(delay(lastUpdate: now) == 24 * hour, "updated just now: next in 24 h")

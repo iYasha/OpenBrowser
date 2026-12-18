@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Real-app `cra` (Cra --cli) suite: each command is its own connection, run through a shell as an agent's Bash tool
+"""Real-app `openbrowser` (OpenBrowser --cli) suite: each command is its own connection, run through a shell as an agent's Bash tool
 runs it. Uses a temporary profile and a local HTTP fixture only.
 
-    python3 Tests/mcp_cli.py --app build/Cra.app
+    python3 Tests/mcp_cli.py --app build/OpenBrowser.app
 
 Checks the approval (asked once, for the program above the shell), that commands one after another share their
 session (windowless pages and split panes stay theirs: MCPSessionKeeper), that --session keeps work apart, that a
@@ -24,14 +24,14 @@ import threading
 import time
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--app", default="build/Cra.app")
+parser.add_argument("--app", default="build/OpenBrowser.app")
 options = parser.parse_args()
 app = pathlib.Path(options.app).resolve()
 with (app / "Contents/Info.plist").open("rb") as file:
     info = plistlib.load(file)
 exe = str(app / "Contents/MacOS" / info["CFBundleExecutable"])
 info_bundle_id = info["CFBundleIdentifier"]
-folder = pathlib.Path(tempfile.mkdtemp(prefix="cra-mcp-cli-", dir="/tmp"))
+folder = pathlib.Path(tempfile.mkdtemp(prefix="openbrowser-mcp-cli-", dir="/tmp"))
 profile = folder / "data"
 profile.mkdir()
 (profile / "settings.json").write_text(json.dumps({"hasSeenImportPrompt": True, "toolbarDefaultMigrated": True}))
@@ -58,17 +58,17 @@ class Fixture(http.server.BaseHTTPRequestHandler):
 server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Fixture)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 url = f"http://127.0.0.1:{server.server_port}/"
-# A home whose cra is installed from an older place: Cra brings its own files up to date at launch and leaves the rest.
+# A home whose openbrowser is installed from an older place: OpenBrowser brings its own files up to date at launch and leaves the rest.
 home = folder / "home"
 (home / ".local/bin").mkdir(parents=True)
 # Matches MCPCommandLineInstall.scriptMarker (Settings ▸ Agents); e9577faf mismatched this fixture with "Settings ▸ AI ▸ Agents".
-(home / ".local/bin/cra").write_text("#!/bin/sh\n# Written by Cra (Settings ▸ Agents ▸ Command line). Cra rewrites this file.\nexec '/Volumes/Old/Cra.app/Contents/MacOS/Cra' --cli \"$@\"\n")
-(home / ".claude/skills/cra").mkdir(parents=True)
-(home / ".claude/skills/cra/SKILL.md").write_text("---\nname: cra\n---\n<!-- Written by Cra. old version -->\n")
-(home / ".cursor/skills/cra").mkdir(parents=True)
-(home / ".cursor/skills/cra/SKILL.md").write_text("---\nname: cra\n---\nsomeone else's skill\n")
-env = dict(os.environ, CRA_DATA_DIR=str(profile), CRA_COMMAND_FILE=str(commands), CRA_TEST_BACKGROUND="1", CRA_AGENT_CONFIG_HOME=str(home))
-env.pop("CRA_SESSION", None)
+(home / ".local/bin/openbrowser").write_text("#!/bin/sh\n# Written by OpenBrowser (Settings ▸ Agents ▸ Command line). OpenBrowser rewrites this file.\nexec '/Volumes/Old/OpenBrowser.app/Contents/MacOS/OpenBrowser' --cli \"$@\"\n")
+(home / ".claude/skills/openbrowser").mkdir(parents=True)
+(home / ".claude/skills/openbrowser/SKILL.md").write_text("---\nname: openbrowser\n---\n<!-- Written by OpenBrowser. old version -->\n")
+(home / ".cursor/skills/openbrowser").mkdir(parents=True)
+(home / ".cursor/skills/openbrowser/SKILL.md").write_text("---\nname: openbrowser\n---\nsomeone else's skill\n")
+env = dict(os.environ, OPENBROWSER_DATA_DIR=str(profile), OPENBROWSER_COMMAND_FILE=str(commands), OPENBROWSER_TEST_BACKGROUND="1", OPENBROWSER_AGENT_CONFIG_HOME=str(home))
+env.pop("OPENBROWSER_SESSION", None)
 process = subprocess.Popen([exe, "-mcpEnabled", "YES", "-mcpSessionGrace", str(GRACE)], env=env, stdout=log, stderr=log)
 checks = []
 
@@ -93,7 +93,7 @@ def eventually(predicate, timeout=30):
 
 
 def cli(*words, argv0=None):
-    """`cra …` through a shell, as an agent's Bash tool runs it; argv0 names the program above the shell."""
+    """`openbrowser …` through a shell, as an agent's Bash tool runs it; argv0 names the program above the shell."""
     line = " ".join([shlex.quote(exe), "--cli"] + [shlex.quote(w) for w in words])
     if argv0:
         # "; true": zsh runs a -c line's last command in place of itself, which would take the renamed shell away.
@@ -116,26 +116,26 @@ try:
         with socket.socket(socket.AF_UNIX) as s:
             s.connect(str(profile / "mcp.sock"))
             return True
-    check("Cra listens", eventually(listening, 90))
-    check("an installed cra from an older place runs this Cra after launch",
-          eventually(lambda: f"exec '{exe}' --cli" in (home / ".local/bin/cra").read_text(), 10), (home / ".local/bin/cra").read_text())
+    check("OpenBrowser listens", eventually(listening, 90))
+    check("an installed openbrowser from an older place runs this OpenBrowser after launch",
+          eventually(lambda: f"exec '{exe}' --cli" in (home / ".local/bin/openbrowser").read_text(), 10), (home / ".local/bin/openbrowser").read_text())
     skill = subprocess.run([exe, "--cli", "skill"], env=env, capture_output=True, text=True).stdout
-    check("Cra's older skill is this version's", eventually(lambda: (home / ".claude/skills/cra/SKILL.md").read_text() + "\n" == skill, 10))
+    check("OpenBrowser's older skill is this version's", eventually(lambda: (home / ".claude/skills/openbrowser/SKILL.md").read_text() + "\n" == skill, 10))
     check("someone else's skill and missing folders are left alone",
-          (home / ".cursor/skills/cra/SKILL.md").read_text() == "---\nname: cra\n---\nsomeone else's skill\n" and not (home / ".agents").exists())
+          (home / ".cursor/skills/openbrowser/SKILL.md").read_text() == "---\nname: openbrowser\n---\nsomeone else's skill\n" and not (home / ".agents").exists())
 
     first = cli("--no-wait", "tabs_list")
-    check("the first command asks the user and, with --no-wait, exits 1", first.returncode == 1 and "asking the user to allow Cra CLI" in first.stderr, first)
+    check("the first command asks the user and, with --no-wait, exits 1", first.returncode == 1 and "asking the user to allow OpenBrowser CLI" in first.stderr, first)
     # Without --no-wait the command waits for the answer and then runs.
     line = " ".join([shlex.quote(exe), "--cli", "tabs_list"])
     waiting = subprocess.Popen(["/bin/zsh", "-c", line], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     time.sleep(2.5)
     check("it is still waiting while the user hasn't answered", waiting.poll() is None)
-    debug("cra://debug?mcpAnswer=allow")
+    debug("openbrowser://debug?mcpAnswer=allow")
     out, err = waiting.communicate(timeout=30)
     check("the waiting command runs once the user allows it", waiting.returncode == 0 and isinstance(json.loads(out), list)
-          and "Waiting for the user to allow Cra CLI in Cra" in err, (waiting.returncode, out[:200], err))
-    entry = eventually(lambda: next((a for a in json.loads((profile / "mcp.json").read_text()).get("agents", []) if a.get("name") == "Cra CLI"), None)) or {}
+          and "Waiting for the user to allow OpenBrowser CLI in OpenBrowser" in err, (waiting.returncode, out[:200], err))
+    entry = eventually(lambda: next((a for a in json.loads((profile / "mcp.json").read_text()).get("agents", []) if a.get("name") == "OpenBrowser CLI"), None)) or {}
     check("the approval is for the program above the shell, not zsh", "zsh" not in (entry.get("path") or "") and "python" in (entry.get("path") or "").lower(), entry)
 
     # Commands one after another share their session: a windowless page outlives the command that opened it.
@@ -146,7 +146,7 @@ try:
     check("the next command lists it as its own", any(t["id"] == hidden for t in value(cli("tabs_list"))))
     other = value(cli("--session", "other", "tabs_list"))
     check("another session doesn't see it", not any(t["id"] == hidden for t in other))
-    # Another program running cra (here a second Python between this suite and the shell) has sessions of its own,
+    # Another program running openbrowser (here a second Python between this suite and the shell) has sessions of its own,
     # whatever name it gives: the session belongs to who runs the command, from the socket.
     import sys
     stranger = subprocess.run([sys.executable, "-c", "import subprocess, sys; sys.exit(subprocess.call(sys.argv[1:]))",
@@ -162,7 +162,7 @@ try:
     check("another session can't close the pane", other_close.returncode == 1, other_close)
     check("the session that opened the pane closes it in a later command", cli("tab_close", "tabId=" + pane).returncode == 0)
 
-    # The pill names the agent that runs the command, not "Cra CLI": the nearest one above the shell (this suite may
+    # The pill names the agent that runs the command, not "OpenBrowser CLI": the nearest one above the shell (this suite may
     # itself run under an agent, which is farther up).
     value(cli("page_click", "tabId=" + tab, "selector=button", argv0="codex"))
     check("the pill names the agent above the shell", eventually(lambda: "mcp pill: Codex is clicking" in log_path.read_text(errors="replace"), 10),
@@ -181,7 +181,7 @@ try:
                             env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     time.sleep(2)
     check("a quick command runs beside it", cli("tabs_list").returncode == 0)
-    debug("cra://debug?mcpStop=1")
+    debug("openbrowser://debug?mcpStop=1")
     stopped_at = time.monotonic()
     long.wait(timeout=15)
     check("the pill's Stop ends the session's running command", time.monotonic() - stopped_at < 4 and long.returncode == 1,
@@ -213,7 +213,7 @@ try:
             sock.connect(str(profile / "mcp.sock"))
             f = sock.makefile("r")
             for req in [
-                {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "Cra CLI", "version": "1.0"}, "_meta": {"craSession": ""}}},
+                {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "OpenBrowser CLI", "version": "1.0"}, "_meta": {"openbrowserSession": ""}}},
                 {"jsonrpc": "2.0", "method": "notifications/initialized"},
                 {"jsonrpc": "2.0", "id": 2, "method": method, "params": params},
             ]:
@@ -222,15 +222,15 @@ try:
                 msg = json.loads(f.readline())
                 if msg.get("id") == 2:
                     return msg["result"]
-    bad_null = raw_ctl("_cra/close", {"session": None})
-    bad_num = raw_ctl("_cra/keepalive", {"session": 123, "seconds": 60})
-    check("_cra/close and _cra/keepalive reject non-string session",
+    bad_null = raw_ctl("_openbrowser/close", {"session": None})
+    bad_num = raw_ctl("_openbrowser/keepalive", {"session": 123, "seconds": 60})
+    check("_openbrowser/close and _openbrowser/keepalive reject non-string session",
           bad_null.get("isError") is True and bad_num.get("isError") is True, (bad_null, bad_num))
     closed = value(cli("--json", "close", "ctrl-e2e"))["result"]
     check("close ends idle kept session", closed == {"closed": "ctrl-e2e"}, closed)
     check("closed session windowless tab is gone", cli("--session", "ctrl-e2e", "page_read", "tabId=" + ctrl_tab).returncode == 1)
 finally:
-    debug("cra://debug?quit=1")
+    debug("openbrowser://debug?quit=1")
     try:
         process.wait(timeout=20)
     except Exception:
@@ -238,8 +238,8 @@ finally:
         process.wait(timeout=10)
     server.shutdown()
 
-# With no Cra running, cra opens this one hidden on the same data folder (as the bridge does, MCPAgentLaunch), when
-# Allow local agents to control Cra is on in its saved settings, which a Cra it opens reads. Off: it says so and exits 3.
+# With no OpenBrowser running, openbrowser opens this one hidden on the same data folder (as the bridge does, MCPAgentLaunch), when
+# Allow local agents to control OpenBrowser is on in its saved settings, which a OpenBrowser it opens reads. Off: it says so and exits 3.
 def build_pids():
     return set(subprocess.run(["pgrep", "-f", exe], capture_output=True, text=True).stdout.split())
 before = build_pids()
@@ -248,9 +248,9 @@ off = subprocess.run([exe, "--cli", "tabs_list"], env=env, capture_output=True, 
 opened = build_pids() - before
 try:
     if agents_on:
-        check("with Cra gone the command opens it hidden and runs", off.returncode == 0 and isinstance(json.loads(off.stdout), list), off)
+        check("with OpenBrowser gone the command opens it hidden and runs", off.returncode == 0 and isinstance(json.loads(off.stdout), list), off)
         # It quits once agents are done: the kept session's grace (30 s), then MCPAutoQuit's 15 s.
-        check("the Cra cra opened quits by itself", eventually(lambda: not (build_pids() & opened), 120), opened)
+        check("the OpenBrowser openbrowser opened quits by itself", eventually(lambda: not (build_pids() & opened), 120), opened)
     else:
         check("with agents off the command says so and exits 3", off.returncode == 3 and "Allow local agents" in off.stderr, off)
 finally:

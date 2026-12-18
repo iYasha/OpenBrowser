@@ -3,31 +3,31 @@
 # space; View ▸ Collapse Pinned Tabs collapses the section and Tabs ▸ Reveal Tab in Sidebar (⌃Space)
 # opens it again for the pinned tab that is open.
 budget rss=700 stalls50=10
-cra://open?url=${PAGE}?n=one
+openbrowser://open?url=${PAGE}?n=one
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
-cra://action/stayOnTop
-cra://debug?browserWindows=top
-expect-log Cra browser windows top: kind=normal .* onTop=1
-cra://action/stayOnTop
-cra://debug?browserWindows=down
-expect-log Cra browser windows down: kind=normal .* onTop=0
-cra://action/pinTab
-cra://action/newFolder
-cra://action/newFolder
+openbrowser://action/stayOnTop
+openbrowser://debug?browserWindows=top
+expect-log OpenBrowser browser windows top: kind=normal .* onTop=1
+openbrowser://action/stayOnTop
+openbrowser://debug?browserWindows=down
+expect-log OpenBrowser browser windows down: kind=normal .* onTop=0
+openbrowser://action/pinTab
+openbrowser://action/newFolder
+openbrowser://action/newFolder
 wait 1
-cra://action/collapseAllFolders
-cra://debug?browserWindows=closed
-expect-log Cra browser windows closed: .* openFolders=0/2
-cra://action/expandAllFolders
-cra://debug?browserWindows=opened
-expect-log Cra browser windows opened: .* openFolders=2/2
-cra://action/collapsePinned
-cra://debug?browserWindows=collapsed
-expect-log Cra browser windows collapsed: .* pinnedCollapsed=1
-cra://action/revealTab
-cra://debug?browserWindows=revealed
-expect-log Cra browser windows revealed: .* pinnedCollapsed=0
-cra://action/resetSpaceTabs
-cra://action/showArchive
-cra://action/openExtensions
+openbrowser://action/collapseAllFolders
+openbrowser://debug?browserWindows=closed
+expect-log OpenBrowser browser windows closed: .* openFolders=0/2
+openbrowser://action/expandAllFolders
+openbrowser://debug?browserWindows=opened
+expect-log OpenBrowser browser windows opened: .* openFolders=2/2
+openbrowser://action/collapsePinned
+openbrowser://debug?browserWindows=collapsed
+expect-log OpenBrowser browser windows collapsed: .* pinnedCollapsed=1
+openbrowser://action/revealTab
+openbrowser://debug?browserWindows=revealed
+expect-log OpenBrowser browser windows revealed: .* pinnedCollapsed=0
+openbrowser://action/resetSpaceTabs
+openbrowser://action/showArchive
+openbrowser://action/openExtensions
 wait 1

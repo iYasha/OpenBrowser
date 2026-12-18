@@ -8,10 +8,10 @@ enum TidyGroupNamesServiceTests {
 
     @MainActor
     static func main() async {
-        let data = FileManager.default.temporaryDirectory.appendingPathComponent("cra-group-names-\(UUID().uuidString)", isDirectory: true)
+        let data = FileManager.default.temporaryDirectory.appendingPathComponent("openbrowser-group-names-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: data) }
-        setenv("CRA_DATA_DIR", data.path, 1)
-        setenv("CRA_ARC_DIR", data.appendingPathComponent("NoArcProfile").path, 1)
+        setenv("OPENBROWSER_DATA_DIR", data.path, 1)
+        setenv("OPENBROWSER_ARC_DIR", data.appendingPathComponent("NoArcProfile").path, 1)
         await namesTheGroupOnceItsTabsHaveTitles()
         await offOrUnavailableNamesNothing()
         await aRenameWhileTheModelThinksWins()

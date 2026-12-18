@@ -4,18 +4,18 @@
 # promise: #1871
 budget rss=1200 stalls50=40
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "peekInEveryTab": true}
-cra://open?url=${PAGE}?n=under
+openbrowser://open?url=${PAGE}?n=under
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1
-cra://debug?cdp=Runtime.evaluate&params={"expression":"String(!!window.open('${PAGE}?n=peek'))","userGesture":true}
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"String(!!window.open('${PAGE}?n=peek'))","userGesture":true}
 expect-log peek: from
 wait 1.5
-cra://debug?externalURL=${PAGE}?n=little
+openbrowser://debug?externalURL=${PAGE}?n=little
 wait 3
-cra://debug?littlePlace=first
+openbrowser://debug?littlePlace=first
 expect-log little place first: dx=0 dy=0 size=
-cra://debug?externalURL=${PAGE}?n=second
+openbrowser://debug?externalURL=${PAGE}?n=second
 wait 3
-cra://debug?littlePlace=second
+openbrowser://debug?littlePlace=second
 expect-log little place second: dx=24 dy=24 size=
 reject-log fault:

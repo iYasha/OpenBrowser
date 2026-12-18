@@ -1,18 +1,18 @@
-// Cra's procedural element hiding (#845). Copyright Cra contributors, MIT License (written for Cra; the operator
+// OpenBrowser's procedural element hiding (#845). Copyright Cra contributors, MIT License (written for Cra; the operator
 // names are the filter lists' syntax).
 //
-// Runs in Cra's isolated world on a page. Cra calls it with the selectors of the lists in use for the page's host
-// (CraCore ProceduralTable): uBlock Origin's procedural operators (:has-text, :upward, :xpath, :matches-css,
+// Runs in OpenBrowser's isolated world on a page. OpenBrowser calls it with the selectors of the lists in use for the page's host
+// (OpenBrowserCore ProceduralTable): uBlock Origin's procedural operators (:has-text, :upward, :xpath, :matches-css,
 // :min-text-length, :matches-attr, :matches-path, :remove, :remove-attr, :remove-class, :style), AdGuard's and
 // Adblock Plus's names for them (:contains, :-abp-contains, :-abp-has, :if, :if-not, :nth-ancestor), and selectors
-// too complex for Cra's stylesheet. What they select is hidden (or removed, or restyled), again as the page changes.
+// too complex for OpenBrowser's stylesheet. What they select is hidden (or removed, or restyled), again as the page changes.
 // A second call on the same document replaces the selectors.
-(function craProcedural(selectors, scope) {
+(function openbrowserProcedural(selectors, scope) {
     'use strict';
     const win = scope;
     const doc = win.document;
     if (!doc) return 0;
-    const state = win.__craProcedural || (win.__craProcedural = { tasks: [], hidden: new Set(), timer: 0, observer: null });
+    const state = win.__openbrowserProcedural || (win.__openbrowserProcedural = { tasks: [], hidden: new Set(), timer: 0, observer: null });
 
     const proceduralOps = new Set(['has-text', 'contains', '-abp-contains', 'has', '-abp-has', 'if', 'if-not', 'not',
         'upward', 'nth-ancestor', 'xpath', 'matches-css', 'matches-css-before', 'matches-css-after', 'min-text-length',
@@ -177,7 +177,7 @@
     }
     function unique(list) { return Array.from(new Set(list)); }
 
-    const attr = state.attr || (state.attr = 'cra-h' + Math.random().toString(36).slice(2, 10));
+    const attr = state.attr || (state.attr = 'openbrowser-h' + Math.random().toString(36).slice(2, 10));
     if (!state.sheet) {
         try {
             state.sheet = new win.CSSStyleSheet();

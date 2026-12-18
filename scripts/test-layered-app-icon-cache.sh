@@ -5,7 +5,7 @@
 # repo's icons and scripts, with stand-ins for the tools: scripts/test-layered-app-icons.sh compiles the real icons.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-T="$(mktemp -d "${TMPDIR:-/tmp}/cra-layered-cache.XXXXXX")"
+T="$(mktemp -d "${TMPDIR:-/tmp}/openbrowser-layered-cache.XXXXXX")"
 trap 'rm -rf "$T"' EXIT
 fail() { echo "layered app icon cache: $*" >&2; exit 1; }
 IDS="$(python3 scripts/make-layered-app-icons.py --list)"

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """scripts/suites.py, scripts/test.sh's runner: a free job takes the next suite at once, the longest start first, the
-harnesses that link CraCore wait for its library and nothing else does, and a failing suite's output is shown."""
+harnesses that link OpenBrowserCore wait for its library and nothing else does, and a failing suite's output is shown."""
 import importlib.util
 import io
 import os
@@ -52,20 +52,20 @@ class SuitesTests(unittest.TestCase):
         ordered = [t[0] for t in suites.order(tasks, {"short": 3.0, "long": 90.0})]
         self.assertEqual(ordered, ["new", "long", "short"])
         library = [(suites.LIBRARY, ["true"], None)] + tasks
-        self.assertEqual(suites.order(library, {})[0][0], suites.LIBRARY, "CraCore's library isn't started first")
+        self.assertEqual(suites.order(library, {})[0][0], suites.LIBRARY, "OpenBrowserCore's library isn't started first")
 
-    def test_only_the_harnesses_that_link_cracore_wait_for_its_library(self):
+    def test_only_the_harnesses_that_link_openbrowsercore_wait_for_its_library(self):
         lib, dep, other = (os.path.join(self.dir, n) for n in ("lib", "dep", "other"))
         tasks = [(suites.LIBRARY, sleeper(1, lib), None),
-                 ("links CraCore", sleeper(0, dep), suites.LIBRARY),
+                 ("links OpenBrowserCore", sleeper(0, dep), suites.LIBRARY),
                  ("doesn't", sleeper(0, other), None)]
         self.run_parallel(tasks, 3)
         stamp = lambda p: float(Path(p).read_text().split()[0])
-        self.assertGreaterEqual(stamp(dep), stamp(lib), "a harness linking CraCore started before its library was built")
-        self.assertLess(stamp(other), stamp(lib), "a suite that doesn't link CraCore waited for its library")
-        self.assertTrue(suites.links_cracore(["scripts/test-floating-sidebar.sh"]))
-        self.assertFalse(suites.links_cracore(["scripts/test-sdk-version.sh"]))
-        self.assertFalse(suites.links_cracore(["python3", "Tests/test_suites.py"]))
+        self.assertGreaterEqual(stamp(dep), stamp(lib), "a harness linking OpenBrowserCore started before its library was built")
+        self.assertLess(stamp(other), stamp(lib), "a suite that doesn't link OpenBrowserCore waited for its library")
+        self.assertTrue(suites.links_openbrowsercore(["scripts/test-floating-sidebar.sh"]))
+        self.assertFalse(suites.links_openbrowsercore(["scripts/test-sdk-version.sh"]))
+        self.assertFalse(suites.links_openbrowsercore(["python3", "Tests/test_suites.py"]))
 
     def test_a_failing_suite_shows_its_output_and_the_rest_still_run(self):
         tasks = [("fails", ["bash", "-c", "echo the reason; exit 3"], None), ("passes", ["true"], None)]
@@ -118,13 +118,13 @@ class SuitesTests(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(d, "waited")), "the on-screen suites waited for the others to end")
         self.assertFalse(os.path.exists(os.path.join(d, "overlap")), "two on-screen suites ran at once")
 
-    def test_the_on_screen_suites_that_link_cracore_run_last_in_their_lane(self):
-        # The lane starts beside the library's build: test-dialogs, first in it, compiled all of CraCore on one core
+    def test_the_on_screen_suites_that_link_openbrowsercore_run_last_in_their_lane(self):
+        # The lane starts beside the library's build: test-dialogs, first in it, compiled all of OpenBrowserCore on one core
         # while that build ran (473 s on CI, 8 Dec 2026). Now it waits for it, and the ones that don't need it go first.
         d = self.dir
         links, plain = os.path.join(d, "links.sh"), os.path.join(d, "plain.sh")
         with open(links, "w") as f:
-            f.write("#!/bin/bash\nsource scripts/harness-cracore.sh\n")
+            f.write("#!/bin/bash\nsource scripts/harness-openbrowsercore.sh\n")
         with open(plain, "w") as f:
             f.write("#!/bin/bash\ntrue\n")
         listed = [("Links", [links]), ("Other", ["bash", "-c", "true"]), ("Plain", [plain])]
@@ -139,27 +139,27 @@ class SuitesTests(unittest.TestCase):
     def test_harnesses_compile_through_the_cache(self):
         argv, env = suites.command("a harness", ["scripts/test-floating-sidebar.sh"], 4)
         self.assertEqual(env["PATH"].split(os.pathsep)[0], str(ROOT / "scripts/harness-cache"))
-        self.assertEqual(env["CRA_SWIFTC_JOBS"], "1")
-        argv, _ = suites.command("CraCore", ["swift", "test", "--package-path", "Packages/CraCore"], 6)
+        self.assertEqual(env["OPENBROWSER_SWIFTC_JOBS"], "1")
+        argv, _ = suites.command("OpenBrowserCore", ["swift", "test", "--package-path", "Packages/OpenBrowserCore"], 6)
         self.assertEqual(argv[:4], ["swift", "test", "-j", "6"])
 
-    def test_cracore_tests_build_with_the_slim_toolchain(self):
-        # Its frontend writes CraCoreTests' module without bodies (scripts/slim-app-module-frontend): 35 -> 11 s for
-        # the tests' build on CI's fresh clone. CRA_FULL_MODULE=1 builds as before.
-        _, env = suites.command("CraCore", ["swift", "test", "--package-path", "Packages/CraCore"], 4)
+    def test_openbrowsercore_tests_build_with_the_slim_toolchain(self):
+        # Its frontend writes OpenBrowserCoreTests' module without bodies (scripts/slim-app-module-frontend): 35 -> 11 s for
+        # the tests' build on CI's fresh clone. OPENBROWSER_FULL_MODULE=1 builds as before.
+        _, env = suites.command("OpenBrowserCore", ["swift", "test", "--package-path", "Packages/OpenBrowserCore"], 4)
         self.assertEqual(env.get("SWIFT_EXEC"), str(ROOT / "build/slim-module.xctoolchain/usr/bin/swiftc"))
         self.assertTrue(os.access(env["SWIFT_EXEC"], os.X_OK))
-        old = os.environ.get("CRA_FULL_MODULE")
-        os.environ["CRA_FULL_MODULE"] = "1"
+        old = os.environ.get("OPENBROWSER_FULL_MODULE")
+        os.environ["OPENBROWSER_FULL_MODULE"] = "1"
         try:
             os.environ.pop("SWIFT_EXEC", None)
-            _, env = suites.command("CraCore", ["swift", "test", "--package-path", "Packages/CraCore"], 4)
+            _, env = suites.command("OpenBrowserCore", ["swift", "test", "--package-path", "Packages/OpenBrowserCore"], 4)
             self.assertNotIn("SWIFT_EXEC", env)
         finally:
             if old is None:
-                os.environ.pop("CRA_FULL_MODULE")
+                os.environ.pop("OPENBROWSER_FULL_MODULE")
             else:
-                os.environ["CRA_FULL_MODULE"] = old
+                os.environ["OPENBROWSER_FULL_MODULE"] = old
 
     def test_ctrl_c_stops_every_running_suite(self):
         # test.sh's runner waits in threads; SIGINT must still end it and the suites it started, at once.
@@ -169,7 +169,7 @@ class SuitesTests(unittest.TestCase):
         with open(list_file, "w") as f:
             for i in range(2):
                 f.write(f"sleeper {i}\x1fbash\x1f-c\x1fecho $$ >> {pids}; exec sleep 30\n")
-        env = dict(os.environ, CRA_TEST_TIMES=os.path.join(self.dir, "times.tsv"))
+        env = dict(os.environ, OPENBROWSER_TEST_TIMES=os.path.join(self.dir, "times.tsv"))
         runner = subprocess.Popen([sys.executable, "-I", str(ROOT / "scripts/suites.py"), list_file, "2"], env=env,
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         deadline = time.monotonic() + 10

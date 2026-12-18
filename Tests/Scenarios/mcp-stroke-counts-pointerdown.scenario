@@ -4,8 +4,8 @@
 # had moved and lifted without ever being pressed, which sent an agent looking for a missing press when a drawing tool
 # ignored its stroke.
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false}
-cra://open?url=file://${FIXTURES}/Pages/page.html?n=stroke
+openbrowser://open?url=file://${FIXTURES}/Pages/page.html?n=stroke
 expect-log loaded file:
 wait 2
-cra://debug?mcpStroke=page
+openbrowser://debug?mcpStroke=page
 expect-log mcp stroke page: completed; click=1 mousedown=1 mousemove=[0-9]+ mouseup=1 pointerdown=1 pointermove=[0-9]+ pointerup=1$

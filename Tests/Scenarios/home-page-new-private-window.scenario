@@ -4,19 +4,19 @@
 # the page instead.
 budget rss=900 stalls50=30
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "searchSuggestions": false, "newTabOpens": "homePage"}
-cra://debug?windowSize=1280x800
+openbrowser://debug?windowSize=1280x800
 wait 2
-cra://action/newIncognitoWindow
+openbrowser://action/newIncognitoWindow
 wait 2
-cra://debug?commandPanelShown=incognito
+openbrowser://debug?commandPanelShown=incognito
 expect-log command panel shown incognito: visible=0 .*open=1 pageSearch=1
-cra://debug?homePage=incognito
+openbrowser://debug?homePage=incognito
 expect-log home page incognito: shown=1 on=none .*bar=1 onBox=1 inPage=1
-cra://dismiss
+openbrowser://dismiss
 wait 1
-cra://action/newBlankWindow
+openbrowser://action/newBlankWindow
 wait 2
-cra://debug?commandPanelShown=blank
+openbrowser://debug?commandPanelShown=blank
 expect-log command panel shown blank: visible=0 .*open=1 pageSearch=1
-cra://debug?homePage=blank
+openbrowser://debug?homePage=blank
 expect-log home page blank: shown=1 on=none .*bar=1 onBox=1 inPage=1

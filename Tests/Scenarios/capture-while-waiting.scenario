@@ -4,13 +4,13 @@
 # ${STALL} accepts connections and never answers one.
 budget rss=800 stalls50=20
 
-cra://open?url=${PAGE}?n=shown
+openbrowser://open?url=${PAGE}?n=shown
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1
-cra://navigate?url=${STALL}/next
+openbrowser://navigate?url=${STALL}/next
 wait 2
-cra://debug?captureToEasel=1
+openbrowser://debug?captureToEasel=1
 expect-log capture: the page didn't say where it is scrolled, sent without
 wait 2
-cra://debug?browserWindows=captured
+openbrowser://debug?browserWindows=captured
 expect-log browser windows captured: kind=normal listed=1 tabs=2 open=1

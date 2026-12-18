@@ -1,12 +1,12 @@
 name: Discord release post
 
-# The Cra bot announces every release in the Discord server's #announcements once its
+# The OpenBrowser bot announces every release in the Discord server's #announcements once its
 # release notes page is up (scripts/discord-release.py). A release published with a person's
 # token fires `release`; release.yml's publish job, whose GITHUB_TOKEN release fires nothing,
 # dispatches this workflow instead. Posting twice is harmless: the script skips a version the
 # channel already announced.
 #
-# Secret DISCORD_BOT_TOKEN: the Cra bot's token. Variable DISCORD_ANNOUNCE_CHANNEL_ID: optional,
+# Secret DISCORD_BOT_TOKEN: the OpenBrowser bot's token. Variable DISCORD_ANNOUNCE_CHANNEL_ID: optional,
 # the channel (default #announcements). Without the secret this does nothing.
 
 on:

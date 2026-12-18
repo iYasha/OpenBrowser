@@ -4,13 +4,13 @@
 # row and Settings writes "Favorites". "share favourites" now finds Share Favorites across Spaces first, and picking it
 # opens Tabs & Links ▸ Behavior with the row lit; "colour" finds the colour rows too.
 budget rss=600 stalls50=10
-cra://open?url=${PAGE}?n=british
+openbrowser://open?url=${PAGE}?n=british
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1
-cra://debug?settingsSearch=colour
+openbrowser://debug?settingsSearch=colour
 expect-log settings search: "colour" found [1-9][0-9]*, first
-cra://debug?settingsSearch=share favourites&pick=1
+openbrowser://debug?settingsSearch=share favourites&pick=1
 expect-log settings search: "share favourites" found [1-9][0-9]*, first tabs/behavior / Share Favorites across Spaces
 expect-log settings search: showed tabs/behavior, lit Share Favorites across Spaces
-cra://debug?windowState=picked
+openbrowser://debug?windowState=picked
 expect-log window state picked: settings visible=1 front=1 tab=tabs/behavior

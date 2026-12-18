@@ -6,32 +6,32 @@ budget rss=700 stalls50=10
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false}
 
 # A Today tab: nothing to replace.
-cra://open?url=${PAGE}?n=today
+openbrowser://open?url=${PAGE}?n=today
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1
-cra://debug?suggest=replace%20pin
-expect-log Cra suggest replace pin → 
-reject-log Cra suggest replace pin → .*Replace Pin with Current Page
+openbrowser://debug?suggest=replace%20pin
+expect-log OpenBrowser suggest replace pin →[ ]
+reject-log OpenBrowser suggest replace pin → .*Replace Pin with Current Page
 
 # Pinned, on its pinned page: still nothing.
-cra://action/pinTab
+openbrowser://action/pinTab
 wait 1
-cra://debug?suggest=replace
-expect-log Cra suggest replace → 
-reject-log Cra suggest replace → .*Replace Pin with Current Page
+openbrowser://debug?suggest=replace
+expect-log OpenBrowser suggest replace →[ ]
+reject-log OpenBrowser suggest replace → .*Replace Pin with Current Page
 
 # Moved off its pinned page: the row, and picking it makes this page the pin's.
-cra://navigate?url=${PAGE}?n=moved
+openbrowser://navigate?url=${PAGE}?n=moved
 wait 1
-cra://debug?suggest=replac
-expect-log Cra suggest replac → .*command\("replacePinWithCurrent"\) Replace Pin with Current Page
-cra://commandbar?mode=edit&query=replace
+openbrowser://debug?suggest=replac
+expect-log OpenBrowser suggest replac → .*command\("replacePinWithCurrent"\) Replace Pin with Current Page
+openbrowser://commandbar?mode=edit&query=replace
 wait 1
-cra://debug?commandBarPick=Replace%20Pin
+openbrowser://debug?commandBarPick=Replace%20Pin
 expect-log command bar pick Replace Pin: other
 wait 1
-cra://debug?tabMenu=1&label=pin-replaced
+openbrowser://debug?tabMenu=1&label=pin-replaced
 expect-log tab menu pin-replaced: .*\|Rename…\|Edit Pinned URL…\|Replace Pinned URL with Current \(off\)\|Mute
-cra://debug?suggest=replace%20pin%20with
-expect-log Cra suggest replace pin with → 
-reject-log Cra suggest replace pin with → .*Replace Pin with Current Page
+openbrowser://debug?suggest=replace%20pin%20with
+expect-log OpenBrowser suggest replace pin with →[ ]
+reject-log OpenBrowser suggest replace pin with → .*Replace Pin with Current Page

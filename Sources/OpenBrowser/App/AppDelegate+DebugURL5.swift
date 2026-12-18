@@ -1,0 +1,1269 @@
+import AppKit
+import Carbon.HIToolbox
+import OpenBrowserCEF
+import SwiftUI
+
+/// openbrowser://debug, part 5 of 6 (AppDelegate.handleInternalURL runs them in order). One long case,
+/// split so that an edit compiles one part, not all of AppDelegate (docs/development.md).
+extension AppDelegate {
+    /// True when one of its commands took the URL, false to go on to the next part.
+    func debugURL5(_ u: URL, _ dict: [String: String]) -> Bool {
+        // selectTab=<tab id, or text in the tab's address>: that tab selected in the front window.
+        if let v = dict["selectTab"] {
+            let t = UUID(uuidString: v) ?? store.allTabs().first { $0.tab?.url.contains(v) == true }?.id
+            // window=<n> (oldest first): that browser window's selection instead of the front one's (#1499).
+            let target = dict["window"] != nil ? debugWindow(dict) : main!
+            if let t { store.selectTab(t, window: target.windowID) } else { OpenBrowserLog.note("selectTab: no tab \(v)") }
+            return true
+        }
+        // focusSpace=<title>&window=<n> (#1802): that browser window (oldest first) switches to the space, as a swipe in its
+        // sidebar does.
+        if let title = dict["focusSpace"] {
+            if let id = store.orderedSpaces.first(where: { $0.title == title })?.id {
+                let target = debugWindow(dict)
+                store.focusSpace(id, window: target.windowID)
+            } else { OpenBrowserLog.note("focusSpace: no space \(title)") }
+            return true
+        }
+        // pagesElsewhere=<label> (#1499): each browser window (oldest first), the pages it shows live and those it shows
+        // as a blurred snapshot because another window has them: "pages elsewhere <label>: w0 live=n=one blurred=- | w1 …",
+        // each page by its address's query.
+        // activeWindow=<label> (#1499): the browser window in use, the one ⌘T and menu commands go to: "active window <label>: w<n>".
+        if let label = dict["activeWindow"] {
+            OpenBrowserLog.note("active window \(label): w\(mainWindows.firstIndex { $0.windowID == store.activeWindowID }.map(String.init) ?? "-")")
+            return true
+        }
+        // elsewhereCard=<label> (Discord, Abid): each browser window's "Open in another window" cards, "elsewhere card <label>:
+        // w0 cards=n=one | w1 cards=-". `&here=<n>` first presses Show Here in window n, as a click on the button does.
+        if let label = dict["elsewhereCard"] {
+            if let n = dict["here"].flatMap(Int.init), mainWindows.indices.contains(n) { mainWindows[n].showPageHere() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                guard let self else { return }
+                let line = self.mainWindows.enumerated().map { i, w in "w\(i) \(w.debugElsewhereCards)" }.joined(separator: " | ")
+                OpenBrowserLog.note("elsewhere card \(label): \(line)")
+            }
+            return true
+        }
+        if let label = dict["pagesElsewhere"] {
+            let line = mainWindows.enumerated().map { i, w in "w\(i) \(w.debugPagesElsewhere)" }.joined(separator: " | ")
+            OpenBrowserLog.note("pages elsewhere \(label): \(line)")
+            return true
+        }
+        // closeRow=<tab id, or text in the tab's address>: what a click on the ✕ of that tab's row in the front
+        // window does, whichever tab is open there ("Reopen tabs without switching to them").
+        if let v = dict["closeRow"] {
+            let t = UUID(uuidString: v) ?? store.allTabs().first { $0.tab?.url.contains(v) == true }?.id
+            if let t { main.sidebarActions.archiveTab(t) } else { OpenBrowserLog.note("closeRow: no tab \(v)") }
+            return true
+        }
+        // Tab freezing with a short threshold (seconds) from now on, so it can be tried without
+        // waiting: the minute's pass would otherwise take the votes back.
+        if dict["freezingState"] != nil { for w in mainWindows { w.browsers.logFreezingStates() }; return true }
+        if let s = dict["freezeTabs"].flatMap(Double.init) {
+            freezeAfter = s
+            for w in mainWindows { w.browsers.freezeIdleTabs(hiddenLongerThan: s) }
+            return true
+        }
+        // One tab-sleeping pass with a short threshold (seconds), so it can be tried without waiting
+        // or opening 11 tabs: the 10 tabs used last aren't kept.
+        if let s = dict["sleepTabs"].flatMap(Double.init) {
+            for w in mainWindows { w.browsers.sleepIdleTabs(TabSleepPolicy(hiddenFor: s, keepsRecentTabs: false)) }
+            return true
+        }
+        // closeSleptPages=1: the slept-page budget's pass now, not at the next minute (#616).
+        if dict["closeSleptPages"] != nil { for w in mainWindows { w.browsers.closeSleptPages() }; return true }
+        // What waking the Mac does (#275), without sleeping it: the cards re-read, one pass.
+        if dict["sleep"] != nil { systemWillSleep(); return true }
+        if dict["wake"] != nil { systemDidWake(); return true }
+        // One memory-pressure sweep as if macOS reported this level (warning, critical), without
+        // filling memory or waiting out the last sweep. The setting still decides.
+        if let level = dict["memoryPressure"].flatMap(PerfSystemSample.Pressure.init(rawValue:)) {
+            lastPressureSweep = nil
+            sweepForMemoryPressure(level)
+            return true
+        }
+        // Opens what normally needs a pointer or a held key, for screenshots.
+        if let v = dict["downloads"] { main.sidebarUI.downloadsListOpen = v == "1"; return true }
+        // downloadDestination=cancel: the downloads OPENBROWSER_TEST_HOLD_DOWNLOAD_DESTINATION held answered as
+        // a save panel's Cancel is (#491); =save&path=<file>: as a panel that saved there (#1091).
+        if dict["downloadDestination"] == "cancel" { DownloadDestinations.debugAnswerHeld(nil); return true }
+        if dict["downloadDestination"] == "save", let path = dict["path"] {
+            DownloadDestinations.debugAnswerHeld(URL(fileURLWithPath: path)); return true
+        }
+        // What a running download's menu does (pause, resume, cancel), to the newest one in
+        // progress; `downloadState` logs how the rows read (#272).
+        if let v = dict["download"] {
+            // hide: Hide from Arc on the newest download still listed as live, cancelled or failed ones too (#1172).
+            if v == "hide" {
+                if let l = DownloadHistory.shared.live.last { DownloadHistory.shared.hide(.live(l)) }
+                return true
+            }
+            let actions: [String: OpenBrowserDownloadControl] = ["pause": .pause, "resume": .resume, "cancel": .cancel]
+            if let action = actions[v], let l = DownloadHistory.shared.live.last(where: \.running) {
+                DownloadHistory.shared.control(l.id, action)
+            }
+            return true
+        }
+        // deleteTestZone: a test copy's CloudKit zone (OPENBROWSER_SYNC_CLOUDKIT_ZONE) goes, never OpenBrowserSync (#1670).
+        if dict["sync"] == "deleteTestZone" {
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                OpenBrowserLog.note("sync deleteTestZone: \(await composition.sync.deleteTestZone())")
+            }
+            return true
+        }
+        // What the Dock tile and the ⌘-Tab switcher show for OpenBrowser (#319).
+        // What the last look at the sync folder found, and whether a mix is being waited out (#378).
+        if let label = dict["sync"] { OpenBrowserLog.note("sync \(label): \(composition.sync.readout())"); return true }
+        // handoff=<label>: the page Handoff offers the user's iPhone now (#745).
+        if let label = dict["handoff"] { OpenBrowserLog.note("handoff \(label): \(handoff.offered?.absoluteString ?? "none")"); return true }
+        if let label = dict["dockTile"] {
+            let readout = AppIconManager.shared.dockTileReadout()
+            OpenBrowserLog.note("dock tile \(label): \(readout)")
+            // The same readout once more, ending at the badge's count, as web-store-install-dock-badge (#491) reads it:
+            // the icon fields after it (sets, given: app-icon-segments-dock, #739) end the line above.
+            if let icon = readout.range(of: " sets=") { OpenBrowserLog.note("dock tile \(label): \(readout[..<icon.lowerBound])") }
+            return true
+        }
+        // dockTileArt=<label>: whether the Dock was given the pick as macOS draws it in the icon style (#1399);
+        // iconStyleChanged=1: what a change of the icon style in System Settings does.
+        if let label = dict["dockTileArt"] { OpenBrowserLog.note("dock tile art \(label): \(AppIconManager.shared.dockTileArtReadout())"); return true }
+        // appIconSystemDark=1|0: macOS's Light or Dark as a pick on the Auto background sees it (#1399).
+        if let v = dict["appIconSystemDark"] {
+            AppIconManager.shared.systemDarkForTest = v == "1"
+            AppIconManager.shared.systemAppearanceChanged()
+            return true
+        }
+        // dockTileKept=<label>: whether the pick's drawing is kept for the Dock tile plug-in, and whether OpenBrowser's defaults,
+        // which the plug-in reads, name it: "1 record=leave" for a pick that isn't remembered (#1399).
+        if let label = dict["dockTileKept"] { AppIconManager.shared.logKeptDrawing(label); return true }
+        // settingsIconTiles=<label>: Settings ▸ Icon's tiles, and how many lie outside its window (PR #1410).
+        if let label = dict["settingsIconTiles"] { OpenBrowserLog.note(AppIconPickerLayout.readout(label, window: settingsWindow)); return true }
+        if dict["iconStyleChanged"] != nil { AppIconManager.shared.iconStyleChanged(); return true }
+        // appIcon=<id>: picks an icon without remembering it; bundleIcon=<label>: Finder's icon on the app.
+        if let id = dict["appIcon"] { AppIconManager.shared.select(id, remember: false); return true }
+        // appIconMark=<mark>, appIconBackground=<background>: Settings ▸ Icon's two rows, also without remembering;
+        // appIconSelected=<label>: "app icon <label>: <id>", the icon in use (#1399).
+        if let mark = dict["appIconMark"] { AppIconManager.shared.pick(mark: mark, remember: false); return true }
+        if let background = dict["appIconBackground"] { AppIconManager.shared.pick(background: background, remember: false); return true }
+        if let label = dict["appIconSelected"] { OpenBrowserLog.note("app icon \(label): \(AppIconManager.shared.selectedID)"); return true }
+        if let label = dict["bundleIcon"] { AppIconManager.shared.logBundleIcon(label); return true }
+        // bundleIconPut=<id>: that icon on OpenBrowser.app as 0.1.54 put it, for a launch to take off (#724).
+        if let id = dict["bundleIconPut"] { AppIconManager.shared.putBundleIconForTest(id); return true }
+        // How far the open downloads list's hover reaches below its rows, and what a press there hits (#575).
+        // fakeScreenshot=<name>: a small picture in ~/Pictures carrying macOS's screen-capture mark, as
+        // ⇧⌘4 leaves one, for Spotlight to find; fakeScreenshot=-<name> deletes it again.
+        if let name = dict["fakeScreenshot"] {
+            ScreenshotWatcher.writeFakeScreenshot(named: name)
+            return true
+        }
+        // spotlitScreenshot=<name>: a screenshot as Spotlight reports one, given to the list without Spotlight, which doesn't
+        // index a scenario's files on every Mac (#1468). mediaLibraryOn=1|0: Library ▸ Media's Show Media pressed, or not.
+        if let name = dict["spotlitScreenshot"] {
+            ScreenshotWatcher.shared.addSpotlitForTests(named: name)
+            return true
+        }
+        if let v = dict["mediaLibraryOn"] { store.settings.mediaLibraryEnabled = v == "1"; return true }
+        // screenshotQuery=<label>: "screenshot query <label>: scope=<folders> values=<attributes> results=<n> read=<n>",
+        // where Spotlight looks for screenshots, the dates it gathers with its results, and how many of them the list read.
+        if let label = dict["screenshotQuery"] { ScreenshotWatcher.shared.logQuery(label); return true }
+        // libraryDownloads=<label>: Library ▸ Downloads' finished rows, newest first, as "name: line under it" (#898).
+        if let label = dict["libraryDownloads"] {
+            // &incognito=1: an incognito window's list (#899).
+            let rows = DownloadHistory.shared.library(query: "", incognito: dict["incognito"] == "1").compactMap { row -> String? in
+                guard case .finished(let e) = row else { return nil }
+                return e.name + ": " + DownloadRowMenu.libraryDetail(for: e)
+            }
+            OpenBrowserLog.note("library downloads \(label): \(rows.joined(separator: " | "))")
+            return true
+        }
+        // downloadsList=<label>: the hover list's rows, oldest first, screenshots marked (Arc's Library button).
+        if let label = dict["downloadsList"] {
+            let rows = DownloadHistory.shared.recent().map { row -> String in
+                if case .finished(let e) = row, DownloadHistory.shared.isScreenshot(e) { return "screenshot:" + row.name }
+                return row.name
+            }
+            OpenBrowserLog.note("downloads list \(label): \(rows.joined(separator: " | "))")
+            return true
+        }
+        // downloadBadge=<label> (#1747): the Library button's badge through a download that runs and finishes with a file,
+        // and whether it marks the finish with a check (Arc's doesn't).
+        if let label = dict["downloadBadge"] {
+            OpenBrowserLog.note("download badge \(label): \((main.sidebarUI.libraryAnchor as? LibraryButtonView)?.debugFinishBadge() ?? "no button")")
+            return true
+        }
+        if let label = dict["downloadsTray"] {
+            let trayView = main.sidebarUI.downloadsTray as? DownloadsTrayView
+            let tray = trayView?.hoverReadout ?? "none"
+            // &row=hover|press|release|leave (#896): the first row after that pointer event, and its fill.
+            let row = dict["row"].map { " " + (trayView?.debugFirstRow($0) ?? "row=none") } ?? ""
+                + (dict["running"].map { " " + (trayView?.debugLiveRow($0) ?? "live row=none") } ?? "")
+                + (dict["drag"].map { " " + (trayView?.debugDragImage(to: $0) ?? "drag=none") } ?? "")
+            // &cover=1 (#1747): where the list ends, and whether the player and the banner show under it.
+            let cover = dict["cover"] == "1" ? "; " + ((main.shell.sidebarHost as? SidebarView)?.debugTrayCover ?? "no sidebar") : ""
+            OpenBrowserLog.note("downloads tray \(label): open=\(main.sidebarUI.downloadsListOpen) \(tray)\(row)\(cover)")
+            return true
+        }
+        if let label = dict["downloadState"] {
+            // until=progress: once a download has bytes in (10 s at most), as GitHub's virtual Mac took the readout
+            // before the first 64 KB had come.
+            if dict["until"] == "progress", (DownloadHistory.shared.progress() ?? 0) == 0, (Int(dict["tries"] ?? "50") ?? 0) > 0 {
+                var next = dict
+                next["tries"] = String((Int(dict["tries"] ?? "50") ?? 0) - 1)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                    MainActor.assumeIsolated { _ = self.debugURL5(u, next) }
+                }
+                return true
+            }
+            let rows = DownloadHistory.shared.live.map { DownloadRow.subtitle($0.row, now: Date(), host: $0.host) }
+            // &hosts=1 (#1747): where each listed download came from, as the bridge reported its address.
+            let hosts = DownloadHistory.shared.live.map { $0.host ?? "none" }
+            let progress = DownloadHistory.shared.progress().map { String(format: "%.3f", $0) } ?? "none"
+            // finished: downloads reported finished in this launch, across windows (an old one from the
+            // profile's history must not be one).
+            let finished = mainWindows.reduce(0) { $0 + $1.finishedDownloadCount }
+            // bin: the file over the Library button, and what its edge takes (#491).
+            let bin = (main.sidebarUI.libraryAnchor as? LibraryButtonView)?.binReadout ?? "none"
+            OpenBrowserLog.note("download state \(label): running=\(DownloadHistory.shared.hasRunningDownloads) progress=\(progress) rows=\(rows) bin=\(bin) finished=\(finished)\(dict["hosts"] == "1" ? " hosts=\(hosts)" : "")")
+            return true
+        }
+        // What the guards a running download holds would do now: ⌘Q's question, the automatic update
+        // restart's wait and Install and Relaunch's question (#272). Downloads OpenBrowser doesn't list must
+        // hold none of them (#491).
+        // updaterRelaunch=<button>: Install and Relaunch clicked in the updater window and <button> of its
+        // question clicked, see SoftwareUpdater.debugRelaunchClick (X, 17 Nov 2026).
+        if let button = dict["updaterRelaunch"] { SoftwareUpdater.shared.debugRelaunchClick(answer: button); return true }
+        // updaterOffer=<label>&phase=offer|checking: the updater window's size in that state (#1890).
+        if let label = dict["updaterOffer"] {
+            SoftwareUpdater.shared.debugUpdaterWindow(label: label, offer: dict["phase"] != "checking"); return true
+        }
+        if let label = dict["downloadGuards"] {
+            let quit: String = switch quitPrompt(source: .appMenu) {
+            case .downloadsInProgress: "downloads in progress"
+            case .confirmQuit: "Quit OpenBrowser?"
+            case .none: "none"
+            }
+            let relaunch = SoftwareUpdater.shared.relaunchAsksAboutDownloads ? "asks" : "none"
+            OpenBrowserLog.note("download guards \(label): quit=\(quit) autoUpdate=\(autoUpdateBlocker() ?? "none") installAndRelaunch=\(relaunch)")
+            return true
+        }
+        // The sidebar as if OpenBrowser were in front (1) or behind (0), until the app's next activation change:
+        // a background test copy is in either state depending on what it was sent.
+        if let v = dict["appActive"] { main.sidebarUI.appActive = v == "1"; return true }
+        // raise=firstResponderAfterResigning: AppKit's "-_newFirstResponderAfterResigning is not a valid
+        // message outside of …" from the run loop, as a focus change raised it in 0.1.53's crash reports
+        // (crash-first-responder-after-resigning); OpenBrowser logs it and keeps running.
+        if dict["raise"] == "firstResponderAfterResigning" {
+            let window = main.window
+            RunLoop.main.perform(inModes: [.common]) {
+                _ = window?.perform(NSSelectorFromString("_newFirstResponderAfterResigning"))
+            }
+            return true
+        }
+        // staleFilePromise=1: a file promise on the drag pasteboard whose delegate is gone, as a drag that wrote one
+        // (NSFilePromiseProvider) leaves it after the drop; quitting must not crash on it (crash-quit-file-promise).
+        if dict["staleFilePromise"] != nil {
+            let gone = DragPasteboardPromises.leaveStalePromise()
+            OpenBrowserLog.note("stale file promise: on the drag pasteboard, delegate \(gone ? "gone" : "still there")")
+            return true
+        }
+        // prewarmCopy=whole|refused: a clone of this app run as a staged update is (UpdatePrewarmer), whole or with an
+        // empty Chromium framework that can't load. A whole copy must come out warm with its files kept, a refused one with
+        // its files swapped for fresh ones, as a staged update macOS refused is before Sparkle installs it
+        // (crash-update-relaunch-library-denied).
+        if let kind = dict["prewarmCopy"] {
+            debugPrewarmCopy(emptyFramework: kind == "refused", label: kind)
+            return true
+        }
+        // Settings ▸ Privacy ▸ Fingerprinting protection on or off, as its switch sets it.
+        if let v = dict["fingerprinting"] { store.settings.fingerprintingProtection = v == "on"; return true }
+        // Settings ▸ Privacy without the pointer (#507): blockLists=<address,…>|none sets the added
+        // block lists, blockAds=on|off both offline sources.
+        if let url = dict["toggleSiteFilters"], let host = AppSettings.filterHost(url) {
+            store.settings.toggleFilters(on: host)
+            return true
+        }
+        if let v = dict["blockLists"] { store.settings.customBlocklists = v == "none" ? [] : v.split(separator: ",").map(String.init); return true }
+        if let v = dict["blockAds"] {
+            store.settings.blockAdsAndTrackers = v == "on"
+            OpenBrowserLog.note("block ads and trackers: \(v == "on" ? "on" : "off")")
+            return true
+        }
+        // personalFilters=<text, \n between lines>|none: Settings ▸ Privacy ▸ Advanced… ▸ My filters, saved and in use.
+        if let v = dict["personalFilters"] {
+            store.settings.personalBlockFilters = v == "none" ? nil : v.replacingOccurrences(of: "\\n", with: "\n")
+            store.settings.personalFiltersEnabled = v != "none"
+            return true
+        }
+        // blockListCounts=<label>: the rule counts the Privacy pane and its Advanced… sheet show, as they read them.
+        if let label = dict["blockListCounts"] {
+            let lists = BlockLists.shared
+            var parts = ["inUse=" + (lists.inUse.map { BlockListCount.inUse(rules: $0.rules, lists: $0.lists) } ?? "-")]
+            for source in BlockLists.builtInSources { parts.append("\(source)=\(lists.builtInCounts[source]?.summary ?? "-")") }
+            for address in store.settings.customBlocklists {
+                parts.append("\(URL(string: address)?.lastPathComponent ?? "?")=\(lists.count(address)?.summary ?? "-")")
+            }
+            parts.append("mine=\(lists.personalCount(store.settings.personalBlockFilters).summary)")
+            OpenBrowserLog.note("block list counts \(label): " + parts.joined(separator: " | "))
+            return true
+        }
+        if let v = dict["banner"] { SoftwareUpdater.shared.debugUpdated(v == "none" ? nil : v); return true }
+        // updatedCard=<label>: the "OpenBrowser updated!" card's rows ("updated card <label>: …"); press=<row>
+        // (whatsNew, star, sponsor) presses one as a click does.
+        if let label = dict["updatedCard"] {
+            let u = SoftwareUpdater.shared
+            if let press = dict["press"] {
+                switch UpdatedCardRow(rawValue: press) {
+                case .whatsNew?: u.openReleaseNotes()
+                case .star?: u.openRepository()
+                case .issues?: u.openIssues()
+                case nil: OpenBrowserLog.note("updated card \(label): no row \(press)")
+                }
+                return true
+            }
+            let rows = u.updatedTo == nil ? "none" : u.updatedRows.map(\.title).joined(separator: " | ")
+            OpenBrowserLog.note("updated card \(label): \(rows) (height \(UpdatedCard.height(rows: u.updatedRows.count)))")
+            return true
+        }
+        if let v = dict["bannerReady"] { SoftwareUpdater.shared.debugReady(v == "none" ? nil : v); return true }
+        // updateNotice=<label>: what the update banner says ("update notice <label>: …"); =click clicks it, as
+        // for a OpenBrowser.app replaced while it runs (app-replaced-while-running).
+        if let v = dict["updateNotice"] {
+            let u = SoftwareUpdater.shared
+            if v == "click" { if let n = u.notice { u.act(on: n) } else { OpenBrowserLog.note("update notice click: none") }; return true }
+            OpenBrowserLog.note("update notice \(v): \(u.notice.map { "\($0.title) \($0.subtitle) (\($0.version))" } ?? "none")")
+            return true
+        }
+        // switcher=held: open as from ⌃Tab with ⌃ held, so keys go to it and letting go switches (#696);
+        // switcher=state logs the selected card.
+        // switcherKeysHeld=control: the next ⌃Tab finds ⌃ held, as a hand on it does, until the switcher closes (#1759).
+        if let held = dict["switcherKeysHeld"] { TabSwitcher.debugKeysHeld = held == "control" ? .control : nil; return true }
+        if dict["switcher"] == "state" { main.debugTabSwitcherState(); return true }
+        // window=<n> (oldest first, #1910): that browser window's switcher instead of the front one's.
+        if let mode = dict["switcher"] {
+            let target = dict["window"] != nil ? debugWindow(dict) : main!
+            target.debugTabSwitcher(action: mode == "all" ? "recentTabAllSpaces" : "recentTab", held: mode == "held" ? .control : [])
+            return true
+        }
+        // modifierFlags=<bits>: keys held or let go, a flagsChanged event through the app's queue.
+        if let bits = dict["modifierFlags"].flatMap(UInt.init), let w = main.window {
+            TestGesture.flags(NSEvent.ModifierFlags(rawValue: bits), in: w)
+            return true
+        }
+        // The Site Control Center's Safari's Engine switch for the focused page, without the pointer.
+        if let v = dict["safariEngine"] { main.debugChooseSafariEngine(v == "on"); return true }
+        // siteEngines=<label> logs Settings ▸ Advanced's list of sites with a chosen engine (#1203), "site engines
+        // <label>: github.com=webkit,netflix.com=chromium"; with forget=<site> its row's remove button first.
+        if let label = dict["siteEngines"] {
+            if let site = dict["forget"] { PageEngines.forget(site) }
+            let rows = PageEngines.choices.siteEngines.map { "\($0.site)=\($0.engine == .webKit ? "webkit" : "chromium")" }
+            OpenBrowserLog.note("site engines \(label): \(rows.isEmpty ? "none" : rows.joined(separator: ","))")
+            return true
+        }
+        // webEngine=<label> logs Settings ▸ General's Web engine, "web engine <label>: setting webkit, menu WebKit,
+        // items Chromium 21x16,WebKit 21x16" (each item's image size, the logo and the gap after it, or "no logo"; menu none while General isn't
+        // showing); with pick=<title> that menu item is chosen first, as a click in the open menu would.
+        // settingsRows=<label>&find=<title>|<title>…: "settings rows <label>: <title>=shown|hidden, …", whether the open
+        // Settings pane holds a row by that title (SettingsShownRows; SettingsGate hides rows, 10 Dec 2026).
+        if let label = dict["settingsRows"] {
+            let titles = (dict["find"] ?? "").split(separator: "|").map(String.init)
+            OpenBrowserLog.note("settings rows \(label): " + titles.map { "\($0)=\(SettingsShownRows.contains($0) ? "shown" : "hidden")" }.joined(separator: ", "))
+            return true
+        }
+        // settingsPictures=<label>&find=<title>|<title>…: "settings pictures <label>: <title>=picture|none|hidden", whether
+        // each shown row of the open Settings page carries a picture (Victor, 11 Dec 2026).
+        if let label = dict["settingsPictures"] {
+            let titles = (dict["find"] ?? "").split(separator: "|").map(String.init)
+            OpenBrowserLog.note("settings pictures \(label): " + titles.map {
+                "\($0)=\(!SettingsShownRows.contains($0) ? "hidden" : SettingsShownRows.hasPicture($0) ? "picture" : "none")"
+            }.joined(separator: ", "))
+            return true
+        }
+        // settingsLayout=<label>: "settings layout <label>: ok" when every shown row of the open Settings page starts at the
+        // page's left edge and no card mixes rows with and without pictures, the rows out of line otherwise.
+        if let label = dict["settingsLayout"] {
+            let problems = SettingsRowLayout.problems()
+            OpenBrowserLog.note("settings layout \(label): " + (problems.isEmpty ? "ok, \(SettingsRowLayout.rows.count) rows" : problems.joined(separator: "; ")))
+            return true
+        }
+        // settingsLabels=<label>: "settings labels <label>: Corners 1, Height 1, Text 1", how many lines each probed label on
+        // the open Settings page takes (SettingsLabelLines), by name.
+        if let label = dict["settingsLabels"] {
+            let lines = SettingsLabelLines.lines.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }
+            OpenBrowserLog.note("settings labels \(label): " + (lines.isEmpty ? "none" : lines.joined(separator: ", ")))
+            return true
+        }
+        // settingsSwitches=<label>: "settings switches <label>: <n> macOS switches, <m> on", the system's own switches on the
+        // open Settings page (#1772); OpenBrowser drew its own before, so there were none.
+        if let label = dict["settingsSwitches"] {
+            func views(_ v: NSView) -> [NSView] { [v] + v.subviews.flatMap(views) }
+            let switches = settingsWindow?.contentView.map { views($0).compactMap { $0 as? NSSwitch } } ?? []
+            OpenBrowserLog.note("settings switches \(label): \(switches.count) macOS switches, \(switches.filter { $0.state == .on }.count) on")
+            return true
+        }
+        // maxReason=<label>: "max reason <label>: in view at 300-330 of 600, <why>", whether the open Max page shows why its
+        // switches can't turn on without scrolling (#1964); "none" while Apple Intelligence runs.
+        if let label = dict["maxReason"] {
+            OpenBrowserLog.note(MaxReasonProbe.readout(label, height: settingsWindow?.contentView?.bounds.height ?? 0))
+            return true
+        }
+        if let label = dict["webEngine"] {
+            func views(_ v: NSView) -> [NSView] { [v] + v.subviews.flatMap(views) }
+            let menu = settingsWindow?.contentView.flatMap { root in
+                views(root).compactMap { $0 as? NSPopUpButton }.first { $0.accessibilityLabel() == "Web engine" }
+            }
+            if let pick = dict["pick"], let menu, let item = menu.item(withTitle: pick) {
+                menu.select(item)
+                if let action = menu.action { NSApp.sendAction(action, to: menu.target, from: menu) }
+            }
+            let items = menu?.itemArray.map { "\($0.title) \($0.image.map { "\(Int($0.size.width))x\(Int($0.size.height))" } ?? "no logo")" }
+            OpenBrowserLog.note("web engine \(label): setting \(PageEngines.defaultEngine == .webKit ? "webkit" : "chromium"), "
+                + "menu \(menu?.titleOfSelectedItem ?? "none")" + (items.map { ", items " + $0.joined(separator: ",") } ?? ""))
+            return true
+        }
+        // The protected video prompt of a mixed site's page: state, Once, Always, close, row.
+        if let step = dict["protectedVideo"] { main.debugProtectedVideo(step, label: dict["step"] ?? ""); return true }
+        // Script in OpenBrowser's isolated world of the focused page: "OpenBrowser isolatedJS → <result>" on stdout.
+        if let js = dict["isolatedJS"] {
+            let params = String(decoding: (try? JSONSerialization.data(withJSONObject: ["expression": js, "returnByValue": true])) ?? Data(), as: UTF8.self)
+            main.currentBrowser?.evaluate(inIsolatedWorld: PageScript.world, params: params) { result, error in
+                NSLog("OpenBrowser isolatedJS → %@", result ?? "error: \(error ?? "?")")
+            }
+            return true
+        }
+        // pipBackToTab=1: the ↖ (back to tab) button of the system's Picture in Picture window, as
+        // WebKit reports it for the WebKit page whose video is out (#585).
+        if dict["pipBackToTab"] != nil {
+            for rt in main.browsers.runtimes.values { (rt.browser as? WebKitBrowser)?.debugPressPictureInPictureBackToTab() }
+            return true
+        }
+        // nowPlayingHits=<label>: what a click on the front island's artwork, title, artist, times and bottom edge lands on,
+        // "island hits <label>: cover=NowPlayingCoverView title=card artist=card times=card edge=card moves=0" when the card
+        // takes every click its controls don't (#1657). nowPlayingClick=<spot>: a click on one of those spots through the
+        // event queue, as clickAt's.
+        if let label = dict["nowPlayingHits"] {
+            OpenBrowserLog.note("island hits \(label): \((main.shell.sidebarHost as? SidebarView)?.debugIslandHits ?? "none")")
+            return true
+        }
+        if let spot = dict["nowPlayingClick"] {
+            guard let sidebar = main.shell.sidebarHost as? SidebarView, let w = sidebar.window, let p = sidebar.debugIslandSpot(spot) else {
+                OpenBrowserLog.note("island click \(spot): no island")
+                return true
+            }
+            OpenBrowserLog.note("island click \(spot) at \(Int(p.x)),\(Int(p.y))")
+            TestGesture.click(at: p, in: w)
+            return true
+        }
+        // The sidebar player without the pointer: play/pause/next/previous/pip on the newest
+        // card ("state" only logs), then its cards: "OpenBrowser nowPlaying[<label>] <host> playing=… prev=… next=… video=… pip=…".
+        if let op = dict["nowPlaying"], let np = main.browsers.nowPlaying {
+            let label = dict["label"].map { "[\($0)]" } ?? ""
+            // mic and camera: the call card's buttons (#1054).
+            let actions: [String: NowPlaying.Action] = ["toggle": .togglePlayback, "next": .next, "previous": .previous,
+                                                       "pip": .pictureInPicture, "dismiss": .dismiss, "mic": .call(.microphone),
+                                                       "camera": .call(.camera)]
+            if let action = actions[op], let id = np.entries.last?.id { main.browsers.performNowPlaying(id, action) }
+            // open and fold: the stack as a hover opens and folds it.
+            if op == "open" || op == "fold" {
+                (main.shell.sidebarHost as? SidebarView)?.debugSetPlayerOpen(op == "open")
+                // sample=<seconds>: the title rows again that long after, partway through: "… title alpha=… drop=… at=<ms>ms".
+                // A second command can't: the command file is read every 0.15 s, so both can run before a frame (#1818).
+                if let s = dict["sample"].flatMap(Double.init) {
+                    let start = CACurrentMediaTime()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + s) { [weak self] in
+                        let ms = Int(((CACurrentMediaTime() - start) * 1000).rounded())
+                        for t in (self?.main.shell.sidebarHost as? SidebarView)?.debugPlayerTitles ?? [] {
+                            NSLog("OpenBrowser nowPlaying%@ title %@ at=%dms", label, t, ms)
+                        }
+                    }
+                }
+            }
+            // skip=<seconds> and seek=<seconds>: the island's skip buttons and progress bar (Discussion #761).
+            if op == "skip", let s = dict["seconds"].flatMap(Double.init), let id = np.entries.last?.id { main.browsers.performNowPlaying(id, .skip(s)) }
+            if op == "seek", let s = dict["seconds"].flatMap(Double.init), let id = np.entries.last?.id { main.browsers.performNowPlaying(id, .seek(s)) }
+            // What the island read: "OpenBrowser nowPlaying[<label>] media <host> title="…" artist="…" pos=… dur=… art=<WxH|loading|failed|none>".
+            for e in np.entries where store.settings.nowPlayingStyle == .island {
+                let host = OpenBrowserLog.host(main.browsers.runtime(for: e.id)?.browser.currentURL ?? "")
+                let m = e.media
+                let dur = m?.duration.map { $0.isFinite ? String(format: "%.0f", $0) : "live" } ?? "none"
+                let pos = e.clock.map { String(format: "%.0f", $0.position(at: Date().timeIntervalSinceReferenceDate)) } ?? "none"
+                NSLog("OpenBrowser nowPlaying%@ media %@ title=\"%@\" artist=\"%@\" pos=%@ dur=%@ art=%@", label, host, m?.title ?? "", m?.artist ?? "",
+                      pos, dur, NowPlayingArtwork.shared.debugState(m?.artworkURL(forPixels: NowPlayingArtwork.pixels)))
+            }
+            // The cards as drawn, front first: "OpenBrowser nowPlaying[<label>] card island h=30 open=0 line=… art=… tint=#… …".
+            for c in (main.shell.sidebarHost as? SidebarView)?.debugPlayerCards ?? [] { NSLog("OpenBrowser nowPlaying%@ card %@", label, c) }
+            // The Arc cards' title rows as drawn, front first: "OpenBrowser nowPlaying[<label>] title alpha=…" (#1818).
+            for t in (main.shell.sidebarHost as? SidebarView)?.debugPlayerTitles ?? [] { NSLog("OpenBrowser nowPlaying%@ title %@", label, t) }
+            for e in np.entries {
+                let host = OpenBrowserLog.host(main.browsers.runtime(for: e.id)?.browser.currentURL ?? "")
+                // call=none, or the call's buttons: "call=mic:on,camera:off", "-dimmed" where the page has no handler (#1054).
+                let call = e.call.map { c in PlayerCall.Button.allCases.map { b in
+                    (b == .microphone ? "mic:" + (c.microphoneOn ? "on" : "off") : "camera:" + (c.cameraOn ? "on" : "off"))
+                        + (c.enabled(b) ? "" : "-dimmed")
+                }.joined(separator: ",") } ?? "none"
+                NSLog("OpenBrowser nowPlaying%@ %@ playing=%d prev=%d next=%d video=%d pip=%d call=%@", label, host, e.playing ? 1 : 0, e.hasPrevious ? 1 : 0,
+                      e.hasNext ? 1 : 0, e.hasVideo ? 1 : 0, np.pictureInPicture.contains(e.id) ? 1 : 0, call)
+            }
+            if np.entries.isEmpty { NSLog("OpenBrowser nowPlaying%@ none", label) }
+            if op == "lastHiddenFill" {
+                NSLog("OpenBrowser nowPlaying%@ last-hidden-fill=%@", label,
+                      (main.shell.sidebarHost as? SidebarView)?.debugPlayerLastHiddenFill ?? "none")
+                return true
+            }
+            // The cards' colour: "OpenBrowser nowPlaying[<label>] tint=<arc|theme> fill=#RRGGBB" (Ideas #366).
+            NSLog("OpenBrowser nowPlaying%@ tint=%@ fill=%@", label, store.settings.nowPlayingTint.rawValue,
+                  (main.shell.sidebarHost as? SidebarView)?.debugPlayerFill ?? "none")
+            // Tabs whose speaker shows, card or not: "OpenBrowser nowPlaying[<label>] sounding <host> uncontrollable=…" (#411).
+            for rt in main.browsers.runtimes.values where rt.isAudible {
+                NSLog("OpenBrowser nowPlaying%@ sounding %@ uncontrollable=%d", label, OpenBrowserLog.host(rt.browser.currentURL),
+                      rt.browser.hasUncontrollableSound ? 1 : 0)
+            }
+            return true
+        }
+        // pasteAndGo=<text>: ⌥⌘V with that text in place of the clipboard, which a test copy shares with the Mac (#610).
+        if let text = dict["pasteAndGo"] { pasteAndGo(clipboard: text, in: main); return true }
+        // pasteboard=<label>: "pasteboard <label>: <text>", what the OPENBROWSER_TEST_PASTEBOARD board holds (#1758).
+        if let label = dict["pasteboard"], ProcessInfo.processInfo.environment["OPENBROWSER_TEST_PASTEBOARD"] != nil {
+            OpenBrowserLog.note("pasteboard \(label): \(Self.pasteboard.string(forType: .string) ?? "nothing")")
+            return true
+        }
+        // setPasteboard=<text>: what ⌥⌘V reads next, on the OPENBROWSER_TEST_PASTEBOARD board only (#610).
+        if let text = dict["setPasteboard"], ProcessInfo.processInfo.environment["OPENBROWSER_TEST_PASTEBOARD"] != nil {
+            Self.pasteboard.clearContents()
+            Self.pasteboard.setString(text, forType: .string)
+            return true
+        }
+        // themeEditor=1 opens it; themeEditor=intensity:<0…1> or noise:<0…1> moves its slider or
+        // dial as a drag would, and logs how many ticks that played; swatch:<page><index>, add:1 and
+        // remove:1 press a swatch, + or −, press:<pt> presses the pad that far right of its centre (#754), and
+        // log "theme editor pad <n>: wheel=… key=…" (#632).
+        if let step = dict["themeEditor"] {
+            let parts = step.split(separator: ":").map(String.init)
+            // themeEditor=at:<y>: opened by a click <y> pt below the window's top (#942).
+            if parts.count == 2, parts[0] == "at", let y = Double(parts[1]), let w = main.window {
+                main.showSpaceStyleEditor(space: store.focusedSpace, click: NSPoint(x: w.frame.minX + 20, y: w.frame.maxY - y))
+                return true
+            }
+            // themeEditor=hex:<codes>: codes entered in the hex field, without # (a URL's # starts its fragment), apart by
+            // commas; hexField:<label>: "theme editor hex field <label>: <text>", what the field shows (#1454).
+            if parts.count == 2, parts[0] == "hex" || parts[0] == "hexField" {
+                NotificationCenter.default.post(name: SpaceStyleTick.debugSet, object: nil, userInfo: [parts[0]: parts[1]])
+                return true
+            }
+            // themeEditor=controls:<label>: "theme editor controls <label>: on|off slider=… dial=… ticks=…", where the
+            // slider and the dial stand (#1214).
+            if parts.count == 2, parts[0] == "controls" {
+                NotificationCenter.default.post(name: SpaceStyleTick.debugSet, object: nil, userInfo: ["controls": parts[1]])
+                return true
+            }
+            // themeEditor=pad:<label>: "theme editor pad <label>: wheel=… key=… knobs=<dx,dy> …", the pad as it stands (#1330).
+            if parts.count == 2, parts[0] == "pad" {
+                NotificationCenter.default.post(name: SpaceStyleTick.debugSet, object: nil, userInfo: ["pad": parts[1]])
+                return true
+            }
+            // themeEditor=texture:next: a click on the dial's centre, the next texture (#1293).
+            if parts.count == 2, parts[0] == "texture" {
+                NotificationCenter.default.post(name: SpaceStyleTick.debugSet, object: nil, userInfo: ["texture": parts[1]])
+                return true
+            }
+            // themeEditor=appearance:light|dark|auto: the sun, the moon or Auto pressed (#1144).
+            if parts.count == 2, parts[0] == "appearance" {
+                NotificationCenter.default.post(name: SpaceStyleTick.debugSet, object: nil, userInfo: ["appearance": parts[1]])
+                return true
+            }
+            // themeEditor=glyphs: which of Auto, the sun and the moon moves on its own, and how (#1220).
+            if parts == ["glyphs"] {
+                NotificationCenter.default.post(name: SpaceStyleTick.debugSet, object: nil, userInfo: ["glyphs": true])
+                return true
+            }
+            // themeEditor=look: what the slider and the dial draw, lit or Arc's empty no-colour look (#1214).
+            if parts == ["look"] {
+                NotificationCenter.default.post(name: SpaceStyleTick.debugSet, object: nil, userInfo: ["look": true])
+                return true
+            }
+            // themeEditor=hoverToggle:light|dark|auto|none: the pointer on the sun, the moon or Auto, or off them (#1220).
+            if parts.count == 2, parts[0] == "hoverToggle" {
+                NotificationCenter.default.post(name: SpaceStyleTick.debugSet, object: nil, userInfo: ["hoverToggle": parts[1]])
+                return true
+            }
+            // themeEditor=hoverKnob:<n>: the pointer on the pad's nth knob, -1 off them (#1220).
+            if parts.count == 2, parts[0] == "hoverKnob", let n = Double(parts[1]) {
+                NotificationCenter.default.post(name: SpaceStyleTick.debugSet, object: nil, userInfo: ["hoverKnob": n])
+                return true
+            }
+            guard parts.count == 2, let v = Double(parts[1]) else { main.showSpaceStyleEditor(space: store.focusedSpace, click: nil); return true }
+            let before = SpaceStyleTick.count
+            NotificationCenter.default.post(name: SpaceStyleTick.debugSet, object: nil, userInfo: [parts[0]: v])
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                OpenBrowserLog.note("theme editor \(parts[0]) \(parts[1]): ticks +\(SpaceStyleTick.count - before) controls=\(SpaceStyleTick.controlsOn ? "on" : "off") "
+                    + String(format: "intensity=%.2f noise=%.2f", SpaceStyleTick.shownIntensity, SpaceStyleTick.shownNoise))
+            }
+            return true
+        }
+        if dict["jumpPill"] != nil { SpaceListView.jumpToSelected(for: main.sidebarUI, space: store.focusedSpaceID); return true }
+        // jumpButton=<label>[&jumpHover=1][&jumpPress=1][&jumpClick=1] (#1747): Arc's disc back to the open tab, its scale
+        // and tip. (A bare hover= is DebugURL2's own command.)
+        if let label = dict["jumpButton"] {
+            let r = SpaceListView.debugJumpButton(for: main.sidebarUI, space: store.focusedSpaceID, hover: dict["jumpHover"] == "1",
+                                                  press: dict["jumpPress"] == "1", click: dict["jumpClick"] == "1")
+            OpenBrowserLog.note("jump button \(label): \(r)")
+            return true
+        }
+        // The open folder preview: the pointer resting on a row, the list scrolled under it, and
+        // "OpenBrowser folderPreview <label>: lit=<rows> top=<pt>", the rows with the pointer's highlight and how far
+        // the list is scrolled (#544).
+        if let n = dict["folderPreviewPointer"].flatMap(Int.init) { FolderPreviewController.shared.preview?.debugPointer(onRow: n); return true }
+        if let n = dict["folderPreviewScroll"].flatMap(Int.init) { FolderPreviewController.shared.preview?.debugScroll(rows: n); return true }
+        // folderPreviewRows=<label>: "OpenBrowser folderPreview <label>: rows=<title>, …", the open preview's rows as drawn, a
+        // group's + row (Open folders on cards) as "+ New Tab". folderPreviewClick=<n>: a click on the nth row.
+        if let label = dict["folderPreviewRows"] {
+            guard let preview = FolderPreviewController.shared.preview else { NSLog("OpenBrowser folderPreview %@: closed", label); return true }
+            NSLog("OpenBrowser folderPreview %@: rows=%@", label, preview.debugRows.joined(separator: ", "))
+            return true
+        }
+        if let n = dict["folderPreviewClick"].flatMap(Int.init) { FolderPreviewController.shared.preview?.debugClick(row: n); return true }
+        // folderPreviewSelected=<label>: "OpenBrowser folderPreview <label>: selected=<n>", the row ↑↓ and ↩ act on (#1879).
+        if let label = dict["folderPreviewSelected"] {
+            guard let preview = FolderPreviewController.shared.preview else { NSLog("OpenBrowser folderPreview %@: closed", label); return true }
+            NSLog("OpenBrowser folderPreview %@: selected=%d", label, preview.debugSelected)
+            return true
+        }
+        if let label = dict["folderPreviewLit"] {
+            guard let preview = FolderPreviewController.shared.preview else { NSLog("OpenBrowser folderPreview %@: closed", label); return true }
+            NSLog("OpenBrowser folderPreview %@: lit=%@ top=%.0f", label, preview.debugLit.map(String.init).joined(separator: ","), preview.debugTop)
+            return true
+        }
+        // pressRow=<id>&label=<label>: a press on that item's sidebar row through the event queue, held, then let go:
+        // "press row <label>: held picks=<n> group=<n> open=<url>" and "… released picks=<n> open=<url>".
+        if let r = dict["pressRow"] {
+            let label = dict["label"] ?? r
+            guard let id = UUID(uuidString: r), let (p, w) = SpaceListView.debugRowWindowPoint(id, ui: main.sidebarUI) else {
+                OpenBrowserLog.note("press row \(label): none"); return true
+            }
+            let ui = main.sidebarUI, store = store
+            let open = { store.selectedTabID(window: ui.windowID).flatMap { store.item($0)?.tab?.url } ?? "-" }
+            TestGesture.button(.leftMouseDown, at: p, in: w)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                OpenBrowserLog.note("press row \(label): held picks=\(ui.multiSelection.count) group=\(ui.group(for: id, in: store).count) open=\(open())")
+                TestGesture.button(.leftMouseUp, at: p, in: w)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    OpenBrowserLog.note("press row \(label): released picks=\(ui.multiSelection.count) open=\(open())")
+                }
+            }
+            return true
+        }
+        // picks=<label>: "picks <label>: <n>[ <url>, …]", the tabs picked with ⌘/⇧-click now, by address (PicksAfterDrop).
+        if let label = dict["picks"] {
+            let urls = main.sidebarUI.multiSelection.compactMap { store.item($0)?.tab?.url }.sorted()
+            OpenBrowserLog.note("picks \(label): \(urls.count)" + (urls.isEmpty ? "" : " " + urls.joined(separator: ", ")))
+            return true
+        }
+        // clickRow=<id>&mods=<modifier bits>: a click on the middle of that item's sidebar row through the event
+        // queue, as clickAt's (524288, Option: the tab opens in Split View with the open one, as in Arc).
+        if let r = dict["clickRow"] {
+            guard let id = UUID(uuidString: r), let (p, w) = SpaceListView.debugRowWindowPoint(id, ui: main.sidebarUI) else {
+                OpenBrowserLog.note("click row: none"); return true
+            }
+            OpenBrowserLog.note("click row: \(store.item(id)?.displayTitle ?? "?")")
+            TestGesture.click(at: p, in: w, modifiers: NSEvent.ModifierFlags(rawValue: dict["mods"].flatMap(UInt.init) ?? 0))
+            return true
+        }
+        // splitPaneButtons=<label>: the first split row in the sidebar with the pointer on it, as "split pane buttons <label>: <title>
+        // <xmark|separate|none> | …", what each pane's button draws (⌥ turns ✕ into Arc's separate button, #1539).
+        // paneCorners=1 also reads the geometry of the pane and close-button fills.
+        // press=<n>&mods=<modifier bits>: then the n-th pane's button pressed with those keys held (a background copy's
+        // window turns down a posted first click on it, as on every sidebar button).
+        if let label = dict["splitPaneButtons"] {
+            guard let cells = SpaceListView.debugSplitPaneButtons(ui: main.sidebarUI) else { OpenBrowserLog.note("split pane buttons \(label): none"); return true }
+            OpenBrowserLog.note("split pane buttons \(label): " + cells.map(\.debugReadout).joined(separator: " | "))
+            if dict["paneCorners"] == "1" {
+                OpenBrowserLog.note("split pane corners \(label): " + cells.map(\.debugPillCorner).joined(separator: " | "))
+                OpenBrowserLog.note("split pane close fills \(label): " + cells.map(\.debugCloseFill).joined(separator: " | "))
+            }
+            if let n = dict["press"].flatMap(Int.init), cells.indices.contains(n - 1) {
+                let mods = NSEvent.ModifierFlags(rawValue: dict["mods"].flatMap(UInt.init) ?? 0)
+                cells[n - 1].pressButton(option: mods.contains(.option))
+            }
+            return true
+        }
+        // dividerCursor=<label>: the real pointer on a split's first divider, as a hand uses it (#1417): a click on the left
+        // pane's page (so the page window is key, as it is while you read), then onto the divider in steps, then a drag
+        // 100 pt right, back to 8 pt from the middle (the 50/50 snap) and far left past the left pane's minimum. Logs
+        // "divider cursor <label>: hover=… drag=… snapped=… clamped=… after=… ticks=<n> lengths=<a>|<b>", the cursor macOS
+        // showed at each step (resize|arrow|other) and the snaps the drag ticked. Moves the pointer and clicks: screen only.
+        if let label = dict["dividerCursor"], let window = main.window, let shell = main.shell {
+            guard let handle = shell.dividerHandles.first, let left = shell.paneCards.first else { OpenBrowserLog.note("divider cursor \(label): no divider"); return true }
+            let top = NSScreen.screens.first?.frame.maxY ?? 0
+            func screen(_ v: NSView, _ p: NSPoint) -> CGPoint {
+                let s = window.convertPoint(toScreen: v.convert(p, to: nil))
+                return CGPoint(x: s.x, y: top - s.y)
+            }
+            let mid = screen(handle, NSPoint(x: handle.bounds.midX, y: handle.bounds.midY))
+            let page = screen(left, NSPoint(x: left.bounds.midX, y: left.bounds.midY))
+            func post(_ type: CGEventType, _ p: CGPoint) {
+                CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap)
+            }
+            func cursor() -> String {
+                func same(_ a: NSCursor?, _ b: NSCursor) -> Bool { a.map { $0.hotSpot == b.hotSpot && $0.image.size == b.image.size } ?? false }
+                let c = NSCursor.currentSystem
+                return same(c, .resizeLeftRight) ? "resize" : same(c, .arrow) ? "arrow" : "other"
+            }
+            let ticks = shell.dividerSnapTicks
+            var steps: [(TimeInterval, () -> Void)] = []
+            var t: TimeInterval = 0
+            func at(_ dt: TimeInterval, _ run: @escaping () -> Void) { t += dt; steps.append((t, run)) }
+            var seen: [String] = []
+            at(0) { post(.mouseMoved, page) }
+            at(0.1) { post(.leftMouseDown, page) }
+            at(0.05) { post(.leftMouseUp, page) }
+            // Onto the divider from the page, as a hand moves.
+            for dx in stride(from: -160.0, through: 0, by: 20) { at(0.03) { post(.mouseMoved, CGPoint(x: mid.x + dx, y: mid.y)) } }
+            at(0.4) { seen.append("hover=\(cursor())") }
+            at(0.05) { post(.leftMouseDown, mid) }
+            for dx in stride(from: 10.0, through: 100, by: 10) { at(0.03) { post(.leftMouseDragged, CGPoint(x: mid.x + dx, y: mid.y)) } }
+            at(0.3) { seen.append("drag=\(cursor())") }
+            for dx in stride(from: 90.0, through: 8, by: -10) { at(0.03) { post(.leftMouseDragged, CGPoint(x: mid.x + dx, y: mid.y)) } }
+            at(0.03) { post(.leftMouseDragged, CGPoint(x: mid.x + 8, y: mid.y)) }
+            at(0.3) { seen.append("snapped=\(cursor())") }
+            for dx in stride(from: -50.0, through: -1500, by: -50) { at(0.02) { post(.leftMouseDragged, CGPoint(x: mid.x + dx, y: mid.y)) } }
+            at(0.3) { seen.append("clamped=\(cursor())") }
+            at(0.05) { post(.leftMouseUp, CGPoint(x: mid.x - 1500, y: mid.y)) }
+            at(0.4) { seen.append("after=\(cursor())") }
+            at(0.05) {
+                let lengths = shell.paneCards.map { String(format: "%.0f", $0.frame.width) }.joined(separator: "|")
+                OpenBrowserLog.note("divider cursor \(label): \(seen.joined(separator: " ")) ticks=\(shell.dividerSnapTicks - ticks) lengths=\(lengths)")
+            }
+            for (when, run) in steps { DispatchQueue.main.asyncAfter(deadline: .now() + when, execute: run) }
+            return true
+        }
+        // pointerCursor=<label>: the real pointer moved from 200 pt to its left onto the middle of the side panel's grab strip, where it is or was
+        // (shown or not), then "pointer cursor <label>: resize|arrow|other strip=shown|hidden", the cursor macOS shows
+        // there (#994: a closed panel's strip kept its resize cursor over the page). Moves the pointer: screen only.
+        if let label = dict["pointerCursor"], let window = main.window, let shell = main.shell {
+            let strip = shell.sidePanelHandle
+            let mid = strip.convert(NSPoint(x: strip.bounds.midX, y: strip.bounds.midY), to: nil)
+            let screen = window.convertPoint(toScreen: mid)
+            let top = NSScreen.screens.first?.frame.maxY ?? 0
+            func move(_ dx: CGFloat) {
+                CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: CGPoint(x: screen.x + dx, y: top - screen.y),
+                        mouseButton: .left)?.post(tap: .cghidEventTap)
+            }
+            func cursor() -> String {
+                func same(_ a: NSCursor?, _ b: NSCursor) -> Bool { a.map { $0.hotSpot == b.hotSpot && $0.image.size == b.image.size } ?? false }
+                let c = NSCursor.currentSystem
+                return same(c, .resizeLeftRight) ? "resize" : same(c, .arrow) ? "arrow" : "other"
+            }
+            // To 200 pt left of it (the page), a little there, then onto it in steps, as a hand moves it.
+            move(-210)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { move(-200) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                let before = cursor()
+                for (i, dx) in stride(from: -180.0, through: 0, by: 20).enumerated() {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.03 * Double(i + 1)) { move(dx) }
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                    let n = NSWindow.windowNumber(at: screen, belowWindowWithWindowNumber: 0)
+                    let under = NSApp.window(withWindowNumber: n).map { w in "\(type(of: w))\(w === window ? "(main)" : "")" } ?? "none"
+                    let hit = window.contentView?.hitTest(window.contentView!.convert(mid, from: nil)).map { "\(type(of: $0))" } ?? "none"
+                    OpenBrowserLog.note("pointer cursor \(label): \(cursor()) strip=\(strip.isHidden ? "hidden" : "shown") left=\(before) window=\(under) hit=\(hit) key=\(NSApp.keyWindow.map { "\(type(of: $0))" } ?? "none")")
+                }
+            }
+            return true
+        }
+        // sectionTabs=<label>: "section tabs <label>: pinned=<a>|<b> today=<c>|…", the focused space's Pinned and Today
+        // tabs in order, each by its address's query (or the address), for ⌘D on picked tabs (#1018).
+        if let label = dict["sectionTabs"] {
+            let space = main.focusedSpace
+            func names(_ c: UUID) -> String {
+                let urls = store.tabs(under: c).compactMap { $0.tab?.savedURL ?? $0.tab?.url }
+                return urls.isEmpty ? "-" : urls.map { URL(string: $0)?.query ?? $0 }.joined(separator: "|")
+            }
+            OpenBrowserLog.note("section tabs \(label): pinned=\(names(space.pinnedContainerID)) today=\(names(space.todayContainerID))")
+            return true
+        }
+        // rowAx=<id>&label=<l>[&action=Expand|Collapse|Press]: "row ax <l>: role=… selected=… expanded=… actions=… label=…" (#1084 #1085).
+        if let r = dict["rowAx"], let id = UUID(uuidString: r) {
+            let label = dict["label"] ?? r
+            OpenBrowserLog.note("row ax \(label): " + (SpaceListView.debugRowAccessibility(id, action: dict["action"], ui: main.sidebarUI) ?? "no row"))
+            return true
+        }
+        // themePadPoint=<dx>,<dy>: "theme pad point: <x> <y>", top-left screen points <dx>, <dy> from the open theme
+        // editor pad's centre, where scenario.sh's `drag theme-pad` presses and lets go (#1196).
+        // slider:<dx>,<dy> and dial:<dx>,<dy> measure from the slider's or the dial's centre instead (#1214).
+        if let v = dict["themePadPoint"] {
+            let control = v.hasPrefix("slider:") ? "slider" : v.hasPrefix("dial:") ? "dial" : "pad"
+            let frame = control == "slider" ? SpaceStyleTick.sliderFrame : control == "dial" ? SpaceStyleTick.dialFrame : SpaceStyleTick.padFrame
+            let d = (control == "pad" ? Substring(v) : v.drop { $0 != ":" }.dropFirst()).split(separator: ",").compactMap { Double($0) }
+            guard d.count == 2, let f = frame, let top = NSScreen.screens.first?.frame.maxY,
+                  let panel = main.window?.childWindows?.first(where: { $0 is StyleEditorPanel && $0.isVisible }),
+                  let content = panel.contentView else { OpenBrowserLog.note("theme pad point: none"); return true }
+            let inWindow = NSPoint(x: f.midX + d[0], y: content.frame.maxY - (f.midY + d[1]))
+            let p = panel.convertPoint(toScreen: inWindow)
+            OpenBrowserLog.note("theme pad point: \(Int(p.x.rounded())) \(Int((top - p.y).rounded()))")
+            return true
+        }
+        // rowPoint=<id>: "row point: <x> <y>", where scenario.sh's `click row <id> move` rests the real pointer (#743).
+        // rowPoint=open: the focused space's open tab. A favorite's tile when it is one (#1124).
+        if let r = dict["rowPoint"] {
+            let row = r == "open" ? store.selectedTabID(in: store.focusedSpaceID) : UUID(uuidString: r)
+            guard let id = row, let p = SpaceListView.debugRowPoint(id, ui: main.sidebarUI)
+                    ?? FavoritesGridView.debugTilePoint(id, ui: main.sidebarUI) else {
+                OpenBrowserLog.note("row point: none"); return true
+            }
+            OpenBrowserLog.note("row point: \(Int(p.x)) \(Int(p.y))")
+            return true
+        }
+        // rowLook=<id>&label=<label> (#831): "row look <label>: fill=<selected|hover|clear|box|other> lifted=<0|1>
+        // panel=<floating|docked>", what that item's sidebar row draws now, or "none" where no row shows it.
+        // corner=1 also reports the fill layer's corner in points.
+        if let r = dict["rowLook"] {
+            let look = UUID(uuidString: r).flatMap {
+                SpaceListView.debugRowLook($0, ui: main.sidebarUI, includeFillCorner: dict["corner"] == "1")
+            }
+            OpenBrowserLog.note("row look \(dict["label"] ?? r): \(look ?? "none")")
+            return true
+        }
+        // splitLine=<id>&label=<label> (#1817): "split line <label>: row=<h> line=<y>+<h> icon=<y>+<h>", the line between that
+        // split row's panes and its first pane's site icon, or "none" where no row shows it.
+        if let r = dict["splitLine"] {
+            let line = UUID(uuidString: r).flatMap { SpaceListView.debugSplitLine($0, ui: main.sidebarUI) }
+            OpenBrowserLog.note("split line \(dict["label"] ?? r): \(line ?? "none")")
+            return true
+        }
+        // rowShadow=<id>&label=<label> (#831): "row shadow <label>: opacity=<o> radius=<r> drop=<points below the row>"
+        // or "none", the shadow that item's sidebar row casts now; "absent" where no row shows it.
+        if let r = dict["rowShadow"] {
+            let shadow = UUID(uuidString: r).flatMap { SpaceListView.debugRowShadow($0, ui: main.sidebarUI) }
+            OpenBrowserLog.note("row shadow \(dict["label"] ?? r): \(shadow ?? "absent")")
+            return true
+        }
+        // rowShadowFalls=<id>&label=<label> (#831): "row shadow falls <label>: inside=<yes|no> below=<yes|no>", whether
+        // that item's row shadow can fall on the middle of its fill and just below it; "none", or "absent" without a row.
+        if let r = dict["rowShadowFalls"] {
+            let falls = UUID(uuidString: r).flatMap { SpaceListView.debugRowShadowFalls($0, ui: main.sidebarUI) }
+            OpenBrowserLog.note("row shadow falls \(dict["label"] ?? r): \(falls ?? "absent")")
+            return true
+        }
+        // reorder=<label>&drag=<id>&path=<row id>:<f>,…[&hold=<s>][&apply=1]: the row dragged over each row f of the
+        // way down (gap:<f>: f of the way down Dia's gap as drawn, on Open folders on cards), as a drag would, resting
+        // `hold` seconds at each (Arc's split wait unless given; 0 passes over without stopping, #942);
+        // "reorder <label>: ticks=<n> places=<…>" (#883). apply=1 drops it on the last place;
+        // option=1 as with ⌥ held, which copies a tab there (#1067). keep=1 holds it over the last place, drawn as a drag
+        // over it is, until dragDrop=<label> lets go there: "drag drop <label>: <place>|none|nothing kept".
+        // dragGap=<label>: "drag gap <label>: gap <pitch> d<depth> after <row> before <row> moved=<row><dy>,…
+        // [box=<folder> <h> <color> slide=<s>] float=l<left> r<right> h<height> [fill=<fill> [stack=<count> cards=<n>
+        // badge=red|clear|other [title="<words>"]] [key=row|icon|rows=<drawn>/<rows> kept=<views>]] line=none" for Dia's gap
+        // on Open folders on cards, or "none line=shown|none". stack= is picked tabs' stack with their count, and title= the
+        // words its row shows in its title's place.
+        if let label = dict["dragDrop"] {
+            OpenBrowserLog.note("drag drop \(label): \(SpaceListView.debugDropKept(ui: main.sidebarUI))")
+            return true
+        }
+        // dragRest=<label>: "drag rest <label>: nudged=<row><dy>,…|none hover=<row>|none", the rows drawn off their place
+        // beside Arc's line and the hovered row under a kept drag (SidebarDragStill, #1760).
+        if let label = dict["dragRest"] {
+            OpenBrowserLog.note("drag rest \(label): \(SpaceListView.debugDragRest(ui: main.sidebarUI) ?? "no list")")
+            return true
+        }
+        if let label = dict["dragGap"] {
+            OpenBrowserLog.note("drag gap \(label): \(SpaceListView.debugDragGap(ui: main.sidebarUI) ?? "no list")")
+            return true
+        }
+        // dragOver=<label>&drag=<id>&path=<row id>:<f>: the kept drag goes on over the shown list of the window in use,
+        // another Space's or another window's, onto that row f of the way down: "drag over <label>: <place>|none|no row".
+        // dragItem=<label>: "drag item <label>: l<left> r<right> h<height> key=<key> space=<title> window=this|other
+        // [stack=<count> cards=<n> badge=red|clear|other [title="<words>"]]", the frame the kept drag's item was last
+        // given, from the left and right of the list that gave it, or "none". stack= is picked tabs' stack off Open
+        // folders on cards.
+        if let label = dict["dragOver"] {
+            let step = (dict["path"] ?? "").split(separator: ":")
+            guard let id = dict["drag"].flatMap(UUID.init(uuidString:)), step.count == 2,
+                  let row = UUID(uuidString: String(step[0])), let f = Double(step[1]),
+                  let place = SpaceListView.debugDragOver(id, row: row, f: CGFloat(f), ui: main.sidebarUI) else {
+                OpenBrowserLog.note("drag over \(label): no row"); return true
+            }
+            OpenBrowserLog.note("drag over \(label): \(place)")
+            return true
+        }
+        if let label = dict["dragItem"] {
+            OpenBrowserLog.note("drag item \(label): \(SpaceListView.debugDragItem(ui: main.sidebarUI))")
+            return true
+        }
+        if let label = dict["reorder"] {
+            let path = (dict["path"] ?? "").split(separator: ",").compactMap { step -> (row: UUID?, f: CGFloat)? in
+                let parts = step.split(separator: ":")
+                guard parts.count == 2, let f = Double(parts[1]) else { return nil }
+                if parts[0] == "gap" { return (nil, CGFloat(f)) }
+                guard let id = UUID(uuidString: String(parts[0])) else { return nil }
+                return (id, CGFloat(f))
+            }
+            guard let id = dict["drag"].flatMap(UUID.init(uuidString:)),
+                  let r = SpaceListView.debugReorder(id, path: path, hold: dict["hold"].flatMap(Double.init) ?? SidebarSplitHold.delay,
+                                                     apply: dict["apply"] == "1", option: dict["option"] == "1",
+                                                     keep: dict["keep"] == "1", ui: main.sidebarUI) else {
+                OpenBrowserLog.note("reorder \(label): no row"); return true
+            }
+            OpenBrowserLog.note("reorder \(label): ticks=\(r.ticks) places=\(r.places.joined(separator: ","))")
+            return true
+        }
+        // folderPreviewOpen=<label>: "OpenBrowser folderPreview <label>: open=<folder id>" or "open=none" (#743).
+        if let label = dict["folderPreviewOpen"] {
+            let open = FolderPreviewController.shared.isOpen ? FolderPreviewController.shared.folderID?.uuidString ?? "none" : "none"
+            NSLog("OpenBrowser folderPreview %@: open=%@", label, open)
+            FolderPreviewController.shared.preview?.debugLogTones(label)
+            return true
+        }
+        // folderPreviewPanel=<label>: "OpenBrowser folderPreview <label>: open=<0|1> attached=<0|1> visible=<0|1>" (#1527).
+        if let label = dict["folderPreviewPanel"] {
+            NSLog("OpenBrowser folderPreview %@: %@", label, FolderPreviewController.shared.debugPanelState)
+            return true
+        }
+        if let f = dict["folderPreview"] {
+            if let id = UUID(uuidString: f) { SpaceListView.debugFolderPreview(id, ui: main.sidebarUI) } else {
+                FolderPreviewController.shared.preview?.debugPointer(onRow: -1)
+                FolderPreviewController.shared.close()
+            }
+            return true
+        }
+        if let t = dict["expandFolder"] {
+            for item in store.items.values where item.isFolder && item.title == t { store.setExpanded(item.id, true) }
+            return true
+        }
+        if dict["littlePopup"] != nil { littleWindows.first?.togglePopup(); return true }
+        if let c = dict["combine"], let content = main.window?.contentView {
+            let tabs = store.children(of: store.focusedSpace.todayContainerID).filter { $0.tab != nil }
+            guard tabs.count > 1 else { return true }
+            let kind = CombineDropPreview.Kind.split(leading: c == "leading")
+            let pal = store.focusedSpace.theme.palette
+            let v = CombineDropPreview(kind: kind, target: tabs[0], dragged: tabs[1], depth: 0, palette: pal, favicons: favicons)
+            v.frame = NSRect(x: 10, y: content.bounds.height - 420, width: 300, height: OpenBrowserMetrics.rowHeight)
+            content.addSubview(v)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { v.removeFromSuperview() }
+            return true
+        }
+        if let bannerAction = dict["headerBanner"] {
+            let targetOwners: Set<UUID>? = dict["tab"].flatMap(UUID.init(uuidString:)).map { tabID in
+                BrowserHeadersService.shared.bannerSummary(forTab: tabID)?.ownerIDs ?? []
+            }
+            switch bannerAction {
+            case "dismiss": BrowserHeadersService.shared.dismissBanner(owners: targetOwners)
+            case "expand": BrowserHeadersService.shared.expandBanner(owners: targetOwners)
+            case "pause": BrowserHeadersService.shared.pauseOwners(targetOwners)
+            case "resume": BrowserHeadersService.shared.resumeOwners(targetOwners)
+            case "togglePause": BrowserHeadersService.shared.togglePause(owners: targetOwners)
+            case "abort": BrowserHeadersService.shared.abortFromBanner(owners: targetOwners)
+            case "state":
+                let windowsPayload: [[String: Any]] = mainWindows.map { win in
+                    let panesPayload: [[String: Any]] = win.shell.paneCards.map { card in
+                        let shown: String
+                        if !card.headerBannerView.isHidden {
+                            shown = "banner"
+                        } else if !card.headerStripView.isHidden {
+                            shown = "strip"
+                        } else {
+                            shown = "none"
+                        }
+                        var row: [String: Any] = [
+                            "tabId": card.tabID.uuidString,
+                            "shown": shown,
+                            "paused": card.headerBannerSummary?.isPaused == true,
+                            "inset": Int(card.headerBannerInset),
+                        ]
+                        if !card.headerBannerView.isHidden {
+                            row["text"] = card.headerBannerView.displayedText
+                        }
+                        if let sessions = card.headerBannerSummary?.sessionNames, !sessions.isEmpty {
+                            row["sessions"] = sessions
+                        }
+                        return row
+                    }
+                    return [
+                        "windowId": win.windowID.uuidString,
+                        "incognito": win.isIncognito,
+                        "panes": panesPayload,
+                    ]
+                }
+                let littlePayload: [[String: Any]] = littleWindows.map { lw in
+                    let shown: String
+                    if !lw.shell.headerBannerView.isHidden {
+                        shown = "banner"
+                    } else if !lw.shell.headerStripView.isHidden {
+                        shown = "strip"
+                    } else {
+                        shown = "none"
+                    }
+                    return [
+                        "isPeek": lw.isPeek,
+                        "incognito": lw.isIncognito,
+                        "shown": shown,
+                        "paused": lw.shell.headerBannerSummary?.isPaused == true,
+                    ]
+                }
+                let payload: [String: Any] = [
+                    "windows": windowsPayload,
+                    "littleWindows": littlePayload,
+                ]
+                if let data = try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys]),
+                   let json = String(data: data, encoding: .utf8) {
+                    OpenBrowserLog.note("headerBanner state: \(json)")
+                }
+            default: break
+            }
+            return true
+        }
+        if dict["siteControls"] != nil { main.debugSiteControls(); return true }
+        // siteControlsRead=1, siteControlsPress=<label>[&accessory=1]: the open Site Control
+        // Center's action buttons and Boost rows, read or pressed (#478).
+        if let label = dict["siteControlsRead"] { main.debugSiteControlsRead(label: label); return true }
+        if let label = dict["siteControlsPress"] { main.debugSiteControlsPress(label, accessory: dict["accessory"] == "1"); return true }
+        // The sidebar's URL field (toolbar hidden): hovered, and a press on one of its buttons (#226).
+        if let v = dict["urlFieldHover"] { main.debugURLFieldHover(v == "1"); return true }
+        if let v = dict["sidebarHover"] {
+            if v.hasPrefix("state-") { main.debugSidebarHover(nil, label: String(v.dropFirst(6))) } else { main.debugSidebarHover(v == "1") }
+            return true
+        }
+        // hoverReveal=<label>[&leave=1][&refresh=1]: "hover reveal <label>: field=shown|leaving|hidden masked=0|1
+        // clear=hidden|shown|leaving line=cut|whole lineEnd=<x>/<width>", the URL field's buttons and the line's Clear as they
+        // come and go (#1748). leave=1 first takes the pointer off the sidebar, so the fades are read while they run;
+        // refresh=1 then runs the sidebar header's update, as any change it watches does.
+        if let label = dict["hoverReveal"] {
+            if dict["leave"] == "1" { _ = (main.shell.sidebarHost as? SidebarView)?.debugSidebarHover(false) }
+            let field = (main.shell.sidebarHost as? SidebarView)?.debugURLFieldReveal(refresh: dict["refresh"] == "1") ?? "no field"
+            OpenBrowserLog.note("hover reveal \(label): \(field) " + SpaceListView.debugHoverReveal(ui: main.sidebarUI))
+            return true
+        }
+        // buttonPress=<name>: a press on the sidebar's button, handed to it as the pointer's would be (#1750): back, forward,
+        // reload, toggle, plus, library or space (the dock's first Space; its press goes to the dock, which tracks it).
+        // Logs "button press <name> held: fill=<scale> nudge=<pt>" while it is held, then lets go and logs "button press
+        // <name> let go: …", well before Back's history menu would open on the hold (ButtonHold.delay). The events go to
+        // the view itself: a scenario's window isn't key, and AppKit spends a click on bringing it forward.
+        if let name = dict["buttonPress"] {
+            guard let w = main.window, let t = (main.shell.sidebarHost as? SidebarView)?.debugPressTarget(name) else {
+                OpenBrowserLog.note("button press \(name): missing")
+                return true
+            }
+            let r = t.view.convert(t.view.bounds, to: nil)
+            let at = NSPoint(x: r.midX, y: r.midY)
+            let receiver = name == "space" ? (t.view.superview ?? t.view) : t.view
+            func event(_ type: NSEvent.EventType) -> NSEvent? {
+                NSEvent.mouseEvent(with: type, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                   windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: 1,
+                                   pressure: type == .leftMouseDown ? 1 : 0)
+            }
+            if let down = event(.leftMouseDown) { receiver.mouseDown(with: down) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                OpenBrowserLog.note("button press \(name) held: " + t.readout())
+                if let up = event(.leftMouseUp) { receiver.mouseUp(with: up) }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { OpenBrowserLog.note("button press \(name) let go: " + t.readout()) }
+            }
+            return true
+        }
+        if let name = dict["urlFieldPress"] { main.debugURLFieldPress(name); return true }
+        // The URL field edited in place (#344): a click on it, then typing and Return or Escape.
+        if let step = dict["urlFieldEdit"] { main.debugURLFieldEdit(step); return true }
+        // The toolbar's address edited in place (Settings ▸ Tabs, with the toolbar shown).
+        if let step = dict["toolbarAddressEdit"] { main.debugToolbarAddressEdit(step); return true }
+        // The sidebar header's address row (#648): "sidebar address <label>: url=… back=… forward=…",
+        // and a press on its back, forward or reload.
+        if let label = dict["sidebarAddress"] {
+            OpenBrowserLog.note("sidebar address \(label): " + ((main.shell.sidebarHost as? SidebarView)?.debugAddressRow ?? "none"))
+            return true
+        }
+        if let key = dict["sidebarAddressPress"] {
+            let pressed = (main.shell.sidebarHost as? SidebarView)?.debugPressAddressRow(key) == true
+            OpenBrowserLog.note("sidebar address press \(key): \(pressed ? "pressed" : "not pressed")")
+            return true
+        }
+        if let step = dict["commandBarNotice"] { main.debugCommandBarNotice(step); return true }
+        if let step = dict["commandBarScope"] { main.debugCommandBarScope(step); return true }
+        // keywordSpace=<label>[&set=true|false]: the Default profile's "Activate keyword shortcuts with" (Space or Tab is
+        // true), set as the settings page sets it, then as Chromium holds it (#944).
+        if let label = dict["keywordSpace"] {
+            if let v = dict["set"] { OpenBrowserCEFRuntime.setPreference(SiteSearch.spaceTriggersPref, json: v, forProfile: nil) }
+            OpenBrowserLog.note("keyword space \(label): \(OpenBrowserCEFRuntime.preference(SiteSearch.spaceTriggersPref, forProfile: nil) ?? "not loaded")")
+            return true
+        }
+        // Arc's translate UI (#310): what shows, and a press on its parts.
+        if let step = dict["translate"] { main.debugTranslate(step); return true }
+        // Notify Me's popover, checks and what they found (Tests/Scenarios/page-watch.scenario; NotifyMeDebug.swift).
+        if let step = dict["pageWatch"] { main.debugPageWatch(step, label: dict["label"] ?? "now"); return true }
+        // notifications=<label>: OpenBrowser's notification center, which Notify Me and Chromium's page banners share, and the
+        // relay that keeps both on it (GitHub #1310; Tests/Scenarios/page-notification-center.scenario).
+        if let label = dict["notifications"] {
+            Task { @MainActor in OpenBrowserLog.note("notifications \(label): \(await PageWatchNotifier.debugSystemCenter())") }
+            return true
+        }
+        // The n-th space icon's tip, without a pointer.
+        if let n = dict["spaceTip"].flatMap({ Int($0) }), let content = main.window?.contentView {
+            ArcTooltipController.shared.debugShowSpaceTip(n, in: content)
+            return true
+        }
+        // tooltipShown=<label>: whether a tip is on screen.
+        // sidebarMenus=<label>: the rows of the right-click menus on the sidebar's top bar and on its URL field (#942).
+        if let label = dict["sidebarMenus"] {
+            let menus = (main.shell.sidebarHost as? SidebarView)?.debugTopMenus
+            OpenBrowserLog.note("sidebar menus \(label): bar=\(menus?.bar.joined(separator: ";") ?? "-") field=\(menus?.field.joined(separator: ";") ?? "-")")
+            return true
+        }
+        // sidebarMore=<label>[&open=1]: the rows of the narrow sidebar header's ••• for the selected tab, and with open=1
+        // the ••• opened as a click opens it, for a snapshot (Discussion #1336); state=1 adds whether it, the site control center, are open and
+        // how many browser windows are (#1938).
+        if let label = dict["sidebarMore"] {
+            let sidebar = main.shell.sidebarHost as? SidebarView
+            let opened = dict["open"] != nil ? " opened=\(sidebar?.debugOpenMore() == true ? 1 : 0)" : ""
+            let state = dict["state"] != nil ? " shown=\(sidebar?.debugMoreShown == true ? 1 : 0) siteControls=\(main.siteControlCenter.isShown ? 1 : 0) windows=\(mainWindows.filter { $0.window?.isVisible == true }.count)" : ""
+            OpenBrowserLog.note("sidebar more \(label): \(sidebar?.debugMoreRows.joined(separator: ";") ?? "-")\(opened)\(state)")
+            return true
+        }
+        // devRefresh=<label>[&pick=reload|hardReload]: a row picked in Developer Mode's ⌄ menu as a click picks it (it
+        // sticks to the site), then the menu's checked row and the sidebar's ↻ (#942).
+        if let label = dict["devRefresh"] {
+            let a = main.sidebarActions
+            if let pick = dict["pick"] { a.setRefreshIgnoresCache(pick == "hardReload") }
+            let menu = ReloadMenu.make(a, developerMode: true, ignoresCache: a.refreshIgnoresCache(), choose: a.setRefreshIgnoresCache)
+            let checked = menu.items.filter { $0.state == .on }.map(\.title).joined(separator: ",")
+            let sidebar = main.shell.sidebarHost as? SidebarView
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                let glyph = sidebar?.debugReloadGlyph ?? "-"
+                OpenBrowserLog.note("dev refresh \(label): checked=\(checked) glyph=\(glyph)")
+                // The ⌄'s rows as the menu draws them, a separator as "—" (#1544).
+                let rows = menu.items.map { $0.isSeparatorItem ? "—" : $0.title }.joined(separator: "|")
+                OpenBrowserLog.note("dev refresh \(label) menu: chevron=\(sidebar?.debugDevChevron == true) rows=\(rows)")
+            }
+            return true
+        }
+        // developerGlyph=<label>: the focused pane's developer bar glyph (lock or "i") clicked, which opens the Site
+        // Control Center as Arc's does (#942, #944).
+        // devExtensions=<label>[&press=1][&pin=<extension id>][&run=<extension id>]: the developer bar's puzzle piece and
+        // Arc's Extensions popover under it (#944): its symbol, the button pressed, a row's pin or the row pressed, then
+        // what the popover shows.
+        if let label = dict["devExtensions"] {
+            let bar = main.shell.focusedCard?.toolbarHost as? PaneToolbarView
+            var did = ""
+            if dict["press"] != nil { did += " pressed=\(bar?.debugPressExtensions() == true ? 1 : 0)" }
+            if let id = dict["pin"] { did += " pin=\(main.developerExtensions.debugPress(id, pin: true) ? 1 : 0)" }
+            if let id = dict["run"] { did += " run=\(main.developerExtensions.debugPress(id, pin: false) ? 1 : 0)" }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak main, did] in
+                let pins = (main?.shell.focusedCard?.toolbarHost as? PaneToolbarView)?.debugPinnedExtensionIDs.joined(separator: ",") ?? "-"
+                OpenBrowserLog.note("dev extensions \(label):\(did) symbol=\(bar?.debugExtensionsSymbol ?? "no bar") "
+                    + "popover=\(main?.developerExtensions.debugReadout ?? "-") barPins=\(pins.isEmpty ? "none" : pins)")
+            }
+            return true
+        }
+        // developerBar=<label>: the focused pane's developer bar: its glyph, the hover it shows with the pointer on it, the
+        // URL's font size and its tooltip (#1731).
+        if let label = dict["developerBar"] {
+            let bar = main.shell.focusedCard?.toolbarHost as? PaneToolbarView
+            OpenBrowserLog.note("developer bar \(label): \(bar?.debugDeveloperBar() ?? "no bar")")
+            return true
+        }
+        // devHeader=<label>: a Developer Mode site's title row in the sidebar, ← → ↻ ⌄ as x,width,height from the sidebar's
+        // left edge, and whether the ⌄ shows its hover fill (#1730).
+        if let label = dict["devHeader"] {
+            let sidebar = main.shell.sidebarHost as? SidebarView
+            OpenBrowserLog.note("dev header \(label): \(sidebar?.debugDevHeader ?? "no sidebar")")
+            return true
+        }
+        if let label = dict["developerGlyph"] {
+            let bar = main.shell.focusedCard?.toolbarHost as? PaneToolbarView
+            OpenBrowserLog.note("developer glyph \(label): \(bar?.debugPressDeveloperGlyph() ?? "no bar")")
+            return true
+        }
+        // attachThrows=<n>[&window=<class>]: the next n windows (of that class) ordered in by an addChildWindow throw there
+        // (crash-child-window-attach-exception).
+        if let count = dict["attachThrows"].flatMap(Int.init) {
+            DockedWindowAccessibility.debugAttachThrows(count, windowClass: dict["window"]); return true
+        }
+        // tooltipAttachThrows=<n>: the next n tips throw while AppKit orders them in (crash-tooltip-attach-exception).
+        if let count = dict["tooltipAttachThrows"].flatMap(Int.init) { ArcTooltipController.shared.debugAttachThrows(count); return true }
+        if let label = dict["tooltipShown"] {
+            OpenBrowserLog.note("tooltip \(label): shown=\(ArcTooltipController.shared.debugShown ? 1 : 0) pointing=\(ArcTooltipController.shared.debugPointing)")
+            return true
+        }
+        // tooltipOutline=<label>: whether the shown tip's pointed outline covers all of it ("fits"), or its size
+        // against the tip's; "none" for a tip with every corner round.
+        if let label = dict["tooltipOutline"] {
+            OpenBrowserLog.note("tooltip outline \(label): \(ArcTooltipController.shared.debugOutline)")
+            return true
+        }
+        // tooltipRow=<url part>: that tab row's tip, as the pointer resting on it shows it (#944).
+        if let part = dict["tooltipRow"] {
+            if let row = main.debugTabRow(part) {
+                _ = ArcTooltipController.shared.debugShow(for: row)
+                // A tab's tip: what it reads, how long it waits and whether it waits after another tip (#944).
+                OpenBrowserLog.note("tab tip \(part): \(ArcTooltipController.shared.debugText) delay=\(row.idleDelay) waits=\(row.alwaysWaits ? 1 : 0)")
+                OpenBrowserLog.note("tab tip tones \(part): \(ArcTooltipController.shared.debugTones)")
+            }
+            return true
+        }
+        if let t = dict["tooltip"], let content = main.window?.contentView {
+            ArcTooltipController.shared.debugShow(t, in: content, at: NSRect(x: 380, y: content.bounds.height - 120, width: 28, height: 28))
+            return true
+        }
+        // newSpacePull=<pt>: Arc's "+" with the list overscrolled that far past the last space, and
+        // what it shows; newSpacePull=lift lets go, and &lift=1 lets go in the same breath.
+        if let pull = dict["newSpacePull"] {
+            main.debugNewSpacePull(Double(pull).map { CGFloat($0) }, lift: pull == "lift" || dict["lift"] != nil)
+            return true
+        }
+        // spaceCreation=state|type:<name>|icon:<emoji>|symbol:<name>|theme:<n>|profile:<n>|engine:<keyword>|create|cancel: Arc's
+        // Create a Space page, one step on it, and what it and the dock then show.
+        // plusMenu=<label>: the colours the sidebar's + menu opens with (#822: dark or light with the Mac's appearance).
+        if let label = dict["plusMenu"] {
+            OpenBrowserLog.note("plus menu \(label): " + ((main.shell.sidebarHost as? SidebarView)?.debugCreationMenuColors() ?? "no sidebar"))
+            return true
+        }
+        // arcMenus=<label>: the colours the capture menu, Back's history menu and the ••• menu open with (#822).
+        if let label = dict["arcMenus"] { OpenBrowserLog.note(main.debugArcMenuColors(label)); return true }
+        if let step = dict["spaceCreation"] { main.debugSpaceCreation(step); return true }
+        if let g = dict["swipe"]?.split(separator: ",").compactMap({ Double($0) }), g.count == 2 {
+            // &releaseStall=<ms>: the main thread held that long after the release, as a busy space switch holds it (#613).
+            main.debugSpaceSwipe(dx: g[0], steps: Int(g[1]), stall: Int(dict["releaseStall"] ?? "") ?? 0,
+                                 dockRelease: dict["dockRelease"],
+                                 interruptVeil: Int(dict["interruptVeil"] ?? ""),
+                                 hold: min(2000, max(0, Int(dict["holdSwipe"] ?? "") ?? 0)))
+            return true
+        }
+        // libraryReveal=<reveal>: the Library held that far in from a docked sidebar, and where it, the space's
+        // content and the rail are; libraryReveal=lift lets go (#942). swipeTicks=<label>: the sidebar swipes'
+        // trackpad ticks so far.
+        if let r = dict["libraryReveal"] {
+            main.debugLibraryReveal(CGFloat(Double(r) ?? 0), lift: r == "lift")
+            return true
+        }
+        // swipePages=<label>: "swipe pages <label>: spacesAndLibrary|libraryOnly|none", what a sideways swipe over the
+        // window's sidebar pages (#1003: none with Settings' Swipe between spaces off).
+        if let label = dict["swipePages"] { OpenBrowserLog.note("swipe pages \(label): \(main.debugSwipePages)"); return true }
+        // wheelPages=<label>: "wheel pages <label>: <lines>|none", what a mouse's sideways wheel flick pages by over
+        // the window's sidebar (#1003: none with Swipe between spaces off).
+        if let label = dict["wheelPages"] { OpenBrowserLog.note("wheel pages \(label): \(main.debugWheelPages)"); return true }
+        if let label = dict["swipeTicks"] { OpenBrowserLog.note("swipe ticks \(label): \(SidebarSwipeTick.count)"); return true }
+        // swipeTicksLifted=<label>: those of them asked for once the fingers were off, which a trackpad can't play (#1392).
+        if let label = dict["swipeTicksLifted"] { OpenBrowserLog.note("swipe ticks lifted \(label): \(SidebarSwipeTick.lifted)"); return true }
+        return false
+    }
+
+    /// For the prewarmCopy hook: clones the running app into a temporary folder, empties its Chromium framework or not,
+    /// warms it up as a staged update and logs how that ended.
+    private func debugPrewarmCopy(emptyFramework: Bool, label: String) {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("openbrowser-prewarm-\(label)-\(getpid())")
+        let copy = dir.appendingPathComponent(Bundle.main.bundleURL.lastPathComponent).path
+        let framework = copy + "/Contents/Frameworks/\(EngineFramework.name).framework/\(EngineFramework.name)"
+        try? FileManager.default.removeItem(at: dir)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        guard clonefile(Bundle.main.bundlePath, copy, UInt32(CLONE_NOFOLLOW)) == 0,
+              !emptyFramework || (try? Data().write(to: URL(fileURLWithPath: framework).resolvingSymlinksInPath())) != nil else {
+            OpenBrowserLog.note("prewarm \(label) copy: couldn't make the copy")
+            return
+        }
+        let real = URL(fileURLWithPath: framework).resolvingSymlinksInPath().path
+        let before = StagedUpdateFiles.fileNumber(real)
+        let prewarmer = UpdatePrewarmer(clock: LiveScheduler.shared)
+        prewarmer.prewarm(copy) { outcome, renewed in
+            let fresh = StagedUpdateFiles.fileNumber(real).map { $0 != before } ?? false
+            OpenBrowserLog.note("prewarm \(label) copy: outcome=\(outcome.rawValue) renewed=\(renewed) fresh files=\(fresh)")
+            withExtendedLifetime(prewarmer) {}
+            try? FileManager.default.removeItem(at: dir)
+        }
+    }
+}

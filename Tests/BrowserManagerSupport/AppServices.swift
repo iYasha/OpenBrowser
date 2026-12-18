@@ -1,5 +1,5 @@
 import AppKit
-import CraCEF
+import OpenBrowserCEF
 
 /// Records each sheet the manager puts up; a test answers it with `answer(_:)` or closes it.
 @MainActor final class AppDialog {
@@ -62,14 +62,14 @@ enum TestRoot { case today }
 }
 /// The filter lists' page scripts (#845): the selectors named, so a case can see which ran.
 @MainActor enum FilterPageScripts {
-    static func proceduralExpression(_ selectors: [String]) -> String? { "cra-procedural:" + selectors.joined(separator: ",") }
+    static func proceduralExpression(_ selectors: [String]) -> String? { "openbrowser-procedural:" + selectors.joined(separator: ",") }
 }
 
-/// CraCore's LinkTabPlacement as the manager names it: its slot is the stub store's, and its order for a page's new
+/// OpenBrowserCore's LinkTabPlacement as the manager names it: its slot is the stub store's, and its order for a page's new
 /// tab (LinkTabPlacement+Popups.swift) is the real one.
 enum LinkTabPlacement { typealias Slot = SidebarStore.LinkSlot }
 @MainActor final class SidebarStore {
-    static let documentReplaced = Notification.Name("CraSidebarDocumentReplaced")
+    static let documentReplaced = Notification.Name("OpenBrowserSidebarDocumentReplaced")
     struct Settings {
         var autoPictureInPicture = false
         /// Hosts whose Site Control Center switch turned automatic Picture in Picture off.
@@ -137,7 +137,7 @@ enum LinkTabPlacement { typealias Slot = SidebarStore.LinkSlot }
     func profileDirectoryName(item: UUID) -> String { "Default" }
     func profileID(item: UUID) -> UUID? { nil }
     /// A tab's container (#1535): the harness's tabs are in none unless a case puts one in, so Delete browsing data
-    /// clears Cra's history as before.
+    /// clears OpenBrowser's history as before.
     var itemContainers: [UUID: TabContainer] = [:]
     func container(ofItem id: UUID) -> TabContainer? { itemContainers[id] }
     var itemSpaces: [UUID: UUID] = [:]
@@ -164,7 +164,7 @@ enum LinkTabPlacement { typealias Slot = SidebarStore.LinkSlot }
         return createTab(url: url)
     }
     func rootContainer(of: UUID) -> TestRoot? { nil }
-    /// The slot below a link's source tab (#532); CraCore's LinkTabPlacementTests pin where it is.
+    /// The slot below a link's source tab (#532); OpenBrowserCore's LinkTabPlacementTests pin where it is.
     struct LinkSlot { let parent: UUID; let index: Int }
     /// The slots asked for, in order, each answered with `linkSlot` (nil: where new tabs go), with the space whose Today a
     /// pinned tab's or a favorite's later links line up in.
@@ -174,7 +174,7 @@ enum LinkTabPlacement { typealias Slot = SidebarStore.LinkSlot }
     func linkGroupSlot(for source: UUID) -> LinkSlot? { nil }
     func linkOpenedUngrouped(_ tab: UUID, from source: UUID) {}
     /// Settings ▸ Links ▸ "⌥⇧-click opens tab in group": the clicks asked about, in order, each answered with
-    /// `groupLinkClick` (nil: the click stays a Shift-click); CraCore's GroupLinkClickTests pin the rule.
+    /// `groupLinkClick` (nil: the click stays a Shift-click); OpenBrowserCore's GroupLinkClickTests pin the rule.
     var groupLinkClickRequests: [(url: String, source: UUID, clickModifiers: UInt, clickAge: TimeInterval)] = []
     var groupLinkClick: LinkSlot?
     func groupLinkClickSlot(_ url: String, from source: UUID, clickModifiers: UInt, clickAge: TimeInterval) -> LinkSlot? {
@@ -276,13 +276,13 @@ typealias AppSettings = SidebarStore.Settings
     func proxyLine(inProfile name: String) -> String { "not set by an extension" }
     /// The profiles a loaded page asked for Web Store installs in (#203), in order.
     var webStoreProfiles: [String] = []
-    func installFromWebStore(using browser: CraBrowser, profile: String) { webStoreProfiles.append(profile) }
+    func installFromWebStore(using browser: OpenBrowserPage, profile: String) { webStoreProfiles.append(profile) }
     /// The profiles a loaded page brought its shared extensions up to date in (discussion #595), in order.
     var sharedProfiles: [String] = []
-    func reconcileShared(profile: String, using browser: CraBrowser? = nil) { sharedProfiles.append(profile) }
+    func reconcileShared(profile: String, using browser: OpenBrowserPage? = nil) { sharedProfiles.append(profile) }
     /// The container folders a loaded page brought the profiles' extensions to (#1535), in order.
     var containerFolders: [String] = []
-    func reconcileContainer(_ folder: String, using browser: CraBrowser? = nil) { containerFolders.append(folder) }
+    func reconcileContainer(_ folder: String, using browser: OpenBrowserPage? = nil) { containerFolders.append(folder) }
 }
 enum BrowsingDataClear {
     enum Range { case allTime }
@@ -293,24 +293,24 @@ enum BrowsingDataClear {
 enum TabSwitcherMetrics { static let thumbnail = NSSize(width: 320, height: 200) }
 enum HitchMonitor { static func mark(_ event: String) {} }
 /// A committed page lets its own redirect to another app ask once again (#560); no sheets here.
-@MainActor enum AppLinkPrompt { static func pageLoaded(_ browser: CraBrowser) {} }
+@MainActor enum AppLinkPrompt { static func pageLoaded(_ browser: OpenBrowserPage) {} }
 @MainActor
 enum MCPPage {
     private static var blockerStore = MCPBlockerStore<ObjectIdentifier>()
-    static func blocker(of browser: CraBrowser) -> MCPBlocker? { blockerStore.current(for: ObjectIdentifier(browser)) }
-    @discardableResult static func noteBlocker(_ blocker: MCPBlocker, for browser: CraBrowser) -> UUID {
+    static func blocker(of browser: OpenBrowserPage) -> MCPBlocker? { blockerStore.current(for: ObjectIdentifier(browser)) }
+    @discardableResult static func noteBlocker(_ blocker: MCPBlocker, for browser: OpenBrowserPage) -> UUID {
         blockerStore.set(blocker, for: ObjectIdentifier(browser))
     }
-    static func finishBlocker(for browser: CraBrowser, token: UUID, state: MCPBlocker.State) {
+    static func finishBlocker(for browser: OpenBrowserPage, token: UUID, state: MCPBlocker.State) {
         blockerStore.finish(for: ObjectIdentifier(browser), token: token, state: state)
     }
-    static func clearBlocker(for browser: CraBrowser, token: UUID? = nil) {
+    static func clearBlocker(for browser: OpenBrowserPage, token: UUID? = nil) {
         blockerStore.clear(for: ObjectIdentifier(browser), token: token)
     }
-    static func didNavigateMainFrame(for browser: CraBrowser) {
+    static func didNavigateMainFrame(for browser: OpenBrowserPage) {
         blockerStore.didNavigate(for: ObjectIdentifier(browser), isMainFrame: true)
     }
-    static func removeBlocker(for browser: CraBrowser) {
+    static func removeBlocker(for browser: OpenBrowserPage) {
         blockerStore.remove(for: ObjectIdentifier(browser))
     }
 }
@@ -319,11 +319,11 @@ enum EmbeddedPages {
     static func isHost(_ window: NSWindow) -> Bool { viewsByHost[ObjectIdentifier(window)] != nil }
     static func pageViews(of window: NSWindow) -> [NSView]? { viewsByHost[ObjectIdentifier(window)] }
 }
-/// The engine's DevTools in a card (Sources/Cra/UI/Windows/EmbeddedDevTools.swift): the same rule for whose they
+/// The engine's DevTools in a card (Sources/OpenBrowser/UI/Windows/EmbeddedDevTools.swift): the same rule for whose they
 /// are, and no card here, so no frontend is ever in one.
 @MainActor enum EmbeddedDevTools {
     final class Holder: NSView {}
-    static func applies(to browser: CraBrowser?) -> Bool {
+    static func applies(to browser: OpenBrowserPage?) -> Bool {
         guard let browser else { return false }
         return browser.hostWindow == nil && !(browser is WebKitBrowser)
     }
@@ -350,21 +350,21 @@ final class PictureInPictureChrome {
     func videoEntered() {}
     func videoLeft() {}
 }
-/// Document Picture in Picture windows on screen (Sources/Cra/UI/PictureInPicture): here none, for the call's log lines.
+/// Document Picture in Picture windows on screen (Sources/OpenBrowser/UI/PictureInPicture): here none, for the call's log lines.
 final class DocumentPictureInPictureSpring {
     static let shared = DocumentPictureInPictureSpring()
     func readout() -> String { "windows=0" }
     static func windows() -> [NSObject] { [] }
 }
-/// The WebKit page (Sources/Cra/Services/WebKit/WebKitBrowser.swift): here only its type, which
+/// The WebKit page (Sources/OpenBrowser/Services/WebKit/WebKitBrowser.swift): here only its type, which
 /// is what PageEngines and BrowserManager decide on.
-final class WebKitBrowser: CraBrowser {
+final class WebKitBrowser: OpenBrowserPage {
     var isContentFullscreen = false
     var serviceName = ""
     var savedInteractionState: Data?
     /// Where a page that moved here for a protected video seeks to (the real page's user script).
     var resume: (url: String, seconds: Double)?
-    convenience init(frame: NSRect, url: String?, delegate: CraBrowserDelegate?, incognito: Bool, profilePath: String?,
+    convenience init(frame: NSRect, url: String?, delegate: OpenBrowserPageDelegate?, incognito: Bool, profilePath: String?,
                      interactionState: Data?, resume: (url: String, seconds: Double)? = nil) {
         self.init(frame: frame, url: url, delegate: delegate, incognito: incognito, profilePath: profilePath)
         savedInteractionState = interactionState
@@ -374,7 +374,7 @@ final class WebKitBrowser: CraBrowser {
     var leftPictureInPicture = 0
     func leavePictureInPicture() { leftPictureInPicture += 1 }
 }
-/// WebKit's stores (Sources/Cra/Services/WebKit/WebKitStores.swift): here only what was copied in.
+/// WebKit's stores (Sources/OpenBrowser/Services/WebKit/WebKitStores.swift): here only what was copied in.
 @MainActor
 enum WebKitStores {
     static var added: [(cookies: [HTTPCookie], profilePath: String?, incognito: Bool)] = []

@@ -9,10 +9,10 @@ it can't key that way runs as before: one that writes more than its -o file (and
 files swiftc writes beside it), or that names a temporary folder anywhere the binary could keep it (an rpath, a library
 to load). Every other xcrun call goes straight to /usr/bin/xcrun.
 
-  CRA_HARNESS_CACHE=0       compile everything (and store nothing)
-  CRA_HARNESS_CACHE_DIR=d   keep the files in d, not build/harness-bin
-  CRA_HARNESS_CACHE_LOG=f   append "hit|miss|skip <reason> <output>" to f
-  CRA_HARNESS_INCREMENTAL=0 compile a miss whole, not incrementally in build/harness-inc
+  OPENBROWSER_HARNESS_CACHE=0       compile everything (and store nothing)
+  OPENBROWSER_HARNESS_CACHE_DIR=d   keep the files in d, not build/harness-bin
+  OPENBROWSER_HARNESS_CACHE_LOG=f   append "hit|miss|skip <reason> <output>" to f
+  OPENBROWSER_HARNESS_INCREMENTAL=0 compile a miss whole, not incrementally in build/harness-inc
 """
 import hashlib
 import json
@@ -26,7 +26,7 @@ import time
 XCRUN = "/usr/bin/xcrun"
 TOOLS = {"swiftc", "clang", "clang++"}
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CACHE = os.environ.get("CRA_HARNESS_CACHE_DIR") or os.path.join(ROOT, "build", "harness-bin")
+CACHE = os.environ.get("OPENBROWSER_HARNESS_CACHE_DIR") or os.path.join(ROOT, "build", "harness-bin")
 # Flags whose compile writes more than its -o file, or doesn't link one.
 OTHER_OUTPUTS = {"-S", "-E", "-emit-objc-header", "-emit-objc-header-path",
                  "-emit-dependencies", "-emit-module-interface", "-emit-library-path", "-save-temps", "-###", "-v",
@@ -45,7 +45,7 @@ def passthrough():
 
 
 def log(what):
-    path = os.environ.get("CRA_HARNESS_CACHE_LOG")
+    path = os.environ.get("OPENBROWSER_HARNESS_CACHE_LOG")
     if path:
         with open(path, "a") as f:
             f.write(what + "\n")
@@ -66,8 +66,8 @@ def file_digest(path, h):
 def loaded_at_run_time(name, names):
     """A Swift library beside its module (lib<X>.dylib next to X.swiftmodule), or the module's source locations: what a
     program compiled against that module is depends on the module alone, and the program loads the library when it runs,
-    whichever is there then. So the harnesses' CraCore is keyed by its interface, and a change inside its functions
-    compiles no harness again (scripts/harness-cracore.sh)."""
+    whichever is there then. So the harnesses' OpenBrowserCore is keyed by its interface, and a change inside its functions
+    compiles no harness again (scripts/harness-openbrowsercore.sh)."""
     if name.startswith("lib") and name.endswith(".dylib"):
         return name[3:-len(".dylib")] + ".swiftmodule" in names
     if name.endswith(".swiftsourceinfo"):
@@ -161,7 +161,7 @@ def key(tool, args):
             h.update(b"file\0" + name.encode() + b"\0")
             file_digest(arg, h)
         elif os.path.isdir(arg):
-            # Kept in the binary (an rpath): fine for build/harness-cracore/<its key>, never for a temporary one.
+            # Kept in the binary (an rpath): fine for build/harness-openbrowsercore/<its key>, never for a temporary one.
             if is_temp(arg):
                 return None, f"keeps a temporary folder {arg}"
             h.update(b"dir\0" + os.path.realpath(arg).encode() + b"\0")
@@ -197,7 +197,7 @@ def clone(source, target):
         shutil.copy2(source, target)
 
 
-INC = os.environ.get("CRA_HARNESS_INC_DIR") or os.path.join(ROOT, "build", "harness-inc")
+INC = os.environ.get("OPENBROWSER_HARNESS_INC_DIR") or os.path.join(ROOT, "build", "harness-inc")
 # Flags that make a compile one the driver can't take incrementally, or that already say how to.
 NOT_INCREMENTAL = {"-incremental", "-output-file-map", "-wmo", "-whole-module-optimization", "-emit-module",
                    "-emit-library", "-c", "-index-file"}
@@ -245,7 +245,7 @@ def incremental(args, out):
     from the last build's, so what the harness's temporary folder holds (a generated source, a stand-in's object, a
     search folder with its module) is copied in under a fixed name, and the binary is written to a path of its own, then
     copied to -o. None when it can't be: another compile holds the folder, or the arguments aren't one swiftc program."""
-    if os.environ.get("CRA_HARNESS_INCREMENTAL") == "0" or any(a in NOT_INCREMENTAL for a in args):
+    if os.environ.get("OPENBROWSER_HARNESS_INCREMENTAL") == "0" or any(a in NOT_INCREMENTAL for a in args):
         return None
     files, folders, rewritten = {}, [], []  # temporary input -> its name in in/; temporary search folders, by number
     i = 0
@@ -321,7 +321,7 @@ def incremental(args, out):
 
 def main():
     args = sys.argv[1:]
-    if not args or args[0] not in TOOLS or os.environ.get("CRA_HARNESS_CACHE") == "0":
+    if not args or args[0] not in TOOLS or os.environ.get("OPENBROWSER_HARNESS_CACHE") == "0":
         passthrough()
     tool, rest = args[0], args[1:]
     digest, outputs = key(tool, rest)

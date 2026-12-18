@@ -2,23 +2,23 @@
 # and the tab's own Copy Link already do (copy-url-without-trackers). They copied the address as it was. The test
 # copy writes a pasteboard of its own, never the Mac's.
 budget rss=800 stalls50=10
-env CRA_TEST_PASTEBOARD=cra.scenario.split-copy-link-without-trackers
+env OPENBROWSER_TEST_PASTEBOARD=openbrowser.scenario.split-copy-link-without-trackers
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false}
 
-cra://open?url=${PAGE}?n=left%26utm_source=newsletter%26utm_medium=email%26fbclid=abc%26id=7
+openbrowser://open?url=${PAGE}?n=left%26utm_source=newsletter%26utm_medium=email%26fbclid=abc%26id=7
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
-cra://action/addSplitView
-cra://navigate?url=${PAGE}?n=right
+openbrowser://action/addSplitView
+openbrowser://navigate?url=${PAGE}?n=right
 wait 1
 
-cra://debug?splitMenu=1&label=link&run=Copy Link
+openbrowser://debug?splitMenu=1&label=link&run=Copy Link
 wait 0.5
-cra://debug?pasteboard=link
+openbrowser://debug?pasteboard=link
 expect-log pasteboard link: \S*n=left&id=7$
 reject-log pasteboard link: .*(utm_|fbclid)
 
-cra://debug?splitMenu=1&label=markdown&run=Copy link as Markdown
+openbrowser://debug?splitMenu=1&label=markdown&run=Copy link as Markdown
 wait 0.5
-cra://debug?pasteboard=markdown
+openbrowser://debug?pasteboard=markdown
 expect-log pasteboard markdown: \[Fixture left\]\(\S*n=left&id=7\)$
 reject-log pasteboard markdown: .*(utm_|fbclid)

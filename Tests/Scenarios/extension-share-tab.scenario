@@ -5,6 +5,6 @@
 budget rss=700 stalls50=10
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
 extension ${FIXTURES}/ShareTabExtension
-cra://open?url=${PAGE}?n=share
+openbrowser://open?url=${PAGE}?n=share
 expect-log GET /page\.html\?n=share-
 reject-log fault:

@@ -1,5 +1,5 @@
 import AppKit
-import CraCEF
+import OpenBrowserCEF
 
 @MainActor
 final class MainWindowController: NSWindowController {
@@ -14,7 +14,7 @@ final class MainWindowController: NSWindowController {
     func showToast(_ text: String) { toasts.append(text) }
 
     func captureFinished(_ action: CaptureOverlay.Action?, _ png: Data?, in peek: LittleWindowController? = nil,
-                         from: (browser: CraBrowser, rect: CGRect, page: CGSize)? = nil) {
+                         from: (browser: OpenBrowserPage, rect: CGRect, page: CGSize)? = nil) {
         captureOverlay = nil
         capturedFrom = from.map { ($0.rect, $0.page) }
         onCaptureFinished?(action, png)
@@ -23,7 +23,7 @@ final class MainWindowController: NSWindowController {
 
 @MainActor
 final class LittleWindowController: NSWindowController {
-    var browser: CraBrowser?
+    var browser: OpenBrowserPage?
     weak var peekParent: MainWindowController?
     weak var captureHost: MainWindowController?
     weak var activeCaptureHost: MainWindowController?
@@ -44,10 +44,10 @@ final class CaptureTestBrowsers {
 
 @MainActor
 final class TabRuntime {
-    let browser: CraBrowser
+    let browser: OpenBrowserPage
     var hostWindow: NSWindow?
 
-    init(browser: CraBrowser) { self.browser = browser }
+    init(browser: OpenBrowserPage) { self.browser = browser }
 }
 
 enum EmbeddedPages {

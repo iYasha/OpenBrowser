@@ -6,7 +6,7 @@ budget rss=900
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
 
 wait 2
-cra://commandbar?query=new rss
+openbrowser://commandbar?query=new rss
 wait 1
-cra://debug?commandBarRows=rss
-expect-log Cra command bar rows rss: open=1 .*New RSS Live Folder
+openbrowser://debug?commandBarRows=rss
+expect-log OpenBrowser command bar rows rss: open=1 .*New RSS Live Folder

@@ -5,30 +5,30 @@
 # title is centred alone. ${WEBKIT} is the fixture server as localhost, so its tab is in developer mode.
 budget rss=600 stalls50=8
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
-cra://open?url=${WEBKIT}/page.html?n=dev
+openbrowser://open?url=${WEBKIT}/page.html?n=dev
 expect-log loaded localhost \(HTTP 200\)
 wait 2
-cra://debug?developerRow=arc
+openbrowser://debug?developerRow=arc
 expect-log developer row arc: row=40 subtitle=shown inside=1 ring=1$
-cra://debug?tabHeight=36
+openbrowser://debug?tabHeight=36
 wait 1
-cra://debug?developerRow=fits
+openbrowser://debug?developerRow=fits
 expect-log developer row fits: row=36 subtitle=shown inside=1 ring=1$
-cra://debug?tabHeight=30
+openbrowser://debug?tabHeight=30
 wait 1
-cra://debug?developerRow=short
+openbrowser://debug?developerRow=short
 expect-log developer row short: row=30 subtitle=hidden inside=1 ring=1$
 # An 11 pt title leaves room down to 33 pt.
-cra://debug?tabTextSize=11
-cra://debug?tabHeight=33
+openbrowser://debug?tabTextSize=11
+openbrowser://debug?tabHeight=33
 wait 1
-cra://debug?developerRow=small-text
+openbrowser://debug?developerRow=small-text
 expect-log developer row small-text: row=33 subtitle=shown inside=1 ring=1$
-cra://debug?tabHeight=28
+openbrowser://debug?tabHeight=28
 wait 1
-cra://debug?developerRow=lowest
+openbrowser://debug?developerRow=lowest
 expect-log developer row lowest: row=28 subtitle=hidden inside=1 ring=1$
-cra://debug?tabHeight=40
+openbrowser://debug?tabHeight=40
 wait 1
-cra://debug?developerRow=back
+openbrowser://debug?developerRow=back
 expect-log developer row back: row=40 subtitle=shown inside=1 ring=1$

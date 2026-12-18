@@ -61,7 +61,7 @@ function item(row) {
 }
 
 function refresh(input) {
-    const response = cra.session.fetch(recentURL, {headers: {Accept: "text/html"}});
+    const response = openbrowser.session.fetch(recentURL, {headers: {Accept: "text/html"}});
     if (response.status === 0) fail("network");
     if (response.status === 401 || response.status === 403) fail("notSignedIn");
     if (response.status === 429) fail("rateLimited");

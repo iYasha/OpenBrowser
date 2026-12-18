@@ -25,7 +25,7 @@ can't edit safely (JSON with comments, a Codex server written inline) is left al
 tile says so. A tile says **Added** when the entry runs this OpenBrowser, **Update** when it points at
 another copy or an older location (click to fix), and is dimmed when the agent isn't on this Mac.
 Right-click a tile to remove OpenBrowser again or show the file. OpenBrowserDev adds itself as `openbrowser-dev`.
-`MCPAgentSetup` in CraCore decides every edit; `CRA_AGENT_CONFIG_HOME` points a test copy at a
+`MCPAgentSetup` in OpenBrowserCore decides every edit; `OPENBROWSER_AGENT_CONFIG_HOME` points a test copy at a
 made-up home folder.
 
 For any other agent, **Copy MCP Configuration** and add the entry by hand. For Claude Code by hand:
@@ -76,7 +76,7 @@ in one of its windows or taken over from an agent, in which case it stays like a
 Coming to the front alone doesn't count, since macOS can hand the front to a hidden app when
 another one quits. A download or an open dialog holds the quit back. A OpenBrowser that is already running
 on that data folder isn't opened again: an agent that starts while another agent's OpenBrowser is still
-starting waits for that one. A copy on another data folder (`CRA_DATA_DIR`) doesn't count: the
+starting waits for that one. A copy on another data folder (`OPENBROWSER_DATA_DIR`) doesn't count: the
 bridge opens its own beside it. **Allow local agents to control OpenBrowser** still decides: with it off, the bridge opens
 nothing and fails at once with "Agents are turned off in OpenBrowser ▸ Settings ▸ AI ▸ Agents"
 (`MCPAgentLaunch`, `MCPAutoQuit`). A OpenBrowser opened that way doesn't bring itself to the front when it has
@@ -282,7 +282,7 @@ personal data. Everything a page returns is marked untrusted.
 
 For shorter responses, pass `links=false` or `maxChars` (2–20,000 UTF-16 units) to `page_read` without a field ref.
 With `page_batch(compact=true)`, intermediate successes are omitted unless changes were explicitly requested. Failures and the last result are kept.
-Clients offering `capabilities.experimental["cra.payload"]` at initialization receive a `features` list there for enabled tools (`page_read.links`, `page_read.maxChars`, `page_batch.compact`).
+Clients offering `capabilities.experimental["openbrowser.payload"]` at initialization receive a `features` list there for enabled tools (`page_read.links`, `page_read.maxChars`, `page_batch.compact`).
 Paginated `page_read` results include `document` when available. Restart from zero if it changes between slices, even at the same URL.
 
 `page_read` with `selector` (mutually exclusive with `ref`, 1–2,048 UTF-8 bytes) scopes reading
@@ -552,7 +552,7 @@ in the data folder's `Chromium` folder) are removed at the next launch, before C
 
 A `windowless=true` tab opened with `handoffCapable=true` (and without `clean=true`) can be handed to the user and returned to the same background document without reloading (`tab_handoff`):
 
-- `tab_handoff` requires a persistent MCP connection and refuses short-lived `_meta.craSession` CLI sessions.
+- `tab_handoff` requires a persistent MCP connection and refuses short-lived `_meta.openbrowserSession` CLI sessions.
 - `start` adopts the live background browser into a prepared Little Window without auto-popping or stealing focus (`shownToUser: false`, `needsUserOpen: true`), pins a card in the sidebar bottom tray (**Open Handoff Window** / **Take Over (`⌘.`)**), clears active mocks, pauses and wipes network and console buffers, and blocks all page tools until the page returns to `.background`.
 - Opening the window shows a non-dismissible risk banner (**Controlled by … earlier — not isolated for sensitive passwords**) with **Return to Agent** (`returned_by_user`, consumed once by the original connection via `resume`), `⌘O` (**Open in Personal**, promoting the live tab to Today where it survives disconnect: from then on it is an ordinary tab, not muted, its downloads, permission prompts and app links the user's, as any tab's), and terminal close (`×`/`Esc`/`⌘W`, destroying the page without archiving to Library).
 - `cancel`, `⌘.`, profile revocation, and caller disconnect immediately tear down unpromoted handoff windows and pages.
@@ -707,7 +707,7 @@ development build installs `openbrowser-dev`. Ardia offers its `ardia` command a
 At launch OpenBrowser keeps what it installed current, adding nothing: when the OpenBrowser the script runs is gone (moved, renamed,
 deleted), the script is pointed at this one, and while the script runs this OpenBrowser, skills OpenBrowser wrote become this version's.
 A second copy (a worktree build, an older OpenBrowser) never takes a working `openbrowser` over, and a test copy touches nothing unless
-`CRA_AGENT_CONFIG_HOME` gives it a home of its own (MCPCommandLineInstall.repoints, refreshesAtLaunch).
+`OPENBROWSER_AGENT_CONFIG_HOME` gives it a home of its own (MCPCommandLineInstall.repoints, refreshesAtLaunch).
 
 **Arguments and answers.** Arguments are `name=value`, read by the tool's types (numbers, `true`/`false`, arrays as
 JSON or a comma-separated list), or one JSON object. A mistyped tool or argument names the closest one. The answer is
@@ -736,14 +736,14 @@ went out, the command exits 1 saying the tool may or may not have run.
 **Preflight (`openbrowser doctor --mcp`).** Runs a read-only local check without connecting to the socket, taking locks, opening OpenBrowser, requesting approval, running tools, creating directories, or removing files. Using the real socket path limit, `lstat` checks on the data folder and `mcp.sock`, the saved **Allow local agents to control OpenBrowser** switch, and running OpenBrowser instances on the target data folder, it distinguishes `preflight_passed` (exit 0) from `disabled`, `not_running`, `no_socket`, `path_too_long`, `permission_denied`, `invalid_endpoint`, and `invalid_path` (exit 3), and rejects invalid arguments with exit 2. Output omits user paths and sensitive configuration. Because it is passive (connecting would occupy a client slot and affect auto-quit), `preflight_passed` does not confirm live reachability, peer identity, authorization, available tools, or free client slots; run `openbrowser tools` to check live access. `openbrowser --json doctor --mcp` uses the same JSON envelope (`{"ok": true, "result": …}` or `{"ok": false, "code": …, "error": …}`).
 
 **Sessions.** A connection's session owns its windowless pages and the split panes it opened, and while any session
-lasts, pages keep their console and network logs. `openbrowser` names a session in its `initialize` (`_meta.craSession`), and
+lasts, pages keep their console and network logs. `openbrowser` names a session in its `initialize` (`_meta.openbrowserSession`), and
 OpenBrowser keeps a named session for 30 seconds after each command (MCPSessionKeeper), so the next command finds its
 windowless page, closes its pane and reads the logs. The session belongs to the program above the shell (its pid and
-start time, read from the socket, not from the client) plus the name: `--session NAME`, or `CRA_SESSION`, keeps
+start time, read from the socket, not from the client) plus the name: `--session NAME`, or `OPENBROWSER_SESSION`, keeps
 independent work apart, and another program can't join an agent's session by naming it. The pill's Stop and Take
 Over end a kept session at once. Ardia's `ardia browse` keeps a daemon per session for the same reason.
 
-`--keep S` (or `CRA_SESSION_KEEP`) keeps the session S seconds instead of 30, up to 1800; `0` ends it with the
+`--keep S` (or `OPENBROWSER_SESSION_KEEP`) keeps the session S seconds instead of 30, up to 1800; `0` ends it with the
 command. The session keeps that time for its later commands until one asks for another. One program keeps at most 16
 sessions: past that its own least recently used one ends (never one with a download running, and never another
 program's), and when OpenBrowser already keeps 32 the closing one ends instead.
@@ -752,7 +752,7 @@ program's), and when OpenBrowser already keeps 32 the closing one ends instead.
     openbrowser keepalive research 600   # keep "research" at least 600 more seconds (never shortens; no name: the default one)
     openbrowser close research           # end a kept session now: its windowless pages close (not while a command or a download runs)
 
-These are JSON-RPC methods of their own (`_cra/sessions`, `_cra/keepalive`, `_cra/close`), not tools, so they never
+These are JSON-RPC methods of their own (`_openbrowser/sessions`, `_openbrowser/keepalive`, `_openbrowser/close`), not tools, so they never
 show in `tools/list`, and they only ever see the calling program's sessions.
 
 **Who runs it.** The prompt asks for **OpenBrowser CLI**, and the approval is for the program above the shell that ran the
@@ -803,9 +803,9 @@ extension UI, permission prompts and passkey or Touch ID sheets, which stay your
 
 ## Development checks
 
-`scripts/test.sh` runs the CraCore tests (`MCP*Tests`) and the transport and bridge checks. The
+`scripts/test.sh` runs the OpenBrowserCore tests (`MCP*Tests`) and the transport and bridge checks. The
 live suites run the real app with a temporary profile and local pages, behind other apps
-(`CRA_TEST_BACKGROUND=1`), so they don't need the screen:
+(`OPENBROWSER_TEST_BACKGROUND=1`), so they don't need the screen:
 
 ```sh
 scripts/build.sh release

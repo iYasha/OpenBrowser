@@ -2,28 +2,28 @@
 budget rss=1000 stalls50=35
 pace 0.4
 seed settings.json {"hasSeenImportPrompt":true,"toolbarDefaultMigrated":true,"showToolbar":false}
-cra://open?url=${PAGE}?n=clear-a
-cra://open?url=${PAGE}?n=clear-b
-cra://open?url=${PAGE}?n=clear-c
+openbrowser://open?url=${PAGE}?n=clear-a
+openbrowser://open?url=${PAGE}?n=clear-b
+openbrowser://open?url=${PAGE}?n=clear-c
 wait 1
-cra://debug?selectTab=n=clear-b
-cra://action/toggleSidebar
-cra://debug?floatingSidebar=hold
+openbrowser://debug?selectTab=n=clear-b
+openbrowser://action/toggleSidebar
+openbrowser://debug?floatingSidebar=hold
 expect-log floating sidebar out: a scenario
 wait 1
-cra://debug?clickTodayClear=first
+openbrowser://debug?clickTodayClear=first
 expect-log today clear click first: posted
-cra://debug?todayOrder=first
+openbrowser://debug?todayOrder=first
 expect-log today order first: \S+n=clear-b$
-cra://debug?clickTodayClear=second
+openbrowser://debug?clickTodayClear=second
 expect-log today clear click second: posted
-until-log cra://debug?selectedTab=second selected tab second: none$
-cra://debug?floatingSidebar=hold
-cra://debug?key=z,6,1048576&target=floating
-cra://debug?todayOrder=undoOne
+until-log openbrowser://debug?selectedTab=second selected tab second: none$
+openbrowser://debug?floatingSidebar=hold
+openbrowser://debug?key=z,6,1048576&target=floating
+openbrowser://debug?todayOrder=undoOne
 expect-log today order undoOne: \S+n=clear-b$
-cra://debug?key=z,6,1048576&target=floating
-cra://debug?todayOrder=undoTwo
+openbrowser://debug?key=z,6,1048576&target=floating
+openbrowser://debug?todayOrder=undoTwo
 expect-log today order undoTwo: \S+n=clear-c \| \S+n=clear-b \| \S+n=clear-a$
-cra://debug?selectedTab=undoTwo
+openbrowser://debug?selectedTab=undoTwo
 expect-log selected tab undoTwo: \S+n=clear-b$

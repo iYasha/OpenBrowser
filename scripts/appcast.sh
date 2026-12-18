@@ -2,13 +2,13 @@
 # Writes build/dist/appcast.xml and appcast-stable.xml, the Sparkle feeds installed copies of OpenBrowser check every
 # 8 hours (SUFeedURL: releases/latest/download/appcast.xml). Intel copies read
 # appcast-intel.xml (scripts/build.sh), written when the app is the Intel one. The update archive is
-# signed with the EdDSA key: SPARKLE_PRIVATE_KEY (CI secret), or the "cra" key in the
-# login keychain (made once with vendor/sparkle/bin/generate_keys --account cra).
+# signed with the EdDSA key: SPARKLE_PRIVATE_KEY (CI secret), or the "openbrowser" key in the
+# login keychain (made once with vendor/sparkle/bin/generate_keys --account openbrowser).
 #   scripts/appcast.sh [OpenBrowser.zip] [OpenBrowser.app] [release-notes.html]
-# CRA_UPDATE_URL overrides the download URL (tests point it at a local server).
+# OPENBROWSER_UPDATE_URL overrides the download URL (tests point it at a local server).
 # Channels (GitHub #476, docs/release.md): appcast$SUFFIX.xml also holds the Stable release and
-# appcast-stable$SUFFIX.xml holds it alone (scripts/appcast-feeds.py). CRA_STABLE_FEED is an appcast holding
-# OpenBrowser $CRA_STABLE_VERSION (scripts/release.sh fetches it); without one this release is Stable as well.
+# appcast-stable$SUFFIX.xml holds it alone (scripts/appcast-feeds.py). OPENBROWSER_STABLE_FEED is an appcast holding
+# OpenBrowser $OPENBROWSER_STABLE_VERSION (scripts/release.sh fetches it); without one this release is Stable as well.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ZIP="${1:-build/dist/OpenBrowser.zip}"
@@ -17,13 +17,13 @@ NOTES="${3:-}"
 SUFFIX="$(scripts/asset-suffix.sh "$APP")"
 SUFFIX_LOWER="$(echo "$SUFFIX" | tr '[:upper:]' '[:lower:]')"
 OUT_DIR="$(dirname "$ZIP")"
-OUT="$(mktemp -d /tmp/cra-appcast.XXXXXX)/appcast.xml"
+OUT="$(mktemp -d /tmp/openbrowser-appcast.XXXXXX)/appcast.xml"
 
 plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$APP/Contents/Info.plist"; }
 VERSION="$(plist CFBundleShortVersionString)"
 BUILD="$(plist CFBundleVersion)"
 MIN_OS="$(plist LSMinimumSystemVersion)"
-URL="${CRA_UPDATE_URL:-https://github.com/iYasha/openbrowser/releases/download/v$VERSION/$(basename "$ZIP")}"
+URL="${OPENBROWSER_UPDATE_URL:-https://github.com/iYasha/openbrowser/releases/download/v$VERSION/$(basename "$ZIP")}"
 
 SIGN=vendor/sparkle/bin/sign_update
 sign_file() {
@@ -35,10 +35,10 @@ sign_file() {
 }
 ENCLOSURE="$(sign_file "$ZIP")"
 
-# Optional Sparkle binary deltas (CRA_DELTA_PREV_APPS: newline-separated paths to old .app bundles):
-# cuts update downloads ~85-95% when Cra Framework.framework is unchanged.
+# Optional Sparkle binary deltas (OPENBROWSER_DELTA_PREV_APPS: newline-separated paths to old .app bundles):
+# cuts update downloads ~85-95% when OpenBrowser Framework.framework is unchanged.
 DELTAS=""
-if [ -n "${CRA_DELTA_PREV_APPS:-}" ] && [ -x vendor/sparkle/bin/BinaryDelta ]; then
+if [ -n "${OPENBROWSER_DELTA_PREV_APPS:-}" ] && [ -x vendor/sparkle/bin/BinaryDelta ]; then
   BASE_URL="$(dirname "$URL")"
   DELTA_ENTRIES=""
   while IFS= read -r PREV_APP; do
@@ -51,7 +51,7 @@ if [ -n "${CRA_DELTA_PREV_APPS:-}" ] && [ -x vendor/sparkle/bin/BinaryDelta ]; t
     DELTA_SIG="$(sign_file "$DELTA_PATH")"
     DELTA_ENTRIES="$DELTA_ENTRIES
         <enclosure url=\"$BASE_URL/$DELTA_NAME\" sparkle:deltaFrom=\"$PREV_BUILD\" type=\"application/octet-stream\" $DELTA_SIG/>"
-  done <<< "$CRA_DELTA_PREV_APPS"
+  done <<< "$OPENBROWSER_DELTA_PREV_APPS"
   if [ -n "$DELTA_ENTRIES" ]; then
     DELTAS="
       <sparkle:deltas>$DELTA_ENTRIES
@@ -83,9 +83,9 @@ cat > "$OUT" <<XML
   </channel>
 </rss>
 XML
-STABLE_FEED="${CRA_STABLE_FEED:-$OUT}"
-STABLE_VERSION="${CRA_STABLE_VERSION:-$VERSION}"
-[ -n "${CRA_STABLE_FEED:-}" ] && [ -z "${CRA_STABLE_VERSION:-}" ] && { echo "CRA_STABLE_FEED needs CRA_STABLE_VERSION" >&2; exit 1; }
+STABLE_FEED="${OPENBROWSER_STABLE_FEED:-$OUT}"
+STABLE_VERSION="${OPENBROWSER_STABLE_VERSION:-$VERSION}"
+[ -n "${OPENBROWSER_STABLE_FEED:-}" ] && [ -z "${OPENBROWSER_STABLE_VERSION:-}" ] && { echo "OPENBROWSER_STABLE_FEED needs OPENBROWSER_STABLE_VERSION" >&2; exit 1; }
 python3 scripts/appcast-feeds.py "$OUT_DIR" "$SUFFIX_LOWER" "$OUT" "$VERSION" "$STABLE_FEED" "$STABLE_VERSION"
 rm -rf "$(dirname "$OUT")"
 echo "Feeds for OpenBrowser $VERSION (build $BUILD), Stable OpenBrowser $STABLE_VERSION"

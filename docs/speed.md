@@ -1,8 +1,8 @@
-# Speed: where Cra stands and what the next gains need
+# Speed: where OpenBrowser stands and what the next gains need
 
-How fast Cra is against other Chromium browsers on this kind of Mac, what was done about it, and what
+How fast OpenBrowser is against other Chromium browsers on this kind of Mac, what was done about it, and what
 each of the next gains needs before it can happen. [performance.md](performance.md) is the recorder
-that measures Cra on users' Macs; this is the lab side.
+that measures OpenBrowser on users' Macs; this is the lab side.
 
 ## Measuring
 
@@ -11,7 +11,7 @@ background copy with its own data folder; `scripts/perf/rounds.sh` interleaves s
 `scripts/perf/report.py` prints the table. The script headers say what each row is.
 
 ```sh
-caffeinate -d scripts/perf/rounds.sh build/perf/gate 2 before=/tmp/before/Cra.app after=build/Cra.app
+caffeinate -d scripts/perf/rounds.sh build/perf/gate 2 before=/tmp/before/OpenBrowser.app after=build/OpenBrowser.app
 python3 scripts/perf/report.py build/perf/gate/*-[0-9]*
 ```
 
@@ -20,12 +20,12 @@ python3 scripts/perf/report.py build/perf/gate/*-[0-9]*
   when the min–max ranges separate. One run that disagrees with another is noise, not a finding.
 - **The before build gets the same test-mode code.** Build it from the base commit plus any change to
   `HitchMonitor` the after build has, so only the change under test differs.
-- **The windows need frames.** Test copies open on `CRA_TEST_SCREEN`. A display asleep or showing
+- **The windows need frames.** Test copies open on `OPENBROWSER_TEST_SCREEN`. A display asleep or showing
   another Space gives them none: no switch is ever "shown" (report.py's "switches shown" row) and the
   GPU process reads as a hidden browser's. `caffeinate -d`, a display that's on, and rerun when a
   switch is missing.
 - **Idle rows need a quiet window.** The command-file poll (6.7 wakeups/s) is in every test copy and
-  not in users' Cra; HitchMonitor (~250/s) is only in the latency launch.
+  not in users' OpenBrowser; HitchMonitor (~250/s) is only in the latency launch.
 - **A count that went down is not a speed-up** until a timed run shows it. Changes that saved nothing
   measurable come out again (the sidebar press's frame-clock wake, purge on freeze: below).
 
@@ -41,23 +41,23 @@ Against main the same day (interleaved runs):
 | Tab switch → shown | 15–17 ms | 12–15 ms (same within noise) |
 
 Against another Chromium-based Arc-style browser on Chromium 157 with its own engine layer (no CEF),
-same page and steps: Cra is ahead on idle CPU and even on idle wakeups, and behind on memory, ~1,150
+same page and steps: OpenBrowser is ahead on idle CPU and even on idle wakeups, and behind on memory, ~1,150
 against ~930 MB at 20 tabs and ~370 against ~320 MB back at one tab. Where the difference is:
 
-| | Cra | The other browser | Why |
+| | OpenBrowser | The other browser | Why |
 |---|---|---|---|
-| Page processes | ~33 MB each | ~26.5 MB each | Not the engine: a dirty copy of the framework's `__DATA_CONST` (12.4 MB) in every Cra helper, fixed 13 Nov (below: ~20 MB each now). |
+| Page processes | ~33 MB each | ~26.5 MB each | Not the engine: a dirty copy of the framework's `__DATA_CONST` (12.4 MB) in every OpenBrowser helper, fixed 13 Nov (below: ~20 MB each now). |
 | Browser process | ~210 MB | ~155 MB | CEF makes every tab a Chrome browser with its own (hidden) window and toolbar. |
 | GPU | ~160 MB | (with network, storage, its blocker: ~250 MB) | Even now that five hidden tabs keep their frame. |
 
 For scale, Google Chrome 157 on the same steps (13 Nov 2026, `chromium-bench`-style CDP run with its own
-profile): 417 MB at 1 tab, 827 at 10, ~1,200 at 20, 396 back at one. Cra (~309 / ~805 / ~1,150 / ~370) is
+profile): 417 MB at 1 tab, 827 at 10, ~1,200 at 20, 396 back at one. OpenBrowser (~309 / ~805 / ~1,150 / ~370) is
 already below stock Chrome; the other browser's lower numbers come with a base that strips Chrome's
 Google services as well as its newer engine and no CEF.
 
 ## Done this round
 
-- **Tab freezing past the five tabs used last** (Chromium's InfiniteTabsFreezing, CraCEF.mm): frozen
+- **Tab freezing past the five tabs used last** (Chromium's InfiniteTabsFreezing, OpenBrowserCEF.mm): frozen
   and thawed 5 s a minute, unless playing, capturing, holding a lock, using WebRTC or a device, allowed
   to notify, or holding a live connection. Most of the wakeup drop.
 - **A page with a WebSocket or WebTransport connection is never frozen**
@@ -70,14 +70,14 @@ Google services as well as its newer engine and no CEF.
 - **No Touch ID check per new page** (AutofillAiWalletPrivatePasses off): a synchronous
   LocalAuthentication call before every page's first navigation. Not measurable in the bench.
 - **The first launch after an update** (`UpdatePrewarm`): macOS checks a bundle it hasn't run before,
-  2–3 s before any of Cra's code runs; the staged update now runs once, hidden, beforehand. Not
-  measured on Cra yet: compare the first launch of a fresh copy of the notarized app with one that
-  was started once and killed (`CRA_PREWARM=1` exits at the top of main.swift). macOS keeps its
+  2–3 s before any of OpenBrowser's code runs; the staged update now runs once, hidden, beforehand. Not
+  measured on OpenBrowser yet: compare the first launch of a fresh copy of the notarized app with one that
+  was started once and killed (`OPENBROWSER_PREWARM=1` exits at the top of main.swift). macOS keeps its
   verdict on each file and Sparkle installs by moving the staged files, so a refusal would be
-  installed too: a run whose Cra Framework didn't load exits 3, and its staged copy is swapped for a
+  installed too: a run whose OpenBrowser Framework didn't load exits 3, and its staged copy is swapped for a
   fresh clone before Sparkle installs it (crash-update-relaunch-library-denied).
 
-Tried and taken out: waking Chromium's frame clock on a sidebar press (no gain: Cra's pages keep
+Tried and taken out: waking Chromium's frame clock on a sidebar press (no gain: OpenBrowser's pages keep
 their frame while hidden), and MemoryPurgeOnFreeze (no memory saved on these pages, and idle CPU
 went up with tabs refreezing every minute).
 
@@ -94,7 +94,7 @@ went up with tabs refreezing every minute).
 - **Updates**: the warm-up runs the five helper apps too; a fresh copy's first launch 3.5 → 0.6 s.
 
 What is left on a switch is Chromium's own work on the browser side as pages load (Chrome pays it too)
-and ~8 ms of Cra's refresh per switch.
+and ~8 ms of OpenBrowser's refresh per switch.
 
 ## The next gains
 
@@ -135,7 +135,7 @@ and opening a site from 36 to 16 ms; and **tabs switch on the press**, as Arc do
 
 ### 2. A newer Chromium
 
-13 Nov 2026: CEF has a 158 branch (8127, Chromium 158.0.8127.18, 10 Nov), still a beta engine; Cra takes
+13 Nov 2026: CEF has a 158 branch (8127, Chromium 158.0.8127.18, 10 Nov), still a beta engine; OpenBrowser takes
 stable CEF only (check-cef-update.sh, the release gate), so it waits for Chrome 158 stable unless Victor
 decides otherwise. Building it needs ~80 GB beside the 156 checkout (44 GB free that day; the plain
 Chromium output in out/Chrome_arm64, 12 GB, can go first).
@@ -153,22 +153,22 @@ CEF code unguarded; a stub `third_party/widevine/scripts/signature_generator.py`
 signature, since that signer isn't in the checkout; ~4 h on the M2 Max at low priority) and run through
 the same steps over CDP:
 
-| 20 tabs, settled | Cra (CEF) | Plain Chromium 156 |
+| 20 tabs, settled | OpenBrowser (CEF) | Plain Chromium 156 |
 |---|---|---|
 | Total | ~1,150–1,200 MB | 1,286 MB |
 | Browser process | ~210 MB | 113 MB |
 | GPU and other helpers | ~280 MB | 435 MB |
 | Page processes | ~33.6 MB each | ~37 MB each |
 
-On the same engine, Chromium without CEF uses more memory here than Cra does. CEF's cost per tab in the
+On the same engine, Chromium without CEF uses more memory here than OpenBrowser does. CEF's cost per tab in the
 browser process (~100 MB at 20 tabs) is real, and Chrome's own GPU and helper processes spend more than
-that. So leaving CEF would not by itself bring Cra to the ~930 MB of the browser above; that one strips
+that. So leaving CEF would not by itself bring OpenBrowser to the ~930 MB of the browser above; that one strips
 Chrome's background services (its Helium-style base) and runs a newer engine. Before 3, the cheaper
-lever is the same as theirs: turn off Chrome background features Cra doesn't use, one at a time,
+lever is the same as theirs: turn off Chrome background features OpenBrowser doesn't use, one at a time,
 measured with `scripts/perf/rounds.sh`.
 
 Started 13 Nov 2026: OptimizationHints, PreloadingHeuristicsMLModel, HistoryEmbeddings, Glic and LensOverlay
-off (Google services Cra never offers): 11–12 MB less in the browser process at 20 tabs, two rounds of
+off (Google services OpenBrowser never offers): 11–12 MB less in the browser process at 20 tabs, two rounds of
 `MODES=procs` with `BENCH_ARGS`. Feature switches don't move a page process's own size; how the
 framework is loaded does (next section).
 
@@ -178,14 +178,14 @@ A page process's 33 MB held 12.4 MB of the framework's `__DATA_CONST` as a priva
 did the GPU process, every utility process and the browser process. Google Chrome's helpers have the
 same 12 MB region clean (shared with the file). The difference was how the framework gets loaded, not
 the engine: Chrome's helpers name their framework as a launch-time dependency, so dyld maps it before
-libSystem is up and the kernel binds its pointers page by page as they are read (page-in linking). Cra's
+libSystem is up and the kernel binds its pointers page by page as they are read (page-in linking). OpenBrowser's
 helper (and our own plain Chromium 156, which loads its framework with dlopen too) mapped it later
 with `CefScopedLibraryLoader`, after launch, where dyld binds every pointer itself and writes the whole
 region. Ruled out on the way: signing (Developer ID with Chrome's flags), the sandbox, the SDK, the
 pointer format.
 
-Now `CraHelper` links `Sources/CraHelper/ChromiumEmbeddedFramework.tbd` (the framework's path as a
-helper sees it) and `Cra` links the framework itself; the dlopen that follows gets the same image.
+Now `OpenBrowserHelper` links `Sources/OpenBrowserHelper/ChromiumEmbeddedFramework.tbd` (the framework's path as a
+helper sees it) and `OpenBrowser` links the framework itself; the dlopen that follows gets the same image.
 The seatbelt still goes on before any CEF code runs: mapping runs only the framework's 10 static
 initializers (C++ globals, no I/O), and every helper reports sandboxed. `scripts/build.sh` fails when
 the helper stops linking the framework or the path doesn't resolve.
@@ -199,7 +199,7 @@ Measured on a 0.1.42 copy with only the helper changed, two interleaved rounds, 
 | Total, 20 tabs settled | 1,072–1,103 MB | 817–848 MB |
 | Total, 1 tab | 248–293 MB | 220–223 MB |
 
-That puts Cra's page processes below Chrome 157's and below the other browser's (~26.5 MB).
+That puts OpenBrowser's page processes below Chrome 157's and below the other browser's (~26.5 MB).
 
 ### Done 13 Nov 2026: hidden tabs' frames go 2 s after a switch, a few windows at a time
 
@@ -225,7 +225,7 @@ with and without, two interleaved rounds), so they stay on.
   `libcef_sandbox.dylib` and the GPU driver's own.
 - **The browser process per tab**: 1 → 20 tabs adds ~85 MB, almost all in Chromium's own heap
   (PartitionAlloc, vmmap's "Memory Tag 253"), ~4 MB a tab: the Chrome browser and window CEF makes for
-  every tab. The hidden Chrome toolbar is ~0.3 MB of it (`CRA_NO_CHROME_TOOLBAR=1`, two rounds), and
+  every tab. The hidden Chrome toolbar is ~0.3 MB of it (`OPENBROWSER_NO_CHROME_TOOLBAR=1`, two rounds), and
   extension popups need it. Only leaving CEF (3 below) takes the rest. A test copy's 38 MB of
   CoreAnimation memory comes from running in the background on the test screen; the installed app has ~5 MB.
 - **New window** (`MODES=launch`): ~270 ms from the command to the page's first paint, spread over the
@@ -234,7 +234,7 @@ with and without, two interleaved rounds), so they stay on.
 
 ### Done 6 Dec 2026: pages without a playing video aren't watched (Speedometer 3.1 +9–11 %)
 
-Cra's isolated world (`PageScript.videoPlayback`, #1007) put a subtree MutationObserver on every document and open
+OpenBrowser's isolated world (`PageScript.videoPlayback`, #1007) put a subtree MutationObserver on every document and open
 shadow root, in every frame, and walked each inserted branch (`querySelectorAll('*')`) for videos and shadow roots.
 Speedometer's workloads run in a frame and build and tear down thousands of nodes, so they paid for it on every change.
 Now a document is only listened to for `playing` (capture, on the document and on each open shadow root as
@@ -243,7 +243,7 @@ in it plays. A document between top and a playing frame watches only for that fr
 pins it; the little-window scenarios (#1007) and pause-all-media still pass.
 
 Speedometer 3.1 on a Devin macOS VM (12-core Apple silicon, 16 GB, Xcode 27 RC), `xbench`'s page and score hook driven
-through `CRA_COMMAND_FILE`, the two builds interleaved, three sessions on different hours (the first two before the
+through `OPENBROWSER_COMMAND_FILE`, the two builds interleaved, three sessions on different hours (the first two before the
 removal watch for nested frames was added, which only runs in a frame with a playing video):
 
 | Session | Before | After |
@@ -261,10 +261,10 @@ panels on first use (new window → first paint read 123–138 ms against 93–1
 
 ### Done 12 Dec 2026: a see-through window's shadow is drawn once
 
-The battery reports (#1068, #1402) came down to one cost, and it isn't Cra's own processes: macOS redraws the system
+The battery reports (#1068, #1402) came down to one cost, and it isn't OpenBrowser's own processes: macOS redraws the system
 shadow of a non-opaque window whenever anything else on the screen changes, and every space theme but the flat ones
-makes Cra's window non-opaque. Measured with WindowServer's `accumulatedGPUTime` (`ioreg -r -c AGXDeviceUserClient`)
-over 15 s, a 1700 × 1050 Cra window in front of another one playing a 120 fps animation: a see-through window with the
+makes OpenBrowser's window non-opaque. Measured with WindowServer's `accumulatedGPUTime` (`ioreg -r -c AGXDeviceUserClient`)
+over 15 s, a 1700 × 1050 OpenBrowser window in front of another one playing a 120 fps animation: a see-through window with the
 system shadow kept WindowServer's GPU several times busier than an opaque window, Power saving mode (no shadow), or the
 drawn shadow. A test app with nothing but windows showed the same: the cost is a non-opaque window's system shadow, and
 a separate window holding a picture of the shadow costs nothing.
@@ -277,30 +277,30 @@ two looks (key window and not) were fitted to captures of the system's, with con
 darkened. Opaque windows, full screen and a live resize (where a picture would trail the window by a frame) keep the
 system's. `window-drawn-shadow.scenario` and its screen twin pin it.
 
-With the sidebar hidden and Cra in front, the floating sidebar sampled the pointer 30 times a second, most of an idle
+With the sidebar hidden and OpenBrowser in front, the floating sidebar sampled the pointer 30 times a second, most of an idle
 front window's wake-ups in the browser process, and a window-server query each. Now mouse events bring the moves in
-front as they already did behind (a local monitor, with Cra's own drags, and a global one), and the timer is a 4 Hz
+front as they already did behind (a local monitor, with OpenBrowser's own drags, and a global one), and the timer is a 4 Hz
 backstop for a window that moves under a still pointer; it looks at its full 30 Hz beat only while the pointer waits at
 the edge, where a resting pointer sends nothing (`inFrontEventsBringTheMoves`; #1229's wait still ends on its own
 timer).
 
 ### 3. Leave CEF (browser process, ~50 MB at 20 tabs; any Chromium version)
 
-Build Chrome's own framework with a thin Cra layer instead of CEF: one Chrome browser per profile
-and window instead of one per tab, no hidden toolbar per tab, and Cra picks its Chromium version
+Build Chrome's own framework with a thin OpenBrowser layer instead of CEF: one Chrome browser per profile
+and window instead of one per tab, no hidden toolbar per tab, and OpenBrowser picks its Chromium version
 instead of waiting for CEF's branches.
 
-- **Shape**: a second implementation of the CraCEF bridge (`Sources/CraCEF/include/`) on
+- **Shape**: a second implementation of the OpenBrowserCEF bridge (`Sources/OpenBrowserCEF/include/`) on
   `//chrome:chrome_framework`, so the Swift app doesn't change, in its own app build, switched over
   in one go once it does everything the CEF one does. The two can't share a process (each is a whole
   Chromium).
 - **What carries over**: the codecs are GN arguments (`proprietary_codecs`, `ffmpeg_branding`). About
   18 of the 28 `scripts/cef-patches` change Chrome's own code (extensions, fingerprinting, speech,
   translate, the keychain, freezing) and come along; about 10 fix CEF itself (popups, downloads
-  without a CEF browser, audible state, Cra.* DevTools methods) and become the layer's own code.
+  without a CEF browser, audible state, OpenBrowser.* DevTools methods) and become the layer's own code.
 - **Acceptance**: `scripts/test.sh`, every scenario and `Tests/promises.lock` on the new build.
 - **First step**: a one- to two-day spike, a bare host app on the Chrome framework that loads a page
-  in two profiles, takes a popup as a Cra tab, shows an extension popup and quits cleanly. Go or no-go
+  in two profiles, takes a popup as a OpenBrowser tab, shows an extension popup and quits cleanly. Go or no-go
   from that, before any migration.
 - **Before starting**: a second Chromium checkout and build needs ~80 GB beside the CEF checkout,
   which has to stay until the switch (30 GB were free on 12 Nov). Free the space or use an external

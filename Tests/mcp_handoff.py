@@ -19,14 +19,14 @@ import threading
 import time
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--app", default="build/engine/Cra.app")
+parser.add_argument("--app", default="build/engine/OpenBrowser.app")
 options = parser.parse_args()
 app = Path(options.app).resolve()
 with (app / "Contents/Info.plist").open("rb") as file:
     info = plistlib.load(file)
 executable = app / "Contents/MacOS" / info["CFBundleExecutable"]
 bundle_id = info["CFBundleIdentifier"]
-folder = Path(tempfile.mkdtemp(prefix="cra-mcp-handoff-", dir="/tmp"))
+folder = Path(tempfile.mkdtemp(prefix="openbrowser-mcp-handoff-", dir="/tmp"))
 profile = folder / "data"
 profile.mkdir()
 (profile / "settings.json").write_text(json.dumps({"hasSeenImportPrompt": True, "toolbarDefaultMigrated": True}))
@@ -97,7 +97,7 @@ def command(value):
 
 
 def log_text():
-    path = profile / "cra.log"
+    path = profile / "openbrowser.log"
     return path.read_text(errors="replace") if path.exists() else ""
 
 
@@ -124,7 +124,7 @@ def listening():
 
 def launch():
     global process
-    environment = dict(os.environ, CRA_DATA_DIR=str(profile), CRA_COMMAND_FILE=str(commands), CRA_TEST_BACKGROUND="1")
+    environment = dict(os.environ, OPENBROWSER_DATA_DIR=str(profile), OPENBROWSER_COMMAND_FILE=str(commands), OPENBROWSER_TEST_BACKGROUND="1")
     process = subprocess.Popen(
         [str(executable), "-mcpEnabled", "YES", "-mcpApprovesAgents", "YES", "-mcpAllowsScripts", "YES"],
         env=environment,
@@ -132,7 +132,7 @@ def launch():
         stderr=log,
     )
     ours.add(str(process.pid))
-    marker = ("pid " + str(process.pid) + " reads commands from CRA_COMMAND_FILE").encode()
+    marker = ("pid " + str(process.pid) + " reads commands from OPENBROWSER_COMMAND_FILE").encode()
     eventually(lambda: marker in (folder / "browser.log").read_bytes(), 30)
     eventually(listening, 30)
 
@@ -140,7 +140,7 @@ def launch():
 def quit_browser():
     global process
     if process is not None and process.poll() is None:
-        command("cra://debug?quit=1")
+        command("openbrowser://debug?quit=1")
         try:
             process.wait(timeout=20)
         except subprocess.TimeoutExpired:
@@ -154,7 +154,7 @@ def defaults(*arguments):
     return subprocess.run(["defaults", *arguments], capture_output=True, text=True)
 
 
-def cra_pids():
+def openbrowser_pids():
     found = subprocess.run(["pgrep", "-f", str(executable)], capture_output=True, text=True).stdout.split()
     mine = {str(c.proc.pid) for c in clients}
     return [
@@ -170,8 +170,8 @@ def running_copies():
 
 
 class Client:
-    def __init__(self, timeout=125, cra_session=None, env_extra=None):
-        env = dict(os.environ, CRA_DATA_DIR=str(profile))
+    def __init__(self, timeout=125, openbrowser_session=None, env_extra=None):
+        env = dict(os.environ, OPENBROWSER_DATA_DIR=str(profile))
         if env_extra:
             env.update(env_extra)
         self.proc = subprocess.Popen(
@@ -187,10 +187,10 @@ class Client:
         params = {
             "protocolVersion": "2025-11-25",
             "capabilities": {},
-            "clientInfo": {"name": "cra-handoff-test", "version": "1"},
+            "clientInfo": {"name": "openbrowser-handoff-test", "version": "1"},
         }
-        if cra_session is not None:
-            params["_meta"] = {"craSession": cra_session}
+        if openbrowser_session is not None:
+            params["_meta"] = {"openbrowserSession": openbrowser_session}
         result = self.call("initialize", params)
         assert "result" in result, result
         self.proc.stdin.write(b'{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
@@ -253,7 +253,7 @@ def count_of(path):
         return get_counts.get(path, 0)
 
 
-if cra_pids() or running_copies():
+if openbrowser_pids() or running_copies():
     server.shutdown()
     raise SystemExit("quit every copy of " + bundle_id + " first: this test won't stop a copy it didn't start")
 
@@ -307,12 +307,12 @@ try:
     form_gets_before = count_of("/form")
     check("recorded initial /form GET count", form_gets_before >= 1, form_gets_before)
 
-    act_before = command_and_wait("cra://debug?activations=before", "activations before:")
+    act_before = command_and_wait("openbrowser://debug?activations=before", "activations before:")
     started = value(c1.tool("tab_handoff", {"tabId": t1, "action": "start", "reason": "Sign in"}))
     hid = started["handoffId"]
     check("tab_handoff start returns waiting_user without stealing front",
           started["state"] == "waiting_user" and started["shownToUser"] is False and started["needsUserOpen"] is True, started)
-    act_after = command_and_wait("cra://debug?activations=after", "activations after:")
+    act_after = command_and_wait("openbrowser://debug?activations=after", "activations after:")
     check("start triggered zero background activations", "background=0" in act_after and not ("active=0" in act_before and "active=1" in act_after), (act_before, act_after))
 
     # All page tools must be blocked during waiting_user for original owner and other clients.
@@ -336,13 +336,13 @@ try:
     check("status retry 2 == waiting_user", value(c1.tool("tab_handoff", {"tabId": t1, "action": "status"}))["state"] == "waiting_user")
 
     # Open Little Window on user action -> still zero reload!
-    open_log = command_and_wait(f"cra://debug?handoffAction=open&tab={t1}", "handoff open:")
+    open_log = command_and_wait(f"openbrowser://debug?handoffAction=open&tab={t1}", "handoff open:")
     check("handoff Little Window opened", "handoff open: ok" in open_log, open_log)
     time.sleep(0.3)
     check("zero reload on adopting into Little Window", count_of("/form") == form_gets_before, (count_of("/form"), form_gets_before))
 
     # Explicit user Return to Agent.
-    ret_log = command_and_wait(f"cra://debug?handoffAction=return&tab={t1}", "handoff return:")
+    ret_log = command_and_wait(f"openbrowser://debug?handoffAction=return&tab={t1}", "handoff return:")
     check("explicit Return to Agent triggered", "handoff return: ok" in ret_log, ret_log)
 
     # Status is read-only & retryable in returned_by_user, and page tools remain gated until resume!
@@ -384,8 +384,8 @@ try:
     t2 = value(c1.tool("tab_open", {"url": base_url + "/cancel-page", "windowless": True, "handoffCapable": True}))["tabId"]
     ready(c1, t2)
     value(c1.tool("tab_handoff", {"tabId": t2, "action": "start"}))
-    command_and_wait(f"cra://debug?handoffAction=open&tab={t2}", "handoff open:")
-    cancel_log = command_and_wait(f"cra://debug?handoffAction=cancel&tab={t2}", "handoff cancel:")
+    command_and_wait(f"openbrowser://debug?handoffAction=open&tab={t2}", "handoff open:")
+    cancel_log = command_and_wait(f"openbrowser://debug?handoffAction=cancel&tab={t2}", "handoff cancel:")
     check("user cancel close triggered", "handoff cancel: ok" in cancel_log, cancel_log)
     eventually(lambda: value(c1.tool("tab_handoff", {"tabId": t2, "action": "status"}))["state"] == "cancelled")
     check("resume fails after user cancel", failure(c1.tool("tab_handoff", {"tabId": t2, "action": "resume"})) is not None)
@@ -407,8 +407,8 @@ try:
     value(c1.tool("page_fill", {"tabId": t4, "selector": "#draft", "text": "keep-me"}))
     promote_gets_before = count_of("/promote")
     value(c1.tool("tab_handoff", {"tabId": t4, "action": "start"}))
-    command_and_wait(f"cra://debug?handoffAction=open&tab={t4}", "handoff open:")
-    prom_log = command_and_wait(f"cra://debug?handoffAction=promote&tab={t4}", "handoff promote:")
+    command_and_wait(f"openbrowser://debug?handoffAction=open&tab={t4}", "handoff open:")
+    prom_log = command_and_wait(f"openbrowser://debug?handoffAction=promote&tab={t4}", "handoff promote:")
     check("Cmd+O promote triggered", "handoff promote: ok" in prom_log, prom_log)
     check("status reports promoted_to_user", value(c1.tool("tab_handoff", {"tabId": t4, "action": "status"}))["state"] == "promoted_to_user")
     check("resume rejected after promote", failure(c1.tool("tab_handoff", {"tabId": t4, "action": "resume"})) is not None)
@@ -418,8 +418,8 @@ try:
     check("promoted tab keeps JS marker", js(c2, promoted_row["id"], "window.__handoffMarker") == "promoted-live")
     check("promoted tab keeps form value", js(c2, promoted_row["id"], "document.getElementById('draft').value") == "keep-me")
     # The promoted page is the user's now, not an agent's: the engine stops muting it (and refusing its permission
-    # prompts, cancelling its downloads, dropping its app links), as for any tab (-[CraBrowser handToUser]).
-    mute_log = command_and_wait("cra://debug?tabMute=promoted", "tab mute promoted:")
+    # prompts, cancelling its downloads, dropping its app links), as for any tab (-[OpenBrowserPage handToUser]).
+    mute_log = command_and_wait("openbrowser://debug?tabMute=promoted", "tab mute promoted:")
     promoted_mute = next((row for row in mute_log.split("tab mute promoted: ", 1)[-1].split(", ") if "/promote" in row), "")
     check("promoted tab is no longer muted as an agent page", "page=unmuted" in promoted_mute, mute_log)
     c1.close()
@@ -433,42 +433,42 @@ try:
     t5 = value(c3.tool("tab_open", {"url": base_url + "/takeover", "windowless": True, "handoffCapable": True}))["tabId"]
     ready(c3, t5)
     value(c3.tool("tab_handoff", {"tabId": t5, "action": "start"}))
-    command_and_wait(f"cra://debug?handoffAction=open&tab={t5}", "handoff open:")
-    to_log = command_and_wait(f"cra://debug?handoffAction=takeover&tab={t5}", "handoff takeover:")
+    command_and_wait(f"openbrowser://debug?handoffAction=open&tab={t5}", "handoff open:")
+    to_log = command_and_wait(f"openbrowser://debug?handoffAction=takeover&tab={t5}", "handoff takeover:")
     check("Cmd+. Take Over triggered", "handoff takeover: ok" in to_log, to_log)
     eventually(lambda: c3.proc.poll() is not None, 15)
-    st1 = command_and_wait("cra://debug?handoffAction=state", "handoff state:")
+    st1 = command_and_wait("openbrowser://debug?handoffAction=state", "handoff state:")
     check("Take Over cleaned all handoff windows", "waiting=0 windows=0" in st1, st1)
 
     c4 = Client()
     t6 = value(c4.tool("tab_open", {"url": base_url + "/revoke", "windowless": True, "handoffCapable": True}))["tabId"]
     ready(c4, t6)
     value(c4.tool("tab_handoff", {"tabId": t6, "action": "start"}))
-    command("cra://debug?mcpProfile=off&profile=all")
-    command("cra://debug?mcpProfile=off&profile=default")
-    eventually(lambda: "waiting=0 windows=0" in command_and_wait("cra://debug?handoffAction=state", "handoff state:"), 15)
+    command("openbrowser://debug?mcpProfile=off&profile=all")
+    command("openbrowser://debug?mcpProfile=off&profile=default")
+    eventually(lambda: "waiting=0 windows=0" in command_and_wait("openbrowser://debug?handoffAction=state", "handoff state:"), 15)
     check("Profile revoke reports revoked status", value(c4.tool("tab_handoff", {"tabId": t6, "action": "status"}))["state"] == "revoked")
-    command("cra://debug?mcpProfile=on&profile=all")
-    eventually(lambda: "profiles=all" in command_and_wait("cra://debug?mcpSettings=restored", "mcp settings restored:"), 10)
+    command("openbrowser://debug?mcpProfile=on&profile=all")
+    eventually(lambda: "profiles=all" in command_and_wait("openbrowser://debug?mcpSettings=restored", "mcp settings restored:"), 10)
 
     t7 = value(c4.tool("tab_open", {"url": base_url + "/eof", "windowless": True, "handoffCapable": True}))["tabId"]
     ready(c4, t7)
     value(c4.tool("tab_handoff", {"tabId": t7, "action": "start"}))
     c4.close()
-    eventually(lambda: "waiting=0 windows=0" in command_and_wait("cra://debug?handoffAction=state", "handoff state:"), 15)
+    eventually(lambda: "waiting=0 windows=0" in command_and_wait("openbrowser://debug?handoffAction=state", "handoff state:"), 15)
     check("Disconnect EOF destroys unpromoted handoff tab", True)
 
-    # --- TEST 5: Short-lived CLI refusal + CRA_LAUNCHED_BY_AGENT=1 hidden launch ---
-    cli = Client(cra_session="cli-short")
+    # --- TEST 5: Short-lived CLI refusal + OPENBROWSER_LAUNCHED_BY_AGENT=1 hidden launch ---
+    cli = Client(openbrowser_session="cli-short")
     t_cli = value(cli.tool("tab_open", {"url": base_url + "/cli", "windowless": True, "handoffCapable": True}))["tabId"]
     ready(cli, t_cli)
     cli_err = failure(cli.tool("tab_handoff", {"tabId": t_cli, "action": "start"}))
-    check("short-lived _meta.craSession CLI refused for handoff", cli_err is not None and "persistent MCP connection" in cli_err, cli_err)
+    check("short-lived _meta.openbrowserSession CLI refused for handoff", cli_err is not None and "persistent MCP connection" in cli_err, cli_err)
     cli.close()
     c2.close()
 
     quit_browser()
-    eventually(lambda: not cra_pids(), 30)
+    eventually(lambda: not openbrowser_pids(), 30)
 
     saved_res = defaults("read", bundle_id, "mcpEnabled")
     saved_enabled = saved_res.stdout.strip() if saved_res.returncode == 0 else ""
@@ -477,17 +477,17 @@ try:
 
     hidden_client = Client(timeout=60)
     t_hidden = value(hidden_client.tool("tab_open", {"url": base_url + "/hidden", "windowless": True, "handoffCapable": True}))["tabId"]
-    ours.update(cra_pids())
+    ours.update(openbrowser_pids())
     ready(hidden_client, t_hidden)
     front_hidden = subprocess.run(
         ["osascript", "-e", 'tell application "System Events" to get name of first process whose frontmost is true'],
         capture_output=True,
         text=True,
     ).stdout.strip()
-    check("CRA_LAUNCHED_BY_AGENT=1 bridge launch stayed hidden", front_hidden != info["CFBundleExecutable"], front_hidden)
+    check("OPENBROWSER_LAUNCHED_BY_AGENT=1 bridge launch stayed hidden", front_hidden != info["CFBundleExecutable"], front_hidden)
     check("hidden launch handoffCapable page executes JS", js(hidden_client, t_hidden, "1 + 41") == 42)
     hidden_client.close()
-    eventually(lambda: not cra_pids(), 45)
+    eventually(lambda: not openbrowser_pids(), 45)
     check("hidden launch quits cleanly after disconnect", "no agent is connected, quitting" in log_text(), log_text()[-1500:])
     print("PASS all mcp_handoff checks", flush=True)
 finally:

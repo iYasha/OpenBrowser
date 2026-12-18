@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""scripts/discord-release.py: every Cra release announces itself on Discord. No network.
+"""scripts/discord-release.py: every OpenBrowser release announces itself on Discord. No network.
 
 5 Dec 2026: 0.1.59 to 0.1.64 shipped without a word in the Discord server's #announcements,
 because the post waited for a person. Victor asked that a release always posts there when it
-goes out, so the Cra bot does it from the release workflow, with the words of the GitHub notes.
+goes out, so the OpenBrowser bot does it from the release workflow, with the words of the GitHub notes.
 """
 import importlib.util
 import io
@@ -21,7 +21,7 @@ spec.loader.exec_module(dr)
 RELEASE = json.loads((ROOT / "Tests/Fixtures/DiscordRelease/v0.1.64.json").read_text())
 NOTES = "https://github.com/iYasha/openbrowser/releases/0-1-64-websites-as-apps-agents-in-the-sidebar"
 EXPECTED = (
-    "**Cra 0.1.64 is out**: Websites as apps, agents in the sidebar\n"
+    "**OpenBrowser 0.1.64 is out**: Websites as apps, agents in the sidebar\n"
     "Install any website as an app with its own window and Dock icon, see agents at work in the sidebar, "
     "follow downloads on Arc’s blue ring, and pick any SF Symbol for a space.\n"
     "\n"
@@ -30,7 +30,7 @@ EXPECTED = (
     "• Arc’s download ring\n"
     "\n"
     f"{NOTES}\n"
-    "Cra updates by itself, or Cra ▸ Check for Updates…"
+    "OpenBrowser updates by itself, or OpenBrowser ▸ Check for Updates…"
 )
 
 
@@ -88,9 +88,9 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(parts["notes"], NOTES)
 
     def test_ci_notes_without_title_still_announce(self):
-        body = "Cra 0.1.65 for macOS 14 and later, on Apple silicon and Intel.\n\nDownload `Cra.dmg` below."
+        body = "OpenBrowser 0.1.65 for macOS 14 and later, on Apple silicon and Intel.\n\nDownload `OpenBrowser.dmg` below."
         payload = dr.message("0.1.65", dr.parse(body), dr.NOTES_INDEX)
-        self.assertEqual(payload["content"], f"**Cra 0.1.65 is out**\n\n{dr.NOTES_INDEX}\n{dr.UPDATE_LINE}")
+        self.assertEqual(payload["content"], f"**OpenBrowser 0.1.65 is out**\n\n{dr.NOTES_INDEX}\n{dr.UPDATE_LINE}")
 
     def test_tags(self):
         self.assertEqual(dr.tag_for("0.1.65"), "v0.1.65")
@@ -134,10 +134,10 @@ class PostTests(unittest.TestCase):
         self.assertLessEqual(world.now, dr.WAIT_SECONDS)
 
     def test_already_announced_posts_nothing(self):
-        world = FakeWorld(channel=["**Cra 0.1.64 is out**: Websites as apps"])
+        world = FakeWorld(channel=["**OpenBrowser 0.1.64 is out**: Websites as apps"])
         world.run("0.1.64")
         self.assertEqual(world.posts, [])
-        world = FakeWorld(channel=["**Cra 0.1.63 is out**: Gmail"])
+        world = FakeWorld(channel=["**OpenBrowser 0.1.63 is out**: Gmail"])
         world.run("0.1.64")
         self.assertEqual(len(world.posts), 1)
 

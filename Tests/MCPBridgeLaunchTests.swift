@@ -1,7 +1,7 @@
 import Foundation
 
-/// `Cra --mcp <socket>`, the stdio bridge an agent runs, started inside that agent's own sandbox
-/// (scripts/check-mcp-bridge-launch.sh, which scripts/build.sh runs on every Cra it builds).
+/// `OpenBrowser --mcp <socket>`, the stdio bridge an agent runs, started inside that agent's own sandbox
+/// (scripts/check-mcp-bridge-launch.sh, which scripts/build.sh runs on every OpenBrowser it builds).
 @main
 enum MCPBridgeLaunchTests {
     static let root = URL(fileURLWithPath: CommandLine.arguments[1])
@@ -9,23 +9,23 @@ enum MCPBridgeLaunchTests {
     static func main() {
         let results = [bundledFrameworksLinkWeakly(), checkCatchesAStrongLink(),
                        stampSkipsOnlyABinaryThatPassed(), failedCheckAnswersAtOnceAndTidiesItsReport(),
-                       checkTellsTheBridgeNotToOpenCra()]
+                       checkTellsTheBridgeNotToOpenOpenBrowser()]
         guard results.allSatisfy({ $0 }) else { exit(1) }
         print("MCP bridge launch: \(results.count) checks passed")
     }
 
     // promise: crash-mcp-bridge-sandboxed-launch
-    /// An agent that runs Cra's bridge inside its sandbox lets the child map code only from the system. Cra linked
+    /// An agent that runs OpenBrowser's bridge inside its sandbox lets the child map code only from the system. OpenBrowser linked
     /// Sparkle and Chrome's framework strongly, so dyld was refused them and aborted the bridge before main (0.1.63,
     /// four in a row on one Mac, "blocked by sandbox"). The bridge needs neither: both are linked weakly.
     static func bundledFrameworksLinkWeakly() -> Bool {
         guard let package = try? String(contentsOf: root.appendingPathComponent("Package.swift"), encoding: .utf8) else {
             print("FAIL: Package.swift can't be read"); return false
         }
-        let weak = [#""-weak_framework", "-Xlinker", "Sparkle""#, #""-weak_framework", "-Xlinker", "Cra Framework""#]
-        let strong = [#""-framework", "Sparkle""#, #""-needed_framework", "-Xlinker", "Cra Framework""#]
+        let weak = [#""-weak_framework", "-Xlinker", "Sparkle""#, #""-weak_framework", "-Xlinker", "OpenBrowser Framework""#]
+        let strong = [#""-framework", "Sparkle""#, #""-needed_framework", "-Xlinker", "OpenBrowser Framework""#]
         for flag in weak where !package.contains(flag) {
-            print("FAIL: Cra links \(flag.split(separator: "\"").last!) weakly (\(flag) in Package.swift)"); return false
+            print("FAIL: OpenBrowser links \(flag.split(separator: "\"").last!) weakly (\(flag) in Package.swift)"); return false
         }
         for flag in strong where package.contains(flag) {
             print("FAIL: Package.swift still links strongly: \(flag)"); return false
@@ -37,7 +37,7 @@ enum MCPBridgeLaunchTests {
     /// The build's check reproduces the crash: a binary that links a framework from its bundle strongly dies in dyld
     /// under the agent's sandbox and fails the check; the same binary linked weakly reaches main and passes.
     static func checkCatchesAStrongLink() -> Bool {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("cra-mcp-launch-\(getpid())")
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("openbrowser-mcp-launch-\(getpid())")
         defer { try? FileManager.default.removeItem(at: dir) }
         let frameworks = dir.appendingPathComponent("App/Contents/Frameworks/Probe.framework")
         let macOS = dir.appendingPathComponent("App/Contents/MacOS")
@@ -50,7 +50,7 @@ enum MCPBridgeLaunchTests {
         #include <string.h>
         int probe_value(void);
         int main(int argc, char **argv) {
-            if (argc == 3 && strcmp(argv[1], "--mcp") == 0) { fputs("Cra MCP is unavailable.\\n", stderr); return 1; }
+            if (argc == 3 && strcmp(argv[1], "--mcp") == 0) { fputs("OpenBrowser MCP is unavailable.\\n", stderr); return 1; }
             return probe_value();
         }
         """.write(to: main, atomically: true, encoding: .utf8)
@@ -59,7 +59,7 @@ enum MCPBridgeLaunchTests {
             print("FAIL: the probe framework didn't build"); return false
         }
         for (link, passes) in [("-framework", false), ("-weak_framework", true)] {
-            let exe = macOS.appendingPathComponent("CraMCPLaunchProbe\(link)").path
+            let exe = macOS.appendingPathComponent("OpenBrowserMCPLaunchProbe\(link)").path
             guard run("/usr/bin/xcrun", ["clang", main.path, "-F", frameworks.deletingLastPathComponent().path, link, "Probe",
                                          "-Wl,-rpath,@executable_path/../Frameworks", "-o", exe]).status == 0 else {
                 print("FAIL: the probe linked with \(link) didn't build"); return false
@@ -89,23 +89,23 @@ enum MCPBridgeLaunchTests {
         static int probe_value(void) { return 0; }
         #endif
         int main(int argc, char **argv) {
-            const char *told = getenv("CRA_MCP_NO_OPEN");
+            const char *told = getenv("OPENBROWSER_MCP_NO_OPEN");
             if (argc != 3 || strcmp(argv[1], "--mcp") != 0) return probe_value();
-            if (!told || strcmp(told, "1") != 0) { fputs("would open Cra\\n", stderr); return 4; }
-            fputs("Cra MCP is unavailable.\\n", stderr);
+            if (!told || strcmp(told, "1") != 0) { fputs("would open OpenBrowser\\n", stderr); return 4; }
+            fputs("OpenBrowser MCP is unavailable.\\n", stderr);
             return 1;
         }
         """.write(to: main, atomically: true, encoding: .utf8)
     }
 
-    /// scripts/build.sh passes --stamp so that a build with nothing changed doesn't launch the same Cra again (that
+    /// scripts/build.sh passes --stamp so that a build with nothing changed doesn't launch the same OpenBrowser again (that
     /// launch was about 2 s of its 9, macOS scanning the new copy first). The stamp holds what already passed, keyed on
     /// the binary's bytes: the same binary is skipped, a different one is launched, and one that fails isn't recorded.
     static func stampSkipsOnlyABinaryThatPassed() -> Bool {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("cra-mcp-stamp-\(getpid())")
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("openbrowser-mcp-stamp-\(getpid())")
         defer { try? FileManager.default.removeItem(at: dir) }
         let frameworks = dir.appendingPathComponent("App/Contents/Frameworks/Probe.framework")
-        let exe = dir.appendingPathComponent("App/Contents/MacOS/CraMCPStampProbe").path
+        let exe = dir.appendingPathComponent("App/Contents/MacOS/OpenBrowserMCPStampProbe").path
         let stamp = dir.appendingPathComponent("stamp").path
         try? FileManager.default.createDirectory(at: frameworks, withIntermediateDirectories: true)
         try? FileManager.default.createDirectory(atPath: (exe as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
@@ -144,11 +144,11 @@ enum MCPBridgeLaunchTests {
     /// A failed check answers once the bridge has failed: the crash report it then removes comes later, or never (no
     /// probe's ever came), and waiting for it was 10 s of every failure, 30 s of this suite. It is still removed.
     static func failedCheckAnswersAtOnceAndTidiesItsReport() -> Bool {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("cra-mcp-report-\(getpid())")
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("openbrowser-mcp-report-\(getpid())")
         defer { try? FileManager.default.removeItem(at: dir) }
         let reports = dir.appendingPathComponent("home/Library/Logs/DiagnosticReports")
         try? FileManager.default.createDirectory(at: reports, withIntermediateDirectories: true)
-        let main = dir.appendingPathComponent("main.c"), exe = dir.appendingPathComponent("CraMCPReportProbe").path
+        let main = dir.appendingPathComponent("main.c"), exe = dir.appendingPathComponent("OpenBrowserMCPReportProbe").path
         // Fails as the bridge would; with PROBE_REPORT set, after leaving a report as macOS names one: after the binary,
         // with its pid inside.
         try? """
@@ -158,10 +158,10 @@ enum MCPBridgeLaunchTests {
         int main(void) {
             if (!getenv("PROBE_REPORT")) return 2;
             char path[4096];
-            snprintf(path, sizeof path, "%s/Library/Logs/DiagnosticReports/CraMCPReportProbe-2026-12-06-000000.ips", getenv("HOME"));
+            snprintf(path, sizeof path, "%s/Library/Logs/DiagnosticReports/OpenBrowserMCPReportProbe-2026-12-06-000000.ips", getenv("HOME"));
             FILE *f = fopen(path, "w");
             if (!f) return 3;
-            fprintf(f, "{\\"pid\\" : %d, \\"procName\\" : \\"CraMCPReportProbe\\"}\\n", getpid());
+            fprintf(f, "{\\"pid\\" : %d, \\"procName\\" : \\"OpenBrowserMCPReportProbe\\"}\\n", getpid());
             fclose(f);
             return 2;
         }
@@ -190,31 +190,31 @@ enum MCPBridgeLaunchTests {
         guard run("/usr/bin/env", ["HOME=\(dir.path)/home", "PROBE_REPORT=1", check, exe]).status != 0 else {
             print("FAIL: a bridge that exits 2 passed the check"); return false
         }
-        let report = reports.appendingPathComponent("CraMCPReportProbe-2026-12-06-000000.ips").path
+        let report = reports.appendingPathComponent("OpenBrowserMCPReportProbe-2026-12-06-000000.ips").path
         let deadline = Date().addingTimeInterval(15)
         while FileManager.default.fileExists(atPath: report) && Date() < deadline { usleep(100_000) }
         guard !FileManager.default.fileExists(atPath: report) else {
-            print("FAIL: the failed bridge's crash report wasn't removed: an installed Cra would offer to send it"); return false
+            print("FAIL: the failed bridge's crash report wasn't removed: an installed OpenBrowser would offer to send it"); return false
         }
         return true
     }
 
-    /// The check's bridge finds no Cra on its socket, and a bridge that finds none opens Cra (#1299). Inside the check's
-    /// sandbox `open --env` drops CRA_DATA_DIR, so that Cra came up on the user's own data folder beside their Cra and
-    /// showed "Cra could not start Chromium" after every build. The check tells the bridge not to open Cra
+    /// The check's bridge finds no OpenBrowser on its socket, and a bridge that finds none opens OpenBrowser (#1299). Inside the check's
+    /// sandbox `open --env` drops OPENBROWSER_DATA_DIR, so that OpenBrowser came up on the user's own data folder beside their OpenBrowser and
+    /// showed "OpenBrowser could not start Chromium" after every build. The check tells the bridge not to open OpenBrowser
     /// (MCPAgentLaunch.noOpenKey); this probe answers as the bridge does only when told.
-    static func checkTellsTheBridgeNotToOpenCra() -> Bool {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("cra-mcp-no-open-\(getpid())")
+    static func checkTellsTheBridgeNotToOpenOpenBrowser() -> Bool {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("openbrowser-mcp-no-open-\(getpid())")
         defer { try? FileManager.default.removeItem(at: dir) }
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let main = dir.appendingPathComponent("main.c"), exe = dir.appendingPathComponent("CraMCPNoOpenProbe").path
+        let main = dir.appendingPathComponent("main.c"), exe = dir.appendingPathComponent("OpenBrowserMCPNoOpenProbe").path
         do { try writeBridgeProbe(to: main) } catch { print("FAIL: cannot write bridge probe: \(error)"); return false }
         guard run("/usr/bin/xcrun", ["clang", main.path, "-o", exe]).status == 0 else {
             print("FAIL: the no-open probe didn't build"); return false
         }
         let result = run(root.appendingPathComponent("scripts/check-mcp-bridge-launch.sh").path, [exe])
         guard result.status == 0 else {
-            print("FAIL: the check let its bridge open Cra (no CRA_MCP_NO_OPEN=1): \(result.output)"); return false
+            print("FAIL: the check let its bridge open OpenBrowser (no OPENBROWSER_MCP_NO_OPEN=1): \(result.output)"); return false
         }
         return true
     }

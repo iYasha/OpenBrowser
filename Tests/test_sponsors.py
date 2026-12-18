@@ -84,7 +84,7 @@ class ThankedTests(unittest.TestCase):
         self.assertFalse(self.thanked(today=dt.date(2026, 11, 17), days=0))
 
 
-THANK_YOU = "**Thank you** — Your name in the release notes when you join. Thank you for helping keep Cra free and independent."
+THANK_YOU = "**Thank you** — Your name in the release notes when you join. Thank you for helping keep OpenBrowser free and independent."
 SUPPORTER = "**Supporter** — Your name in the release notes once a year, and a Sponsor badge on your GitHub profile."
 BACKER = "**Backer** — Everything in Supporter, plus your name in the release notes twice a year."
 INSIDER = "**Insider** — Everything in Backer, plus your name in the release notes every quarter."
@@ -123,9 +123,9 @@ class RaiseTests(unittest.TestCase):
         self.assertEqual(raises["saivan"]["timestamp"], "2026-11-18T00:58:00Z")
 
 
-COMPANY = "**Company** — For teams running Cra at work. Your logo on crabrowser.app/support, and bugs that block your team go to the front of the queue."
-COMPANY_BACKER = "**Company Backer** — Everything in Company, plus your logo in the GitHub README, your name in the release notes when you join, and a post from @crabrowser welcoming you."
-COMPANY_PARTNER = "**Company Partner** — Everything in Company Backer, plus your logo on the crabrowser.app home page and a thank-you in the notes of every release while you sponsor."
+COMPANY = "**Company** — For teams running OpenBrowser at work. Your logo on example.org/support, and bugs that block your team go to the front of the queue."
+COMPANY_BACKER = "**Company Backer** — Everything in Company, plus your logo in the GitHub README, your name in the release notes when you join, and a post from @openbrowser welcoming you."
+COMPANY_PARTNER = "**Company Partner** — Everything in Company Backer, plus your logo on the example.org home page and a thank-you in the notes of every release while you sponsor."
 PATRON = "**Patron** — Everything in Insider, plus your name in the notes of every release while you sponsor."
 
 

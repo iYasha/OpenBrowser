@@ -6,29 +6,29 @@
 budget rss=900 stalls50=40
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "translucentSidebar": true, "liquidGlassSidebarControls": true, "glassStyle": "clear", "selectedTabGlow": "full"}
 pace 0.5
-cra://debug?windowSize=1280x800
-cra://debug?reduceTransparency=off
-cra://open?url=${PAGE}?n=one
+openbrowser://debug?windowSize=1280x800
+openbrowser://debug?reduceTransparency=off
+openbrowser://open?url=${PAGE}?n=one
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1.5
-cra://action/favoriteTab
+openbrowser://action/favoriteTab
 wait 1
-cra://debug?favoriteLayers=one
-expect-log Cra favorite layers one: tile1 [0-9]+x[0-9]+ ok$
-cra://open?url=${PAGE}?icon=1
+openbrowser://debug?favoriteLayers=one
+expect-log OpenBrowser favorite layers one: tile1 [0-9]+x[0-9]+ ok$
+openbrowser://open?url=${PAGE}?icon=1
 wait 1.5
-cra://action/favoriteTab
+openbrowser://action/favoriteTab
 wait 1
-cra://debug?favoriteLayers=two
-expect-log Cra favorite layers two: tile1 [0-9]+x[0-9]+ ok, tile2 [0-9]+x[0-9]+ ok$
-cra://debug?favoriteSlot=0
-cra://debug?favoriteLayers=sliding
-expect-log Cra favorite layers sliding: tile1 [0-9]+x[0-9]+ ok, tile2 [0-9]+x[0-9]+ ok$
+openbrowser://debug?favoriteLayers=two
+expect-log OpenBrowser favorite layers two: tile1 [0-9]+x[0-9]+ ok, tile2 [0-9]+x[0-9]+ ok$
+openbrowser://debug?favoriteSlot=0
+openbrowser://debug?favoriteLayers=sliding
+expect-log OpenBrowser favorite layers sliding: tile1 [0-9]+x[0-9]+ ok, tile2 [0-9]+x[0-9]+ ok$
 wait 1
-cra://debug?favoriteLayers=slot
-expect-log Cra favorite layers slot: tile1 [0-9]+x[0-9]+ ok, tile2 [0-9]+x[0-9]+ ok$
-cra://debug?favoriteSlot=none
+openbrowser://debug?favoriteLayers=slot
+expect-log OpenBrowser favorite layers slot: tile1 [0-9]+x[0-9]+ ok, tile2 [0-9]+x[0-9]+ ok$
+openbrowser://debug?favoriteSlot=none
 wait 1
-cra://debug?favoriteLayers=closed
-expect-log Cra favorite layers closed: tile1 [0-9]+x[0-9]+ ok, tile2 [0-9]+x[0-9]+ ok$
+openbrowser://debug?favoriteLayers=closed
+expect-log OpenBrowser favorite layers closed: tile1 [0-9]+x[0-9]+ ok, tile2 [0-9]+x[0-9]+ ok$
 reject-log fault:

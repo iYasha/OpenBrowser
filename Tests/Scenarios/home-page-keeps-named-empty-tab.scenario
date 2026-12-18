@@ -2,15 +2,15 @@
 # but not one the person named: that one is theirs, and an empty tab is never archived, so closing it lost it for good.
 budget rss=700 stalls50=10
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "searchSuggestions": false}
-cra://open?url=${PAGE}?n=page
+openbrowser://open?url=${PAGE}?n=page
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
-cra://open?url=about:blank
+openbrowser://open?url=about:blank
 wait 1
-cra://debug?renameSelectedTab=Notes
+openbrowser://debug?renameSelectedTab=Notes
 expect-log renamed selected tab: Notes$
-cra://debug?newTabOpens=homePage
+openbrowser://debug?newTabOpens=homePage
 wait 1
-cra://debug?selectTab=n=page
+openbrowser://debug?selectTab=n=page
 wait 2
-cra://debug?todayOrder=after
+openbrowser://debug?todayOrder=after
 expect-log today order after: .*about:blank

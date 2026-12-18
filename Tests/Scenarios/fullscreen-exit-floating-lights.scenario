@@ -8,38 +8,38 @@
 requires screen
 budget rss=600 stalls50=20
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
-cra://open?url=${PAGE}?n=main
+openbrowser://open?url=${PAGE}?n=main
 wait 3
-cra://action/toggleSidebar
+openbrowser://action/toggleSidebar
 wait 2
-cra://debug?fullscreen=1
+openbrowser://debug?fullscreen=1
 wait 3
-cra://debug?floatingSidebar=hold
+openbrowser://debug?floatingSidebar=hold
 wait 1
-cra://debug?windowState=full-out
+openbrowser://debug?windowState=full-out
 expect-log window state full-out: main0 fullscreen=1 .* lightsHidden=1 lights=1\.0,1\.0,1\.0
 
 # The reporter's way out: the green button on the sidebar out over the page.
-cra://debug?floatingSidebar=pressZoom
+openbrowser://debug?floatingSidebar=pressZoom
 expect-log full screen: leaving
-cra://debug?windowState=leaving
+openbrowser://debug?windowState=leaving
 expect-log window state leaving: main0 .* lightsHidden=1 lights=hidden,hidden,hidden
 expect-log full screen: left
 wait 2
-cra://debug?windowState=left
+openbrowser://debug?windowState=left
 expect-log window state left: main0 fullscreen=0 .* lightsHidden=1 lights=hidden,hidden,hidden
-cra://debug?floatingSidebar=release
-cra://debug?floatingSidebar=0
+openbrowser://debug?floatingSidebar=release
+openbrowser://debug?floatingSidebar=0
 wait 1
 
 # Back into full screen, the sidebar out once and in again, then ⌃⌘F's way out: the window leaves.
-cra://debug?fullscreen=1
+openbrowser://debug?fullscreen=1
 wait 3
-cra://debug?floatingSidebar=1
+openbrowser://debug?floatingSidebar=1
 wait 1
-cra://debug?floatingSidebar=0
+openbrowser://debug?floatingSidebar=0
 wait 1
-cra://debug?fullscreen=0
+openbrowser://debug?fullscreen=0
 wait 3
-cra://debug?windowState=left-again
+openbrowser://debug?windowState=left-again
 expect-log window state left-again: main0 fullscreen=0 .* lightsHidden=1 lights=hidden,hidden,hidden

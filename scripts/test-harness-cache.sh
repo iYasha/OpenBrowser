@@ -6,9 +6,9 @@ cd "$(dirname "$0")/.."
 SHIM="$PWD/scripts/harness-cache/xcrun"
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
-export CRA_HARNESS_CACHE_DIR="$T/cache" CRA_HARNESS_CACHE_LOG="$T/log" CRA_HARNESS_INC_DIR="$T/inc"
-# A run with the cache off (CRA_HARNESS_CACHE=0 scripts/test.sh) still tests it.
-unset CRA_HARNESS_CACHE
+export OPENBROWSER_HARNESS_CACHE_DIR="$T/cache" OPENBROWSER_HARNESS_CACHE_LOG="$T/log" OPENBROWSER_HARNESS_INC_DIR="$T/inc"
+# A run with the cache off (OPENBROWSER_HARNESS_CACHE=0 scripts/test.sh) still tests it.
+unset OPENBROWSER_HARNESS_CACHE
 fail() { echo "harness cache: $*" >&2; [ -f "$T/log" ] && sed 's/^/  log: /' "$T/log" >&2; exit 1; }
 last() { tail -1 "$T/log" | cut -d' ' -f1; }
 mkdir -p "$T/src/inc" "$T/a" "$T/b" "$T/c"
@@ -55,7 +55,7 @@ echo 'print("swift", CommandLine.arguments.count)' > "$T/src/s.swift"
 "$SHIM" swiftc -module-cache-path "$T/a/mc" "$T/src/s.swift" -o "$T/a/s2"; [ "$(last)" = miss ] || fail "-module-cache-path wasn't cached"
 "$SHIM" swiftc -module-cache-path "$T/b/mc" "$T/src/s.swift" -o "$T/b/s2"; [ "$(last)" = hit ] || fail "another -module-cache-path wasn't a hit"
 [ "$("$T/b/s")" = "swift 1" ] || fail "the cached Swift binary printed $("$T/b/s")"
-# A stand-in library with its module (the harnesses' CraCEF): the module's files come back beside -emit-module-path, and
+# A stand-in library with its module (the harnesses' OpenBrowserCEF): the module's files come back beside -emit-module-path, and
 # a program linked to it, loading it from beside itself, is the same compile in any harness's folder.
 mkdir -p "$T/m1" "$T/m2"
 echo 'public func stub() -> Int { 7 }' > "$T/src/Stub.swift"
@@ -84,17 +84,17 @@ mkdir -p "$T/m5"
 echo 'public func stub() -> String { "s" }' > "$T/src/Stub.swift"
 stub "$T/m5"; use "$T/m5"
 [ "$(last)" = miss ] && [ "$("$T/m5/use")" = "stub s" ] || fail "a program wasn't compiled again against its changed module: $("$T/m5/use" 2>&1)"
-# The harnesses link CraCore from one folder whatever its sources, so its insides changing keeps their binaries.
-source scripts/harness-cracore.sh
-[[ "${CRACORE[3]}" == "$PWD/build/harness-cracore/live-"* ]] && [ "${CRACORE[5]}" = "${CRACORE[3]}" ] &&
-  [ "${CRACORE[10]}" = "${CRACORE[3]}" ] && [ -s "${CRACORE[3]}/libCraCore.dylib" ] && [ -s "${CRACORE[3]}/CraCore.swiftmodule" ] ||
-  fail "harness-cracore.sh's CraCore isn't in build/harness-cracore/live-*: ${CRACORE[*]}"
+# The harnesses link OpenBrowserCore from one folder whatever its sources, so its insides changing keeps their binaries.
+source scripts/harness-openbrowsercore.sh
+[[ "${OPENBROWSERCORE[3]}" == "$PWD/build/harness-openbrowsercore/live-"* ]] && [ "${OPENBROWSERCORE[5]}" = "${OPENBROWSERCORE[3]}" ] &&
+  [ "${OPENBROWSERCORE[10]}" = "${OPENBROWSERCORE[3]}" ] && [ -s "${OPENBROWSERCORE[3]}/libOpenBrowserCore.dylib" ] && [ -s "${OPENBROWSERCORE[3]}/OpenBrowserCore.swiftmodule" ] ||
+  fail "harness-openbrowsercore.sh's OpenBrowserCore isn't in build/harness-openbrowsercore/live-*: ${OPENBROWSERCORE[*]}"
 "$SHIM" swiftc -emit-module -emit-library -module-name Stub "$T/src/Stub.swift" -o "$T/m2/libStub2.dylib"
 [ "$(last)" = skip ] || fail "-emit-module with no -emit-module-path, which writes beside -o, was cached"
 # Switched off: compiles, stores nothing.
 before="$(find "$T/cache" -type f | wc -l)"
-CRA_HARNESS_CACHE=0 "$SHIM" swiftc "$T/src/s.swift" -o "$T/c/s"
-[ "$(find "$T/cache" -type f | wc -l)" = "$before" ] && [ "$("$T/c/s")" = "swift 1" ] || fail "CRA_HARNESS_CACHE=0 still used the cache"
+OPENBROWSER_HARNESS_CACHE=0 "$SHIM" swiftc "$T/src/s.swift" -o "$T/c/s"
+[ "$(find "$T/cache" -type f | wc -l)" = "$before" ] && [ "$("$T/c/s")" = "swift 1" ] || fail "OPENBROWSER_HARNESS_CACHE=0 still used the cache"
 # Every other xcrun call is xcrun's.
 [ "$("$SHIM" --sdk macosx --show-sdk-version)" = "$(/usr/bin/xcrun --sdk macosx --show-sdk-version)" ] ||
   fail "xcrun --show-sdk-version didn't pass through"

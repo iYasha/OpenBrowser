@@ -3,7 +3,7 @@
 # pages spaces as in Arc 1.171 (#93). Readout: the lines the window's wheel handling pages a three-line sideways flick by.
 budget rss=700 stalls50=10
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "swipeBetweenSpaces": true}
-cra://open?url=${PAGE}?n=wheel
+openbrowser://open?url=${PAGE}?n=wheel
 wait 2
-cra://debug?wheelPages=on
+openbrowser://debug?wheelPages=on
 expect-log wheel pages on: -3$

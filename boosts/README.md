@@ -1,7 +1,7 @@
 # Boosts gallery
 
-Every folder here is a Boost listed on [crabrowser.app/boosts](https://crabrowser.app/boosts).
-Each listing has an **Open in Cra** button: Cra shows what the Boost changes and adds it when you
+Every folder here is a Boost listed on [example.org/boosts](https://example.org/boosts).
+Each listing has an **Open in OpenBrowser** button: OpenBrowser shows what the Boost changes and adds it when you
 say yes.
 
 ## What a gallery Boost may do
@@ -9,7 +9,7 @@ say yes.
 Gallery Boosts only change how a site looks: colours, fonts, text size, hiding things (Zap) and
 CSS. They never run code. That's the rule whoever writes one:
 
-- No JavaScript. The file has no field for it, and Cra drops one from a link.
+- No JavaScript. The file has no field for it, and OpenBrowser drops one from a link.
 - Nothing that loads from the web: no `url()`, `@import`, `image()`, `image-set()`,
   `cross-fade()`, `element()` or `src()`. A selector like `input[value^="a"]` with a background
   `url()` would send what you type to whoever wrote the Boost.
@@ -17,17 +17,17 @@ CSS. They never run code. That's the rule whoever writes one:
 - One site per Boost, written without `www.`. A Boost for `reddit.com` also applies on its
   subdomains.
 
-Cra runs the same checks (`SharedBoost.problems` in CraCore) before it installs anything, so a
+OpenBrowser runs the same checks (`SharedBoost.problems` in OpenBrowserCore) before it installs anything, so a
 Boost that breaks a rule won't install, from the gallery or from a link.
 
-Cra also comes with Boosts of its own (`BuiltInBoosts` in CraCore), for what Arc fixed on a site
-with a hidden extension: "Add to Cra" on the Chrome Web Store. They're reviewed with Cra's code,
+OpenBrowser also comes with Boosts of its own (`BuiltInBoosts` in OpenBrowserCore), for what Arc fixed on a site
+with a hidden extension: "Add to OpenBrowser" on the Chrome Web Store. They're reviewed with OpenBrowser's code,
 may run JavaScript, are on from the start, and can be turned off but not edited or shared. They
 never come from the gallery or a link, so the rules above still hold for every Boost you install.
 
 ## Sending one
 
-The quickest way: make the Boost in Cra (type **New Boost** in the command bar on the site), then
+The quickest way: make the Boost in OpenBrowser (type **New Boost** in the command bar on the site), then
 right-click it in **Library ▸ Boosts** and choose **Share Boost…**. Open the link. The page has
 **Send to the Gallery**, which opens GitHub with the file filled in, ready for a pull request.
 
@@ -66,7 +66,7 @@ with the site, like `youtube-no-shorts`.
 
 Before you open the pull request, run the check:
 
-    swift test --package-path Packages/CraCore --filter SharedBoostTests
+    swift test --package-path Packages/OpenBrowserCore --filter SharedBoostTests
 
 ## Review
 

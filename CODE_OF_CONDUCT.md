@@ -1,8 +1,8 @@
 # Code of Conduct
 
-Cra follows the [Contributor Covenant](https://www.contributor-covenant.org), version 2.1.
-It applies to the issues, pull requests and discussions on this repository, to Cra's
-Discord and subreddit, and to anyone speaking for Cra in public.
+OpenBrowser follows the [Contributor Covenant](https://www.contributor-covenant.org), version 2.1.
+It applies to the issues, pull requests and discussions on this repository, to OpenBrowser's
+Discord and subreddit, and to anyone speaking for OpenBrowser in public.
 
 ## Our pledge
 

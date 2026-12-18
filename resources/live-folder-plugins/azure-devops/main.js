@@ -40,7 +40,7 @@ function serverOf(settings) {
 
 function read(url) {
     // Without this header a signed-out request is sent to Microsoft's sign-in page instead of answering 401.
-    const response = cra.session.fetch(url, {headers: {Accept: "application/json", "X-TFS-FedAuthRedirect": "Suppress"}});
+    const response = openbrowser.session.fetch(url, {headers: {Accept: "application/json", "X-TFS-FedAuthRedirect": "Suppress"}});
     if (response.status === 0) fail("network");
     if (response.status === 401) fail("notSignedIn");
     if (response.status === 429) fail("rateLimited");

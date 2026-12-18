@@ -5,32 +5,32 @@
 # called into freed memory. (Escape empties the field first, which took the steps away.) The steps now go with the search, so ⌘Z finds nothing of it to undo.
 # The keys go in as typed ones through the app (the Edit menu's ⌘Z needs a key window), so this copy takes the screen.
 requires screen
-env CRA_TEST_BACKGROUND=0
+env OPENBROWSER_TEST_BACKGROUND=0
 budget rss=900 stalls50=30
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "searchSuggestions": false, "newTabOpens": "homePage"}
-cra://debug?windowSize=1280x800
+openbrowser://debug?windowSize=1280x800
 wait 3
-cra://debug?activate=1
+openbrowser://debug?activate=1
 wait 1
-cra://debug?homePage=launch
+openbrowser://debug?homePage=launch
 expect-log home page launch: shown=1 on=none .*bar=1 onBox=1 inPage=1
-cra://debug?key=g,5,0
-cra://debug?key=i,34,0
-cra://debug?key=t,17,0
+openbrowser://debug?key=g,5,0
+openbrowser://debug?key=i,34,0
+openbrowser://debug?key=t,17,0
 wait 1
-cra://debug?commandBarRows=typed
+openbrowser://debug?commandBarRows=typed
 expect-log command bar rows typed: open=1
-cra://debug?windowUndo=typed
+openbrowser://debug?windowUndo=typed
 expect-log window undo typed: canUndo=1 action=Typing
-cra://dismiss
+openbrowser://dismiss
 wait 1
-cra://debug?homePage=closed
+openbrowser://debug?homePage=closed
 expect-log home page closed: shown=1 on=none .* bar=0
-cra://debug?windowUndo=closed
+openbrowser://debug?windowUndo=closed
 expect-log window undo closed: canUndo=0
-cra://debug?key=z,6,1048576
+openbrowser://debug?key=z,6,1048576
 wait 1
-cra://debug?key=z,6,1048576
+openbrowser://debug?key=z,6,1048576
 wait 1
-cra://debug?homePage=after
+openbrowser://debug?homePage=after
 expect-log home page after: shown=1

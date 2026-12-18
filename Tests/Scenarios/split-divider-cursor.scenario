@@ -5,18 +5,18 @@
 # showed the arrow there. The snap reaches 12 pt from the middle and ticks once as it snaps: the drag starts at equal
 # panes (no tick), leaves the snap, comes back 8 pt from the middle (one tick) and goes on to the minimum.
 requires screen
-env CRA_TEST_BACKGROUND=0
+env OPENBROWSER_TEST_BACKGROUND=0
 pace 0.5
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
 
-cra://debug?windowSize=1200x800
-cra://open?url=${PAGE}?n=left
+openbrowser://debug?windowSize=1200x800
+openbrowser://open?url=${PAGE}?n=left
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1
-cra://action/addSplitView
-cra://navigate?url=${PAGE}?n=right
+openbrowser://action/addSplitView
+openbrowser://navigate?url=${PAGE}?n=right
 wait 2
-cra://debug?activate=1
+openbrowser://debug?activate=1
 wait 1
-cra://debug?dividerCursor=drag
+openbrowser://debug?dividerCursor=drag
 expect-log divider cursor drag: hover=resize drag=resize snapped=resize clamped=resize after=\w+ ticks=1 lengths=220\|\d{3}$

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recover an unavailable Cra release download through its verified GitHub API asset."""
+"""Recover an unavailable OpenBrowser release download through its verified GitHub API asset."""
 import hashlib
 import json
 from pathlib import Path
@@ -22,12 +22,12 @@ def download(url, destination, accept=None):
 
 def fetch(url, destination):
     # Keep any existing archive intact until either download path has succeeded.
-    with tempfile.TemporaryDirectory(prefix="cra-download-", dir=destination.parent) as folder:
+    with tempfile.TemporaryDirectory(prefix="openbrowser-download-", dir=destination.parent) as folder:
         archive = Path(folder) / "archive"
         try:
             download(url, archive)
         except subprocess.CalledProcessError:
-            # A custom URL must never silently become a different Cra build.
+            # A custom URL must never silently become a different OpenBrowser build.
             release = re.fullmatch(r"https://github\.com/VictorKildahl/cra/releases/download/([^/?#]+)/([^/?#]+)", url)
             if release is None:
                 raise

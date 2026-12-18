@@ -3,13 +3,13 @@
 # session marker, ownership and the recording switch. Its files go to a temporary folder.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-TEST_DIR="$(mktemp -d /tmp/cra-perf-tests.XXXXXX)"
+TEST_DIR="$(mktemp -d /tmp/openbrowser-perf-tests.XXXXXX)"
 trap 'rm -rf "$TEST_DIR"' EXIT
-source scripts/harness-cracore.sh
-xcrun swiftc -swift-version 5 -parse-as-library ${CRA_TEST_SWIFTC_FLAGS:-} \
-  "${CRACORE[@]}" Sources/Cra/Perf/Perf.swift Sources/Cra/Perf/MainLoopObserver.swift \
-  Sources/Cra/Perf/PerfSamplers.swift Sources/Cra/Perf/PerfFiles.swift Sources/Cra/Perf/PerfRecorder.swift \
-  Sources/Cra/Services/CraLog.swift Sources/Cra/Services/Persistence.swift \
+source scripts/harness-openbrowsercore.sh
+xcrun swiftc -swift-version 5 -parse-as-library ${OPENBROWSER_TEST_SWIFTC_FLAGS:-} \
+  "${OPENBROWSERCORE[@]}" Sources/OpenBrowser/Perf/Perf.swift Sources/OpenBrowser/Perf/MainLoopObserver.swift \
+  Sources/OpenBrowser/Perf/PerfSamplers.swift Sources/OpenBrowser/Perf/PerfFiles.swift Sources/OpenBrowser/Perf/PerfRecorder.swift \
+  Sources/OpenBrowser/Services/OpenBrowserLog.swift Sources/OpenBrowser/Services/Persistence.swift \
   Tests/PerfTests.swift -o "$TEST_DIR/perf-tests"
 # Each test in a process of its own, all at once: they share a process's one recorder, and most of each is waiting
 # (the run loop, `sample`, the watchdog), 19 s one after another, ~3.5 s side by side (7 Dec 2026).
@@ -39,4 +39,4 @@ done
 [ "$failed" -eq 0 ] || exit 1
 [ "${#names[@]}" -ge 12 ] || { echo "only ${#names[@]} perf tests listed"; exit 1; }
 echo "Perf recorder: $checks checks passed (${#names[@]} tests side by side, the two with sample one after the other)"
-[ -z "${CRA_TEST_KEEP:-}" ] || cp "$TEST_DIR/perf-tests" "$CRA_TEST_KEEP/"
+[ -z "${OPENBROWSER_TEST_KEEP:-}" ] || cp "$TEST_DIR/perf-tests" "$OPENBROWSER_TEST_KEEP/"

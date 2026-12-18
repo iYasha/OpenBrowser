@@ -1,11 +1,11 @@
 import AppKit
-import CraCEF
+import OpenBrowserCEF
 
 /// The Picture in Picture overlay as the trackpad drives it: the real overlay window and view over
 /// a stand-in for Chromium's window, handed events made the way the window server makes them (a
 /// gesture CGEvent AppKit reads as a magnify, a continuous scroll with its phase) through the
 /// window's own `sendEvent`, so AppKit routes them to the view as it routes a trackpad's
-/// (`TestGesture`, which `cra://debug?pipPinch` uses too). No CEF: CraCEF and the rest of the
+/// (`TestGesture`, which `openbrowser://debug?pipPinch` uses too). No CEF: OpenBrowserCEF and the rest of the
 /// app are stubbed (Tests/PictureInPictureSupport).
 @main
 enum PictureInPictureOverlayTests {
@@ -181,7 +181,7 @@ enum PictureInPictureOverlayTests {
     /// A pinch as a trackpad can send it: two fingers touch down (a scroll that may begin, a magnify
     /// that may begin), the pinch, and only at the lift the scroll's cancel. 0.1.49 gave the window
     /// to a swipe at touch-down and the pinch never got it: the window kept its size. The old
-    /// `cra://debug?pipPinch` called the pinch's code straight and never sent that scroll.
+    /// `openbrowser://debug?pipPinch` called the pinch's code straight and never sent that scroll.
     @MainActor
     private static func aPinchAfterRestingFingersResizes() {
         let (target, overlay) = pip()
@@ -203,7 +203,7 @@ enum PictureInPictureOverlayTests {
         let open = target.frame
         pinchUsingLogicalDeltas([-0.2], at: middle(of: overlay), in: overlay)
         waitForPinch(on: overlay)
-        expect(target.frame.width == (open.width * 0.8).rounded(), "cra://debug?pipPinch's pinch closes it: \(open.size) → \(target.frame.size)")
+        expect(target.frame.width == (open.width * 0.8).rounded(), "openbrowser://debug?pipPinch's pinch closes it: \(open.size) → \(target.frame.size)")
         close(target, overlay)
     }
 
@@ -211,7 +211,7 @@ enum PictureInPictureOverlayTests {
     /// A pinch as the window server hands it to the app: the magnify events addressed to the
     /// overlay's window and sent through the app (`NSApp.sendEvent`), the fingers' scrolls to the
     /// view under them. In a probe the view's `magnify(with:)` never saw such events, the app's event
-    /// monitors did; the overlay takes them there. This is the path `cra://debug?pipPinch` takes.
+    /// monitors did; the overlay takes them there. This is the path `openbrowser://debug?pipPinch` takes.
     @MainActor
     private static func aPinchTheAppIsHandedResizes() {
         let (target, overlay) = pip()
@@ -323,8 +323,8 @@ enum PictureInPictureOverlayTests {
 
     // promise: #886
     /// Arc's playback keys in a selected Picture in Picture window: ← and → skip 15 s back and ahead, Space plays or
-    /// pauses. With a modifier, or any other key, the key isn't the video's. A press with Cra in front only gives the
-    /// overlay the keyboard: it doesn't start bringing Cra forward. The overlay never takes the keyboard on its own.
+    /// pauses. With a modifier, or any other key, the key isn't the video's. A press with OpenBrowser in front only gives the
+    /// overlay the keyboard: it doesn't start bringing OpenBrowser forward. The overlay never takes the keyboard on its own.
     @MainActor
     private static func playbackKeysGoToTheVideo() {
         let (target, overlay) = pip()
@@ -349,13 +349,13 @@ enum PictureInPictureOverlayTests {
         overlay.takePlaybackFocus()
         expect(overlay.canBecomeKey == overlay.isKeyWindow, "after a press it may stay key while it is, and no longer once it isn't")
         let chrome = PictureInPictureChrome.shared
-        chrome.pressed(on: overlay, craActive: true)
-        expect(!chrome.isInFrontForWindow, "a press with Cra in front doesn't start bringing Cra forward (#741)")
+        chrome.pressed(on: overlay, openbrowserActive: true)
+        expect(!chrome.isInFrontForWindow, "a press with OpenBrowser in front doesn't start bringing OpenBrowser forward (#741)")
         let (secondTarget, secondOverlay) = pip()
         chrome.desktopActivationBlocked = { _ in true }
-        chrome.pressed(on: secondOverlay, craActive: false, leftButton: false)
+        chrome.pressed(on: secondOverlay, openbrowserActive: false, leftButton: false)
         expect(!secondOverlay.isKeyWindow, "right click does not give the video focus across a desktop")
-        chrome.pressed(on: secondOverlay, craActive: false)
+        chrome.pressed(on: secondOverlay, openbrowserActive: false)
         expect(!chrome.isInFrontForWindow, "clicking PiP on another desktop never activates the browser (#1275)")
         expect(secondOverlay.styleMask.contains(.nonactivatingPanel), "gesture focus stays on a non-activating panel")
         expect(secondOverlay.firstResponder === secondOverlay.contentView, "a click on another desktop assigns the PiP gesture responder")
@@ -508,7 +508,7 @@ enum PictureInPictureOverlayTests {
 
     // promise: #1883
     /// A cursor update can reach the window with a point in another window's coordinates (after a click on it, as the
-    /// pointer left for Cra's window), and read as the window's own it put a resize cursor where there was no edge. The
+    /// pointer left for OpenBrowser's window), and read as the window's own it put a resize cursor where there was no edge. The
     /// cursor goes by where the pointer is: the resize one on the window's edge, the arrow off the window.
     @MainActor
     private static func theCursorGoesByWhereThePointerIs() {
@@ -551,20 +551,20 @@ enum PictureInPictureOverlayTests {
     /// magnify only to a window that is ordered in, so both are, but fully transparent and
     /// click-through: nothing shows and the pointer goes past them.
     // promise: crash-pip-attach-exception
-    /// AppKit can throw while it lays the overlay on Chromium's window, as a macOS 27.0 beta's remote view did and Cra
+    /// AppKit can throw while it lays the overlay on Chromium's window, as a macOS 27.0 beta's remote view did and OpenBrowser
     /// quit. Caught, the attach is tried again a moment later, and the overlay goes on.
     @MainActor
     private static func anAttachThatThrowsIsTriedAgain() {
         let chrome = PictureInPictureChrome.shared
         let window = chromiumWindow()
-        craAttachThrowsLeft = 2
+        openbrowserAttachThrowsLeft = 2
         chrome.videoEntered()
         let overlay = window.childWindows?.first { $0 is PictureInPictureOverlay }
         expect(overlay != nil, "the overlay is on Chromium's window")
-        expect(craAttachThrowsLeft == 1, "the first attach threw and Cra is still up: \(craAttachThrowsLeft) throws left")
-        expect(chrome.isVideoWindow(window), "Cra keeps the window while it tries again")
-        spin(until: 2) { craAttachThrowsLeft == 0 && chrome.readout().contains("overlay=1") }
-        expect(craAttachThrowsLeft == 0, "tried again: both throws were used")
+        expect(openbrowserAttachThrowsLeft == 1, "the first attach threw and OpenBrowser is still up: \(openbrowserAttachThrowsLeft) throws left")
+        expect(chrome.isVideoWindow(window), "OpenBrowser keeps the window while it tries again")
+        spin(until: 2) { openbrowserAttachThrowsLeft == 0 && chrome.readout().contains("overlay=1") }
+        expect(openbrowserAttachThrowsLeft == 0, "tried again: both throws were used")
         expect(chrome.readout().contains("overlay=1"), "after two throws the overlay is on screen: \(chrome.readout())")
         expect(ChromiumPictureInPictureSeal.isSealed(window) && window.ignoresMouseEvents, "Chromium's window stays sealed under the overlay")
         chrome.videoLeft()
@@ -578,15 +578,15 @@ enum PictureInPictureOverlayTests {
     private static func anAttachThatKeepsThrowingGivesChromiumItsWindowBack() {
         let chrome = PictureInPictureChrome.shared
         let window = chromiumWindow()
-        craAttachThrowsLeft = 100
+        openbrowserAttachThrowsLeft = 100
         chrome.videoEntered()
-        expect(chrome.isVideoWindow(window), "Cra holds the window while it tries again")
+        expect(chrome.isVideoWindow(window), "OpenBrowser holds the window while it tries again")
         spin(until: 6) { !chrome.isVideoWindow(window) }
-        expect(!chrome.isVideoWindow(window), "after eight throws Cra lets the window go")
+        expect(!chrome.isVideoWindow(window), "after eight throws OpenBrowser lets the window go")
         expect(window.childWindows?.contains { $0 is PictureInPictureOverlay } != true, "the overlay is off the window")
         expect(!ChromiumPictureInPictureSeal.isSealed(window), "unsealed")
         expect(!window.ignoresMouseEvents, "Chromium's window takes the pointer again")
-        craAttachThrowsLeft = 0
+        openbrowserAttachThrowsLeft = 0
         window.close()
     }
 
@@ -845,10 +845,10 @@ enum PictureInPictureOverlayTests {
     /// The frame the overlay kept for the next video (`PictureInPictureChrome.remember`), in the
     /// test's data folder.
     private static func remembered() -> NSRect? {
-        (NSDictionary(contentsOf: AppPaths.file("pip-placement.plist"))?["CraPictureInPictureFrame"] as? String).map(NSRectFromString)
+        (NSDictionary(contentsOf: AppPaths.file("pip-placement.plist"))?["OpenBrowserPictureInPictureFrame"] as? String).map(NSRectFromString)
     }
 
-    /// `TestGesture.button`, which `cra://debug?pressRow` holds a sidebar row with: a press and its
+    /// `TestGesture.button`, which `openbrowser://debug?pressRow` holds a sidebar row with: a press and its
     /// release, each queued for the window at the point, as the pointer's.
     @MainActor
     private static func aButtonEventIsQueuedForTheWindow() {
@@ -867,7 +867,7 @@ enum PictureInPictureOverlayTests {
             expect(e?.type == type, "queued \(type.rawValue): got \(e.map { "\($0.type.rawValue)" } ?? "nothing")")
             expect(e?.windowNumber == window.windowNumber, "for the window: \(e?.windowNumber ?? -1) vs \(window.windowNumber)")
             expect(e?.pressure == pressure, "pressure \(pressure): \(e?.pressure ?? -1)")
-            // The press is known as a test's, so #1015's rule never takes it for the click that brought Cra forward.
+            // The press is known as a test's, so #1015's rule never takes it for the click that brought OpenBrowser forward.
             expect(e.map(TestGesture.posted) == (type == .leftMouseDown), "posted here: \(e.map(TestGesture.posted) ?? false)")
         }
     }
@@ -885,7 +885,7 @@ enum PictureInPictureOverlayTests {
         defer { settings.close(); browser.close() }
 
         for followFront in [false, true] {
-            if followFront { setenv("CRA_TEST_INPUT_WINDOW", "front", 1) } else { unsetenv("CRA_TEST_INPUT_WINDOW") }
+            if followFront { setenv("OPENBROWSER_TEST_INPUT_WINDOW", "front", 1) } else { unsetenv("OPENBROWSER_TEST_INPUT_WINDOW") }
             let expected = followFront ? settings : browser
             TestGesture.click(at: NSPoint(x: 20, y: 30), in: browser)
             TestGesture.key("f", keyCode: 3, modifiers: .command, in: browser)
@@ -894,7 +894,7 @@ enum PictureInPictureOverlayTests {
                 expect(event?.windowNumber == expected.windowNumber, "scripted input goes to the requested window")
             }
         }
-        unsetenv("CRA_TEST_INPUT_WINDOW")
+        unsetenv("OPENBROWSER_TEST_INPUT_WINDOW")
     }
 
     private static func forget() {

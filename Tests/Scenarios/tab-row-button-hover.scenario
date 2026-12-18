@@ -2,58 +2,58 @@
 budget rss=750 stalls50=15
 seed settings.json {"hasSeenImportPrompt":true,"toolbarDefaultMigrated":true,"autoArchiveEnabled":false,"showToolbar":false}
 seed windows.json {"sidebarWidth":298}
-env CRA_TEST_IGNORE_POINTER=1
-cra://debug?windowSize=1280x800
-cra://debug?reduceMotion=off
-cra://open?url=${PAGE}?n=tab-row-action
+env OPENBROWSER_TEST_IGNORE_POINTER=1
+openbrowser://debug?windowSize=1280x800
+openbrowser://debug?reduceMotion=off
+openbrowser://open?url=${PAGE}?n=tab-row-action
 expect-log loaded 127\.0\.0\.1
-cra://action/muteTab
+openbrowser://action/muteTab
 wait 1
-cra://debug?hover=TabRowView
-cra://debug?glyphs=SidebarGlyphButton,0
-expect-log Cra glyphs SidebarGlyphButton,0: speaker\.slash "Unmute Tab"$
-cra://debug?glyphs=SidebarGlyphButton,6
-expect-log Cra glyphs SidebarGlyphButton,6: none "Archive this tab"$
-cra://debug?snapshot=SidebarGlyphButton,0&out=/dev/null
+openbrowser://debug?hover=TabRowView
+openbrowser://debug?glyphs=SidebarGlyphButton,0
+expect-log OpenBrowser glyphs SidebarGlyphButton,0: speaker\.slash "Unmute Tab"$
+openbrowser://debug?glyphs=SidebarGlyphButton,6
+expect-log OpenBrowser glyphs SidebarGlyphButton,6: none "Archive this tab"$
+openbrowser://debug?snapshot=SidebarGlyphButton,0&out=/dev/null
 expect-log snapshot: SidebarGlyphButton,0 at \d+,\d+ size 24x24$
-cra://debug?hover=SidebarGlyphButton,0&hoverFade=sound-in
+openbrowser://debug?hover=SidebarGlyphButton,0&hoverFade=sound-in
 expect-log sidebar hover fade sound-in: fill=100$
-cra://debug?hover=SidebarGlyphButton,0&hoverOff=1&hoverFade=sound-out
+openbrowser://debug?hover=SidebarGlyphButton,0&hoverOff=1&hoverFade=sound-out
 expect-log sidebar hover fade sound-out: fill=100$
-cra://debug?hover=SidebarGlyphButton,6&hoverFade=archive-in
+openbrowser://debug?hover=SidebarGlyphButton,6&hoverFade=archive-in
 expect-log sidebar hover fade archive-in: fill=100$
-cra://debug?hover=SidebarGlyphButton,6&hoverOff=1&hoverFade=archive-out
+openbrowser://debug?hover=SidebarGlyphButton,6&hoverOff=1&hoverFade=archive-out
 expect-log sidebar hover fade archive-out: fill=100$
 
-cra://debug?reduceMotion=on
-cra://debug?hover=SidebarGlyphButton,0&hoverFade=reduced-sound
+openbrowser://debug?reduceMotion=on
+openbrowser://debug?hover=SidebarGlyphButton,0&hoverFade=reduced-sound
 expect-log sidebar hover fade reduced-sound: none$
-cra://debug?hover=SidebarGlyphButton,6&hoverFade=reduced-archive
+openbrowser://debug?hover=SidebarGlyphButton,6&hoverFade=reduced-archive
 expect-log sidebar hover fade reduced-archive: none$
 
 # The close button in an open split also fades, including when ⌥ changes its glyph to Separate.
-cra://debug?reduceMotion=off
-cra://open?url=${PAGE}?n=tab-row-left
+openbrowser://debug?reduceMotion=off
+openbrowser://open?url=${PAGE}?n=tab-row-left
 wait 1
-cra://open?url=${PAGE}?n=tab-row-right
+openbrowser://open?url=${PAGE}?n=tab-row-right
 wait 1
-cra://action/addSplitView
+openbrowser://action/addSplitView
 wait 1
-cra://commandbar?query=n%3Dtab-row-left
+openbrowser://commandbar?query=n%3Dtab-row-left
 wait 1
-cra://debug?commandBarPick=n=tab-row-left
+openbrowser://debug?commandBarPick=n=tab-row-left
 wait 1.5
-cra://debug?splitPaneButtons=hover-check
+openbrowser://debug?splitPaneButtons=hover-check
 expect-log split pane buttons hover-check: [^|]+ xmark \| [^|]+ xmark$
-cra://debug?hover=SidebarGlyphButton&within=SplitCellView&hoverFade=pane-in
+openbrowser://debug?hover=SidebarGlyphButton&within=SplitCellView&hoverFade=pane-in
 expect-log sidebar hover fade pane-in: fill=100$
-cra://debug?hover=SidebarGlyphButton&within=SplitCellView&hoverOff=1&hoverFade=pane-out
+openbrowser://debug?hover=SidebarGlyphButton&within=SplitCellView&hoverOff=1&hoverFade=pane-out
 expect-log sidebar hover fade pane-out: fill=100$
-cra://debug?flags=524288
-cra://debug?splitPaneButtons=option-check
+openbrowser://debug?flags=524288
+openbrowser://debug?splitPaneButtons=option-check
 expect-log split pane buttons option-check: [^|]+ separate \| [^|]+ separate$
-cra://debug?hover=SidebarGlyphButton&within=SplitCellView,1&hoverFade=separate-in
+openbrowser://debug?hover=SidebarGlyphButton&within=SplitCellView,1&hoverFade=separate-in
 expect-log sidebar hover fade separate-in: fill=100$
-cra://debug?hover=SidebarGlyphButton&within=SplitCellView,1&hoverOff=1&hoverFade=separate-out
+openbrowser://debug?hover=SidebarGlyphButton&within=SplitCellView,1&hoverOff=1&hoverFade=separate-out
 expect-log sidebar hover fade separate-out: fill=100$
-cra://debug?flags=0
+openbrowser://debug?flags=0

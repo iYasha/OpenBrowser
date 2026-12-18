@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Real-app MCP checks for an agent using Cra as it is: hidden tabs, rich editors, frames,
+"""Real-app MCP checks for an agent using OpenBrowser as it is: hidden tabs, rich editors, frames,
 shadow DOM, any key and mouse button, dialogs and the console. Uses a temporary profile and
-two localhost servers (two sites), and keeps Cra behind other apps (CRA_TEST_BACKGROUND)."""
+two localhost servers (two sites), and keeps OpenBrowser behind other apps (OPENBROWSER_TEST_BACKGROUND)."""
 import argparse
 import base64
 import ctypes
@@ -20,13 +20,13 @@ import threading
 import time
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--app", default="build/CraDev.app")
+parser.add_argument("--app", default="build/OpenBrowserDev.app")
 options = parser.parse_args()
 app = Path(options.app).resolve()
 with (app / "Contents/Info.plist").open("rb") as file:
     executable = app / "Contents/MacOS" / plistlib.load(file)["CFBundleExecutable"]
 # Short: a Unix socket path holds at most 104 bytes.
-folder = Path(tempfile.mkdtemp(prefix="cra-mcp-agent-", dir="/tmp"))
+folder = Path(tempfile.mkdtemp(prefix="openbrowser-mcp-agent-", dir="/tmp"))
 profile = folder / "data"
 profile.mkdir()
 (profile / "settings.json").write_text(json.dumps({"hasSeenImportPrompt": True, "toolbarDefaultMigrated": True}))
@@ -425,7 +425,7 @@ for server in servers:
 url = "http://127.0.0.1:" + str(servers[0].server_port)
 other_site = servers[1].server_port  # served as localhost: another site, so another process
 
-environment = dict(os.environ, CRA_DATA_DIR=str(profile), CRA_COMMAND_FILE=str(commands), CRA_TEST_BACKGROUND="1")
+environment = dict(os.environ, OPENBROWSER_DATA_DIR=str(profile), OPENBROWSER_COMMAND_FILE=str(commands), OPENBROWSER_TEST_BACKGROUND="1")
 log = (folder / "browser.log").open("ab")
 process = subprocess.Popen([str(executable), "-mcpEnabled", "YES", "-mcpAllowsScripts", "YES"], env=environment, stdout=log, stderr=log)
 
@@ -438,7 +438,7 @@ def listening():
         return False
 
 class Client:
-    def __init__(self, name="cra-agent"):
+    def __init__(self, name="openbrowser-agent"):
         self.proc = subprocess.Popen([str(executable), "--mcp", str(socket_path)], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         self.next_id = 0
         assert "result" in self.call("initialize", {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": name, "version": "1"}})
@@ -469,17 +469,17 @@ def failure(response):
     return response.get("error", {}).get("message") or (response["result"]["isError"] and response["result"]["content"][0]["text"])
 
 def activations():
-    """How often Cra asked to come to the front while in the background (the test copy refuses)."""
+    """How often OpenBrowser asked to come to the front while in the background (the test copy refuses)."""
     label = "a" + str(time.monotonic_ns())
     with commands.open("a") as file:
-        file.write("cra://debug?activations=" + label + "\n")
+        file.write("openbrowser://debug?activations=" + label + "\n")
     line = eventually(lambda: next((l for l in (folder / "browser.log").read_text(errors="replace").splitlines() if "activations " + label + ":" in l), None))
     if "active=1" in line:
-        return None  # Cra is the active app already (nothing else is in front): requests aren't counted
+        return None  # OpenBrowser is the active app already (nothing else is in front): requests aren't counted
     return int(line.rsplit("background=", 1)[1].split()[0])
 
 def activation_check(name, condition_from, before):
-    """An activation check, skipped when Cra was or became the active app and couldn't count."""
+    """An activation check, skipped when OpenBrowser was or became the active app and couldn't count."""
     after = activations()
     if before is None or after is None:
         print("SKIP " + name + " (the test copy is the active app; nothing else is in front)", flush=True)
@@ -514,15 +514,15 @@ try:
     preapproved.close()
 
     client = Client()
-    # A new agent gets nothing until the user allows it; Cra asks once and remembers.
+    # A new agent gets nothing until the user allows it; OpenBrowser asks once and remembers.
     asked = client.tool("tabs_list")
-    check("a new agent waits for the user's answer", "asking the user to allow cra-agent" in failure(asked))
-    check("Cra asks the user", eventually(lambda: "Let \u201ccra-agent\u201d use Cra?" in window_titles(), timeout=20))
-    command("cra://debug?mcpAnswer=allow")
+    check("a new agent waits for the user's answer", "asking the user to allow openbrowser-agent" in failure(asked))
+    check("OpenBrowser asks the user", eventually(lambda: "Let \u201ccra-agent\u201d use OpenBrowser?" in window_titles(), timeout=20))
+    command("openbrowser://debug?mcpAnswer=allow")
     eventually(lambda: not client.tool("tabs_list")["result"]["isError"])
     check("approving an agent persists launcher path without '-' signingID",
-          eventually(lambda: (saved_agent("cra-agent") or {}).get("path") == launcher_path)
-          and (saved_agent("cra-agent") or {}).get("signingID") != "-")
+          eventually(lambda: (saved_agent("openbrowser-agent") or {}).get("path") == launcher_path)
+          and (saved_agent("openbrowser-agent") or {}).get("signingID") != "-")
     client.close()
     client = Client()
     check("an allowed agent is remembered", not client.tool("tabs_list")["result"]["isError"])
@@ -530,14 +530,14 @@ try:
     asked_stranger = stranger.tool("tabs_list")
     check("a different agent waits for a decision", "asking the user to allow other-agent" in failure(asked_stranger))
     eventually(lambda: "other-agent" in window_titles(), timeout=20)
-    command("cra://debug?mcpAnswer=deny")
+    command("openbrowser://debug?mcpAnswer=deny")
     check("refusing an agent closes its connection", eventually(lambda: stranger.proc.poll() is not None))
     check("refusing an agent persists launcher path",
           eventually(lambda: (saved_agent("other-agent") or {}).get("path") == launcher_path))
     stranger = Client("other-agent")
     check("a refused agent is refused again", "didn't allow other-agent" in failure(stranger.tool("tabs_list")))
     stranger.close()
-    command("cra://debug?mcpApprovesAgents=on")
+    command("openbrowser://debug?mcpApprovesAgents=on")
     eventually(lambda: mcp_json.is_file() and json.loads(mcp_json.read_text()).get("approvesAgents") is True)
     auto = Client("auto-agent")
     check("auto-approval allows an unknown agent without asking", not auto.tool("tabs_list")["result"]["isError"])
@@ -546,16 +546,16 @@ try:
     refused = Client("other-agent")
     check("auto-approval still blocks an explicitly refused agent", "didn't allow other-agent" in failure(refused.tool("tabs_list")))
     refused.close()
-    command("cra://debug?mcpApprovesAgents=off")
+    command("openbrowser://debug?mcpApprovesAgents=off")
     eventually(lambda: json.loads(mcp_json.read_text()).get("approvesAgents") is False)
     check("turning auto-approval off asks an unsaved agent again", "asking the user to allow auto-agent" in failure(auto.tool("tabs_list")))
     eventually(lambda: "auto-agent" in window_titles(), timeout=20)
-    command("cra://debug?mcpAnswer=deny")
+    command("openbrowser://debug?mcpAnswer=deny")
     check("dismissing the re-prompted agent closes its connection", eventually(lambda: auto.proc.poll() is not None))
 
     advertised = client.call("tools/list")["result"]["tools"]
     check("38 tools advertised (history off)", len(advertised) == 38 and any(t["name"] == "page_mock" for t in advertised) and any(t["name"] == "tab_handoff" for t in advertised) and any(t["name"] == "browser_headers" for t in advertised), [tool["name"] for tool in advertised])
-    command("cra://debug?mcpScripts=off")
+    command("openbrowser://debug?mcpScripts=off")
     eventually(lambda: len(client.call("tools/list")["result"]["tools"]) == 35)
     off_names = [t["name"] for t in client.call("tools/list")["result"]["tools"]]
     check("script-gated tools are off unless the user turns scripts on",
@@ -563,7 +563,7 @@ try:
           and "page_evaluate is off" in failure(client.tool("page_evaluate", tabId="x", expression="1"))
           and "page_mock is off" in failure(client.tool("page_mock", tabId="x", action="list"))
           and "browser_headers is off" in failure(client.tool("browser_headers", action="list")))
-    command("cra://debug?mcpScripts=on")
+    command("openbrowser://debug?mcpScripts=on")
     eventually(lambda: len(client.call("tools/list")["result"]["tools"]) == 38)
     def js(tab, expression):
         return value(client.tool("page_evaluate", tabId=tab, expression=expression))["result"].get("value")
@@ -574,7 +574,7 @@ try:
     before = activations()
     user_tab = value(client.tool("tab_open", url=url + "/index.html", select=True))["tabId"]
     tab = value(client.tool("tab_open", url=url + "/agent.html?cross=" + str(other_site)))["tabId"]
-    activation_check("tab_open never asks to bring Cra forward", lambda b, a: a == b, before)
+    activation_check("tab_open never asks to bring OpenBrowser forward", lambda b, a: a == b, before)
     value(client.tool("page_wait", tabId=tab, text="Bottom button"))
     listed = {t["id"]: t for t in value(client.tool("tabs_list"))}
     check("agent tab opens unselected in the today list", not listed[tab].get("selected") and listed[tab]["section"] == "today" and listed[tab]["space"])
@@ -614,10 +614,10 @@ try:
     check("split cleanup restores the user's selected tab", restored[user_tab].get("selected") is True and not restored[tab].get("selected"))
     # A split beside a tab in another space, without select=true, leaves the user's window where it is (#799):
     # no space switch, nothing picked; the split shows when the user next picks it.
-    command("cra://action/newSpace")
+    command("openbrowser://action/newSpace")
     time.sleep(1)
-    command("cra://debug?spaceCreation=type:Agent%20Split")
-    command("cra://debug?spaceCreation=create")
+    command("openbrowser://debug?spaceCreation=type:Agent%20Split")
+    command("openbrowser://debug?spaceCreation=create")
     eventually(lambda: any(t["space"] == "Agent Split" for t in value(client.tool("tabs_list"))) or
                "Agent Split" in failure(client.tool("tab_open", url=url + "/index.html?probe", space="Nowhere")), timeout=10)
     far = value(client.tool("tab_open", url=url + "/index.html?far-anchor", space="Agent Split"))["tabId"]
@@ -728,8 +728,8 @@ try:
     check("10,000 characters fill a textarea in under 3 s", filled["seconds"] < 3 and js(tab, "document.getElementById('long').value.length") == 10000)
     check("over 20,000 characters is refused with a reason", "20000 characters" in failure(client.tool("page_type", tabId=tab, selector="#long", text="x" * 20001)))
 
-    value(client.tool("page_type", tabId=tab, selector="#q", text="cra mcp\n"))
-    check("a newline in a search box submits it", "searched=cra mcp" in events(tab))
+    value(client.tool("page_type", tabId=tab, selector="#q", text="openbrowser mcp\n"))
+    check("a newline in a search box submits it", "searched=openbrowser mcp" in events(tab))
     small = js(tab, "scrollY")
     value(client.tool("page_scroll", tabId=tab, dy=12))
     check("a small scroll is one real wheel step", js(tab, "scrollY") != small)
@@ -945,11 +945,11 @@ try:
           {"batch2": batch2, "warn": batch2_warn, "err": batch2_err})
     # Detail expansion uses Runtime.getProperties without running page JS, so it works with page_evaluate off,
     # and still expands older entries (id <= batch1_max) after incremental sinceId reads.
-    command("cra://debug?mcpScripts=off")
+    command("openbrowser://debug?mcpScripts=off")
     eventually(lambda: not any(t["name"] == "page_evaluate" for t in client.call("tools/list")["result"]["tools"]))
     detail = value(client.tool("page_console", tabId=console_tab, id=detail_entry["id"]))
     boom_detail = value(client.tool("page_console", tabId=console_tab, id=boom_entry["id"]))
-    command("cra://debug?mcpScripts=on")
+    command("openbrowser://debug?mcpScripts=on")
     eventually(lambda: any(t["name"] == "page_evaluate" for t in client.call("tools/list")["result"]["tools"]))
     counters = js(console_tab, "(() => { const c = [window.consoleCounters.getter, window.consoleCounters.proxy, window.consoleCounters.descriptor]; window.restoreConsoleDescriptor(); return c; })()")
     check("console detail inspection runs no getters, Proxy traps or tampered globals", counters == [0, 0, 0], counters)
@@ -1023,7 +1023,7 @@ try:
     # resolves var(), marks overridden declarations, and supports refs in shadow DOM and same-site iframes.
     styles_tool = next(t for t in client.call("tools/list")["result"]["tools"] if t["name"] == "page_styles")
     check("page_styles is marked read-only", styles_tool["annotations"]["readOnlyHint"] and not styles_tool["annotations"]["destructiveHint"])
-    command("cra://debug?mcpScripts=off")
+    command("openbrowser://debug?mcpScripts=off")
     eventually(lambda: not any(t["name"] == "page_evaluate" for t in client.call("tools/list")["result"]["tools"]))
     styles = eventually(lambda: (lambda r: r if any("styles.css" in (rule.get("source") or "") for rule in r.get("rules", [])) else None)(
         value(client.tool("page_styles", tabId=tab, selector="#style-box", includeInherited=True))
@@ -1033,7 +1033,7 @@ try:
     frame_styles = value(client.tool("page_styles", tabId=tab, ref=ref("Frame button"), properties=["border-top-left-radius"], box=True))
     hidden_styles = value(client.tool("page_styles", tabId=tab, selector="#panel", box=True))
     invalid_sel = failure(client.tool("page_styles", tabId=tab, selector="[="))
-    command("cra://debug?mcpScripts=on")
+    command("openbrowser://debug?mcpScripts=on")
     eventually(lambda: any(t["name"] == "page_evaluate" for t in client.call("tools/list")["result"]["tools"]))
     theme_rule = next((r for r in styles["rules"] if ".style-target.primary" in r["selector"]), {})
     base_rule = next((r for r in styles["rules"] if r["selector"] == ".style-target"), {})
@@ -1098,7 +1098,7 @@ try:
 
     # Windowless emulation (width, height, deviceScaleFactor, mobile, colorScheme) updates CSS media queries
     # observed through page_styles even while page_evaluate is turned off.
-    command("cra://debug?mcpScripts=off")
+    command("openbrowser://debug?mcpScripts=off")
     eventually(lambda: not any(t["name"] == "page_evaluate" for t in client.call("tools/list")["result"]["tools"]))
     emulate = value(client.tool("tab_open", url=url + "/emulate.html", windowless=True,
                                 width=390, height=844, deviceScaleFactor=3, mobile=True, colorScheme="dark"))
@@ -1111,7 +1111,7 @@ try:
     light_styles = value(client.tool("page_styles", tabId=emulate_tab, selector="#scheme", properties=["color", "background-color"]))
     wide_styles = value(client.tool("page_styles", tabId=emulate_tab, selector="#layout", properties=["display"]))
     plain_density = value(client.tool("page_styles", tabId=emulate_tab, selector="#density", properties=["font-size"]))
-    command("cra://debug?mcpScripts=on")
+    command("openbrowser://debug?mcpScripts=on")
     eventually(lambda: any(t["name"] == "page_evaluate" for t in client.call("tools/list")["result"]["tools"]))
     check("windowless tab_open + page_viewport drive dark/light, max-width and DPR CSS rules with page_evaluate off",
           emulate.get("viewport") == {"width": 390, "height": 844, "deviceScaleFactor": 3, "mobile": True}
@@ -1182,8 +1182,8 @@ try:
     value(client.tool("tab_close", tabId=trunc_tab))
 
     # A field the page replaces when it's clicked (Wikipedia's search box) is followed.
-    swapped = value(client.tool("page_type", tabId=tab, selector="#swap", text="cra"))
-    check("typing follows a field replaced on focus", "retargeted" in swapped and js(tab, "document.getElementById('swap-live').value") == "cra", swapped)
+    swapped = value(client.tool("page_type", tabId=tab, selector="#swap", text="openbrowser"))
+    check("typing follows a field replaced on focus", "retargeted" in swapped and js(tab, "document.getElementById('swap-live').value") == "openbrowser", swapped)
     elements = value(client.tool("page_snapshot", tabId=tab))["elements"]
     old_ref = next(e["ref"] for e in elements if e["name"] == "Redraw me")
     value(client.tool("page_click", tabId=tab, selector="#redraw"))
@@ -1355,7 +1355,7 @@ try:
 
     # With page_evaluate off a body is refused: redaction goes by field name and can't know every private field. id
     # alone still gives headers, redirects and timing.
-    command("cra://debug?mcpScripts=off")
+    command("openbrowser://debug?mcpScripts=off")
     eventually(lambda: not any(t["name"] == "page_evaluate" for t in client.call("tools/list")["result"]["tools"]))
     check("page_network(id:, body=true) is refused while page_evaluate is off",
           "Let agents run JavaScript in pages" in failure(client.tool("page_network", tabId=net_tab, id=small_req["id"], body=True)))
@@ -1365,7 +1365,7 @@ try:
     prg_list = eventually(lambda: (lambda reqs: reqs if reqs and reqs[-1].get("status") == "302 → 200" else None)(
         value(client.tool("page_network", tabId=net_tab, writesOnly=True, resourceTypes=["Document"]))["requests"]))
     prg_detail = value(client.tool("page_network", tabId=net_tab, id=prg_list[-1]["id"]))
-    command("cra://debug?mcpScripts=on")
+    command("openbrowser://debug?mcpScripts=on")
     eventually(lambda: any(t["name"] == "page_evaluate" for t in client.call("tools/list")["result"]["tools"]))
     check("PRG POST -> 302 -> GET preserves POST and scrubs Location with page_evaluate off",
           (not prg_changes or any(n["method"] == "POST" and n.get("status") == "302 → 200" and "code=…" in n["url"] and "oauthsecret" not in n["url"] for n in prg_changes))
@@ -1474,13 +1474,13 @@ try:
     value(client.tool("page_navigate", tabId=mock_tab, url=url + "/mock.html?mock=3"))
     value(client.tool("page_wait", tabId=mock_tab, url=url + "/mock.html?mock=3", selector="#mock-fetch-live", state="visible"))
     value(client.tool("page_mock", tabId=mock_tab, action="set", url="/api/mock-live", body='{"source":"before-off"}'))
-    command("cra://debug?mcpScripts=off")
+    command("openbrowser://debug?mcpScripts=off")
     eventually(lambda: "page_mock" not in [t["name"] for t in client.call("tools/list")["result"]["tools"]])
     check("page_mock is refused while mcpScripts=off", "page_mock is off" in failure(client.tool("page_mock", tabId=mock_tab, action="list")))
     value(client.tool("page_click", tabId=mock_tab, selector="#mock-fetch-live", changes=False))
     check("turning mcpScripts=off immediately restores live responses",
           eventually(lambda: '"source":"server"' in value(client.tool("page_read", tabId=mock_tab))["text"]))
-    command("cra://debug?mcpScripts=on")
+    command("openbrowser://debug?mcpScripts=on")
     eventually(lambda: "page_mock" in [t["name"] for t in client.call("tools/list")["result"]["tools"]])
     check("turning mcpScripts=off cleared active mocks permanently", value(client.tool("page_mock", tabId=mock_tab, action="list")).get("count") == 0)
 
@@ -1617,7 +1617,7 @@ try:
             marker = "headerBanner state: "
             before_lines = (folder / "browser.log").read_text(errors="replace").splitlines()
             before_count = sum(1 for ln in before_lines if marker in ln)
-            command("cra://debug?headerBanner=state")
+            command("openbrowser://debug?headerBanner=state")
             def next_state():
                 lines = [ln for ln in (folder / "browser.log").read_text(errors="replace").splitlines() if marker in ln]
                 if len(lines) <= before_count:
@@ -1625,8 +1625,8 @@ try:
                 return json.loads(lines[-1].split(marker, 1)[1])
             return eventually(next_state)
 
-        command("cra://action/newWindow")
-        command(f"cra://debug?externalURL={url}/index.html?hdr=little")
+        command("openbrowser://action/newWindow")
+        command(f"openbrowser://debug?externalURL={url}/index.html?hdr=little")
         scoped_state = eventually(lambda: (lambda s: s if len(s.get("windows", [])) >= 2 and len(s.get("littleWindows", [])) >= 1 else None)(read_banner_state()))
         split_win = next((w for w in scoped_state["windows"] if any(p["tabId"] == hdr_tab for p in w["panes"])), None)
         other_wins = [w for w in scoped_state["windows"] if w is not split_win]
@@ -1640,12 +1640,12 @@ try:
               scoped_state)
 
         # Close extra Little Window and 2nd normal window before continuing.
-        command("cra://action/closeTab")
-        command("cra://action/closeWindow")
+        command("openbrowser://action/closeTab")
+        command("openbrowser://action/closeWindow")
         eventually(lambda: len(read_banner_state().get("windows", [])) == 1)
 
         # Pause header overrides for hdr_tab: strips DNR immediately, persists across reload, respects Pause on new `set`, and resumes cleanly.
-        command(f"cra://debug?headerBanner=pause&tab={hdr_tab}")
+        command(f"openbrowser://debug?headerBanner=pause&tab={hdr_tab}")
         paused_state = eventually(lambda: (lambda s: s if any(p["tabId"] == hdr_tab and p.get("paused") is True for w in s["windows"] for p in w["panes"]) else None)(read_banner_state()))
         paused_pane = next(p for w in paused_state["windows"] for p in w["panes"] if p["tabId"] == hdr_tab)
         paused_list = value(client.tool("browser_headers", action="list"))
@@ -1687,14 +1687,14 @@ try:
               and "x-while-paused" not in paused_after_set.get("headers", {}),
               (set_while_paused, paused_after_set))
 
-        command(f"cra://debug?headerBanner=dismiss&tab={hdr_tab}")
+        command(f"openbrowser://debug?headerBanner=dismiss&tab={hdr_tab}")
         dismissed_paused = eventually(lambda: (lambda s: s if any(p["tabId"] == hdr_tab and p.get("shown") == "strip" and p.get("paused") is True for w in s["windows"] for p in w["panes"]) else None)(read_banner_state()))
-        command(f"cra://debug?headerBanner=expand&tab={hdr_tab}")
+        command(f"openbrowser://debug?headerBanner=expand&tab={hdr_tab}")
         expanded_paused = eventually(lambda: (lambda s: s if any(p["tabId"] == hdr_tab and p.get("shown") == "banner" and p.get("paused") is True for w in s["windows"] for p in w["panes"]) else None)(read_banner_state()))
         check("dismiss and expand preserve paused state on the scoped pane",
               dismissed_paused is not None and expanded_paused is not None, (dismissed_paused, expanded_paused))
 
-        command(f"cra://debug?headerBanner=resume&tab={hdr_tab}")
+        command(f"openbrowser://debug?headerBanner=resume&tab={hdr_tab}")
         eventually(lambda: any(p["tabId"] == hdr_tab and p.get("paused") is False for w in read_banner_state()["windows"] for p in w["panes"]))
         resumed_echo = eventually(lambda: (lambda r: r if r.get("body", {}).get("headers", {}).get("x-canary-env") == "canary-e2e"
                                            and r.get("body", {}).get("headers", {}).get("x-while-paused") == "saved-paused"
@@ -1711,10 +1711,10 @@ try:
     rules_file = profile / "NetworkFilters/rules.json"
     check("browser_headers rules are never written to NetworkFilters/rules.json",
           not rules_file.exists() or ("x-canary-env" not in rules_file.read_text() and "headerRules" not in rules_file.read_text()))
-    # The header bridge talks only to Cra's own native hosts (children of the Cra process). Another
+    # The header bridge talks only to OpenBrowser's own native hosts (children of the OpenBrowser process). Another
     # process of the same user, like this test, is dropped as it connects, before it can answer a
     # tab probe or be sent the sentinel (PR #1721).
-    bridge_paths = [p for p in (Path(tempfile.gettempdir()) / f"cra-hdr-{process.pid}.sock",
+    bridge_paths = [p for p in (Path(tempfile.gettempdir()) / f"openbrowser-hdr-{process.pid}.sock",
                                 *profile.rglob(f"hdr-{process.pid}.sock")) if p.exists()]
     check("the header bridge socket is there while rules are active", bool(bridge_paths), str(tempfile.gettempdir()))
     stranger = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -1728,7 +1728,7 @@ try:
         stranger_read = b""
     finally:
         stranger.close()
-    check("the header bridge drops a same-user process that Cra didn't start", stranger_read == b"", repr(stranger_read))
+    check("the header bridge drops a same-user process that OpenBrowser didn't start", stranger_read == b"", repr(stranger_read))
     bad_err = failure(client.tool("browser_headers", action="set", id="bad-filter", domains=["*"], urlFilter="||*", requestHeaders={"X-Bad": "1"}))
     hdr_list = value(client.tool("browser_headers", action="list"))
     check("browser_headers rolls back a rejected DNR rule and preserves existing rules",
@@ -1774,11 +1774,11 @@ try:
           and "json_pw_secret" not in data_detail.get("responseBody", "")
           and "json_tok_secret" not in data_detail.get("responseBody", ""),
           {"doc": doc_detail, "data": data_detail})
-    command("cra://debug?mcpScripts=off")
+    command("openbrowser://debug?mcpScripts=off")
     eventually(lambda: not any(t["name"] == "page_evaluate" for t in client.call("tools/list")["result"]["tools"]))
     refused_body = failure(client.tool("page_network", tabId=cap_tab, id=data_req["id"], body=True))
     header_only = value(client.tool("page_network", tabId=cap_tab, id=data_req["id"]))
-    command("cra://debug?mcpScripts=on")
+    command("openbrowser://debug?mcpScripts=on")
     eventually(lambda: any(t["name"] == "page_evaluate" for t in client.call("tools/list")["result"]["tools"]))
     check("pre-captured tab enforces allowsScripts on body=true while keeping header inspection",
           "Let agents run JavaScript in pages" in refused_body and "responseBody" not in header_only and header_only.get("id") == data_req["id"],
@@ -2051,10 +2051,10 @@ try:
 
     # History: off until the user turns it on.
     check("history_search is off by default", "history_search is off" in failure(client.tool("history_search", query="agent fixture")))
-    command("cra://debug?mcpHistory=on")
+    command("openbrowser://debug?mcpHistory=on")
     found = eventually(lambda: (lambda r: r if not r["result"]["isError"] and value(r)["count"] else None)(client.tool("history_search", query="agent fixture")))
     check("history_search finds visited pages", any("agent.html" in e["url"] for e in value(found)["entries"]))
-    command("cra://debug?mcpHistory=off")
+    command("openbrowser://debug?mcpHistory=off")
 
     # Organizing tabs like the sidebar does.
     spare = value(client.tool("tab_open", url=url + "/index.html?spare"))["tabId"]
@@ -2081,7 +2081,7 @@ try:
     probe = value(client.tool("tab_open", url=url + "/probe.html"))["tabId"]
     value(client.tool("page_wait", tabId=probe, selector="#button", state="visible"))
     time.sleep(.5)
-    loaded = js(probe, "probe.mutations")  # what the page and Cra did while it loaded
+    loaded = js(probe, "probe.mutations")  # what the page and OpenBrowser did while it loaded
     value(client.tool("page_snapshot", tabId=probe))
     value(client.tool("page_click", tabId=probe, selector="#button"))
     value(client.tool("page_fill", tabId=probe, selector="#field", text="hello"))
@@ -2115,7 +2115,7 @@ try:
     value(client.tool("tab_close", tabId=w_probe))
 
     # Only web pages: a browser or extension page in the sidebar is listed but out of reach.
-    command("cra://open?url=chrome://version&background=1")
+    command("openbrowser://open?url=chrome://version&background=1")
     browser_page = eventually(lambda: next((t for t in value(client.tool("tabs_list")) if t["url"].startswith("chrome://")), None))
     check("a browser page is marked as not a web page", browser_page.get("webPage") is False)
     check("agents can't work in browser pages", "isn't a web page" in failure(client.tool("page_read", tabId=browser_page["id"])))
@@ -2125,7 +2125,7 @@ try:
     value(client.tool("page_wait", tabId=sleepy))
     time.sleep(2.5)
     with commands.open("a") as file:
-        file.write("cra://debug?sleepTabs=1\n")
+        file.write("openbrowser://debug?sleepTabs=1\n")
     eventually(lambda: not next(t for t in value(client.tool("tabs_list")) if t["id"] == sleepy)["loaded"])
     woken = client.tool("page_read", tabId=sleepy)
     check("a sleeping tab wakes for the request that needs it", "MCP" in value(woken)["text"] and next(t for t in value(client.tool("tabs_list")) if t["id"] == sleepy)["loaded"])
@@ -2134,22 +2134,22 @@ try:
     before = activations()
     value(client.tool("tab_show", tabId=tab))
     check("tab_show selects the tab", next(t for t in value(client.tool("tabs_list")) if t["id"] == tab).get("selected"))
-    activation_check("tab_show never asks to bring Cra forward", lambda b, a: a == b, before)
+    activation_check("tab_show never asks to bring OpenBrowser forward", lambda b, a: a == b, before)
     value(client.tool("tab_show", tabId=user_tab, activate=True))
     time.sleep(.5)
-    activation_check("activate=true does ask to bring Cra forward", lambda b, a: a > b, before)
+    activation_check("activate=true does ask to bring OpenBrowser forward", lambda b, a: a > b, before)
     value(client.tool("tab_close", tabId=user_tab))
     check("a today tab closes", user_tab not in [t["id"] for t in value(client.tool("tabs_list"))])
 
-    # The pill: Cra's toast names the agent and what it does while it acts; Take Over ends that
+    # The pill: OpenBrowser's toast names the agent and what it does while it acts; Take Over ends that
     # agent's session only. MCP stays on, so other agents keep working and the stopped one can
     # connect again. The face marks the tabs it worked in; its cursor shows only over a tab the
-    # user is looking at, and this Cra is behind other apps.
+    # user is looking at, and this OpenBrowser is behind other apps.
     bystander = Client()  # only reads, so the pill stays the acting agent's
     value(bystander.tool("tabs_list"))
     log = (folder / "browser.log").read_text(errors="replace")
-    check("acting shows the pill with the agent's name and its click", "mcp pill: cra-agent is clicking" in log)
-    check("the pill says when the agent types", "mcp pill: cra-agent is typing" in log)
+    check("acting shows the pill with the agent's name and its click", "mcp pill: openbrowser-agent is clicking" in log)
+    check("the pill says when the agent types", "mcp pill: openbrowser-agent is typing" in log)
     check("the rows of the tabs it works in show its face", "mcp faces: 1 tab" in log)
     cursor_events = [line for line in log.splitlines() if "mcp cursor:" in line]
     check("no cursor over tabs nobody is looking at", len(cursor_events) == hidden_cursor_baseline,
@@ -2171,7 +2171,7 @@ try:
     def set_watched(mode):
         marker = "mcp watched: " + mode
         before = (folder / "browser.log").read_text(errors="replace").count(marker)
-        command("cra://debug?mcpWatched=" + mode)
+        command("openbrowser://debug?mcpWatched=" + mode)
         eventually(lambda: (folder / "browser.log").read_text(errors="replace").count(marker) > before)
 
     set_watched("never")
@@ -2211,19 +2211,19 @@ try:
     value(client.tool("page_click", tabId=out_of_sight, selector="#bottom"))
     check("a step out of sight shrinks the whole pill to its face", eventually(lambda: pill_log().count("mcp pill look: face") > faces))
     fulls = pill_log().count("mcp pill look: full")
-    command("cra://debug?mcpPill=open")
+    command("openbrowser://debug?mcpPill=open")
     check("a click on the face opens the whole pill",
           eventually(lambda: "mcp pill: opened from the face" in pill_log() and pill_log().count("mcp pill look: full") > fulls))
     set_watched("off")
     # The ×: the pill stays away while this agent works on, and ⌘. still takes over.
-    command("cra://debug?mcpPill=close")
+    command("openbrowser://debug?mcpPill=close")
     check("the × puts the pill away", eventually(lambda: "mcp pill: closed until the session ends" in pill_log()))
     looks = pill_log().count("mcp pill look:")
     value(client.tool("page_click", tabId=tab, selector="#bottom"))
     check("the agent keeps working after the ×", "bottom clicked" in events(tab)[-1:])
     time.sleep(.5)
     check("the pill stays away for the rest of the session", pill_log().count("mcp pill look:") == looks)
-    command("cra://debug?mcpPill=takeover")
+    command("openbrowser://debug?mcpPill=takeover")
     check("⌘. takes over after the ×", eventually(lambda: "mcp pill: ⌘. took over" in pill_log()))
     check("Take Over ends the acting agent's session", eventually(lambda: client.proc.poll() is not None))
     check("Take Over takes its faces off the sidebar", eventually(lambda: "mcp faces: 0 tabs" in (folder / "browser.log").read_text(errors="replace")))
@@ -2239,8 +2239,8 @@ try:
     c_open = Client()
     ephemeral_tab = value(c_open.tool("tab_open", url=url + "/agent.html?ephemeral"))["tabId"]
     c_open.close()
-    command("cra://debug?mcpSidebarMark=spaceFace")
-    command("cra://debug?mcpAgentCard=on")
+    command("openbrowser://debug?mcpSidebarMark=spaceFace")
+    command("openbrowser://debug?mcpAgentCard=on")
     eventually(lambda: "mcp agent card: on" in (folder / "browser.log").read_text(errors="replace"))
     log_before_ephemeral = len((folder / "browser.log").read_text(errors="replace"))
     c_wait = Client()
@@ -2265,18 +2265,18 @@ try:
     check("ephemeral per-call connections keep the tab face without blinking off",
           "mcp faces: 1 tab" in ephemeral_log and "mcp faces: 0 tabs" not in ephemeral_log,
           [l for l in ephemeral_log.splitlines() if "mcp faces:" in l])
-    command("cra://debug?spaceDock=ephemeral")
+    command("openbrowser://debug?spaceDock=ephemeral")
     check("ephemeral per-call connections keep the space dock face",
           eventually(lambda: any("space dock ephemeral:" in l and "+agent@" in l
                                  for l in (folder / "browser.log").read_text(errors="replace")[log_before_ephemeral:].splitlines())))
-    command("cra://debug?agentCards=ephemeral")
+    command("openbrowser://debug?agentCards=ephemeral")
     check("ephemeral per-call connections keep the sidebar card",
-          eventually(lambda: "agent cards ephemeral: 'cra-agent is" in (folder / "browser.log").read_text(errors="replace")[log_before_ephemeral:]))
+          eventually(lambda: "agent cards ephemeral: 'openbrowser-agent is" in (folder / "browser.log").read_text(errors="replace")[log_before_ephemeral:]))
     log_before_takeover = len((folder / "browser.log").read_text(errors="replace"))
-    command("cra://debug?mcpPill=takeover")
+    command("openbrowser://debug?mcpPill=takeover")
     check("Take Over clears lingering ephemeral faces immediately",
           eventually(lambda: "mcp faces: 0 tabs" in (folder / "browser.log").read_text(errors="replace")[log_before_takeover:], 3))
-    command("cra://debug?agentCards=ephemeral-takeover")
+    command("openbrowser://debug?agentCards=ephemeral-takeover")
     check("Take Over clears lingering ephemeral cards immediately",
           eventually(lambda: "agent cards ephemeral-takeover: none" in (folder / "browser.log").read_text(errors="replace")[log_before_takeover:], 3))
 
@@ -2286,13 +2286,13 @@ try:
     value(c_forget.tool("page_click", tabId=ephemeral_tab, selector="#bottom"))
     c_forget.close()
     eventually(lambda: "mcp faces: 1 tab" in (folder / "browser.log").read_text(errors="replace")[log_before_forget:])
-    command("cra://debug?mcpForget=preapproved-agent")
+    command("openbrowser://debug?mcpForget=preapproved-agent")
     check("Forget clears lingering ephemeral faces immediately",
           eventually(lambda: "mcp faces: 0 tabs" in (folder / "browser.log").read_text(errors="replace")[log_before_forget:], 3))
-    command("cra://debug?agentCards=ephemeral-forget")
+    command("openbrowser://debug?agentCards=ephemeral-forget")
     check("Forget clears lingering ephemeral cards immediately",
           eventually(lambda: "agent cards ephemeral-forget: none" in (folder / "browser.log").read_text(errors="replace")[log_before_forget:], 3))
-    command("cra://debug?mcpPillLook=ephemeral-forget")
+    command("openbrowser://debug?mcpPillLook=ephemeral-forget")
     check("Forget clears lingering pill immediately",
           eventually(lambda: "mcp pill look ephemeral-forget: none" in (folder / "browser.log").read_text(errors="replace")[log_before_forget:], 3))
     check("Forget removes the agent from saved approvals", eventually(lambda: saved_agent("preapproved-agent") is None))
@@ -2306,22 +2306,22 @@ try:
     c_wl.close()
     check("windowless ephemeral disconnect clears its card, pill, and leaves no orphan tab face",
           eventually(lambda: (
-              command("cra://debug?agentCards=wl-ephemeral") is None
-              and command("cra://debug?mcpPillLook=wl-ephemeral") is None
+              command("openbrowser://debug?agentCards=wl-ephemeral") is None
+              and command("openbrowser://debug?mcpPillLook=wl-ephemeral") is None
               and "agent cards wl-ephemeral: none" in (folder / "browser.log").read_text(errors="replace")[log_before_wl:]
               and "mcp pill look wl-ephemeral: none" in (folder / "browser.log").read_text(errors="replace")[log_before_wl:]
           ), 5)
           and "mcp faces: 1 tab" not in (folder / "browser.log").read_text(errors="replace")[log_before_wl:])
 
-    command("cra://debug?mcpApprovesAgents=on")
-    command("cra://debug?quit=1")
-    check("Cra quits cleanly after saving MCP settings", process.wait(timeout=20) == 0)
+    command("openbrowser://debug?mcpApprovesAgents=on")
+    command("openbrowser://debug?quit=1")
+    check("OpenBrowser quits cleanly after saving MCP settings", process.wait(timeout=20) == 0)
     check("pending MCP settings flush before exit", json.loads(mcp_json.read_text()).get("approvesAgents") is True)
     print("ALL " + str(len(checks)) + " CHECKS PASSED", flush=True)
 finally:
     if process.poll() is None:
         with commands.open("a") as file:
-            file.write("cra://debug?quit=1\n")
+            file.write("openbrowser://debug?quit=1\n")
         try:
             process.wait(timeout=20)
         except subprocess.TimeoutExpired:

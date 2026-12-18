@@ -2,9 +2,9 @@
 """Real-app checks for Settings ▸ AI ▸ Agents ▸ Profiles agents can access (Discussion #1183): with only some profiles
 checked, an agent sees and reaches nothing of the others (tabs, spaces, windowless pages, history, site notes), what it
 had there ends at once, and Claude in Chrome pauses. A temporary data folder with a Home space on the Default profile and
-a Work space on a Work profile, one localhost server, Cra behind other apps (CRA_TEST_BACKGROUND).
+a Work space on a Work profile, one localhost server, OpenBrowser behind other apps (OPENBROWSER_TEST_BACKGROUND).
 
-    python3 Tests/mcp_profiles.py --app build/Cra.app
+    python3 Tests/mcp_profiles.py --app build/OpenBrowser.app
 """
 import argparse
 import ctypes
@@ -22,13 +22,13 @@ import time
 import uuid
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--app", default="build/Cra.app")
+parser.add_argument("--app", default="build/OpenBrowser.app")
 options = parser.parse_args()
 app = Path(options.app).resolve()
 with (app / "Contents/Info.plist").open("rb") as file:
     executable = app / "Contents/MacOS" / plistlib.load(file)["CFBundleExecutable"]
 # Short: a Unix socket path holds at most 104 bytes.
-folder = Path(tempfile.mkdtemp(prefix="cra-mcp-prof-", dir="/tmp"))
+folder = Path(tempfile.mkdtemp(prefix="openbrowser-mcp-prof-", dir="/tmp"))
 data = folder / "data"
 data.mkdir()
 
@@ -98,14 +98,14 @@ server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Fixture)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 url = "http://127.0.0.1:" + str(server.server_port)
 
-# A home of its own with Claude Code's native helper in it, so Cra links Claude in Chrome's host (KnownNativeHosts) and the
+# A home of its own with Claude Code's native helper in it, so OpenBrowser links Claude in Chrome's host (KnownNativeHosts) and the
 # pause can be seen. CFFIXED_USER_HOME moves NSHomeDirectory for the test copy only.
 home = folder / "home"
 helper = home / ".claude/chrome/chrome-native-host"
 helper.parent.mkdir(parents=True)
 helper.write_text("#!/bin/sh\nexit 0\n")
 helper.chmod(0o755)
-environment = dict(os.environ, CRA_DATA_DIR=str(data), CRA_COMMAND_FILE=str(commands), CRA_TEST_BACKGROUND="1",
+environment = dict(os.environ, OPENBROWSER_DATA_DIR=str(data), OPENBROWSER_COMMAND_FILE=str(commands), OPENBROWSER_TEST_BACKGROUND="1",
                    CFFIXED_USER_HOME=str(home))
 log = (folder / "browser.log").open("ab")
 process = subprocess.Popen([str(executable), "-mcpEnabled", "YES", "-mcpAllowsScripts", "YES", "-mcpAllowsHistory", "YES"],
@@ -179,14 +179,14 @@ try:
     check("under All profiles notes stay in the shared folder", any(p.suffix == ".md" for p in (data / "Notes").iterdir()))
     check("under All profiles Claude in Chrome's host is linked", eventually(claude_host.exists))
 
-    command("cra://debug?mcpProfile=off&profile=all")
+    command("openbrowser://debug?mcpProfile=off&profile=all")
     eventually(lambda: "profiles" in saved())
     check("unchecking All profiles keeps every profile checked", {home, office, hidden} <= set(listed())
           and sorted(saved()["profiles"]) == sorted(["default", work]))
 
     pending = []
     waiting = threading.Thread(target=lambda: pending.append(Client().tool("page_wait", tabId=office, text="never on the page", timeoutMs=10000)))
-    command("cra://debug?mcpProfile=off&profile=default")
+    command("openbrowser://debug?mcpProfile=off&profile=default")
     eventually(lambda: home not in listed())
     check("an unchecked profile's tabs leave tabs_list", office in listed() and hidden in listed())
     check("tabs_search finds nothing of it", value(agent.tool("tabs_search", query="home-visit"))["count"] == 0)
@@ -230,7 +230,7 @@ try:
 
     waiting.start()
     time.sleep(1)
-    command("cra://debug?mcpProfile=off&profile=" + work)
+    command("openbrowser://debug?mcpProfile=off&profile=" + work)
     waiting.join(timeout=8)
     check("unchecking a profile stops a call in flight there", bool(pending) and failure(pending[0]), pending)
     eventually(lambda: office not in listed())
@@ -240,10 +240,10 @@ try:
           "can't use any profile" in failure(agent.tool("tab_open", url=url + "/agent.html"))
           and value(agent.tool("history_search", query="visit"))["count"] == 0)
 
-    command("cra://debug?mcpProfile=on&profile=" + work)
+    command("openbrowser://debug?mcpProfile=on&profile=" + work)
     eventually(lambda: office in listed())
     check("checking a profile again gives its tabs back, and only its", home not in listed())
-    command("cra://debug?mcpProfile=on&profile=all")
+    command("openbrowser://debug?mcpProfile=on&profile=all")
     eventually(lambda: home in listed())
     check("All profiles gives every profile back", "profiles" not in saved() and saved()["rememberedProfiles"] == [work])
     spotless = value(agent.tool("tab_open", url=url + "/agent.html?clean-all", windowless=True, clean=True))["tabId"]
@@ -255,17 +255,17 @@ try:
           value(agent.tool("site_notes", action="get", tabId=office))["notes"] == "work notes"
           and value(agent.tool("site_notes", action="get", tabId=home))["notes"] == "shared notes")
     check("All profiles brings Claude in Chrome back", eventually(claude_host.exists))
-    command("cra://debug?mcpProfile=off&profile=all")
+    command("openbrowser://debug?mcpProfile=off&profile=all")
     eventually(lambda: home not in listed())
     check("unchecking All profiles brings the last selection back", office in listed() and saved()["profiles"] == [work])
     agent.close()
-    command("cra://debug?quit=1")
-    check("Cra quits cleanly", process.wait(timeout=20) == 0)
+    command("openbrowser://debug?quit=1")
+    check("OpenBrowser quits cleanly", process.wait(timeout=20) == 0)
     check("the selection is kept in mcp.json", saved().get("profiles") == [work])
     print("ALL " + str(len(checks)) + " CHECKS PASSED", flush=True)
 finally:
     if process.poll() is None:
-        command("cra://debug?quit=1")
+        command("openbrowser://debug?quit=1")
         try:
             process.wait(timeout=20)
         except subprocess.TimeoutExpired:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What Cra owes its GitHub Sponsors in a release, from the tiers on the Sponsors page.
+"""What OpenBrowser owes its GitHub Sponsors in a release, from the tiers on the Sponsors page.
 
     scripts/sponsors.py            since the latest v* tag
     scripts/sponsors.py v0.1.30    since that tag
@@ -12,14 +12,14 @@ one-time), and a custom amount gets the highest tier at or below it, as GitHub d
   - "release notes": one-time sponsors are named in the next release notes; monthly
     sponsors as often as their tier says ("when you join", "once a year", "twice a year",
     "every quarter", "every release"; due when no release in that span lists them in its `sponsors` field
-    in cra-website's releases.ts, CRA_WEBSITE to point elsewhere), and again after they
+    in openbrowser-website's releases.ts, OPENBROWSER_WEBSITE to point elsewhere), and again after they
     raise their monthly amount: only releases from the day of the raise on count as
     thanking them for it.
-  - "logo": companies whose logo belongs on crabrowser.app/support.
+  - "logo": companies whose logo belongs on example.org/support.
   - "readme" / "home page": company tiers from $250 a month whose logo also belongs in the
-    GitHub README / on the crabrowser.app home page while they sponsor.
+    GitHub README / on the example.org home page while they sponsor.
   - "welcome": public company sponsors who joined (or moved up) since the tag and get a
-    welcome post from @crabrowser.
+    welcome post from @openbrowser.
 
 Private sponsors are never named; they're listed so they can be reached privately.
 Needs VictorKildahl's token with the `user` (or `read:user`) scope.
@@ -33,13 +33,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WEBSITE = Path(os.environ.get("CRA_WEBSITE", ROOT.parent / "cra-website"))
+WEBSITE = Path(os.environ.get("OPENBROWSER_WEBSITE", ROOT.parent / "openbrowser-website"))
 PERKS = {  # perk -> (pattern in a tier description, what it means)
     "notes": (r"release notes|notes of every release", "Name in these release notes"),
-    "logo": (r"\blogo\b", "Logo on crabrowser.app/support"),
+    "logo": (r"\blogo\b", "Logo on example.org/support"),
     "readme": (r"logo in the GitHub README", "Logo in the GitHub README"),
-    "home": (r"home page", "Logo on the crabrowser.app home page"),
-    "welcome": (r"post from @crabrowser", "Welcome post from @crabrowser (once, when they join)"),
+    "home": (r"home page", "Logo on the example.org home page"),
+    "welcome": (r"post from @openbrowser", "Welcome post from @openbrowser (once, when they join)"),
 }
 EVERY = [  # how often a monthly tier's name is in the release notes, in days
     (r"every release", 0),

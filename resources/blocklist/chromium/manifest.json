@@ -13,7 +13,7 @@
   ],
   "host_permissions": ["http://*/*", "https://*/*"],
   "commands": {
-    "cra-tab-probe": {
+    "openbrowser-tab-probe": {
       "description": "Identify tab for session rules"
     }
   },

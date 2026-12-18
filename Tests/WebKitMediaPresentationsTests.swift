@@ -2,7 +2,7 @@ import Foundation
 import ObjectiveC
 import WebKit
 
-/// What Cra hands WebKit when it closes a page's media presentations (Picture in Picture, a video's full screen).
+/// What OpenBrowser hands WebKit when it closes a page's media presentations (Picture in Picture, a video's full screen).
 @main
 enum WebKitMediaPresentationsTests {
     /// The completion block the page's WebKit received, held weakly: nil once nothing keeps it alive.
@@ -20,10 +20,10 @@ enum WebKitMediaPresentationsTests {
     /// Picture in Picture closes or when the page's view goes: Swift's block for `{}` was freed as the call returned,
     /// so WebKit called freed memory (0.1.61 Intel crash report, five from a macOS 15 dev build). A WKWebView whose
     /// closeAllMediaPresentationsWithCompletionHandler: records its block the way that WebKit does (no retain) checks
-    /// that the block is still alive after the call, through every way Cra closes them.
+    /// that the block is still alive after the call, through every way OpenBrowser closes them.
     @MainActor
     static func blockOutlivesTheCall() {
-        let cls: AnyClass = objc_allocateClassPair(WKWebView.self, "CraUnretainingWebView", 0)!
+        let cls: AnyClass = objc_allocateClassPair(WKWebView.self, "OpenBrowserUnretainingWebView", 0)!
         let record: @convention(block) (AnyObject, AnyObject?) -> Void = { _, block in
             received = block
             calls += 1
