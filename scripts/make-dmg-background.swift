@@ -23,13 +23,10 @@ NSGraphicsContext.saveGraphicsState()
 NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
 let cg = NSGraphicsContext.current!.cgContext
 
-// Base: the same warm off-white Dia uses, so the white icon labels stay readable.
-NSColor(hex: "#f7f7f6").setFill()
+// Use the Beyond palette from brand/beyond/palette.json.
+NSColor(hex: "#F5F5F5").setFill()
 NSRect(x: 0, y: 0, width: W, height: H).fill()
 
-// Glows: soft radial blooms, each brand colour from its corner of the logo
-// (coral top left, blue top right, green bottom left, yellow bottom right).
-// Coordinates are AppKit's, origin bottom left.
 func glow(_ hex: String, at p: NSPoint, radius: CGFloat, alpha: CGFloat, squash: CGFloat = 1) {
     let c = NSColor(hex: hex)
     let g = NSGradient(colorsAndLocations: (c.withAlphaComponent(alpha), 0),
@@ -41,16 +38,12 @@ func glow(_ hex: String, at p: NSPoint, radius: CGFloat, alpha: CGFloat, squash:
     g.draw(fromCenter: .zero, radius: 0, toCenter: .zero, radius: radius, options: [])
     cg.restoreGState()
 }
-glow("#f0574f", at: NSPoint(x: -10, y: H + 10), radius: 230, alpha: 0.30, squash: 0.8)
-glow("#3f6df5", at: NSPoint(x: W + 10, y: H + 10), radius: 230, alpha: 0.24, squash: 0.8)
-glow("#4fbe7e", at: NSPoint(x: 40, y: -60), radius: 380, alpha: 0.36, squash: 0.55)
-glow("#f6c34a", at: NSPoint(x: W - 40, y: -60), radius: 380, alpha: 0.44, squash: 0.55)
-// A pale band along the bottom ties the two lower blooms together, as in Dia.
-glow("#3f6df5", at: NSPoint(x: W / 2, y: -90), radius: 420, alpha: 0.14, squash: 0.4)
+glow("#C5FF80", at: NSPoint(x: -20, y: -35), radius: 420, alpha: 0.56, squash: 0.75)
+glow("#C5FF80", at: NSPoint(x: W + 20, y: H + 40), radius: 350, alpha: 0.34, squash: 0.8)
 
 // Install line: "To install, drag OpenBrowser to Applications", names in bold.
 let size: CGFloat = 17
-let grey = NSColor(hex: "#1d1d1f", alpha: 0.6), ink = NSColor(hex: "#1d1d1f")
+let grey = NSColor(hex: "#191B22", alpha: 0.6), ink = NSColor(hex: "#191B22")
 let regular = NSFont.systemFont(ofSize: size, weight: .regular)
 let bold = NSFont.systemFont(ofSize: size, weight: .semibold)
 let line = NSMutableAttributedString()
