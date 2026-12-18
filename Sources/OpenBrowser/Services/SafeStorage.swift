@@ -29,7 +29,9 @@ enum SafeStorage {
     /// Bind the profile to its original random secret before modifying any
     /// databases. A pending binding lets us resume after an interrupted commit.
     static func prepare(profileIsFree: Bool) throws {
-        guard frameworkMatches else { throw Failure.framework }
+        let offsetFile = Bundle.main.url(forResource: "StorageServiceOffset", withExtension: "txt")
+        guard let binary = EngineFramework.binaryURL,
+              frameworkMatches(binary, offsetFile: offsetFile) else { throw Failure.framework }
         let fm = FileManager.default
         try fm.createDirectory(at: root, withIntermediateDirectories: true)
         let fd = open(root.appendingPathComponent("OpenBrowser Storage.lock").path, O_CREAT | O_RDWR, 0o600)
@@ -82,11 +84,17 @@ enum SafeStorage {
         return secret
     }
 
-    private static var frameworkMatches: Bool {
-        guard let url = EngineFramework.binaryURL,
-              let data = try? Data(contentsOf: url, options: .alwaysMapped) else { return false }
+    static func frameworkMatches(_ binary: URL, offsetFile: URL?) -> Bool {
+        guard let data = try? Data(contentsOf: binary, options: .alwaysMapped) else { return false }
         let name = Array("\(service)\0".utf8)
-        return data.withUnsafeBytes { memmem($0.baseAddress, $0.count, name, name.count) != nil }
+        // Only older bundles lack the offset. Never scan past a bad hint to find another match.
+        guard let offsetFile else {
+            return data.withUnsafeBytes { memmem($0.baseAddress, $0.count, name, name.count) != nil }
+        }
+        guard let text = try? String(contentsOf: offsetFile, encoding: .utf8),
+              let offset = Int(text.trimmingCharacters(in: .whitespacesAndNewlines)),
+              offset >= 0, offset <= data.count - name.count else { return false }
+        return data[offset..<(offset + name.count)].elementsEqual(name)
     }
 
     /// The public legacy secret is only used to read old rows. Each database

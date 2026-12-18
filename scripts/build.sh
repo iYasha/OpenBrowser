@@ -158,7 +158,9 @@ STORAGE_SERVICE="OpenBrowser Safe"
 REUSE_FW=0
 REUSE_SPARKLE=0
 ENGINE_STAMP_SRC="$OPENBROWSER_ENGINE_FRAMEWORKS/.cra-source"
+OFFSET_FILE="Contents/Resources/StorageServiceOffset.txt"
 if [ "$IDENTITY" = "-" ] && [ -f "$ENGINE_STAMP_SRC" ] && \
+   [ -s "$FINAL_APP/$OFFSET_FILE" ] && \
    [ -d "$FINAL_APP/Contents/Frameworks/$FW_NAME.framework" ] && \
    [ "$(cat "$FINAL_APP/Contents/Resources/.branding" 2>/dev/null)" = "$(brand_stamp)" ] && \
    [ "$(cat "$FINAL_APP/Contents/Resources/.storage-service" 2>/dev/null)" = "$STORAGE_SERVICE" ] && \
@@ -166,11 +168,12 @@ if [ "$IDENTITY" = "-" ] && [ -f "$ENGINE_STAMP_SRC" ] && \
    cmp -s "$ENGINE_STAMP_SRC" "$FINAL_APP/Contents/Resources/.engine-source" 2>/dev/null; then
   clone_tree "$FINAL_APP/Contents/Frameworks/$FW_NAME.framework" "$APP/Contents/Frameworks/$FW_NAME.framework"
   cp "$ENGINE_STAMP_SRC" "$APP/Contents/Resources/.engine-source"
+  cp "$FINAL_APP/$OFFSET_FILE" "$APP/$OFFSET_FILE"
   REUSE_FW=1
 else
   clone_tree "$OPENBROWSER_ENGINE_FRAMEWORKS/$FW_NAME.framework" "$APP/Contents/Frameworks/$FW_NAME.framework"
   brand_engine "$APP/Contents/Frameworks/$FW_NAME.framework" || exit 1
-  configure_storage "$APP/Contents/Frameworks/$FW_NAME.framework/$FW_NAME" "$STORAGE_SERVICE" || exit 1
+  configure_storage "$APP/Contents/Frameworks/$FW_NAME.framework/$FW_NAME" "$STORAGE_SERVICE" > "$APP/$OFFSET_FILE" || exit 1
   # Chrome's helpers name Chromium's icon in an asset catalog, which macOS prefers to their app.icns (OpenBrowser's, from
   # engine/chromium/apply.sh): without the catalog they show OpenBrowser's icon in notifications and their prompt.
   for helper in "$APP/Contents/Frameworks/$FW_NAME.framework/Versions/"*/Helpers/*.app; do

@@ -49,6 +49,8 @@ def check(app, release=False):
     engine = (helpers.parent / engine_name).read_bytes()
     service = b"OpenBrowser Test" if dev else b"OpenBrowser Safe"
     assert engine.count(service + b"\0") == 1 and b"Cra Safe Storage\0" not in engine
+    offset = (contents / "Resources/StorageServiceOffset.txt").read_text().strip()
+    assert offset == str(engine.index(service + b"\0")), "Wrong engine Keychain service offset"
     bundles = list(helpers.glob("*.app/Contents"))
     assert bundles, helpers
     for folder in bundles:

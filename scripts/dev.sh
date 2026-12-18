@@ -35,6 +35,7 @@ SCRATCH="$ROOT/.build/dev-engine"
 FETCH=scripts/fetch-engine.sh
 STAMP="$SCRATCH/.dev-stamp"
 FW="$APP/Contents/Frameworks/$FW_NAME.framework"
+OFFSET_FILE="$APP/Contents/Resources/StorageServiceOffset.txt"
 
 # Only the main app reads OpenBrowser Test. Give it a stable signing identity
 # when configured, without exposing the local Google key to the build.
@@ -64,7 +65,7 @@ bootstrap() {
   cp -cRp "$FW_SRC" "$FW" 2>/dev/null || ditto "$FW_SRC" "$FW" || return 1
   brand_engine "$FW" "$NAME" || return 1
   brand_stamp > "$APP/Contents/Resources/.branding" || return 1
-  configure_storage "$FW/$FW_NAME" "$STORAGE_SERVICE" || return 1
+  configure_storage "$FW/$FW_NAME" "$STORAGE_SERVICE" > "$OFFSET_FILE" || return 1
   echo "$STORAGE_SERVICE" > "$APP/Contents/Resources/.storage-service" || return 1
   # As scripts/build.sh: Chrome's helpers take OpenBrowser's .icns, not Chromium's icon from their asset catalog, and are
   # signed before the framework. Libraries is a symlink into Versions/<version>, hence the slash.
@@ -101,6 +102,7 @@ dev_app_running() {
 
 # The engine and the bundle need rebuilding: a missing piece, or another engine or Sparkle than the bundle has.
 needs_bootstrap() {
+  [ -s "$OFFSET_FILE" ] || return 0
   [ -f "$APP/Contents/Resources/licenses/Upstream-MIT.txt" ] || return 0
   [ "$(cat "$APP/Contents/Resources/.branding" 2>/dev/null)" = "$(brand_stamp)" ] || return 0
   [ "$(cat "$APP/Contents/Resources/.storage-service" 2>/dev/null)" = "$STORAGE_SERVICE" ] || return 0
