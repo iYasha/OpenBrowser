@@ -13,7 +13,7 @@ final class SplitPaneGrip: NSControl, PointerHovering {
         wantsLayer = true
         layer?.cornerRadius = 7
         layer?.cornerCurve = .continuous
-        toolTip = "Drag to rearrange panes"
+        toolTip = "Drag to a pane’s edge to split it, its center to reorder, or the sidebar to separate. Right-click for more options."
         setAccessibilityElement(true)
         setAccessibilityRole(.handle)
         setAccessibilityLabel("Move split pane")
@@ -49,6 +49,7 @@ final class SplitPaneGrip: NSControl, PointerHovering {
     override func mouseEntered(with event: NSEvent) { pointerHoverChecked(true) }
     override func mouseExited(with event: NSEvent) { pointerHoverChecked(false) }
     override func resetCursorRects() { addCursorRect(bounds, cursor: .openHand) }
+    override func menu(for event: NSEvent) -> NSMenu? { bar?.gripMenu() }
     override var mouseDownCanMoveWindow: Bool { false }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override func mouseDown(with event: NSEvent) { bar?.mouseDown(with: event) }

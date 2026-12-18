@@ -75,7 +75,7 @@ struct ToolbarCompositionTests {
     @Test(Upstream.issue(226))
     func theSlidersShowWithoutExtensions() {
         #expect(bar(.normal).right == [.extensions, .addSplit])
-        #expect(bar(.normal, split: true).right == [.extensions, .splitOptions, .closePane])
+        #expect(bar(.normal, split: true).right == [.extensions, .closePane])
     }
 
     /// The sidebar's URL field (toolbar hidden): pins while they fit, Copy Link, then the sliders,
@@ -113,10 +113,10 @@ struct ToolbarCompositionTests {
     }
 
     @Test(Upstream.issue(178)) func theFocusedPaneHasEverythingButTheToggleAndSplitView() {
-        // Arc 1.171 (#178): ← → ↻ · address · pinned extensions · Extensions · options · close.
+        // The grip carries the context menu, leaving space beside the address.
         let pane = bar(.normal, split: true, back: true, loading: true, pinned: ["a"])
         #expect(pane.left == [.back(enabled: true), .forward(enabled: false), .reload(loading: true, enabled: true)])
-        #expect(pane.right == [.pinnedExtension("a"), .extensions, .splitOptions, .closePane])
+        #expect(pane.right == [.pinnedExtension("a"), .extensions, .closePane])
     }
 
     /// A right-click on a working ↻ shows the reload menu (PR #517), a split pane's too: the pane's
@@ -142,7 +142,7 @@ struct ToolbarCompositionTests {
         // Arc's onHover blueprint: the focused pane's set, so a click that focuses it moves nothing.
         let pane = bar(.normal, split: true, focused: false, hovered: true, pinned: ["a"])
         #expect(pane.left == [.back(enabled: false), .forward(enabled: false), .reload(loading: false, enabled: true)])
-        #expect(pane.right == [.pinnedExtension("a"), .extensions, .splitOptions, .closePane])
+        #expect(pane.right == [.pinnedExtension("a"), .extensions, .closePane])
         #expect(pane == bar(.normal, split: true, pinned: ["a"]))
     }
 
@@ -240,7 +240,7 @@ struct ToolbarReaderTests {
         #expect(bar(reader: .open).right.suffix(2) == [.reader(open: true), .addSplit])
         // A split pane has no Split View button: Reader ends the page's buttons, before the split's own.
         #expect(bar(split: true, reader: .offered).right
-                == [.blockedPopups, .translate, .pinnedExtension("ublock"), .extensions, .reader(open: false), .splitOptions, .closePane])
+                == [.blockedPopups, .translate, .pinnedExtension("ublock"), .extensions, .reader(open: false), .closePane])
         // The developer bar has the sliders first, then the pinned extensions; Reader follows them.
         #expect(bar(.developer, reader: .offered).right
                 == [.copyURL, .divider, .captureWindow, .capture, .secondDivider, .console, .network, .inspect, .blockedPopups, .translate, .extensions, .pinnedExtension("ublock"),

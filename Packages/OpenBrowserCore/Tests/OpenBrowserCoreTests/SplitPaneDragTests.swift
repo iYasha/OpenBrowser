@@ -6,6 +6,87 @@ import Testing
 struct SplitPaneDragTests {
     let a = UUID(), b = UUID(), c = UUID()
 
+    @Test func moveTheThirdPaneToTheRightOfTheSecondLeavingTheFirstFullWidth() throws {
+        let frames = [620, 310, 0].map { CGRect(x: 0, y: $0, width: 1100, height: 300) }
+        let rows = SplitStacks.lines(of: [a, b, c])
+        let drag = try #require(SplitPaneDrag(pane: c, children: rows.order, frames: frames, orientation: .vertical,
+                                              grab: CGPoint(x: 18, y: 280), stacks: rows))
+        let atRight = drag.placement(at: CGPoint(x: 1088, y: 460))
+        #expect(atRight.order == [a, b, c])
+        #expect(atRight.orientation == .vertical)
+        #expect(atRight.stacks?.lines == [[a], [b, c]])
+        var split = SplitData()
+        split.orientation = .vertical
+        split.focusTabID = c
+        let saved = try #require(drag.applying(atRight, to: split))
+        #expect(saved.stacks == atRight.stacks)
+        #expect(saved.focusTabID == c)
+        let atLeft = drag.placement(at: CGPoint(x: 3, y: 460))
+        #expect(atLeft.stacks?.lines == [[a], [c, b]])
+        #expect(drag.placement(at: CGPoint(x: 800, y: 160), preview: atRight) == drag.original)
+        #expect(drag.placement(at: CGPoint(x: 800, y: 460), preview: atRight).order == [a, c, b])
+    }
+
+    @Test func moveBetweenColumnsAndPullOutToASeparateColumn() throws {
+        let ids = [a, b, c]
+        let frames = [0, 410, 820].map { CGRect(x: $0, y: 0, width: 400, height: 800) }
+        let drag = try #require(SplitPaneDrag(pane: c, children: ids, frames: frames, stacks: .lines(of: ids)))
+        let pair = try #require(drag.placement(at: CGPoint(x: 640, y: 60)).stacks)
+        #expect(pair.lines == [[a], [b, c]])
+        let grouped = [CGRect(x: 0, y: 0, width: 600, height: 800), CGRect(x: 610, y: 410, width: 610, height: 390),
+                       CGRect(x: 610, y: 0, width: 610, height: 400)]
+        let again = try #require(SplitPaneDrag(pane: c, children: ids, frames: grouped, stacks: pair))
+        #expect(again.placement(at: CGPoint(x: 330, y: 760)).stacks?.lines == [[c, a], [b]])
+        let apart = again.placement(at: CGPoint(x: 1210, y: 600))
+        #expect(apart.stacks?.lines == [[a], [b], [c]])
+        var split = SplitData()
+        split.stacks = pair
+        let saved = try #require(again.applying(apart, to: split))
+        #expect(saved.stacks == nil)
+        #expect(saved.widthFactors.count == 3)
+    }
+
+    @Test func outerEdgesFlipTheWholeSplitAndPlaceThePaneAtThatEnd() throws {
+        let frames = [0, 310, 620].map { CGRect(x: $0, y: 0, width: 300, height: 600) }
+        let drag = try #require(SplitPaneDrag(pane: b, children: [a, b, c], frames: frames))
+        let top = drag.placement(at: CGPoint(x: 305, y: 592))
+        #expect(top.order == [b, a, c])
+        #expect(top.orientation == .vertical)
+        let bottom = drag.placement(at: CGPoint(x: 900, y: 15))
+        #expect(bottom.order == [a, c, b])
+        #expect(bottom.orientation == .vertical)
+        #expect(drag.placement(at: CGPoint(x: 870, y: 280), preview: bottom).orientation == .horizontal)
+        #expect(drag.placement(at: CGPoint(x: 400, y: -2), preview: top) == drag.original)
+
+        let stacked = [310, 0].map { CGRect(x: 0, y: $0, width: 920, height: 300) }
+        let reverse = try #require(SplitPaneDrag(pane: b, children: [a, b], frames: stacked, orientation: .vertical))
+        #expect(reverse.placement(at: CGPoint(x: 10, y: 280)).order == [b, a])
+        let right = reverse.placement(at: CGPoint(x: 914, y: 280))
+        #expect(right.order == [a, b])
+        #expect(right.orientation == .horizontal)
+        var split = SplitData()
+        split.orientation = .vertical
+        split.widthFactors = [a: 0.7, b: 0.3]
+        let flipped = try #require(reverse.applying(right, to: split))
+        #expect(flipped.orientation == .horizontal)
+        #expect(flipped.widthFactors == split.widthFactors)
+        #expect(reverse.applying(reverse.original, to: split) == nil)
+        #expect(reverse.applying(right, to: flipped) == nil)
+    }
+
+    @Test func draggingAcrossTheToolbarDoesNotAccidentallyFlipTheSplit() throws {
+        let frames = [0, 510].map { CGRect(x: $0, y: 0, width: 500, height: 600) }
+        let drag = try #require(SplitPaneDrag(pane: a, children: [a, b], frames: frames, grab: CGPoint(x: 20, y: 580)))
+        let across = drag.placement(at: CGPoint(x: 740, y: 578))
+        #expect(across.orientation == .horizontal)
+        #expect(across.order == [b, a])
+        let top = drag.placement(at: CGPoint(x: 740, y: 595))
+        #expect(top.orientation == .vertical)
+        #expect(top.order == [a, b])
+        #expect(drag.placement(at: CGPoint(x: 740, y: 575), preview: top) == top)
+        #expect(drag.placement(at: CGPoint(x: 740, y: 310), preview: top) == across)
+    }
+
     @Test func liftStaysUnderTheGripEvenNearAnEdge() {
         let frame = CGRect(x: 0, y: 0, width: 477, height: 1023)
         let grab = CGPoint(x: 25, y: 1002)

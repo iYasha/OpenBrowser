@@ -2041,10 +2041,10 @@ extension SidebarStore {
     }
 
     /// Commit the preview once. A pane closed, moved or added since the press invalidates it.
-    func reorderSplitPanes(_ drag: SplitPaneDrag, order: [UUID]) -> Bool {
+    func reorderSplitPanes(_ drag: SplitPaneDrag, placement: SplitPaneDrag.Placement) -> Bool {
         guard var item = splitContaining(drag.pane), item.children == drag.children, let data = item.split,
-              let result = SplitPaneDrag.reordered(data, children: item.children, order: order) else { return false }
-        item.children = order
+              let result = drag.applying(placement, to: data) else { return false }
+        item.children = placement.order
         item.data = .split(result)
         items[item.id] = item
         touch()

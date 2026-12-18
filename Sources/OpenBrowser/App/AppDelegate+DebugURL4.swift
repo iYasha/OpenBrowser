@@ -847,7 +847,7 @@ extension AppDelegate {
             let pane = dict["pane"].flatMap { t in panes.first { store.item($0)?.tab?.url.contains(t) == true } } ?? main.selectedTab?.id
             guard let pane, let bar = shell.paneCards.first(where: { $0.tabID == pane })?.toolbarHost as? PaneToolbarView
             else { OpenBrowserLog.note("pane split menu \(label): no pane"); return true }
-            let menu = bar.splitMenu(for: pane)
+            guard let menu = bar.gripMenu() else { OpenBrowserLog.note("pane split menu \(label): no grip menu"); return true }
             func rows(_ m: NSMenu) -> String {
                 m.items.map { i in i.isSeparatorItem ? "──" : i.isSectionHeader ? "[\(i.title)]" : i.submenu.map { "\(i.title) ▸ (\(rows($0)))" } ?? i.title }
                     .joined(separator: " | ")
@@ -887,7 +887,22 @@ extension AppDelegate {
             // Drag the grip into the upper left of the slot, leaving room for the hanging page.
             let target = grip ? NSPoint(x: to.bounds.width * 0.2, y: to.bounds.height * 0.8)
                               : NSPoint(x: to.bounds.midX, y: to.bounds.midY)
-            let endScreen = window.convertPoint(toScreen: to.convert(target, to: nil))
+            let area = to.frame
+            func edge(_ x: CGFloat, _ y: CGFloat) -> NSPoint {
+                window.convertPoint(toScreen: shell.contentContainer.convert(NSPoint(x: x, y: y), to: nil))
+            }
+            let endScreen: NSPoint
+            switch dict["edge"] {
+            case "top": endScreen = edge(area.midX, area.maxY - 5)
+            case "bottom": endScreen = edge(area.midX, area.minY + 5)
+            case "left": endScreen = edge(area.minX + 5, area.midY)
+            case "right": endScreen = edge(area.maxX - 5, area.midY)
+            case "sidebar":
+                guard let split = store.splitContaining(from.tabID), let list = SpaceListView.shownList(ui: main.sidebarUI),
+                      let p = list.debugPaneDropPoint(split: split.id, after: dict["before"] == nil) else { return true }
+                endScreen = p
+            default: endScreen = window.convertPoint(toScreen: to.convert(target, to: nil))
+            }
             func event(_ type: NSEvent.EventType, _ screen: NSPoint) -> NSEvent? {
                 NSEvent.mouseEvent(with: type, location: barWindow.convertPoint(fromScreen: screen), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
                                    windowNumber: barWindow.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1)
@@ -913,8 +928,14 @@ extension AppDelegate {
                         ids.map { self.store.item($0).flatMap { URL(string: $0.tab?.url ?? "")?.query } ?? "-" }.joined(separator: ",")
                     }
                     let saved = names(self.store.splitContaining(from.tabID)?.children ?? [])
-                    let preview = names(shell.paneReorder?.order ?? [])
+                    let preview = names(shell.paneReorder?.placement.order ?? [])
                     let scale = String(format: "%.2f", from.layer?.transform.m11 ?? 1)
+                    if let move = shell.paneReorder, dict["edge"] != nil {
+                        let gap = SpaceListView.shownList(ui: self.main.sidebarUI)?.rows.contains { $0.key == .gap } == true
+                        let layout = move.placement.stacks?.isStacked == true ? "stacks" : move.placement.orientation.rawValue
+                        let destination = move.sidebarDrop == nil ? layout : "sidebar"
+                        OpenBrowserLog.note("pane destination \(label): \(destination) gap=\(gap) visible=\(from.alphaValue > 0)")
+                    }
                     OpenBrowserLog.note("pane swing \(label): tilted=\(tilted)")
                     OpenBrowserLog.note("pane grip \(label): preview=\(preview) saved=\(saved) scale=\(scale)")
                 }
@@ -930,6 +951,12 @@ extension AppDelegate {
                 let focused = main.selectedTab.flatMap { URL(string: $0.tab?.url ?? "")?.query } ?? "-"
                 let widths = shell.paneCards.map { String(format: "%.0f", $0.frame.width) }.joined(separator: "|")
                 OpenBrowserLog.note("pane drag \(label): \(order.joined(separator: ",")) focused=\(focused) widths=\(widths)")
+                if dict["edge"] == "sidebar", let parent = self.store.item(from.tabID)?.parentID {
+                    let rows = self.store.children(of: parent).map { item in
+                        item.isSplit ? "split(\(item.children.count))" : URL(string: item.tab?.url ?? "")?.query ?? "-"
+                    }
+                    OpenBrowserLog.note("pane sidebar \(label): \(rows.joined(separator: ",")) visible=\(from.alphaValue > 0)")
+                }
             }
             return true
         }

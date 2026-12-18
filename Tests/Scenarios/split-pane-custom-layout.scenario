@@ -1,0 +1,44 @@
+# Three rows, then drag the third pane to the right edge of the second.
+# The top row keeps the whole width. Only the bottom row has a vertical divider.
+budget rss=1000 stalls50=25
+pace 0.45
+seed settings.json {"hasSeenImportPrompt":true,"toolbarDefaultMigrated":true,"folderCards":true}
+openbrowser://debug?windowSize=1360x800
+openbrowser://open?url=${PAGE}?n=one
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+openbrowser://action/addSplitView
+openbrowser://navigate?url=${PAGE}?n=two
+expect-log GET /page.html\?n=two
+openbrowser://action/addSplitView
+openbrowser://navigate?url=${PAGE}?n=three
+expect-log GET /page.html\?n=three
+wait 1
+openbrowser://debug?splitLayout=rows&pane=n=one
+expect-log splitLayout: rows$
+openbrowser://debug?paneDrag=join&grip=1&pane=n=three&to=n=two&edge=right
+expect-log pane destination join: stacks gap=false visible=true
+expect-log pane drag join: n=one,n=two,n=three focused=n=three widths=
+openbrowser://debug?paneFrames=joined
+expect-log pane frames joined: stacks 0,0,1022x385 \| 0,395,506x385 \| 516,395,506x385
+relaunch
+openbrowser://debug?windowSize=1360x800
+wait 1
+openbrowser://debug?paneFrames=restored
+expect-log pane frames restored: stacks 0,0,1022x385 \| 0,395,506x385 \| 516,395,506x385
+
+# Restore three rows, then make the pair again. The right sidebar takes a
+# real tab out of the three-pane split and leaves two panes together.
+openbrowser://debug?paneDrag=apart&grip=1&pane=n=three&to=n=two&edge=bottom
+expect-log pane drag apart: n=one,n=two,n=three focused=n=three
+openbrowser://debug?paneFrames=apart
+expect-log pane frames apart: vertical 0,0,1022x
+openbrowser://debug?paneDrag=joinAgain&grip=1&pane=n=three&to=n=two&edge=right
+expect-log pane destination joinAgain: stacks gap=false visible=true
+expect-log pane drag joinAgain: n=one,n=two,n=three focused=n=three
+openbrowser://debug?sidebarSide=right
+wait 1
+openbrowser://debug?paneDrag=detachThird&grip=1&pane=n=three&to=n=one&edge=sidebar
+expect-log pane destination detachThird: sidebar gap=true visible=false
+expect-log pane drag detachThird: +focused=n=three
+expect-log pane sidebar detachThird: .*split\(2\),n=three.* visible=true
+reject-log fault:

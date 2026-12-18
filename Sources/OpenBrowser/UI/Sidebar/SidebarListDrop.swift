@@ -22,6 +22,8 @@ struct SidebarListDrop: Equatable {
 
     /// The dragged row, or `link` for a link from a page or another app (#419).
     var draggedID: UUID
+    /// The row comes from the page grip. Open a one-row gap even if folder cards are off.
+    var fromPane = false
     /// The stand-in for a dragged link, which has no row yet; no item has this id.
     static let link = UUID()
     var isLink: Bool { draggedID == Self.link }

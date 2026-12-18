@@ -3150,7 +3150,7 @@
 #1417  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneSwapTests.swift::theSnapTicksOnceAsItSnaps  90dab48bb933
 #1417  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneSwapTests.swift::twoPanesTradePlacesAndThePlacesKeepTheirWidths  306acee59beb
 #1417  Tests/Scenarios/split-divider-cursor.scenario  911e8ae340e8
-#1417  Tests/Scenarios/split-swap-panes.scenario  9a4978c738bf
+#1417  Tests/Scenarios/split-swap-panes.scenario  1fd308875856
 #1420  Tests/FloatingSidebarTests.swift::equivalentLightMaterialsDoNotNeedACover  82fa05885037
 #1420  Tests/FloatingSidebarTests.swift::hiddenSidebarForgetsTheSwipe  6f2f3295837e
 #1420  Tests/FloatingSidebarTests.swift::mixedGroundFinishesAndCancels  a12f33a93333

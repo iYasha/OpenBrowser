@@ -11,7 +11,7 @@ import Foundation
 /// the toggle ends the bar instead, on the side the sidebar comes from.
 ///
 /// A split pane's bar (Arc 1.171, GitHub #178) has no toggle and no Split View button. The
-/// focused pane carries ← → ↻, the address, the pinned extensions, Extensions, the split options
+/// focused pane carries ← → ↻, the address, the pinned extensions, Extensions
 /// and close; the other panes show only Arc's essential controls (`onlyShowEssentialControls`:
 /// ← →, the address and close) until the pointer is over their bar (Arc's `onHover` toolbar
 /// blueprint), which reveals the rest.
@@ -97,7 +97,6 @@ public struct ToolbarComposition: Equatable, Sendable {
         case translate
         case extensions
         case addSplit
-        case splitOptions
         case closePane
     }
 
@@ -151,7 +150,6 @@ public struct ToolbarComposition: Equatable, Sendable {
         reloadMenu = left.contains { if case .reload(_, true) = $0 { true } else { false } }
         if inSplit {
             // On a hovered pane too: its bar then doesn't move when a click on it takes the focus.
-            if !essentialOnly, kind != .emptyPane { right.append(.splitOptions) }
             right.append(.closePane)
         }
     }

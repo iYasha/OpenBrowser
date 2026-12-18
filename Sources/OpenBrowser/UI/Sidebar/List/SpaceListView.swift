@@ -107,6 +107,7 @@ final class SpaceListView: NSView, NSDraggingSource {
     /// Rows before the divider (pinned and its placeholder).
     private var pinnedCount = 0
     private var views: [RowKey: SidebarRowView] = [:]
+    private var floatingPane: SidebarRowView?
     // Selection changes can update either row first. Keep one detached material for the next row.
     private var spareSelectionGlass: SidebarControlGlass?
 
@@ -277,7 +278,7 @@ final class SpaceListView: NSView, NSDraggingSource {
     }
 
     /// The shown space's list in the sidebar of `ui`'s window, not a Spaces card's.
-    private static func shownList(ui: SidebarUIState) -> SpaceListView? {
+    static func shownList(ui: SidebarUIState) -> SpaceListView? {
         all.allObjects.first { $0.ui === ui && $0.window != nil && $0.showsNewTab && $0.store.showsSpace($0.spaceID, in: $0, window: ui.windowID) }
     }
 
@@ -605,7 +606,7 @@ final class SpaceListView: NSView, NSDraggingSource {
         // On cards a row's drag opens Dia's gap where it lands (SidebarDragGap): no line, no nudge, and a folder takes the
         // drop with its box, not a badge. Off cards, and for a link from a page, the rows stay in place under Arc's line.
         let gapping = drop.map { d in
-            SidebarDragGap.look(count: picks.count > 1 && picks.contains(d.draggedID) ? picks.count : 1, cards: cards, link: d.isLink).gap
+            d.fromPane || SidebarDragGap.look(count: picks.count > 1 && picks.contains(d.draggedID) ? picks.count : 1, cards: cards, link: d.isLink).gap
         } == true
 
         func decor(_ id: UUID) -> DropDecor {
@@ -812,7 +813,9 @@ final class SpaceListView: NSView, NSDraggingSource {
         // With nothing pinned the list takes no room; a drag opens a real target. Not when
         // collapsed: the placeholder would claim an empty list and open under the pointer,
         // taking drops meant for the top of Today.
-        if pinnedKids.isEmpty && drop != nil && !blank {
+        // A pane opens its own gap. Adding a pinned placeholder too moves the
+        // split a row below the pointer, reversing a drop just after that split.
+        if pinnedKids.isEmpty && drop != nil && drop?.fromPane != true && !blank {
             out.append(Row(key: .placeholder, content: .placeholder(active: section == .pinned)))
         }
         let pinnedCount = out.count
@@ -846,7 +849,7 @@ final class SpaceListView: NSView, NSDraggingSource {
     /// goes, where an empty section opens the gap.
     private func gapPlan(_ drop: SidebarListDrop, rows: [Row], starts: [UUID: Int]) -> GapPlan? {
         let list = rows.map { SidebarDragGap.Row(item: $0.itemID, depth: $0.itemID != nil || $0.kind == .liveStatus ? $0.depth : nil) }
-        let dragged = ui.group(for: drop.draggedID, in: store)
+        let dragged = drop.fromPane ? [drop.draggedID] : ui.group(for: drop.draggedID, in: store)
         let lifted = SidebarDragGap.lifted(Set(dragged), rows: list)
         var place: SidebarDragGap.Place?
         switch drop.target {
@@ -3115,6 +3118,48 @@ final class SpaceListView: NSView, NSDraggingSource {
         return info.draggingSourceOperationMask.contains(.move) ? .move : .copy
     }
 
+    /// Unlike a sidebar drag the pane has no row yet. Draw one from the live tab's
+    /// model and use the same gaps and haptics as a row dragged within this list.
+    func previewPane(_ id: UUID, at screen: CGPoint) -> SidebarListDrop? {
+        guard let window, window.isVisible, !isHiddenOrHasHiddenAncestor else { return nil }
+        let point = convert(window.convertPoint(fromScreen: screen), from: nil)
+        guard bounds.contains(point), visibleRect.contains(point) else { return nil }
+        let p = document.convert(point, from: self)
+        let drop = resolve(dragged: id, at: p, fromPane: true)
+        guard drop.target != nil else { return nil }
+        if floatingPane == nil {
+            var row = Row(key: .item(id), kind: .tab, itemID: id)
+            row.selected = true
+            guard let content = model(row) else { return nil }
+            let view = makeView(row)
+            view.alphaValue = SidebarDragGap.opacity
+            view.setAccessibilityElement(false)
+            addSubview(view)
+            configure(view, content)
+            floatingPane = view
+        }
+        offer(drop)
+        autoscroller.update()
+        let height = OpenBrowserMetrics.rowHeight
+        let row = floatingLevel(pointerY: p.y)?.frame ?? CGRect(x: todayFrame.minX, y: p.y, width: todayFrame.width, height: height)
+        floatingPane?.frame = NSRect(x: row.minX, y: point.y - SidebarDragGap.lift - height / 2, width: row.width, height: height)
+        return drop
+    }
+
+    func endPanePreview() {
+        guard let floatingPane else { return }
+        floatingPane.removeFromSuperview()
+        self.floatingPane = nil
+        dragExited()
+    }
+
+    /// A point just above or below the split's midpoint, for the pane grip scenario.
+    func debugPaneDropPoint(split: UUID, after: Bool) -> CGPoint? {
+        guard let window, let row = hitRows.first(where: { $0.itemID == split }) else { return nil }
+        let p = CGPoint(x: row.frame.midX, y: row.frame.midY + (after ? 6 : -6))
+        return window.convertPoint(toScreen: document.convert(p, to: nil))
+    }
+
     /// The dragged row is offered `drop`: a tick each time that's a new place, for a tab, a folder
     /// or a split alike, as in Arc (#883: only a tab offering to combine into a split ticked).
     func offer(_ drop: SidebarListDrop) {
@@ -3204,14 +3249,15 @@ final class SpaceListView: NSView, NSDraggingSource {
     /// the dragged tab has rested there for SidebarSplitHold's wait (`now`, system uptime); until then the
     /// row's halves reorder, as in Arc (#942). AppKit sends draggingUpdated while the pointer rests, so the
     /// split shows without a move.
-    func resolve(dragged id: UUID, at p: CGPoint, now: TimeInterval = ProcessInfo.processInfo.systemUptime) -> SidebarListDrop {
+    func resolve(dragged id: UUID, at p: CGPoint, now: TimeInterval = ProcessInfo.processInfo.systemUptime, fromPane: Bool = false) -> SidebarListDrop {
         guard let space = store.space(spaceID) else { return SidebarListDrop(draggedID: id) }
         let items = hitRows.filter { $0.itemID != nil }
         // While Dia's gap moves the rows, the drop is found on them at rest.
         let pinnedFrame = restRows == nil ? self.pinnedFrame : restPinnedFrame
         let todayFrame = restRows == nil ? self.todayFrame : restTodayFrame
-        let group = ui.group(for: id, in: store)
-        let isTab = store.item(id)?.isTab == true
+        let group = fromPane ? [id] : ui.group(for: id, in: store)
+        // Dragging a pane into the sidebar always makes a standalone tab, even over its own split.
+        let isTab = !fromPane && store.item(id)?.isTab == true
         let combines = id != SidebarListDrop.link
         let half = OpenBrowserMetrics.rowSpacing / 2
         var target: SidebarListDrop.Target?
@@ -3303,7 +3349,7 @@ final class SpaceListView: NSView, NSDraggingSource {
             }
         }
 
-        var drop = SidebarListDrop(draggedID: id, target: target)
+        var drop = SidebarListDrop(draggedID: id, fromPane: fromPane, target: target)
         guard case .insert(let parent, let index)? = target else { return drop }
         let kids = store.item(parent)?.children ?? []
         var y: CGFloat?

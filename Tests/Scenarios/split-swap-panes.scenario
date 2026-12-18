@@ -1,5 +1,5 @@
 # promise: #1417
-# Two panes trade places from a pane's Split View Options menu (Swap Panes; Swap With ▸ for more than two) or when one
+# Two panes trade places from the grip’s context menu (Swap Panes; Swap With ▸ for more than two) or when one
 # pane's bar is dragged onto another (Arc reorders panes by their toolbar). Each place keeps its size: an expanded
 # split (220 | the rest) swapped is still 220 | the rest, with the pages the other way round. The old layout picker
 # swapped a split of two by making the pane the big one, and the named layout rows lost that (Discord, 8 Dec 2026).
@@ -19,7 +19,7 @@ expect-log pane lengths expanded: 220\.0 \| \d{3}\.\d factors=0\.00,1\.00 focuse
 
 # The menu of two panes: Swap Panes, between Separate and Flip.
 openbrowser://debug?paneSplitMenu=two&pane=n=right&run=Swap Panes
-expect-log pane split menu two: .*Separate Tab from Split \| Swap Panes \| Flip Split View Orientation \| ── \| Copy Link \| ── \| Close this Split Pane$
+expect-log pane split menu two: .*Separate Tab from Split \| Swap Panes \| Flip Split View Orientation \| ── \| Close this Split Pane$
 expect-log pane order two: n=right,n=left focused=n=right$
 openbrowser://debug?paneLengths=swapped
 expect-log pane lengths swapped: 220\.0 \| \d{3}\.\d factors=0\.00,1\.00 focused=0 horizontal$
