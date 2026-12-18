@@ -402,9 +402,9 @@ framework from `vendor/engine`), including Sparkle, without a production
 update feed or URL registrations. `scripts/dev.sh --bundle` builds it without launching it;
 `scripts/test-dev-app.sh` checks how it is put together. The script runs it on `build/dev-data` (set `OPENBROWSER_DATA_DIR`
 for another profile); opened directly from Finder, OpenBrowserDev uses `~/Library/Application
-Support/OpenBrowserDev`, never the installed OpenBrowser's profile. Ad-hoc development builds use a mock
-encryption key for fresh profiles; use test data and do not copy a daily browser profile
-or real credentials into them.
+Support/OpenBrowserDev`, never the installed OpenBrowser's profile. Development builds use the
+**OpenBrowser Test** item in the login Keychain. Keep the original item with its profile.
+Use test data and keep real credentials and daily browser profiles out of dev builds.
 
 The dev bundle records the engine download source and Sparkle version. Changing either
 pin refreshes the bundled frameworks, including an engine rebuild with the same Chrome
@@ -412,6 +412,21 @@ version but a new release suffix. The watcher notices changes to both fetch scri
 Compilation happens before the running dev instance stops; bundle replacement happens
 only after it has quit. Quit any separately launched OpenBrowserDev before starting another dev
 script, so it cannot overwrite a framework still in use.
+
+### Keychain access across dev builds
+
+By default, `scripts/dev.sh` signs the app ad hoc. When the code changes, macOS can
+ask for Keychain access again. To keep the same [signing identity](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements/)
+across rebuilds, run `security find-identity -v -p codesigning`. Copy the 40-character
+fingerprint next to **Apple Development** into `OPENBROWSER_DEV_SIGN_IDENTITY` in
+`.env.local` (see [the template](../.env.example)).
+
+Run `scripts/dev.sh --once`. If **OpenBrowserDev** asks to access **OpenBrowser Test**,
+choose **Always Allow** to [remember that permission](https://developer.apple.com/documentation/security/access-control-lists).
+This setting applies only to the dev app. An environment variable overrides the file.
+Use `OPENBROWSER_DEV_SIGN_IDENTITY=- scripts/dev.sh --once` for an ad hoc build.
+
+### Running alongside your daily browser
 
 OpenBrowser is single-instance and the installed copy receives every `openbrowser://` URL, so test a
 build next to your daily OpenBrowser with its own data folder and a command file:

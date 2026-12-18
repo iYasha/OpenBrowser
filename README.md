@@ -24,7 +24,7 @@ scripts/run.sh
 
 This produces a locally signed `build/OpenBrowser.app`. No Apple Developer certificate is needed. Run `scripts/build.sh` without arguments for an optimized build.
 
-For a separate development profile, use `scripts/dev.sh --bundle` to create `build/OpenBrowserDev.app` or `scripts/dev.sh` to launch it and rebuild on save. The dev bundle registers no URL schemes.
+For a separate development profile, use `scripts/dev.sh --once` to build and launch `build/OpenBrowserDev.app`, `scripts/dev.sh` to rebuild on save, or `scripts/dev.sh --bundle` to build without launching. The dev bundle registers no URL schemes. If Keychain asks for access after each rebuild, [configure a development signing identity](docs/development.md#keychain-access-across-dev-builds).
 
 ## Privacy and storage
 

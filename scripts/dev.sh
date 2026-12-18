@@ -5,6 +5,7 @@
 #   scripts/dev.sh --once    build and launch once, logs in this terminal
 #   scripts/dev.sh --bundle  build build/OpenBrowserDev.app and stop, without launching it
 #   OPENBROWSER_DATA_DIR=<dir> scripts/dev.sh    use another profile (default build/dev-data)
+#   OPENBROWSER_DEV_SIGN_IDENTITY=<hash>        persist Keychain access across rebuilds (- for ad hoc)
 #   OPENBROWSER_DEV_BIN=<dir>        take OpenBrowser, OpenBrowserPluginHost and libOpenBrowserDockTile.dylib
 #                            from <dir> instead of compiling, and the engine from OPENBROWSER_ENGINE_FRAMEWORKS
 #                            without fetching it (scripts/test-dev-app.sh)
@@ -34,6 +35,13 @@ SCRATCH="$ROOT/.build/dev-engine"
 FETCH=scripts/fetch-engine.sh
 STAMP="$SCRATCH/.dev-stamp"
 FW="$APP/Contents/Frameworks/$FW_NAME.framework"
+
+# Only the main app reads OpenBrowser Test. Give it a stable signing identity
+# when configured, without exposing the local Google key to the build.
+DEV_IDENTITY="${OPENBROWSER_DEV_SIGN_IDENTITY:-}"
+if [ -z "$DEV_IDENTITY" ] && [ -f .env.local ]; then
+  DEV_IDENTITY="$(sed -nE 's/^[[:space:]]*OPENBROWSER_DEV_SIGN_IDENTITY[[:space:]]*=[[:space:]]*([[:xdigit:]]{40})[[:space:]]*(#.*)?$/\1/p' .env.local | tail -n 1)"
+fi
 
 # A helper, ad-hoc signed with the entitlements a release gives it (scripts/helper-entitlements.sh, #1793).
 sign_helper() {
@@ -164,7 +172,7 @@ build() {
     fi
   done
   copy_app_notices "$APP" || return 1
-  codesign --force --sign - --entitlements resources/OpenBrowser.entitlements "$APP"
+  codesign --force --sign "${DEV_IDENTITY:--}" --timestamp=none --entitlements resources/OpenBrowser.entitlements "$APP"
 }
 
 stop() {

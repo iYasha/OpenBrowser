@@ -21,7 +21,8 @@ for notice in LICENSE brand/arc-icons/LICENSE engine/chromium/patches/ungoogled/
   cp "$notice" "$T/$notice"
 done
 cp scripts/brand-engine.py scripts/local-env.sh scripts/dev.sh scripts/app-identity.sh scripts/helper-entitlements.sh "$T/scripts/"
-# This fixture must never read the developer's own key.
+# This fixture must never use the developer's own signing identity or API key.
+unset OPENBROWSER_DEV_SIGN_IDENTITY
 (
   cd "$T"
   unset GOOGLE_API_KEY UNRELATED_SETTING
@@ -98,7 +99,10 @@ echo "https://example.invalid/engine-1" > "$ENG/.cra-source"
 
 APP="$T/build/OpenBrowserDev.app"
 # Two minutes at most: a dev.sh that can't build waits for a save instead of failing.
-dev() { env OPENBROWSER_DEV_BIN="$T/bin" OPENBROWSER_ENGINE_FRAMEWORKS="$ENG" perl -e 'alarm 120; exec @ARGV' "$T/scripts/dev.sh" --bundle 2>&1; }
+dev() {
+  env OPENBROWSER_DEV_BIN="$T/bin" OPENBROWSER_ENGINE_FRAMEWORKS="$ENG" \
+    perl -e 'alarm 120; exec @ARGV' "$T/scripts/dev.sh" "${1:---bundle}" 2>&1
+}
 
 out="$(dev)" || fail "the engine build failed: $out"
 [ "$($PB -c 'Print :CFBundleExecutable' "$APP/Contents/Info.plist")" = OpenBrowserDev ] || fail "the executable isn't OpenBrowserDev"
@@ -138,5 +142,24 @@ codesign --verify --strict "$DOCK" 2>&1 || fail "the Dock tile plug-in's signatu
 echo "https://example.invalid/engine-2" > "$ENG/.cra-source"
 out="$(dev)" || fail "the build on a new engine failed: $out"
 grep -q '^Creating ' <<<"$out" || fail "a new engine wasn't copied"
+
+# Intercept the selected certificate before codesign can look it up. A signing
+# failure must stop the build, since an ad hoc retry would lose Keychain access.
+export TEST_IDENTITY=0123456789ABCDEF0123456789ABCDEF01234567
+printf '\nOPENBROWSER_DEV_SIGN_IDENTITY=%s\n' "$TEST_IDENTITY" >> "$T/.env.local"
+cat > "$T/bin/codesign" <<'SH'
+#!/bin/bash
+case " $* " in
+  *" --sign $TEST_IDENTITY "*) echo "test identity requested for ${!#}"; exit 1 ;;
+esac
+exec /usr/bin/codesign "$@"
+SH
+chmod +x "$T/bin/codesign"
+export PATH="$T/bin:$PATH"
+if out="$(dev --once)"; then fail "ignored the local dev signing identity or retried ad hoc"; fi
+grep -Fxq "test identity requested for $APP" <<<"$out" || fail "wrong dev signing target: $out"
+out="$(OPENBROWSER_DEV_SIGN_IDENTITY=- dev --once)" || fail "explicit ad hoc override failed: $out"
+codesign --verify --deep --strict "$APP" || fail "invalid ad hoc bundle after override"
+[ ! -e "$T/env-executed" ] || fail "signing settings ran as shell code"
 
 echo "Dev app: OpenBrowserDev on the engine with its own helpers (none of OpenBrowser's), kept when unchanged, its Dock tile plist refreshed, remade for a new engine"
