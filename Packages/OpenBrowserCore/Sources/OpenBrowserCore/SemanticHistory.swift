@@ -28,8 +28,8 @@ public enum SemanticHistory {
         return !sites.contains { host == $0 || host.hasSuffix("." + $0) }
     }
 
-    /// The first vector describes the page. The next covers its headings and introduction.
-    /// Keep body passages separate so a specific detail isn't lost in a long article.
+    /// Give the opening sentence its own vector. A copied sentence can score
+    /// below the match threshold if surrounded by headings and unrelated text.
     public static func passages(url: String, title: String, description: String = "", text: String = "") -> [String] {
         guard let address = URL(string: url), let host = address.host else { return [] }
         let parts: [Substring] = address.path.split(whereSeparator: { !$0.isLetter })
@@ -43,7 +43,16 @@ public enum SemanticHistory {
         let lines = text.split(whereSeparator: \.isNewline).map { clean(String($0)) }.filter { !$0.isEmpty }
         let headings = lines.filter { $0.hasPrefix("# ") || $0.hasPrefix("## ") }
             .prefix(5).map { $0.drop(while: { $0 == "#" || $0 == " " }) }.joined(separator: " ")
-        let body = lines.filter { !$0.hasPrefix("#") && $0.count >= 20 }.joined(separator: " ")
+        var paragraphs = lines.filter { !$0.hasPrefix("#") && $0.count >= 20 }
+        if let first = paragraphs.first {
+            first.enumerateSubstrings(in: first.startIndex..., options: .bySentences) { sentence, _, range, stop in
+                stop = true
+                guard let sentence, (20...420).contains(sentence.count) else { return }
+                passages.append(clean(sentence))
+                paragraphs[0] = String(first[range.upperBound...])
+            }
+        }
+        let body = paragraphs.joined(separator: " ")
         var passage = String(headings.prefix(200))
         for word in body.split(separator: " ") {
             if passage.count + word.count > 420 && !passage.isEmpty {
@@ -69,6 +78,10 @@ public enum SemanticHistory {
         if similarity >= 0.75 { return 70 }
         return similarity >= 0.62 ? 60 : 45
     }
+
+    /// The current tab has no navigation benefit. Only surface it when the
+    /// content match is at least moderate, so a weak match can't crowd out a visit.
+    public static func suggestCurrentTab(relevance: Double) -> Bool { relevance >= 60 }
 
     public struct Match: Equatable {
         public let score: Double

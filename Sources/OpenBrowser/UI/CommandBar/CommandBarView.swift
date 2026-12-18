@@ -1024,7 +1024,7 @@ final class CommandBarRowView: NSView {
         let isTab = s.tabID != nil
         // "Switch to Tab" was 14 pt semibold, a tab's space too; Arc's is 13 pt medium as a command's shortcut (#1759).
         trailing.font = .systemFont(ofSize: CommandBarType.trailingSize, weight: NSFont.Weight(CommandBarType.trailingWeight))
-        trailing.stringValue = isTab ? space?.title ?? "Switch to Tab" : spaceName == nil ? s.trailing ?? "" : ""
+        trailing.stringValue = isTab ? space?.title ?? s.trailing ?? "Switch to Tab" : spaceName == nil ? s.trailing ?? "" : ""
         // Arc's "Ask ChatGPT" row has the arrow tile too (#828).
         let arrowed = isTab || s.id == "askChatGPT"
         arrowBox.isHidden = !arrowed

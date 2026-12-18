@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Show page titles beside domains in the sidebar and Split View · Pull Request #4</title>
+<main>
+  <h1>Show page titles beside domains in the sidebar and Split View</h1>
+  <div>Conversation 0 Commits 3 Checks 0 Files changed 41</div>
+  <div id="repository-tools"></div>
+  <script>
+    document.querySelector('#repository-tools').textContent =
+      "Voir les modifications apportées à cette demande. Afficher les derniers changements du projet. ".repeat(26);
+  </script>
+  <form><div class="markdown-body"><p>Unsaved review text in the comment editor.</p></div></form>
+  <div hidden class="markdown-body"><p>Hidden review draft text must be ignored.</p></div>
+  <div class="comment-body markdown-body">
+    <h2>What and why</h2>
+    <p>The existing sidebar address now shows <code>domain / page title</code>. Each split pane shows the title of its own page, so two pages on the same site are easier to tell apart.</p>
+    <p>The address uses the same document title as the tab. It follows changes to the HTML <code>&lt;title&gt;</code> and preserves site suffixes. Renamed tabs keep their custom names. Editing and copying still use the full URL.</p>
+    <p>The domain stays visible as space gets tight. Long titles fade before the buttons, and the separator disappears when there is no room for a useful title.</p>
+  </div>
+</main>
+</html>

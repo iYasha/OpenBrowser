@@ -36,9 +36,21 @@ struct SemanticHistoryTests {
                                                 text: "## Power settings\n" + String(repeating: "A very long passage of meaningful text. ", count: 70))
         #expect(passages.count == 4)
         #expect(passages.first?.contains("A useful description") == true)
-        #expect(passages[1].hasPrefix("Power settings A very long passage"))
+        #expect(passages[1] == "A very long passage of meaningful text.")
+        #expect(passages[2].hasPrefix("Power settings A very long passage"))
         #expect(!passages.joined().contains("secret") && !passages.joined().contains("fragment"))
         #expect(SemanticHistory.weight(0) == 1 && SemanticHistory.weight(1) == 0.95 && SemanticHistory.weight(3) == 0.9)
+    }
+
+    @Test func pastedIntroIsNotDilutedByThePageAroundIt() {
+        let sentence = "The existing sidebar address now shows domain / page title"
+        #expect(SemanticHistory.query(sentence) == sentence.lowercased())
+        let passages = SemanticHistory.passages(url: "https://example.org/pull/4", title: "A pull request",
+            text: "## What and why\n\(sentence). Each split pane shows the title of its own page.\n" +
+                String(repeating: "Additional details about the change. ", count: 40))
+        #expect(passages.count == 4)
+        #expect(passages[1] == sentence + ".")
+        #expect(passages[2].contains("Each split pane"))
     }
 
     @Test func relevanceAndBehavior() {
@@ -47,6 +59,9 @@ struct SemanticHistoryTests {
         #expect(SemanticHistory.relevance(0.53) == 45)
         #expect(SemanticHistory.relevance(0.63) == 60)
         #expect(SemanticHistory.relevance(0.8) == 70)
+        #expect(!SemanticHistory.suggestCurrentTab(relevance: 45))
+        #expect(SemanticHistory.suggestCurrentTab(relevance: 60))
+        #expect(SemanticHistory.suggestCurrentTab(relevance: 70))
         #expect(SemanticHistory.match(keyword: 25, semantic: 0, behavior: 45) == nil)
         let semantic = SemanticHistory.match(keyword: 10, semantic: 70, behavior: 48)
         #expect(semantic?.score == 76 && semantic?.semanticOnly == true)

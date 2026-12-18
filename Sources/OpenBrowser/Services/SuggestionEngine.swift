@@ -594,10 +594,14 @@ final class SuggestionEngine {
                 continue
             }
             if index.openURLs.contains(page.url) {
-                guard let tab = index.tabs.first(where: { $0.0.id != current && $0.0.tab?.url == page.url &&
+                // A pasted passage can describe the very page behind the bar.
+                // Keep that hit actionable without opening a duplicate tab.
+                let showCurrent = SemanticHistory.suggestCurrentTab(relevance: hit.relevance)
+                guard let tab = index.tabs.first(where: { ($0.0.id != current || showCurrent) && $0.0.tab?.url == page.url &&
                     store.profileID(item: $0.0.id) == barProfile })?.0 else { continue }
                 items.append(Suggestion(id: "tab:\(tab.id)", kind: .switchToTab(tab.id), title: tab.displayTitle, subtitle: "",
-                                        url: page.url, faviconKey: tab.tab?.faviconKey, symbol: nil, trailing: "Switch to Tab",
+                                        url: page.url, faviconKey: tab.tab?.faviconKey, symbol: nil,
+                                        trailing: tab.id == current ? "Current Tab" : "Switch to Tab",
                                         score: match.score, spaceID: store.spaceID(ofItem: tab.id), semanticOnly: match.semanticOnly))
             } else {
                 items.append(Suggestion(id: "hist:\(page.url)", kind: .history, title: page.title.isEmpty ? Self.humanURL(page.url) : page.title,

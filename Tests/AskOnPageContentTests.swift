@@ -177,6 +177,17 @@ enum AskOnPageContentTests {
         expect(AskOnPageContent.historyContext(payload, expectedURL: fixture.absoluteString + "?other") == nil,
                "a stale page reply cannot enrich another address")
 
+        _ = try await evaluate("""
+            document.body.innerHTML = '<main><div>' + 'repository controls '.repeat(160) + '</div>' +
+                '<form><div class="markdown-body">draft secret</div></form>' +
+                '<div hidden><div class="markdown-body">hidden secret</div></div>' +
+                '<div class="comment-body markdown-body"><h2>What and why</h2>' +
+                '<p>The existing sidebar address now shows <code>domain / page title</code>.</p></div></main>'; true
+            """, in: web)
+        let discussion = try await evaluate(AskOnPageContent.historyScript, in: web) as! [String: Any]
+        expect(discussion["text"] as? String == "## What and why\nThe existing sidebar address now shows domain / page title.",
+               "the visible discussion body comes before repository controls and excludes hidden or editable ancestors")
+
         _ = try await evaluate("document.body.innerHTML = '<p>A readable document without main or article markers still supplies its body text.</p><p>Another paragraph.</p>'", in: web)
         let (body, _) = try await snapshot(web)
         expect(body?.text == "A readable document without main or article markers still supplies its body text.\nAnother paragraph.",

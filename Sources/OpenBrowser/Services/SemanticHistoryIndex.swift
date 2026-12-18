@@ -191,7 +191,9 @@ final class SemanticHistoryIndex: @unchecked Sendable {
         recent[key] = id == nil ? (entry.url, entry.lastVisit) : nil
         let enriched = !text.isEmpty || !description.isEmpty
         let passages = SemanticHistory.passages(url: entry.url, title: entry.title, description: description, text: text)
-        let fingerprint = digest(passages.joined(separator: "\u{0}"))
+        // Refresh older captures on the next visit even if the text didn't
+        // change. Version 1 detected language from the first 512 raw characters.
+        let fingerprint = digest((enriched ? "v2\u{0}" : "") + passages.joined(separator: "\u{0}"))
         let visited = entry.lastVisit.timeIntervalSince1970
         var lookup: OpaquePointer?
         guard sqlite3_prepare_v2(db, "SELECT history_id,visited,fingerprint,enriched,model FROM pages WHERE key=?", -1, &lookup, nil) == SQLITE_OK else { return }
@@ -218,7 +220,7 @@ final class SemanticHistoryIndex: @unchecked Sendable {
             execute("UPDATE pages SET history_id=coalesce(?,history_id), visited=max(visited,?) WHERE key=?", [id, visited, key])
             return
         }
-        let sample = text.isEmpty ? entry.title : String(text.prefix(512))
+        let sample = ([entry.title] + passages.dropFirst()).joined(separator: " ")
         guard let (name, embedding) = model(for: sample), let vectors = encode(passages, with: embedding) else { return }
         execute("INSERT OR REPLACE INTO pages VALUES(?,?,?,?,?,?,?,?)",
                 [key, id ?? existingID, visited, name, fingerprint, enriched, vectors, domains(entry.url)])

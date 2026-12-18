@@ -55,6 +55,15 @@ public enum AskOnPageContent {
           root = node; return false;
         }
       });
+      // Discussion pages can spend the entire excerpt on repository controls.
+      // Use the same visibility and editor checks on the way to the article.
+      if (history && root.querySelector('.markdown-body, [itemprop~="articleBody"]')) {
+        walk(root, 6000, node => {
+          if (node.nodeType === 1 && node.matches('.markdown-body, [itemprop~="articleBody"]') && node.querySelector('p, li')) {
+            root = node; return false;
+          }
+        });
+      }
       // 16,384 UTF-16 units use at most 49,152 UTF-8 bytes, below the native 64 KiB text ceiling.
       const maximumUnits = markdown ? 2048 : 16384;
       let text = '', truncated = false;
