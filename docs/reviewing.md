@@ -44,7 +44,7 @@ shortcuts, animations and hover states, at 1x and 2x.
 - **New facts go in the docs.** What the review learned about Arc goes into
   arc-reverse-engineering.md, with the date and how it was measured.
 - **Deviations are decided, not slipped in.** Arc isn't the only source of truth: a change that
-  does better than Arc can get in, but only as a stated deviation that Victor agrees to. A
+  does better than Arc can get in, but only as a stated deviation that Ivan agrees to. A
   feature Arc never had is built from Arc's parts (its rows, pills, menus, spacing, animations),
   not from another browser's look. Some deviations are on purpose (favorites per space, the
   hidden sidebar's wider reveal strip): before taking a PR that moves OpenBrowser back toward Arc, check
@@ -116,7 +116,7 @@ spent on six space swipes went from about 1900 ms to 440 ms. Keep it that way.
   sleeps, no wall clock, no assertions on a fake's bookkeeping alone.
 - **Issues are locked.** A fix for a GitHub issue tags its test `.bug(".../issues/<n>")` (or
   `// promise: #<n>`) and runs `scripts/promises.py --update`. A PR that changes a locked test
-  is changing behaviour that shipped: stop and ask Victor (testing.md rule 8).
+  is changing behaviour that shipped: stop and ask Ivan (testing.md rule 8).
 - **What no test can reach** (a real site, the GPU, a person's eye) is a line in
   [release-checklist.md](release-checklist.md), and the PR says so.
 

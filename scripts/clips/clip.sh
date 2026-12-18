@@ -8,7 +8,7 @@
 # OpenBrowserClip is a renamed copy of /Applications/OpenBrowser.app (bundle id io.github.iyasha.openbrowser.clip) with its
 # own OPENBROWSER_DATA_DIR, so it never touches the real OpenBrowser; drive it with OPENBROWSER_COMMAND_FILE lines
 # (`cmd`), plain keys (`key`), ⌘ shortcuts via cliclick, and the pointer via `glide`.
-# Everything here moves the real pointer and keyboard: only run it when Victor has handed
+# Everything here moves the real pointer and keyboard: only run it when Ivan has handed
 # over the screen, and ask other sessions (ListAgents + SendMessage) to pause their input.
 
 CLIPS_SRC="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
@@ -88,5 +88,5 @@ rec() {
 }
 waitrec() { wait $RECPID; keys_up; }
 
-# Quit OpenBrowserClip when done; it can come to the front on Victor's screen.
+# Quit OpenBrowserClip when done; it can come to the front on Ivan's screen.
 clip_quit() { osascript -e 'tell application id "io.github.iyasha.openbrowser.clip" to quit' >/dev/null 2>&1; }

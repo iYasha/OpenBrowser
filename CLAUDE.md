@@ -54,7 +54,7 @@ run the classes a change touches, and the whole suite in halves.
    `openbrowser://debug` readout a scenario needs as part of the fix. Only what needs a real site, the
    GPU or a human eye becomes a line in docs/release-checklist.md, and the commit says so.
    When a locked test fails, the change broke something that shipped: fix the change, not the
-   test. Only Victor decides that a shipped behaviour changes; then run
+   test. Only Ivan decides that a shipped behaviour changes; then run
    `scripts/promises.py --update` and name the issue in the commit (docs/testing.md rule 8).
 7. **Everything built and everything reported gets a test.** A feature, on the Mac or the
    iPhone, reported or not, ships with tests that pin what it does: OpenBrowserCore for the decision, a

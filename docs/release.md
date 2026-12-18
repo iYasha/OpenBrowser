@@ -393,7 +393,7 @@ when ready. Users can opt into automatic updates in Settings.
 
 ### Channels: New and Stable
 
-Since GitHub #476 (17 Nov 2026) a release reaches New the day it ships and Stable once Victor promotes it, so a
+Since GitHub #476 (17 Nov 2026) a release reaches New the day it ships and Stable once Ivan promotes it, so a
 release that breaks something can be left behind. Settings ▸ Advanced ▸ "Update channel" picks one per Mac (user
 default `updateChannel`, OpenBrowserCore `UpdateChannel`); a Mac starts on New. Stable is `scripts/stable-version`.
 
