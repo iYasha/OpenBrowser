@@ -48,7 +48,7 @@ struct ContainersPage: View {
                     Image(nsImage: SidebarMenus.containerDot(c.color, size: 14))
                 }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                .help("Colour")
+                .help("Color")
                 TextField("Name", text: Binding(get: { c.name }, set: { var e = c; e.name = $0; store.updateContainer(e) }))
                     .textFieldStyle(.plain).font(.system(size: 13))
             }
