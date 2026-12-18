@@ -18,7 +18,7 @@
   ],
   "edgeToEdgeContent" : false,
   "folderPreviews" : true,
-  "hapticFeedbackOnReorder" : true,
+  "hapticFeedbackOnReorder" : false,
   "hasSeenImportPrompt" : true,
   "httpsOnly" : false,
   "linkRoutes" : [

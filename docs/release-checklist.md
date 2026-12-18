@@ -271,13 +271,14 @@ built release app with a test profile. Note anything that fails in the release's
   forward, which proves Options+ posts them from its own process (an event from the keyboard has source process 0).
   If Options+ types them as a keyboard does, they reach the page instead and #233's keystroke assignment needs
   another tell.
-- **#260:** on a built-in trackpad, every space change by a two-finger swipe over the sidebar
-  ticks once: a short flick, a slow drag (since #1392 the tick comes as it sets off), and a swipe
-  into the Library and back out. A sideways wheel never ticks (Arc). `PageDetentHaptics` holds the rule; only a finger feels the tick.
-- **#1392:** every swipe between spaces ticks once, as the sidebar sets off toward the next space,
-  so a quick flick lifted early ticks every time; a slow drag adds none at half, and back past half
-  ticks for home. With Settings ▸ Advanced ▸ "Haptic feedback when switching spaces" off, no swipe
-  ticks at all.
+- **Trackpad feedback** is off by default in Settings ▸ System ▸ Environment. On a fresh profile,
+  swipe between spaces, reorder a tab, resize the sidebar and a split until they snap, and adjust
+  the theme slider and dial. All should work without a tick. Turn on each switch separately and
+  check that only the corresponding actions tick.
+- **#260 and #1392** apply with “Haptic feedback when switching spaces” on. A quick flick or slow
+  drag toward the next space ticks once as it starts. Crossing halfway adds no tick, but dragging
+  back across halfway ticks for home. Swiping into or out of the Library and scrolling with a
+  sideways wheel stay silent.
 - **#370:** on a built-in trackpad, click a link that opens a new tab, then swipe back with two
   fingers over its page: Chromium's back arrow shows, and letting go closes the tab and shows the
   one the link was clicked in, as the Back button does. On a pinned tab or a split pane with no

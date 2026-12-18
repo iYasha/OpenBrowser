@@ -562,6 +562,7 @@ private struct StarDiamonds: Shape {
 /// 25.5 × 53 pt, a tenth larger under the pointer or held. The wave is bright up to the thumb and
 /// faint after it, and the value ticks as it crosses each tenth.
 private struct WaveSlider: View {
+    @Environment(SidebarStore.self) private var store
     @Environment(\.editorInk) private var ink
     @Binding var value: Double
     /// Off with no colour on the pad, as Arc has it: the whole wave one light tone, nothing lit, no thumb, no drag
@@ -619,7 +620,7 @@ private struct WaveSlider: View {
             .allowsHitTesting(enabled)
         }
         .onChange(of: value) { old, new in
-            if SpaceStyleControls.ticks(from: old, to: new, step: SpaceStyleControls.intensityStep) { SpaceStyleTick.play() }
+            if SpaceStyleControls.ticks(from: old, to: new, step: SpaceStyleControls.intensityStep) { SpaceStyleTick.play(in: store) }
         }
         .onReceive(NotificationCenter.default.publisher(for: SpaceStyleTick.debugSet)) { note in
             if note.userInfo?["look"] != nil { OpenBrowserLog.note("theme editor slider: \(look)") }
@@ -653,7 +654,8 @@ enum SpaceStyleTick {
         shownNoise = theme.noise
     }
 
-    static func play() {
+    static func play(in store: SidebarStore) {
+        guard store.settings.hapticFeedbackOnThemeEdit else { return }
         count += 1
         NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
     }
@@ -662,6 +664,7 @@ enum SpaceStyleTick {
 /// The grain: a dark disc showing it, a ring of dots lit from twelve o'clock round to a white knob;
 /// turning the knob sets the value, with a tick at each fifth.
 private struct GrainDial: View {
+    @Environment(SidebarStore.self) private var store
     @Environment(\.editorInk) private var ink
     @Binding var value: Double
     /// Arc's dial centre: it shows the texture, and a click on it goes on to the next one (#1293).
@@ -729,14 +732,14 @@ private struct GrainDial: View {
             }.onEnded { g in
                 guard enabled, Self.onCentre(g.startLocation, c), Self.onCentre(g.location, c) else { return }
                 texture = texture.next
-                SpaceStyleTick.play()
+                SpaceStyleTick.play(in: store)
             })
             // Last, as on the slider: before the shape and the drag it let the dial turn (#1214).
             .allowsHitTesting(enabled)
         }
         // Arc's dial ticks as the grain crosses each fifth.
         .onChange(of: value) { old, new in
-            if SpaceStyleControls.ticks(from: old, to: new, step: SpaceStyleControls.grainStep) { SpaceStyleTick.play() }
+            if SpaceStyleControls.ticks(from: old, to: new, step: SpaceStyleControls.grainStep) { SpaceStyleTick.play(in: store) }
         }
         .onReceive(NotificationCenter.default.publisher(for: SpaceStyleTick.debugSet)) { note in
             if note.userInfo?["look"] != nil { OpenBrowserLog.note("theme editor dial: \(look)") }

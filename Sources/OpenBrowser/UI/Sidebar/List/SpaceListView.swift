@@ -3161,7 +3161,7 @@ final class SpaceListView: NSView, NSDraggingSource {
             ui.clearPicks(anchor: id)
             store.selectTab(id, window: ui.windowID)
         }
-        // Dia: Tabs ▸ "Haptic feedback when reordering tabs".
+        // Use the same setting as the drop preview.
         if drop.target != nil, store.settings.hapticFeedbackOnReorder {
             NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .drawCompleted)
         }

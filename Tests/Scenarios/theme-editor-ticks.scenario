@@ -1,6 +1,7 @@
 # Arc's theme editor ticks (a generic haptic) as the intensity slider crosses each tenth and as the
 # grain dial crosses each fifth (Arc 1.173.1's SpaceStyleEditor). OpenBrowser's played none.
 budget rss=700 stalls50=10
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "hapticFeedbackOnThemeEdit": true}
 openbrowser://debug?windowSize=1280x900
 wait 1
 openbrowser://debug?themeEditor=1

@@ -25,6 +25,9 @@ openbrowser://debug?themeEditor=appearance:light
 wait 0.5
 openbrowser://debug?themeEditor=swatch:0
 wait 0.5
+# With colour restored the controls work, silently by default.
 openbrowser://debug?themeEditor=intensity:0.9
-expect-log theme editor intensity 0\.9: ticks \+[0-9] controls=on intensity=0\.90
+expect-log theme editor intensity 0\.9: ticks \+0 controls=on intensity=0\.90
+openbrowser://debug?themeEditor=noise:0.6
+expect-log theme editor noise 0\.6: ticks \+0 controls=on intensity=0\.90 noise=0\.60
 openbrowser://dismiss

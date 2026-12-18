@@ -155,7 +155,7 @@ extension MainWindowController {
                 Rectangle().padding(-40)
                 card.frame(width: 355, height: 503).blendMode(.destinationOut)
             }.compositingGroup())
-        let host = NSHostingView(rootView: editor.background(shadow)
+        let host = NSHostingView(rootView: editor.environment(store).background(shadow)
             .padding(.top, inset.top).padding(.horizontal, inset.side).padding(.bottom, inset.bottom))
         host.sizingOptions = []
         // The blur is AppKit's, under the SwiftUI card: clipped by SwiftUI it drew flat, with nothing of the page in it.
