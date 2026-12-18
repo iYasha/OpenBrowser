@@ -726,6 +726,14 @@ final class NowPlayingCardView: NSView, NowPlayingCard {
         let alpha: CGFloat = open ? 1 : 0
         for r in rows { r.layer?.removeAnimation(forKey: Self.rideKey) }
         guard animated else { rows.forEach { $0.alphaValue = alpha }; return }
+        // Reduce motion (OpenBrowserCore Motion, UI audit F2): the row fades in its place, without riding the card's edge.
+        if let fade = ReduceMotion.calm(.slide).fadeDuration {
+            NSAnimationContext.runAnimationGroup { ctx in
+                ctx.duration = fade
+                rows.forEach { $0.animator().alphaValue = alpha }
+            }
+            return
+        }
         let m = NowPlayingMetrics.tray
         let c = open ? m.openCurve : m.closeCurve
         let timing = CAMediaTimingFunction(controlPoints: c.0, c.1, c.2, c.3)

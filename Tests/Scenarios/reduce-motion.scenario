@@ -1,0 +1,48 @@
+# Reduce motion calms the big motions, not just the hovers (UI audit F2, OpenBrowserCore Motion). With System Settings ▸
+# Accessibility ▸ Display ▸ Reduce motion on, a space switch puts the page in place at once and cross-fades the column
+# instead of sliding it, the loading bar stands still as the 48 pt pill instead of pulsing and sweeping, and a toast fades
+# instead of popping. With the switch off they move as Arc's do.
+budget rss=700 stalls50=12
+seed settings.json {"hasSeenImportPrompt":true,"toolbarDefaultMigrated":true,"autoArchiveEnabled":false}
+openbrowser://debug?windowSize=1280x800
+openbrowser://debug?reduceTransparency=off
+openbrowser://import?source=arc&archive=0&settings=0
+wait 2
+openbrowser://open?url=${PAGE}?n=start
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+
+# Off: the bar sweeps, the toast pops, the pager springs.
+openbrowser://debug?reduceMotion=off
+openbrowser://navigate?url=${PAGE}?n=moving%26delay=5
+wait 3.6
+openbrowser://debug?loadingBar=off
+expect-log loading bar off: loading 130 pt moving
+wait 2
+openbrowser://action/copyURL
+wait 0.5
+openbrowser://debug?toastMotion=off
+expect-log toast motion off: spring/shrink
+openbrowser://action/space2
+wait 1
+expect-log space settle: the first frame went \d+ % of the way
+reject-log space settle: Reduce motion
+
+# On: the page lands at once and the column cross-fades, the bar holds the still pill, the toast fades.
+openbrowser://debug?reduceMotion=on
+openbrowser://action/space1
+wait 1
+expect-log space settle: Reduce motion, at the page at once, cross-faded 0\.15 s
+openbrowser://navigate?url=${PAGE}?n=still%26delay=5
+wait 1
+openbrowser://debug?loadingBar=waiting
+expect-log loading bar waiting: waiting 48 pt still
+wait 2.6
+openbrowser://debug?loadingBar=loading
+expect-log loading bar loading: loading 48 pt still
+wait 2
+openbrowser://action/copyURL
+wait 0.5
+openbrowser://debug?toastMotion=on
+expect-log toast motion on: fade 0\.12/fade 0\.12
+openbrowser://debug?reduceMotion=system
+reject-log fault:

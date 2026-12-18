@@ -12,11 +12,14 @@ enum ShinyToastTests {
     static func main() {
         _ = NSApplication.shared
         NSApp.setActivationPolicy(.prohibited)
+        // The toast's motion as designed, whatever the Mac's Reduce motion (GitHub's runner has it on).
+        ReduceMotion.force(false)
         aCutToastsTextEndsInAnEllipsisBeforeItsButtons()
         theWordsAfterAKeyCapEndInAnEllipsisFirst()
         aTimedToastGoesAtOnceAsTheWindowLeavesFullScreen()
         theHintsAccessoryHangsUnderItAndRunsItsAction()
         aDarkGreyThemesToastIsArcs()
+        withReduceMotionTheToastOnlyFades()
         print("Shiny toast: \(checks) checks passed")
     }
 
@@ -64,6 +67,37 @@ enum ShinyToastTests {
         words = layer(pill, after)
         expect(words.truncationMode == .none, "in a 1280 pt window, the words after the cap are drawn as before, without \"…\"")
         expect(words.frame.width == width(after), "in a 1280 pt window, the words after the cap have their full width back")
+        window.close()
+    }
+
+    /// UI audit F2: with Reduce motion on the toast fades in where it stands (no spring from 40 %) and fades out (no
+    /// shrink), 0.12 s each way; off, it springs and shrinks as Arc's.
+    @MainActor
+    private static func withReduceMotionTheToastOnlyFades() {
+        let window = offscreenWindow(width: 1280)
+        func toastPill() -> CALayer? {
+            (window.childWindows ?? []).compactMap { $0.contentView?.layer?.sublayers?.first { $0 is CAGradientLayer } }.first
+        }
+        let toast = ShinyToast()
+        toast.show("Copied Current URL", page: page(window), in: window, colors: colors)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        expect(toastPill()?.animation(forKey: "appear") is CASpringAnimation && toast.debugMotion == "spring/shrink",
+               "with Reduce motion off the toast springs in (\(toast.debugMotion))")
+        toast.dismiss()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        ReduceMotion.force(true)
+        defer { ReduceMotion.force(false) }
+        toast.show("Copied Current URL", page: page(window), in: window, colors: colors)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        let appear = toastPill()?.animation(forKey: "appear") as? CABasicAnimation
+        expect(appear?.keyPath == "opacity" && appear?.duration == 0.12 && toast.debugMotion == "fade 0.12/fade 0.12",
+               "with Reduce motion on it fades in over 0.12 s (\(toast.debugMotion))")
+        toast.dismiss()
+        let out = toastPill()?.animation(forKey: "fade") as? CAAnimationGroup
+        expect(out.map { g in g.duration == 0.12 && (g.animations ?? []).map { ($0 as? CABasicAnimation)?.keyPath } == ["opacity"] } == true,
+               "and fades out over 0.12 s without the shrink")
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        expect(!toast.isShown, "and goes after the fade")
         window.close()
     }
 

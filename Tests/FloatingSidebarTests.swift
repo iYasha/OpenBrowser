@@ -38,6 +38,8 @@ enum FloatingSidebarTests {
         // (8 Dec 2026) while passing here. Run it with the switch off, as the readout's scenario does, then hand
         // the switch back to the Mac.
         ReduceTransparency.shared.force(false)
+        // The same for Reduce motion: the slides as designed; arcsReveal turns it on for its calm form.
+        ReduceMotion.force(false)
         groundFollowsTheWindow()
         groundKeepsItsBlurWhileTheGroupResolves()
         groundIsOpaqueUnderItsCapture()
@@ -1030,6 +1032,25 @@ enum FloatingSidebarTests {
         sidebar.now = { ProcessInfo.processInfo.systemUptime }
         drainAnimations()
         expect(sidebar.isShown && shadow?.parent === window, "the shadow comes back with the sidebar")
+        // UI audit F2: with Reduce motion on, no slide and no swing past: the sidebar fades where it stands, both ways.
+        ReduceMotion.force(true)
+        defer { ReduceMotion.force(false) }
+        sidebar.hide(animated: true)
+        func calmFade(_ layer: CALayer?) -> CAAnimationGroup? {
+            guard let group = layer?.animation(forKey: "slide") as? CAAnimationGroup,
+                  (group.animations ?? []).contains(where: { ($0 as? CABasicAnimation)?.keyPath == "opacity" }),
+                  !(group.animations ?? []).contains(where: { $0 is CASpringAnimation }) else { return nil }
+            return group
+        }
+        expect(calmFade(slider?.layer).map { abs($0.duration - 0.15) < 0.001 } == true,
+               "with Reduce motion on the sidebar fades out where it stood, over 0.15 s")
+        drainAnimations()
+        expect(!sidebar.isShown && shadow?.parent == nil, "and is gone after the fade")
+        sidebar.show()
+        expect(calmFade(slider?.layer).map { abs($0.duration - 0.15) < 0.001 } == true,
+               "and fades in where it lands, without Arc's spring")
+        drainAnimations()
+        expect(sidebar.isShown && slider?.layer?.opacity == 1, "out and fully drawn once the fade is over")
     }
 
     private final class ButtonWindow: NSWindow {

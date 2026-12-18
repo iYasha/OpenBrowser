@@ -7,7 +7,7 @@ TEST_DIR="$(mktemp -d "${TMPDIR:-/tmp}/openbrowser-shiny-toast.XXXXXX")"
 trap 'rm -rf "$TEST_DIR"' EXIT
 source scripts/harness-openbrowsercore.sh
 xcrun swiftc -swift-version 5 -parse-as-library ${OPENBROWSER_TEST_SWIFTC_FLAGS:-} \
-  "${OPENBROWSERCORE[@]}" Sources/OpenBrowser/UI/Windows/ShinyToast.swift Sources/OpenBrowser/Services/TestGesture.swift \
+  "${OPENBROWSERCORE[@]}" Sources/OpenBrowser/UI/Windows/ShinyToast.swift Sources/OpenBrowser/Services/TestGesture.swift Sources/OpenBrowser/UI/ReduceMotion.swift \
   Tests/ShinyToastTests.swift -o "$TEST_DIR/shiny-toast-tests"
 "$TEST_DIR/shiny-toast-tests"
 [ -z "${OPENBROWSER_TEST_KEEP:-}" ] || cp "$TEST_DIR/shiny-toast-tests" "$OPENBROWSER_TEST_KEEP/"

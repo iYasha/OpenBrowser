@@ -833,6 +833,9 @@ final class FloatingSidebarController {
         slider.frame = slideFrame(shown: shown)
         CATransaction.commit()
         placeShadow()
+        if let fade = ReduceMotion.calm(.slide).fadeDuration {
+            return fadeInPlace(shown: shown, from: from - layer.position.x, over: fade, completion: completion)
+        }
         let animation: CABasicAnimation
         if shown {
             // Arc's reveal (OpenBrowserCore's FloatingSidebarSpring): lands in ~0.115 s, swings ~4 pt past, settles by ~0.25 s.
@@ -863,6 +866,36 @@ final class FloatingSidebarController {
         for l in [layer, shadowView.layer].compactMap({ $0 }) {
             l.removeAnimation(forKey: Self.slideKey)
             l.add(animation, forKey: Self.slideKey)
+        }
+        CATransaction.commit()
+    }
+
+    /// Reduce motion (OpenBrowserCore Motion, UI audit F2): no slide or overshoot. Coming out, the sidebar fades in where it
+    /// lands; going, it fades out where it stood (`offset` from its frame, held there for the fade) and is then tucked away.
+    private func fadeInPlace(shown: Bool, from offset: CGFloat, over duration: TimeInterval, completion: @escaping () -> Void) {
+        let fade = CABasicAnimation(keyPath: "opacity")
+        fade.fromValue = shown ? 0 : 1
+        fade.toValue = shown ? 1 : 0
+        var parts: [CAAnimation] = [fade]
+        if !shown {
+            let hold = CABasicAnimation(keyPath: "position.x")
+            hold.isAdditive = true
+            hold.fromValue = offset
+            hold.toValue = offset
+            parts.append(hold)
+        }
+        let group = CAAnimationGroup()
+        group.animations = parts
+        group.duration = duration
+        group.timingFunction = CAMediaTimingFunction(name: shown ? .easeOut : .easeIn)
+        // Gone, it stays faded until the next slide replaces this: tucked away, it is out of sight anyway.
+        group.fillMode = .forwards
+        group.isRemovedOnCompletion = shown
+        CATransaction.begin()
+        CATransaction.setCompletionBlock { MainActor.assumeIsolated { completion() } }
+        for l in [slider.layer, shadowView.layer].compactMap({ $0 }) {
+            l.removeAnimation(forKey: Self.slideKey)
+            l.add(group, forKey: Self.slideKey)
         }
         CATransaction.commit()
     }

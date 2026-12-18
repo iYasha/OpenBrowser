@@ -6,6 +6,8 @@ cd "$(dirname "$0")/.."
 TEST_DIR="$(mktemp -d "${TMPDIR:-/tmp}/openbrowser-creation-menu-tests.XXXXXX")"
 trap 'rm -rf "$TEST_DIR"' EXIT
 xcrun swiftc -swift-version 5 -parse-as-library ${OPENBROWSER_TEST_SWIFTC_FLAGS:-} \
+  Packages/OpenBrowserCore/Sources/OpenBrowserCore/Motion.swift \
+  Sources/OpenBrowser/UI/ReduceMotion.swift \
   Sources/OpenBrowser/UI/Sidebar/SidebarCreationMenu.swift \
   Sources/OpenBrowser/UI/Sidebar/List/ChevronTurnView.swift \
   Tests/SidebarCreationMenuTests.swift \

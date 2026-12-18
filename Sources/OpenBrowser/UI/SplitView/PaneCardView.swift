@@ -495,6 +495,30 @@ final class PaneCardView: NSView {
         guard animated, window != nil else { needsLayout = true; layoutSubtreeIfNeeded(); return }
         let frames = barFrames()
         if revealed { toolbarHost.isHidden = false; toolbarBackground.isHidden = false; floatingEdge.isHidden = false }
+        if let fade = ReduceMotion.calm(.slide).fadeDuration {
+            // Reduce motion (OpenBrowserCore Motion, UI audit F2): no slide over the page's top; the bar fades in where it
+            // lands, or out where it stands and then goes back out of the card.
+            let views: [NSView] = [toolbarHost, toolbarBackground, floatingEdge]
+            if revealed {
+                toolbarHost.frame = frames.bar; toolbarBackground.frame = frames.bar; floatingEdge.frame = frames.edge
+                views.forEach { $0.alphaValue = 0 }
+            }
+            NSAnimationContext.runAnimationGroup({ ctx in
+                ctx.duration = fade
+                views.forEach { $0.animator().alphaValue = revealed ? 1 : 0 }
+            }, completionHandler: { [weak self] in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    if !self.toolbarRevealed {
+                        let away = self.barFrames()
+                        self.toolbarHost.frame = away.bar; self.toolbarBackground.frame = away.bar; self.floatingEdge.frame = away.edge
+                    }
+                    views.forEach { $0.alphaValue = 1 }
+                    self.needsLayout = true
+                }
+            })
+            return
+        }
         NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = revealed ? ToolbarAutoHide.revealDuration(atOnce: toolbarQuickSlide)
                                      : ToolbarAutoHide.hideDuration(atOnce: toolbarQuickSlide)

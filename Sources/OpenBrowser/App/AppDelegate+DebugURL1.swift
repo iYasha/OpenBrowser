@@ -512,6 +512,8 @@ extension AppDelegate {
             OpenBrowserLog.note("toast buttons \(label): \(main.toast.isShown && !main.toast.debugButtons.isEmpty ? main.toast.debugButtons : "none")")
             return true
         }
+        // toastMotion=<label>: how the toast up now came in and goes, "spring/shrink" or "fade 0.12/fade 0.12" (UI audit F2).
+        if let label = dict["toastMotion"] { OpenBrowserLog.note("toast motion \(label): \(main.toast.isShown ? main.toast.debugMotion : "none")"); return true }
         if let title = dict["toastPress"] { OpenBrowserLog.note("toast press \(title): \(main.toast.debugPress(title) ? 1 : 0)"); return true }
         // toastShown=<label>: whether a toast is up in the front window (#543: a click leaves it up): "yes" or "no",
         // then, when up, a second line with its words ("yes '110%'", #856). Two lines, so both `yes$` and the words match.
@@ -818,6 +820,8 @@ extension AppDelegate {
         }
         // reduceMotion=on|off|system: stands in for System Settings ▸ Accessibility ▸ Display ▸ Reduce motion.
         if let v = dict["reduceMotion"] { ReduceMotion.force(v == "system" ? nil : v == "on"); return true }
+        // loadingBar=<label>: the front window's loading bar, its phase, width and whether it moves (UI audit F2).
+        if let label = dict["loadingBar"] { OpenBrowserLog.note("loading bar \(label): \(main.shell.loadingIndicator.debugReadout)"); return true }
         // nowPlayingTint=arc|theme: Settings ▸ Tabs ▸ "Player in the space's colour" switched (Ideas #366).
         if let v = dict["nowPlayingTint"].flatMap(NowPlayingTint.init(rawValue:)) { store.settings.nowPlayingTint = v; return true }
         // sidebarPlayer=on|off: Settings ▸ Tabs ▸ "Sidebar player" switched (#1317).
