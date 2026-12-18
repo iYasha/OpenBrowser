@@ -6075,10 +6075,15 @@ link, toolbar hidden with ⇧⌘D), a Little Arc's link icon and the developer b
   Now (no fill, a 1 pt #2A2B47 lip) on the left, Allow (#434BDF, a 1 pt #232441 lip) on the right.
 - Not measured: hover and pressed colours, light mode, where the card sits in a main window with the sidebar,
   what Not Now saves.
-- OpenBrowser (#371): `PermissionPopover` (a child panel over the tab's `webArea`, the Little Window's page), Arc's
-  layout and colours. A tab switch takes it down unanswered and it asks again when the tab is back
-  (`PermissionAsk.stepsAside`). OpenBrowser keeps its own question ("<origin> wants to …", locked by #137 and #286).
-  `openbrowser://debug?permissionCard[=<button>]`, scenario permission-card.
+- OpenBrowser (#371): `PermissionPopover` (a child panel over the tab's `webArea`, the Little Window's page), 12 pt in
+  as Arc's card. A tab switch takes it down unanswered and it asks again when the tab is back
+  (`PermissionAsk.stepsAside`). `openbrowser://debug?permissionCard[=<button>]`, scenario permission-card.
+- OpenBrowser deviates from this card on purpose (Dec 2026, Ivan): the panel hosts the same `PermissionPromptView` as
+  Arc 1.174's popover from the site controls (#943), on the popover's glass, so it follows Light and Dark. Arc 1.172.2's
+  question named the site's title; OpenBrowser's card named the whole origin ("http://127.0.0.1:47127/ wants to …",
+  #137, #286) and now asks "Allow <host> to …?" with the host in bold, as the popover does. No "Click the 🔒" line:
+  the address field has no lock on https (its site controls are the sliders), and Arc 1.174's popover has none.
+  Allow is the dialogs' accent #3239FB, Not Now the ink at 7 %.
 
 ## Instant Links (Arc 1.172.2, 12 Nov 2026, live with Max on + binary)
 

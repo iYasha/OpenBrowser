@@ -34,7 +34,7 @@ wait 1
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"window.__log=[];navigator.mediaSession.setActionHandler('enterpictureinpicture',async()=>{if(document.visibilityState!=='hidden'){window.__log.push('asked while visible');return;}if(documentPictureInPicture.window)return;await documentPictureInPicture.requestWindow({width:320,height:240});window.__log.push('opened');});navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{window.__mic=s});'armed'","returnByValue":true,"userGesture":true}
 wait 2
 openbrowser://debug?permissionCard=1
-expect-log permission card: \S+ wants to use your microphone
+expect-log permission card: Allow \S+ to access your microphone\?
 openbrowser://debug?permissionCard=Allow
 expect-log permission card: .*; pressed Allow
 expect-log tab \S+ uses the camera or microphone

@@ -15,7 +15,7 @@ expect-log GET /features.html\?n=permissions
 wait 2
 
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"settle('notify',Notification.requestPermission().then(r=>{if(r!='granted')throw {name:r}}))","userGesture":true}
-expect-log permission card: http://127\.0\.0\.1:[0-9]+/? wants to show notifications$
+expect-log permission card: Allow 127\.0\.0\.1:[0-9]+ to show notifications\?$
 openbrowser://debug?permissionCard=Not%20Now
 expect-log permission card: popover: .*notifications\? \(236x[0-9]+ under the site controls, 0 pt off their middle; key window unchanged; shown 1\); pressed Not Now
 wait 1
@@ -23,7 +23,7 @@ openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'notify '+state.n
 expect-log "value":"notify denied"
 
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"geolocation()","userGesture":true}
-expect-log permission card: http://127\.0\.0\.1:[0-9]+/? wants to use your location$
+expect-log permission card: Allow 127\.0\.0\.1:[0-9]+ to access your location\?$
 openbrowser://debug?permissionCard=Not%20Now
 expect-log permission card: popover: .*location\? \(236x[0-9]+ under the site controls, 0 pt off their middle; key window unchanged; shown 1\); pressed Not Now
 wait 1
@@ -31,7 +31,7 @@ openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'geolocation '+st
 expect-log "value":"geolocation denied1"
 
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"settle('screens',window.getScreenDetails())","userGesture":true}
-expect-log permission card: http://127\.0\.0\.1:[0-9]+/? wants to manage windows on all your displays$
+expect-log permission card: Allow 127\.0\.0\.1:[0-9]+ to manage windows on all your displays\?$
 openbrowser://debug?permissionCard=Not%20Now
 expect-log permission card: popover: .*all your displays\? \(236x[0-9]+ under the site controls, 0 pt off their middle; key window unchanged; shown 1\); pressed Not Now
 wait 1
@@ -39,13 +39,13 @@ openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'screens '+state.
 expect-log "value":"screens NotAllowedError"
 
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"protocolHandler()","userGesture":true}
-expect-log permission card: http://127\.0\.0\.1:[0-9]+/? wants to open a kind of link, like email or calendar links$
+expect-log permission card: Allow 127\.0\.0\.1:[0-9]+ to open a kind of link, like email or calendar links\?$
 openbrowser://debug?permissionCard=Not%20Now
 expect-log permission card: popover: .*calendar links\? \(236x[0-9]+ under the site controls, 0 pt off their middle; key window unchanged; shown 1\); pressed Not Now
 
 # Two downloads without a click between them: the first saves, the second asks.
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"twoDownloads()","userGesture":true}
-expect-log permission card: http://127\.0\.0\.1:[0-9]+/? wants to download multiple files$
+expect-log permission card: Allow 127\.0\.0\.1:[0-9]+ to download multiple files\?$
 openbrowser://debug?permissionCard=Not%20Now
 expect-log permission card: popover: .*multiple files\? \(236x[0-9]+ under the site controls, 0 pt off their middle; key window unchanged; shown 1\); pressed Not Now
 wait 1
