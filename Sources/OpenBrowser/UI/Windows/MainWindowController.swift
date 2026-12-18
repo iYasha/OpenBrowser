@@ -432,7 +432,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
                 }
             }
             shell.layoutSubtreeIfNeeded()
-            if resize.isSnapped, !wasSnapped {
+            if resize.isSnapped, !wasSnapped, store.settings.hapticFeedbackOnReorder {
                 NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
             }
         }
@@ -2094,7 +2094,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
             if let panel { window.endSheet(panel) }
             created?(id)
         }, onCancel: { [weak panel] in if let panel { window.endSheet(panel) } })
-        panel.contentView = NSHostingView(rootView: view)
+        panel.contentView = NSHostingView(rootView: view.environment(store))
         spaceEditor = panel
         OpenBrowserLog.note("space editor opens: a new space")
         window.beginSheet(panel) { [weak self] _ in self?.spaceEditor = nil }

@@ -434,18 +434,31 @@ struct LibrarySwipeContentTests {
         #expect(old.swipeBetweenSpaces, "a settings file from before the switch swipes as it did")
     }
 
-    /// Settings' "Haptic feedback when switching spaces" (#1392, not in Arc): a Force Touch trackpad can't tick once
-    /// the fingers are off it, so a flick's tick comes and goes; the reporter turns them off. On by default, as OpenBrowser
-    /// and Arc tick; a file from before the switch ticks as it did, one with it off stays off, and its use is reported.
+    /// Space swipes stay enabled without trackpad feedback. Each haptic switch is independent.
     @Test(Upstream.issue(1392))
     func spaceSwipeHapticsSwitch() throws {
-        #expect(AppSettings().hapticFeedbackOnSpaceSwipe, "on by default")
-        let old = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
-        #expect(old.hapticFeedbackOnSpaceSwipe, "a settings file from before the switch ticks as it did")
-        let off = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"hapticFeedbackOnSpaceSwipe":false}"#.utf8))
-        #expect(!off.hapticFeedbackOnSpaceSwipe)
-        let again = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(off))
-        #expect(!again.hapticFeedbackOnSpaceSwipe, "saved and loaded, it stays off")
-        #expect(again.hapticFeedbackOnReorder, "the reorder ticks keep their own switch")
+        let empty = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
+        for settings in [AppSettings(), empty] {
+            #expect(settings.swipeBetweenSpaces)
+            #expect(!settings.hapticFeedbackOnSpaceSwipe)
+            #expect(!settings.hapticFeedbackOnReorder)
+            #expect(!settings.hapticFeedbackOnThemeEdit)
+        }
+
+        let legacy = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"hapticFeedbackOnReorder":true,"hapticFeedbackOnSpaceSwipe":true}"#.utf8))
+        #expect(legacy.hapticFeedbackOnReorder)
+        #expect(legacy.hapticFeedbackOnSpaceSwipe)
+        #expect(!legacy.hapticFeedbackOnThemeEdit)
+
+        for (swipe, reorder, theme) in [(true, false, false), (false, true, false), (false, false, true)] {
+            var settings = AppSettings()
+            settings.hapticFeedbackOnSpaceSwipe = swipe
+            settings.hapticFeedbackOnReorder = reorder
+            settings.hapticFeedbackOnThemeEdit = theme
+            let saved = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(settings))
+            #expect(saved.hapticFeedbackOnSpaceSwipe == swipe)
+            #expect(saved.hapticFeedbackOnReorder == reorder)
+            #expect(saved.hapticFeedbackOnThemeEdit == theme)
+        }
     }
 }
