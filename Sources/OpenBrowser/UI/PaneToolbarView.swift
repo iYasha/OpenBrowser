@@ -555,7 +555,7 @@ final class PaneToolbarView: NSView {
                                      blockedPopups: m.blockedPopups > 0, reader: m.reader)
         grip.isHidden = bar.gripWidth == 0
         grip.frame.size.width = bar.gripWidth
-        grip.configure(ink: m.fgDim, hover: m.hover, prominent: m.focusedPane || m.hovered)
+        grip.configure(ink: m.fgDim, prominent: m.focusedPane || m.hovered)
         // The no-tab bar and an empty pane show navigation that does nothing (Arc greys it out).
         let wide = m.kind == .noTab || m.kind == .emptyPane
         // Arc's ← → and ↻ are heavier and a little larger than the bar's other glyphs (#1400).
