@@ -101,6 +101,30 @@ struct SiteSearchTests {
         #expect(picked?.searchURL("privacy browser") == "https://search.brave.com/search?q=privacy%20browser")
     }
 
+    /// A scope's name on its site's colour (the pill before the field, the selected row of its search) reads at WCAG's
+    /// 3:1 for large text on every built-in site, ChatGPT's included. White, Arc's ink, stays wherever it reads; on
+    /// Google Maps' yellow, Wikipedia's and Amazon's orange, Spotify's green and ChatGPT's teal it was 1.7–2.7:1.
+    @Test func everySitesNameReadsOnItsColour() {
+        let sites = SiteSearch.all + [ChatGPTCommandBar.site]
+        for site in sites {
+            guard let fill = site.fill else { Issue.record("\(site.name) has no colour"); continue }
+            #expect(site.labelInk.contrastRatio(with: fill) >= 3, "\(site.name): \(site.labelInk.contrastRatio(with: fill))")
+            if RGB.white.contrastRatio(with: fill) >= 3 { #expect(site.labelInk == .white, "\(site.name) keeps Arc's white") }
+        }
+        let dark = sites.filter { $0.labelInk != .white }.map(\.name)
+        #expect(Set(dark) == ["Google Maps", "Amazon", "Wikipedia", "Spotify", "ChatGPT"])
+        #expect(sites.first { $0.name == "Wikipedia" }?.labelInk == SiteSearch.darkLabelInk)
+        // A keyword with no colour of its own takes the space's, which keeps white.
+        #expect(SiteSearch(Self.wiki).color != nil && SiteSearch(Self.duck).fill == nil && SiteSearch(Self.duck).labelInk == .white)
+    }
+
+    @Test func contrastRatiosAreWCAGs() {
+        #expect(abs(RGB.white.contrastRatio(with: .black) - 21) < 0.001)
+        #expect(abs(RGB.black.contrastRatio(with: .white) - 21) < 0.001)
+        #expect(RGB.white.contrastRatio(with: .white) == 1)
+        #expect(abs(RGB.white.contrastRatio(with: RGB(0xFB / 255, 0xBC / 255, 0x05 / 255)) - 1.71) < 0.01)
+    }
+
     @Test func keywordsAroundArcsSites() {
         let keywords = [Self.google, Self.duck, Self.autoYouTube, Self.history, Self.wiki]
         // Typed out in full: the keyword, before Arc's sites ("goo" for a Google edited to that).

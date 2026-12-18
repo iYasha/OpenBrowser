@@ -310,12 +310,14 @@ private struct MaxFooter: View {
 /// ChatGPT in the Command Bar's picture: the bar scoped to ChatGPT, its pill in Arc's #75A99C and "Send a Message…".
 private struct ChatGPTPicture: View {
     private let teal = Color(red: 0x75 / 255, green: 0xA9 / 255, blue: 0x9C / 255)
+    /// The name in the bar's own ink on the teal (SiteSearch.labelInk): near-black, as white doesn't read on it.
+    private let ink = { let c = ChatGPTCommandBar.site.labelInk; return Color(red: c.r, green: c.g, blue: c.b) }()
     var body: some View {
         ZStack {
             teal.opacity(0.85)
             HStack(spacing: 3) {
                 Image(systemName: "magnifyingglass").font(.system(size: 4.5, weight: .semibold)).foregroundStyle(Color(white: 0.75))
-                Text("ChatGPT").font(.system(size: 4.5, weight: .bold)).foregroundStyle(.white)
+                Text("ChatGPT").font(.system(size: 4.5, weight: .bold)).foregroundStyle(ink)
                     .padding(.horizontal, 3).padding(.vertical, 1.5)
                     .background(Capsule().fill(teal))
                 Text("Send a Message…").font(.system(size: 4.5, weight: .semibold)).foregroundStyle(Color(white: 0.6)).lineLimit(1).fixedSize()

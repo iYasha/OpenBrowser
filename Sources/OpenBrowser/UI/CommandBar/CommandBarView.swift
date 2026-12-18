@@ -162,7 +162,6 @@ final class CommandBarView: NSView {
         pill.layer?.shadowOpacity = 0.3
         pill.layer?.shadowRadius = 8
         pill.layer?.shadowOffset = .zero
-        pillLabel.textColor = .white
         pill.addSubview(pillLabel)
         keycap.wantsLayer = true
         keycap.layer?.cornerRadius = 6
@@ -197,10 +196,27 @@ final class CommandBarView: NSView {
 
     static func ink(_ c: RGB, _ alpha: Double = 1) -> NSColor { NSColor(srgbRed: c.r, green: c.g, blue: c.b, alpha: alpha) }
 
+    /// The ink of a site's name on its colour (OpenBrowserCore SiteSearch.labelInk), nil for a scope in the space's colour.
+    static func labelInk(_ scope: CommandBarScope?) -> NSColor? {
+        guard case .site(let site) = scope, site.fill != nil else { return nil }
+        return ink(site.labelInk)
+    }
+
     var debugBadgeShown: Bool { !info.isHidden }
     var debugNoticeShown: Bool { !notice.isHidden }
     func debugPressBadge() -> Bool { info.accessibilityPerformPress() }
     func debugPressNotice(_ button: String) -> Bool { notice.debugPress(button) }
+    /// The scope pill's name and the selected row's title as drawn, "#RRGGBB" each ("-" for none): the site's name on its colour.
+    var debugInk: String {
+        let row = rows.indices.contains(controller.selectedIndex) && !rows[controller.selectedIndex].isHidden ? rows[controller.selectedIndex].debugInk : "-"
+        return "pill \(pill.isHidden ? "-" : Self.hex(pillLabel.textColor)) row \(row)"
+    }
+
+    static func hex(_ color: NSColor?) -> String {
+        guard let c = color?.usingColorSpace(.sRGB) else { return "-" }
+        return String(format: "#%02X%02X%02X", Int((c.redComponent * 255).rounded()), Int((c.greenComponent * 255).rounded()), Int((c.blueComponent * 255).rounded()))
+    }
+
     /// "#RRGGBB" for the site's fill (#457), "default" for the bar's own.
     var debugFill: String {
         guard let f = shownFill else { return "default" }
@@ -335,7 +351,11 @@ final class CommandBarView: NSView {
         let highlight: NSColor
         if case .site(let site) = scope, let hex = site.color { highlight = NSColor(hex: hex) } else { highlight = Self.ink(tones.selection.rgb, tones.selection.alpha) }
         shownHighlight = highlight
-        text.setSelectionFill(highlight)
+        // The site's name on its colour: Arc's white, or near-black where white can't be read (OpenBrowserCore
+        // SiteSearch.labelInk: Google Maps, Wikipedia, Amazon, Spotify, ChatGPT). The space's colours keep white.
+        let labelInk: NSColor = Self.labelInk(scope) ?? .white
+        // The field's selected text on the site's colour takes the same ink; on the space's it keeps its own.
+        text.setSelectionFill(highlight, ink: Self.labelInk(scope))
         // Not in Arc (#457, off by default): the site's colour fills the bar until its search ends. The wash
         // still plays on Tab and fades into it.
         shownFill = if c.isOpen, case .site(let site) = scope {
@@ -349,6 +369,7 @@ final class CommandBarView: NSView {
             let color = highlight.withAlphaComponent(1)
             pill.layer?.backgroundColor = color.cgColor
             pill.layer?.shadowColor = color.cgColor
+            pillLabel.textColor = labelInk
             pillLabel.stringValue = scope.name
         }
         // Arc shows no hint for the actions Tab offers on the empty field.
@@ -454,7 +475,7 @@ final class CommandBarView: NSView {
                 space = s.spaceID.flatMap(c.store.space)
             default: space = nil
             }
-            r.show(s, icon: icon, selected: i == c.selectedIndex, highlight: highlight,
+            r.show(s, icon: icon, selected: i == c.selectedIndex, highlight: highlight, selectedInk: labelInk,
                    space: space,
                    dark: dark, compact: compact, deletable: c.canDelete(row: i))
         }
@@ -866,7 +887,7 @@ final class CommandBarRowView: NSView {
     private let pill = NSView()
     private let spaceIcon = NSImageView()
     private let pillName = NSTextField.sidebarLabel(size: 14, weight: .semibold)
-    private var shown: (Suggestion, NSImage?, Bool, NSColor, Space?, Bool, Bool, Bool)?
+    private var shown: (Suggestion, NSImage?, Bool, NSColor, NSColor, Space?, Bool, Bool, Bool)?
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -912,7 +933,7 @@ final class CommandBarRowView: NSView {
         let titleEnd = label.frame.minX + SidebarText.inset + ceil(label.attributedStringValue.size().width)
         let glyph: String
         if spaceIcon.isHidden { glyph = "" }
-        else if case .emoji(let emoji) = shown?.4?.icon { glyph = emoji }
+        else if case .emoji(let emoji) = shown?.5?.icon { glyph = emoji }
         else { glyph = "[icon]" }
         return "lead=\(label.stringValue) tile=\(tile) pill=\(glyph) \(pillName.stringValue) gap=\(pill.frame.minX - titleEnd) height=\(pill.frame.height)"
     }
@@ -928,20 +949,28 @@ final class CommandBarRowView: NSView {
         return "title=\(title) trailing=\(end) arrow=\(tile)"
     }
 
+    /// The title's ink as drawn, "#RRGGBB" (CommandBarView.debugInk).
+    var debugInk: String {
+        guard label.attributedStringValue.length > 0 else { return "-" }
+        return CommandBarView.hex(label.attributedStringValue.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor)
+    }
+
     var debugIcon: String { "tile=\(iconBox.isHidden || icon.isHidden ? 0 : 1) tinted=\(icon.contentTintColor != nil && icon.image?.isTemplate == true ? 1 : 0)" }
 
     /// `compact`: Arc's address panel from the sidebar (#663), 13 pt titles without their address.
     /// `deletable`: a visited page's or an archived tab's row, which shows Arc's ✕ while selected (#779).
-    func show(_ s: Suggestion, icon image: NSImage?, selected: Bool, highlight: NSColor, space: Space?, dark: Bool, compact: Bool = false,
-              deletable: Bool = false) {
-        if let o = shown, o.0 == s, o.1 === image, o.2 == selected, o.3 == highlight, o.4 == space, o.5 == dark, o.6 == compact,
-           o.7 == deletable { return }
-        shown = (s, image, selected, highlight, space, dark, compact, deletable)
+    /// `selectedInk`: the selected row's text on `highlight`, white but on a site's colour white can't be read on (SiteSearch.labelInk).
+    func show(_ s: Suggestion, icon image: NSImage?, selected: Bool, highlight: NSColor, selectedInk: NSColor?, space: Space?, dark: Bool,
+              compact: Bool = false, deletable: Bool = false) {
+        let selectedInk = selectedInk ?? .white
+        if let o = shown, o.0 == s, o.1 === image, o.2 == selected, o.3 == highlight, o.4 == selectedInk, o.5 == space, o.6 == dark,
+           o.7 == compact, o.8 == deletable { return }
+        shown = (s, image, selected, highlight, selectedInk, space, dark, compact, deletable)
         layer?.backgroundColor = (selected ? highlight : .clear).cgColor
         // Selection changes all foregrounds too, including when reusable rows keep their content.
         // Arc 1.172.1 live (dark): titles (214,214,214), "Switch to Tab" and URLs (117,117,117), white when selected.
-        let ink: NSColor = selected ? .white : (dark ? NSColor(white: 0.84, alpha: 1) : NSColor.black.withAlphaComponent(0.85))
-        let secondaryInk = selected ? NSColor.white.withAlphaComponent(0.85) : (dark ? NSColor(white: 0.46, alpha: 1) : NSColor.black.withAlphaComponent(0.40))
+        let ink: NSColor = selected ? selectedInk : (dark ? NSColor(white: 0.84, alpha: 1) : NSColor.black.withAlphaComponent(0.85))
+        let secondaryInk = selected ? selectedInk.withAlphaComponent(0.85) : (dark ? NSColor(white: 0.46, alpha: 1) : NSColor.black.withAlphaComponent(0.40))
         if let image {
             icon.isHidden = false
             emoji.isHidden = true
@@ -973,7 +1002,7 @@ final class CommandBarRowView: NSView {
             icon.isHidden = false
             icon.image = SidebarSymbols.addressImage(s.symbol ?? "globe", size: 14)
             icon.imageScaling = .scaleNone
-            icon.contentTintColor = selected ? .white : ink
+            icon.contentTintColor = ink
         }
         // Arc's rows: 13 pt medium, the address panel's too (#1759).
         let size: CGFloat = compact ? CGFloat(SidebarAddressPanel.fontSize) : CommandBarType.titleSize
@@ -1024,7 +1053,7 @@ final class CommandBarRowView: NSView {
         let arrowed = isTab || s.id == "askChatGPT"
         arrowBox.isHidden = !arrowed
         arrow.isHidden = !arrowed
-        trailing.textColor = selected ? .white : secondaryInk
+        trailing.textColor = selected ? selectedInk : secondaryInk
         // Arc: the arrow (189,189,189) on a white-5 % tile; selected, the row's colour on a white tile.
         arrow.contentTintColor = selected ? highlight.withAlphaComponent(1) : (dark ? NSColor.white.withAlphaComponent(0.72) : NSColor.labelColor.withAlphaComponent(0.65))
         arrowBox.layer?.backgroundColor = (selected ? NSColor.white : NSColor.labelColor.withAlphaComponent(0.05)).cgColor

@@ -36,9 +36,11 @@ final class CommandTextField {
     /// Arc fills the field's selected text with the bar's selected row colour, the space's theme or a searched site's,
     /// and leaves the system's highlight colour to the caret (#1759). The editor is the field's alone, so no other
     /// field sees it.
-    func setSelectionFill(_ colour: NSColor) {
-        guard CommandBarType.fieldSelection == .selectedRow, let cell, cell.selectionFill != colour else { return }
-        cell.selectionFill = colour
+    /// `ink`: the selected text on a site's colour, which the field's own ink can't be read on (SiteSearch.labelInk).
+    func setSelectionFill(_ colour: NSColor, ink: NSColor? = nil) {
+        guard CommandBarType.fieldSelection == .selectedRow, let cell else { return }
+        if cell.selectionInk != ink { cell.selectionInk = ink }
+        if cell.selectionFill != colour { cell.selectionFill = colour }
     }
 
     /// openbrowser://debug?commandBarType: "row" when the selection takes the selected row's colour `row`, else "system".

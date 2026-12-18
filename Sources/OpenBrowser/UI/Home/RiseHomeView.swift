@@ -116,7 +116,6 @@ final class RiseHomeView: HomeDesignView {
         scopePill.layer?.cornerCurve = .continuous
         scopePill.layer?.cornerRadius = 11.5
         scopePillLabel.font = .systemFont(ofSize: 13, weight: .semibold)
-        scopePillLabel.textColor = .white
         scopePill.addSubview(scopePillLabel)
         scopeHint.font = .systemFont(ofSize: 13, weight: .semibold)
         scopeKey.text = "Tab"
@@ -412,6 +411,7 @@ final class RiseHomeView: HomeDesignView {
         if let scope {
             let color: NSColor = if case .site(let site) = scope, let hex = site.color { NSColor(hex: hex) } else { power }
             scopePill.layer?.backgroundColor = color.cgColor
+            scopePillLabel.textColor = CommandBarView.labelInk(scope) ?? .white
             scopePillLabel.stringValue = scope.name
         }
         let offered = scope == nil && c.previewText == nil && c.result.scope != .actions ? c.result.scope : nil

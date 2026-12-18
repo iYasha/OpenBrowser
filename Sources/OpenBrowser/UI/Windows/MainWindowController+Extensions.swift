@@ -643,7 +643,8 @@ extension MainWindowController {
 
     /// Scenario hook (#457): "enter" presses Tab on what the bar holds, "leave" Backspaces out of the
     /// scope, "state" only reads; then logs "command bar scope <step>: <scope name or none>, fill <#RRGGBB
-    /// or default>, panel <#RRGGBB at alpha>" (the tint over the material, #502) once the bar has drawn.
+    /// or default>, panel <#RRGGBB at alpha>" (the tint over the material, #502), …, "ink pill <#RRGGBB> row <#RRGGBB>"
+    /// (the scope's name on its pill and the selected row's title, SiteSearch.labelInk) once the bar has drawn.
     func debugCommandBarScope(_ step: String) {
         // space / pastedSpace: Space after the bar's text, typed or pasted (#944), then the scope and the field's text.
         if step == "space" || step == "pastedSpace" {
@@ -668,7 +669,7 @@ extension MainWindowController {
             guard let self else { return }
             OpenBrowserLog.note("command bar scope \(step): \(self.commandBar.scope?.name ?? "none"), fill \(self.commandHost.debugFill), "
                 + "panel \(self.commandHost.debugPanel), placeholder \(self.commandBar.placeholder), "
-                + "hint \(self.commandBar.result.scope?.hint ?? "-")")
+                + "hint \(self.commandBar.result.scope?.hint ?? "-"), ink \(self.commandHost.debugInk)")
         }
     }
 

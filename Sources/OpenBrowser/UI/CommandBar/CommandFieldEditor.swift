@@ -25,6 +25,11 @@ final class CommandInputCell: NSTextFieldCell {
         didSet { applySelectionFill(to: editor) }
     }
 
+    /// The selected text's ink on a site's colour (SiteSearch.labelInk), nil to keep the text's own.
+    var selectionInk: NSColor? {
+        didSet { applySelectionFill(to: editor) }
+    }
+
     override func setUpFieldEditorAttributes(_ textObj: NSText) -> NSText {
         let text = super.setUpFieldEditorAttributes(textObj)
         applySelectionFill(to: text as? NSTextView)
@@ -33,7 +38,9 @@ final class CommandInputCell: NSTextFieldCell {
 
     private func applySelectionFill(to editor: NSTextView?) {
         guard let selectionFill, let editor else { return }
-        editor.selectedTextAttributes = [.backgroundColor: selectionFill]
+        var attributes: [NSAttributedString.Key: Any] = [.backgroundColor: selectionFill]
+        if let selectionInk { attributes[.foregroundColor] = selectionInk }
+        editor.selectedTextAttributes = attributes
     }
 }
 
