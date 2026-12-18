@@ -32,6 +32,9 @@ def check(app):
     dock = contents / "PlugIns" / metadata["NSDockTilePlugIn"] / "Contents"
     assert info(dock)["CFBundleIdentifier"] == identifier + ".docktile"
     helpers = contents / "Frameworks/Cra Framework.framework/Versions/Current/Helpers"
+    engine = (helpers.parent / "Cra Framework").read_bytes()
+    service = b"OpenBrowser Test" if dev else b"OpenBrowser Safe"
+    assert engine.count(service + b"\0") == 1 and b"Cra Safe Storage\0" not in engine
     bundles = list(helpers.glob("*.app/Contents"))
     assert bundles, helpers
     for folder in bundles:

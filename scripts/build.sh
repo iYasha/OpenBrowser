@@ -144,12 +144,14 @@ copy_app_notices "$APP"
 cp -R resources/live-folder-plugins "$APP/Contents/Resources/live-folder-plugins"
 
 IDENTITY="${CRA_SIGN_IDENTITY:--}"
+STORAGE_SERVICE="OpenBrowser Safe"
 REUSE_FW=0
 REUSE_SPARKLE=0
 FW_NAME="Cra Framework"
 ENGINE_STAMP_SRC="$CRA_ENGINE_FRAMEWORKS/.cra-source"
 if [ "$IDENTITY" = "-" ] && [ -f "$ENGINE_STAMP_SRC" ] && \
    [ -d "$FINAL_APP/Contents/Frameworks/$FW_NAME.framework" ] && \
+   [ "$(cat "$FINAL_APP/Contents/Resources/.storage-service" 2>/dev/null)" = "$STORAGE_SERVICE" ] && \
    [ "$(cat "$FINAL_APP/Contents/Resources/.helper-id" 2>/dev/null)" = "$BUNDLE_ID" ] && \
    cmp -s "$ENGINE_STAMP_SRC" "$FINAL_APP/Contents/Resources/.engine-source" 2>/dev/null; then
   clone_tree "$FINAL_APP/Contents/Frameworks/$FW_NAME.framework" "$APP/Contents/Frameworks/$FW_NAME.framework"
@@ -157,6 +159,7 @@ if [ "$IDENTITY" = "-" ] && [ -f "$ENGINE_STAMP_SRC" ] && \
   REUSE_FW=1
 else
   clone_tree "$CRA_ENGINE_FRAMEWORKS/$FW_NAME.framework" "$APP/Contents/Frameworks/$FW_NAME.framework"
+  configure_storage "$APP/Contents/Frameworks/$FW_NAME.framework/$FW_NAME" "$STORAGE_SERVICE" || exit 1
   # Chrome's helpers name Chromium's icon in an asset catalog, which macOS prefers to their app.icns (Cra's, from
   # engine/chromium/apply.sh): without the catalog they show Cra's icon in notifications and their prompt.
   for helper in "$APP/Contents/Frameworks/$FW_NAME.framework/Versions/"*/Helpers/*.app; do
@@ -167,6 +170,7 @@ else
   # What the next ad-hoc build compares to reuse this signed copy; never in a Developer ID build.
   if [ "$IDENTITY" = "-" ] && [ -f "$ENGINE_STAMP_SRC" ]; then cp "$ENGINE_STAMP_SRC" "$APP/Contents/Resources/.engine-source"; fi
 fi
+echo "$STORAGE_SERVICE" > "$APP/Contents/Resources/.storage-service"
 echo "$BUNDLE_ID" > "$APP/Contents/Resources/.helper-id"
 # Sparkle's XPC services are only for sandboxed apps; Cra uses Autoupdate and Updater.app.
 if [ "$IDENTITY" = "-" ] && [ -f "$ROOT/vendor/sparkle/VERSION" ] && \

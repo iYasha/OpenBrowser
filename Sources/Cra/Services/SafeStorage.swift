@@ -1,25 +1,14 @@
+import CryptoKit
 import Foundation
 import Security
 import SQLite3
 
-/// Chromium encrypts cookies, saved passwords, card numbers and search engine hashes
-/// ("v10" values, see ChromiumCrypto) with a key derived from the secret in the login
-/// Keychain item "Cra Safe Storage" (account "Chromium"). Stock Chromium calls it
-/// "Chromium Safe Storage", like every Chromium-based app without its own name; the engine is
-/// built with engine/chromium/patches/keychain-service-name.patch so Cra's secret is its own.
-///
-/// Cra used to start Chromium with --use-mock-keychain, whose secret is the public
-/// constant "mock_password": anyone who could read the profile could decrypt it. The
-/// first launch of a signed Cra re-encrypts such a profile with the Keychain secret
-/// before Chromium opens it. Unsigned dev builds keep the mock keychain on profiles that
-/// never used the Keychain: macOS ties the item to the app's signature, which changes
-/// with every ad-hoc rebuild, and would ask for the login password each time.
+/// The service must match the staged Chromium binary. Both ad hoc and signed
+/// builds use the login Keychain. The dev build has a separate service.
 enum SafeStorage {
-    static let service = "Cra Safe Storage"
-    /// Chromium's default, left alone: the 156 framework builds it from instruction
-    /// immediates rather than a string the patch could change.
+    static let service = Bundle.main.bundleIdentifier == "io.github.iyasha.openbrowser.dev"
+        ? "OpenBrowser Test" : "OpenBrowser Safe"
     static let account = "Chromium"
-
     /// Whether Chromium reads the Keychain item (false: --use-mock-keychain).
     private(set) static var usesKeychain = false
     /// The key Cra's profile is encrypted with, for the importer. nil when the Keychain
@@ -28,7 +17,7 @@ enum SafeStorage {
 
     private static let mockKey = ChromiumCrypto.key(fromSecret: "mock_password")
     /// Present once the profile is encrypted with the Keychain secret.
-    private static var marker: URL { AppPaths.chromiumCache.appendingPathComponent("Cra Safe Storage") }
+    private static var marker: URL { AppPaths.chromiumCache.appendingPathComponent(service) }
     private static let metaKey = "cra_safe_storage"
     private static let databases = ["Cookies", "Extension Cookies", "Safe Browsing Cookies", "Login Data",
                                     "Login Data For Account", "Web Data", "Account Web Data"]

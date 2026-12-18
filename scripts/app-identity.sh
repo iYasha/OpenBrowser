@@ -26,3 +26,30 @@ copy_app_notices() {
     cp brand/arc-icons/LICENSE "$destination/arc-icons.txt" &&
     cp engine/chromium/patches/ungoogled/LICENSE "$destination/ungoogled-chromium.txt"
 }
+
+# The pinned engine embeds the service name in a fixed-width C string. Update
+# only the staged binary, before signing. A source rebuild already uses the
+# personal service. Fail packaging on layout changes or an ambiguous match.
+configure_storage() {
+  python3 - "$1" "$2" <<'PY'
+import mmap
+import sys
+
+names = [b"Cra Safe Storage", b"OpenBrowser Safe", b"OpenBrowser Test"]
+target = sys.argv[2].encode("ascii")
+if target not in names[1:]:
+    sys.exit("Unexpected Keychain service")
+with open(sys.argv[1], "r+b") as binary, mmap.mmap(binary.fileno(), 0) as data:
+    matches = []
+    for name in names:
+        start = data.find(name + b"\0")
+        if start >= 0:
+            if data.find(name + b"\0", start + 1) >= 0:
+                sys.exit("Duplicate engine Keychain service")
+            matches.append(start)
+    if len(matches) != 1:
+        sys.exit("Unknown engine Keychain service layout")
+    offset = matches[0]
+    data[offset:offset + 16] = target
+PY
+}

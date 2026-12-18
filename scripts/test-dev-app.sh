@@ -58,6 +58,7 @@ echo 2.9.0 > "$T/vendor/sparkle/VERSION"
 # Chrome's framework with Cra's layer: its helpers (one with Chromium's catalog icon) and tools inside it.
 ENG="$T/vendor/engine"
 FW="$ENG/Cra Framework.framework"
+echo '__attribute__((used)) static const char service[] = "Cra Safe Storage";' >> "$T/lib.c"
 versioned "$FW" 159.0.1 "Cra Framework"
 dylib "$FW/Versions/159.0.1/Libraries/libEGL.dylib"
 ln -s Versions/Current/Libraries "$FW/Libraries"

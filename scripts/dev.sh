@@ -26,6 +26,7 @@ MODE="${1:-}"
 
 # Package.swift reads it: Chrome's framework, whose helpers come inside it.
 export CRA_ENGINE_FRAMEWORKS="${CRA_ENGINE_FRAMEWORKS:-$ROOT/vendor/engine}"
+STORAGE_SERVICE="OpenBrowser Test"
 FW_NAME="Cra Framework"
 FW_SRC="$CRA_ENGINE_FRAMEWORKS/$FW_NAME.framework"
 ENGINE_SOURCE="$CRA_ENGINE_FRAMEWORKS/.cra-source"
@@ -53,6 +54,8 @@ bootstrap() {
   echo -n "APPL????" > "$APP/Contents/PkgInfo"
   [ -f resources/AppIcon.icns ] && cp resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
   cp -cRp "$FW_SRC" "$FW" 2>/dev/null || ditto "$FW_SRC" "$FW" || return 1
+  configure_storage "$FW/$FW_NAME" "$STORAGE_SERVICE" || return 1
+  echo "$STORAGE_SERVICE" > "$APP/Contents/Resources/.storage-service" || return 1
   # As scripts/build.sh: Chrome's helpers take Cra's .icns, not Chromium's icon from their asset catalog, and are
   # signed before the framework. Libraries is a symlink into Versions/<version>, hence the slash.
   for helper in "$FW/Versions/"*/Helpers/*.app; do
@@ -88,6 +91,7 @@ dev_app_running() {
 
 # The engine and the bundle need rebuilding: a missing piece, or another engine or Sparkle than the bundle has.
 needs_bootstrap() {
+  [ "$(cat "$APP/Contents/Resources/.storage-service" 2>/dev/null)" = "$STORAGE_SERVICE" ] || return 0
   [ -f "$FW/$FW_NAME" ] && [ -d "$APP/Contents/Frameworks/Sparkle.framework" ] || return 0
   cmp -s "$ENGINE_SOURCE" "$APP/Contents/Resources/engine-source" || return 0
   cmp -s "$ROOT/vendor/sparkle/VERSION" "$APP/Contents/Resources/sparkle-version" || return 0
