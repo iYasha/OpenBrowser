@@ -137,7 +137,10 @@ final class SettingsWindowController: NSWindowController {
         toast.show(text, page: pane, in: window, colors: colors)
     }
 
-    func show(_ place: SettingsPlace) { nav.show(place) }
+    func show(_ place: SettingsPlace) {
+        nav.endSearch()
+        nav.show(place)
+    }
     func showQuickActions() {
         nav.endSearch()
         nav.show(SettingsPlace(.commandBar))

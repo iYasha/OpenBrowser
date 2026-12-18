@@ -193,7 +193,7 @@ extension SettingsIndex {
         SettingsEntry(tab: .system, page: .about, section: "", title: "About", detail: "", marked: true),
         SettingsEntry(tab: .system, page: .about, section: "", title: "Updates", detail: "", marked: true),
         SettingsEntry(tab: .system, page: .about, section: "Updates", title: "Automatically update OpenBrowser", detail: "OpenBrowser downloads new versions in the background and installs them the next time it opens.", marked: true),
-        SettingsEntry(tab: .system, page: .about, section: "Updates", title: "Check for Updates…", detail: "", marked: false),
+        SettingsEntry(tab: .system, page: .about, section: "Updates", title: "Check for Updates…", detail: "", marked: true),
         SettingsEntry(tab: .system, page: .about, section: "Updates", title: "Update channel", detail: "New gets each version of OpenBrowser the day it comes out. Stable gets a version once it has held up on New.", marked: true),
         SettingsEntry(tab: .system, page: .about, section: "Updates", title: "Download OpenBrowser …", detail: "", marked: false),
         SettingsEntry(tab: .system, page: .about, section: "", title: "Opening and quitting", detail: "", marked: true),

@@ -1,0 +1,35 @@
+# Manual checks keep progress, errors and both results in Settings. A build without
+# a feed drives Sparkle's callbacks directly and records the Update button's reply.
+budget rss=650 stalls50=12
+arg --disable-software-updater
+openbrowser://action/checkForUpdates
+wait 1
+openbrowser://debug?windowState=checking
+expect-log window state checking: settings visible=1 front=[01] tab=system/about
+openbrowser://debug?settingsRows=updates&find=Check for Updates…
+expect-log settings rows updates: Check for Updates…=shown
+openbrowser://debug?updaterInline=start&step=checking
+expect-log update row start: Cancel, Checking for updates…, popup=false
+wait 1
+openbrowser://debug?updaterInline=cancel&click=1
+expect-log update check cancelled
+openbrowser://debug?updaterInline=retry&step=checking
+openbrowser://debug?updaterInline=error&step=error
+expect-log update row error: Check for Updates…, .{2,}, popup=false
+openbrowser://debug?updaterInline=again&step=checking
+openbrowser://debug?updaterInline=current&step=current
+expect-log update row current: Check for Updates…, Your browser is up to date\., popup=false
+openbrowser://debug?updaterInline=new&step=checking
+openbrowser://debug?updaterInline=found&step=offer
+expect-log update row found: Update, OpenBrowser 9\.9\.9 is available\., popup=false
+# Closing Settings with a pending offer releases Sparkle for another check.
+openbrowser://dismiss
+wait 1
+openbrowser://debug?updaterInline=closed
+expect-log update row closed: Check for Updates…, -, popup=false
+openbrowser://action/checkForUpdates
+openbrowser://debug?updaterInline=retryOffer&step=offer
+wait 1
+openbrowser://debug?updaterInline=download&click=1
+expect-log update download requested
+reject-log update row .*popup=true

@@ -6,13 +6,13 @@ import Sparkle
 /// Arc's SoftwareUpdaterClient, rebuilt from the same parts (docs/arc-reverse-engineering.md,
 /// "Software updates"): Sparkle 2 with an EdDSA-signed appcast, checked every 8 hours,
 /// downloaded in the background and installed when OpenBrowser quits. A custom user driver
-/// replaces Sparkle's windows with the updater window (Check for Updates…) and the
-/// sidebar banners, and a downloaded update installs itself once the user is away, the
+/// shows manual checks in Settings and background updates in the sidebar. A
+/// downloaded update installs itself once the user is away, the
 /// way Arc's auto-update restarts Arc.
 @MainActor
 @Observable
 final class SoftwareUpdater: NSObject {
-    private(set) var phase: Phase = .idle
+    private(set) var phase: UpdatePhase = .idle
 
     /// Downloaded and waiting for a restart: "An update is ready!" in the sidebar.
     private(set) var readyRelease: Release?
@@ -48,6 +48,11 @@ final class SoftwareUpdater: NSObject {
     var channel = UpdateChannel(stored: UserDefaults.standard.string(forKey: Keys.channel)) {
         didSet {
             guard channel != oldValue else { return }
+            // Don't leave the previous feed's result or offer under the new channel.
+            switch phase {
+            case .checking, .found, .upToDate, .failed: dismissWindowAction()
+            default: break
+            }
             UserDefaults.standard.set(channel.rawValue, forKey: Keys.channel)
             OpenBrowserLog.note("update channel \(channel.rawValue), feed \(feedURL ?? "none")")
             updater?.resetUpdateCycleAfterShortDelay()
@@ -100,38 +105,15 @@ final class SoftwareUpdater: NSObject {
     @ObservationIgnored private var askingAboutDownloads = false
 }
 
+private extension UpdatePhase.Release {
+    init(_ item: SUAppcastItem) {
+        self.init(version: item.displayVersionString, build: item.versionString, notesHTML: item.itemDescription)
+    }
+}
+
 extension SoftwareUpdater {
     static let shared = SoftwareUpdater()
-
-    struct Release: Equatable {
-        var version: String
-        var build: String
-        var notesHTML: String?
-
-        init(version: String, build: String) {
-            self.version = version
-            self.build = build
-        }
-
-        init(_ item: SUAppcastItem) {
-            version = item.displayVersionString
-            build = item.versionString
-            notesHTML = item.itemDescription
-        }
-    }
-
-    /// What the updater window shows (Arc's UpdaterWindowView).
-    enum Phase: Equatable {
-        case idle
-        case checking
-        case upToDate
-        case found(Release, downloaded: Bool)
-        case downloading(received: UInt64, expected: UInt64)
-        case extracting
-        case readyToInstall
-        case installing
-        case failed(String)
-    }
+    typealias Release = UpdatePhase.Release
 
     func debugUpdated(_ v: String?) { updatedTo = v }
 
@@ -154,7 +136,7 @@ extension SoftwareUpdater {
         }
     }
 
-    /// Settings ▸ Advanced, next to Check for Updates: when Sparkle last looked.
+    /// System ▸ About, next to Check for Updates while idle.
     var lastCheckSummary: String {
         guard isAvailable else { return "Development builds don’t update." }
         guard let date = updater?.lastUpdateCheckDate else { return "Not checked yet." }
@@ -264,18 +246,31 @@ extension SoftwareUpdater {
 
     // MARK: Actions
 
-    @objc func checkForUpdates(_ sender: Any?) {
-        // A downloaded update is one click from installing; Sparkle would only resume it.
-        if readyRelease != nil {
-            phase = .readyToInstall
-            showWindow()
-            return
+    func checkForUpdates() {
+        // The menu also brings Settings forward while an offer or download is in progress.
+        guard phase.action == .check, let updater, updater.canCheckForUpdates else { return }
+        phase = .checking
+        updater.checkForUpdates()
+    }
+
+    /// Don't hold Sparkle's schedule open for an unanswered manual offer after
+    /// Settings closes. A banner, an open offer window or a download lives on.
+    func settingsDidClose() {
+        guard window?.window?.isVisible != true, foundRelease == nil else { return }
+        switch phase {
+        case .checking, .found: dismissWindowAction(closeWindow: false)
+        case .upToDate, .failed: phase = .idle
+        default: break
         }
-        if case .found = phase, choiceReply != nil {
-            showWindow()
-            return
+    }
+
+    func performUpdateAction(_ action: UpdatePhase.Action) {
+        guard action == phase.action else { return }
+        switch action {
+        case .check: checkForUpdates()
+        case .cancel: dismissWindowAction()
+        case .update, .relaunch: installAndRelaunch()
         }
-        updater?.checkForUpdates()
     }
 
     /// Install and Relaunch asks before cancelling a running download (#272); the `downloadGuards`
@@ -305,6 +300,7 @@ extension SoftwareUpdater {
     private func restartIntoUpdate() {
         if let reply = choiceReply {
             choiceReply = nil
+            foundRelease = nil
             switch phase {
             case .readyToInstall, .found(_, downloaded: true): app?.prepareForUpdateRelaunch()
             default: break  // .install on an update that isn't downloaded starts the download
@@ -318,10 +314,9 @@ extension SoftwareUpdater {
         }
     }
 
-    /// The banner for an update found while automatic updates are off.
+    /// The banner or an explicit request to see release notes in Settings.
     func showFoundUpdate() {
-        guard let r = foundRelease else { return }
-        phase = .found(r, downloaded: false)
+        guard case .found = phase else { return }
         showWindow()
     }
 
@@ -398,6 +393,25 @@ extension SoftwareUpdater {
         window?.showWindow(nil)
         window?.window?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    /// Drive the same callbacks in a scenario build without a feed. Sparkle dismisses
+    /// the session when the driver acknowledges an error or a completed check.
+    func debugInlineCheck(_ step: String) {
+        guard updater == nil, DialogClick.recording else { return }
+        let error = URLError(.notConnectedToInternet)
+        switch step {
+        case "checking":
+            showUserInitiatedUpdateCheck { OpenBrowserLog.note("update check cancelled") }
+            showUpdateInFocus()
+        case "current": showUpdateNotFoundWithError(error, acknowledgement: dismissUpdateInstallation)
+        case "error": showUpdaterError(error, acknowledgement: dismissUpdateInstallation)
+        case "offer":
+            offer(Release(version: "9.9.9", build: "999999999999"), downloaded: false, userInitiated: true) { choice in
+                if choice == .install { OpenBrowserLog.note("update download requested") }
+            }
+        default: break
+        }
     }
 
     /// `openbrowser://debug?updaterRelaunch=<button>`: the updater window at Ready to Install, its Install and Relaunch
@@ -521,6 +535,7 @@ extension SoftwareUpdater: SPUUpdaterDelegate {
                  immediateInstallationBlock: @escaping () -> Void) -> Bool {
         installNow = immediateInstallationBlock
         readyRelease = Release(item)
+        phase = .readyToInstall
         foundRelease = nil
         bannerDismissed = false
         UserDefaults.standard.set(item.versionString, forKey: Keys.pendingBuild)
@@ -549,19 +564,19 @@ extension SoftwareUpdater: SPUUserDriver {
     func showUserInitiatedUpdateCheck(cancellation: @escaping () -> Void) {
         self.cancellation = cancellation
         phase = .checking
-        showWindow()
     }
 
     func showUpdateFound(with appcastItem: SUAppcastItem, state: SPUUserUpdateState,
                          reply: @escaping (SPUUserUpdateChoice) -> Void) {
+        offer(Release(appcastItem), downloaded: state.stage != .notDownloaded, userInitiated: state.userInitiated, reply: reply)
+    }
+
+    private func offer(_ release: Release, downloaded: Bool, userInitiated: Bool, reply: @escaping (SPUUserUpdateChoice) -> Void) {
         cancellation = nil
         choiceReply = reply
-        let release = Release(appcastItem)
         offeredRelease = release
-        phase = .found(release, downloaded: state.stage != .notDownloaded)
-        if state.userInitiated {
-            showWindow()
-        } else {
+        phase = .found(release, downloaded: downloaded)
+        if !userInitiated {
             foundRelease = release
             bannerDismissed = false
         }
@@ -581,19 +596,21 @@ extension SoftwareUpdater: SPUUserDriver {
 
     func showUpdateNotFoundWithError(_ error: Error, acknowledgement: @escaping () -> Void) {
         cancellation = nil
-        self.acknowledgement = acknowledgement
         phase = .upToDate
-        showWindow()
+        acknowledgement()
     }
 
     func showUpdaterError(_ error: Error, acknowledgement: @escaping () -> Void) {
         NSLog("OpenBrowser: software update error: %@", error.localizedDescription)
         cancellation = nil
-        // Background checks fail quietly (offline, GitHub down); only a window the user
-        // is looking at reports it.
-        guard window?.window?.isVisible == true else { acknowledgement(); return }
-        self.acknowledgement = acknowledgement
-        phase = .failed(error.localizedDescription)
+        if window?.window?.isVisible == true {
+            self.acknowledgement = acknowledgement
+            phase = .failed(error.localizedDescription)
+        } else {
+            // No Close button to wait for inline. Background checks still fail quietly.
+            if phase.action != .check { phase = .failed(error.localizedDescription) }
+            acknowledgement()
+        }
     }
 
     func showDownloadInitiated(cancellation: @escaping () -> Void) {
@@ -635,7 +652,7 @@ extension SoftwareUpdater: SPUUserDriver {
     }
 
     func showUpdateInFocus() {
-        if phase != .idle { showWindow() }
+        if window?.window?.isVisible == true { showWindow() }
     }
 
     func dismissUpdateInstallation() {
@@ -643,8 +660,9 @@ extension SoftwareUpdater: SPUUserDriver {
         cancellation = nil
         acknowledgement = nil
         guard readyRelease == nil else { return }
-        phase = .idle
-        window?.close()
+        foundRelease = nil
+        phase = phase.afterDismissal
+        if window?.window?.isVisible == true { window?.close() }
     }
 }
 

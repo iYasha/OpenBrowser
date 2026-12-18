@@ -363,7 +363,9 @@ The public build uses [Sparkle 2](https://sparkle-project.org/documentation/cust
 It checks the GitHub feed about every eight hours when running. A background
 check displays a sidebar banner or a toast when the sidebar is hidden. The
 user chooses when to install by default. **OpenBrowser → Check for Updates…**
-starts a manual check. Users can opt into automatic updates in Settings.
+opens **Settings → System → About** and shows the check in the Updates row.
+Choose **Update** to download an available version, then **Install and Relaunch**
+when ready. Users can opt into automatic updates in Settings.
 
 - **Signatures.** `scripts/appcast.sh` signs each final ZIP and both channel feeds
   with Ed25519. `scripts/promote.sh` verifies source feeds before promoting and

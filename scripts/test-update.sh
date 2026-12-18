@@ -91,7 +91,7 @@ OpenBrowserTest 0.0.1 is open (a separate test copy; your own OpenBrowser is unt
 Within a few seconds it finds 0.0.2 on the local feed.
 EOF
 case "$MODE" in
-  manual) echo "  - The sidebar shows \"New OpenBrowser Version Available\". Click it, or OpenBrowser ▸ Check for Updates…, then Download." ;;
+  manual) echo "  - Click the sidebar banner and choose Download, or use OpenBrowser ▸ Check for Updates… and choose Update in Settings." ;;
   idle)   echo "  - The sidebar shows \"An update is ready!\". Leave the mouse and keyboard alone for 20 s: OpenBrowserTest restarts into 0.0.2 by itself." ;;
   *)      echo "  - The sidebar shows \"An update is ready!\". Click it to restart into 0.0.2, or quit OpenBrowserTest to install on quit." ;;
 esac
