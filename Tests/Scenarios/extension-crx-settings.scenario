@@ -12,11 +12,11 @@ reject-log crx install: .*opening chrome://extensions
 openbrowser://debug?installCrx=${FIXTURES}/DroppedMV2.crx
 expect-log crx install: DroppedMV2\.crx: opening chrome://extensions
 expect-log crx install: DroppedMV2\.crx: dropped on chrome://extensions
-expect-log extension install asked OpenBrowser Dropped MV2 CRX: title=Add the “OpenBrowser Dropped MV2 CRX” extension to OpenBrowser\? .*add=off
+expect-log extension install asked Cra Dropped MV2 CRX: title=Add the “Cra Dropped MV2 CRX” extension to OpenBrowser\? .*add=off
 # Add Extension takes a click a moment after OpenBrowser's sheet shows (#998, engine .74-4), as Chromium's Add did.
 wait 1
 openbrowser://debug?answerDialog=Add Extension
-expect-log extension install OpenBrowser Dropped MV2 CRX answered true
+expect-log extension install Cra Dropped MV2 CRX answered true
 wait 3
-openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"chrome.developerPrivate.getExtensionsInfo().then(l=>'settings:'+JSON.stringify(l.filter(e=>e.name=='OpenBrowser Dropped MV2 CRX').map(e=>[e.state,e.updateUrl||''])))","awaitPromise":true}
-expect-log OpenBrowser cdp Runtime.evaluate .*settings:\[\[\\"ENABLED\\",\\"https://updates\.invalid/openbrowser-dropped-mv2\.xml\\"\]\]
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"chrome.developerPrivate.getExtensionsInfo().then(l=>'settings:'+JSON.stringify(l.filter(e=>e.name=='Cra Dropped MV2 CRX').map(e=>[e.state,e.updateUrl||''])))","awaitPromise":true}
+expect-log OpenBrowser cdp Runtime.evaluate .*settings:\[\[\\"ENABLED\\",\\"https://updates\.invalid/cra-dropped-mv2\.xml\\"\]\]

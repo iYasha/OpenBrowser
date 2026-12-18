@@ -13,13 +13,13 @@ openbrowser://debug?dropFile=${FIXTURES}/DroppedCrx2.crx
 expect-log dropFile: entered=.* performed=true
 expect-log info bars: Package is invalid: 'CRX_HEADER_INVALID'
 openbrowser://debug?dropFile=${FIXTURES}/Dropped.crx
-expect-log extension install asked OpenBrowser Dropped CRX: title=Add the “OpenBrowser Dropped CRX” extension to OpenBrowser\? .*add=off
+expect-log extension install asked Cra Dropped CRX: title=Add the “Cra Dropped CRX” extension to OpenBrowser\? .*add=off
 # Add Extension takes a click a moment after the sheet shows, as Chromium's Add did.
 wait 1
 openbrowser://debug?extensionInstall=drop
-expect-log extension install drop: title=Add the “OpenBrowser Dropped CRX” extension to OpenBrowser\? .*add=on frame=.* onScreen=1
+expect-log extension install drop: title=Add the “Cra Dropped CRX” extension to OpenBrowser\? .*add=on frame=.* onScreen=1
 openbrowser://debug?answerDialog=Add Extension
-expect-log extension install OpenBrowser Dropped CRX answered true
+expect-log extension install Cra Dropped CRX answered true
 wait 3
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"chrome.developerPrivate.getExtensionsInfo().then(l=>JSON.stringify(l.map(e=>[e.name,e.state])))","awaitPromise":true}
-expect-log OpenBrowser cdp Runtime.evaluate .*OpenBrowser Dropped CRX.*ENABLED
+expect-log OpenBrowser cdp Runtime.evaluate .*Cra Dropped CRX.*ENABLED

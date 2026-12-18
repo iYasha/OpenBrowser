@@ -12,13 +12,13 @@ wait 1
 
 # Cancel: the sheet goes, and Chromium installs nothing.
 openbrowser://debug?dropFile=${FIXTURES}/Dropped.crx
-expect-log extension install asked OpenBrowser Dropped CRX: title=Add the “OpenBrowser Dropped CRX” extension to OpenBrowser\? message=This extension requires no special permissions\. add=off
+expect-log extension install asked Cra Dropped CRX: title=Add the “Cra Dropped CRX” extension to OpenBrowser\? message=This extension requires no special permissions\. add=off
 openbrowser://debug?answerDialog=Cancel
-expect-log extension install OpenBrowser Dropped CRX answered false
+expect-log extension install Cra Dropped CRX answered false
 openbrowser://debug?extensionInstall=after-cancel
 expect-log extension install after-cancel: none
 wait 1
-openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"chrome.developerPrivate.getExtensionsInfo().then(l=>'dropped='+l.filter(e=>e.name=='OpenBrowser Dropped CRX').length)","awaitPromise":true}
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"chrome.developerPrivate.getExtensionsInfo().then(l=>'dropped='+l.filter(e=>e.name=='Cra Dropped CRX').length)","awaitPromise":true}
 expect-log OpenBrowser cdp Runtime.evaluate .*dropped=0
 
 # Add Extension, once Chromium's half second is up: the extension is installed and on.
@@ -27,10 +27,10 @@ openbrowser://debug?dropFile=${FIXTURES}/Dropped.crx
 pace 0.5
 repeat 10 openbrowser://debug?extensionInstall=dropped
 pace 0.2
-expect-log extension install dropped: title=Add the “OpenBrowser Dropped CRX” extension to OpenBrowser\? message=This extension requires no special permissions\. add=on frame=.* onScreen=1
+expect-log extension install dropped: title=Add the “Cra Dropped CRX” extension to OpenBrowser\? message=This extension requires no special permissions\. add=on frame=.* onScreen=1
 openbrowser://debug?answerDialog=Add Extension
-expect-log extension install OpenBrowser Dropped CRX answered true
+expect-log extension install Cra Dropped CRX answered true
 wait 3
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"chrome.developerPrivate.getExtensionsInfo().then(l=>JSON.stringify(l.map(e=>[e.name,e.state])))","awaitPromise":true}
-expect-log OpenBrowser cdp Runtime.evaluate .*OpenBrowser Dropped CRX.*ENABLED
+expect-log OpenBrowser cdp Runtime.evaluate .*Cra Dropped CRX.*ENABLED
 reject-log Chromium dialog [0-9]+ shown over window
