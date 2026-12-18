@@ -164,10 +164,14 @@ public enum MediaLibrary {
         }
     }
 
-    /// The Media page with no tile: "Nothing here yet!" with a hint while the folders hold nothing, "No matches" while a
-    /// search finds nothing. The scan applies the search itself (Newest), so an empty scan alone doesn't say which.
-    public static func emptyState(scanned: [File], query: String) -> (title: String, explains: Bool) {
-        scanned.isEmpty && query.trimmingCharacters(in: .whitespaces).isEmpty ? ("Nothing here yet!", true) : ("No matches", false)
+    /// The Media page with no tile: "Nothing here yet!" with a hint while the folders hold nothing, the search's words and
+    /// Clear Search while a search finds nothing (LibraryEmptyState). The scan applies the search itself (Newest), so an
+    /// empty scan alone doesn't say which, and a search can't count what it passed over.
+    public static func emptyState(scanned: [File], query: String) -> LibraryEmptyState {
+        let searching = !query.trimmingCharacters(in: .whitespaces).isEmpty
+        return LibraryEmptyState.make(total: searching ? nil : scanned.count, query: query, filter: [], noun: .init("file", "files"),
+                                      empty: LibraryEmptyState(title: "Nothing here yet!",
+                                                               detail: "Screenshots, pictures and videos in the folders you show appear here."))
     }
 
     /// Two to a row, as Arc's grid lays them out.

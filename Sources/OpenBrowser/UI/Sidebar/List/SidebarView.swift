@@ -164,6 +164,10 @@ final class SidebarView: NSView {
     }
     /// openbrowser://debug?libraryRestore=<text>: see LibraryListView.debugRestore.
     func debugLibraryRestore(_ text: String) -> String { libraryHost?.debugRestore(text) ?? "no library" }
+    /// openbrowser://debug?libraryEmpty=: see LibraryListView.debugEmpty.
+    func debugLibraryEmpty(search: String?, chip: String?, press: Bool) -> String {
+        libraryHost?.debugEmpty(search: search, chip: chip, press: press) ?? "no library"
+    }
     /// openbrowser://debug?libraryRail=<page>: see LibraryRailView.debug.
     func debugLibraryRail(page: LibraryPage, hover: Bool?, press: Bool?, done: @escaping (String) -> Void) {
         guard let libraryHost else { return done("no library") }
