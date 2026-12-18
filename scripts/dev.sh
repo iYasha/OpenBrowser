@@ -54,7 +54,7 @@ bootstrap() {
   echo -n "APPL????" > "$APP/Contents/PkgInfo"
   [ -f resources/AppIcon.icns ] && cp resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
   cp -cRp "$FW_SRC" "$FW" 2>/dev/null || ditto "$FW_SRC" "$FW" || return 1
-  brand_engine "$FW" || return 1
+  brand_engine "$FW" "$NAME" || return 1
   brand_stamp > "$APP/Contents/Resources/.branding" || return 1
   configure_storage "$FW/$FW_NAME" "$STORAGE_SERVICE" || return 1
   echo "$STORAGE_SERVICE" > "$APP/Contents/Resources/.storage-service" || return 1

@@ -16,6 +16,7 @@ brand_helper() {
   local plist="$1" prefix="$2" id name
   id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" || return 1
   case "$id" in
+    "$prefix".*) ;;  # Versions/Current may point to a helper already branded.
     io.github.iyasha.openbrowser.*) id="$prefix.${id#io.github.iyasha.openbrowser.}" ;;
     dk.kildahl.cra.*) id="$prefix.${id#dk.kildahl.cra.}" ;;
     *) return 0 ;;
@@ -66,7 +67,7 @@ PY
 # Replace helper and Chromium UI icons only on the unsigned staged copy.
 brand_engine() {
   local fw="$1" icon
-  python3 scripts/brand-engine.py "$fw/Versions/Current/Resources" || return 1
+  python3 scripts/brand-engine.py "$fw/Versions/Current/Resources" "${2:-$APP_NAME}" || return 1
   for icon in "$fw/Versions/Current/Helpers/"*.app/Contents/Resources/app.icns; do
     [ ! -f "$icon" ] || cp resources/AppIcon.icns "$icon" || return 1
   done

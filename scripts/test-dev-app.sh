@@ -85,6 +85,14 @@ exe "$H/Contents/MacOS/Cra Helper (Renderer)"
 plist "$H/Contents/Info.plist" "Cra Helper (Renderer)" test.helper APPL
 $PB -c "Add :CFBundleIconName string app" "$H/Contents/Info.plist"
 mkdir -p "$H/Contents/Resources" && echo catalog > "$H/Contents/Resources/Assets.car"
+A="$FW/Versions/159.0.1/Helpers/Cra Helper (Alerts).app/Contents"
+exe "$A/MacOS/Cra Helper (Alerts)"
+plist "$A/Info.plist" "Cra Helper (Alerts)" dk.kildahl.cra.framework.AlertNotificationService APPL
+$PB -c 'Add :CFBundleName string Cra Helper (Alerts)' "$A/Info.plist"
+mkdir -p "$A/Resources/base.lproj"
+strings="Resources/base.lproj/InfoPlist.strings"
+plutil -create binary1 "$A/$strings"
+plutil -insert CFBundleDisplayName -string Cra "$A/$strings"
 exe "$FW/Versions/159.0.1/Helpers/chrome_crashpad_handler"
 echo "https://example.invalid/engine-1" > "$ENG/.cra-source"
 
@@ -107,6 +115,13 @@ ls "$APP/Contents/Frameworks" | grep -q 'Helper' && fail "the engine build made 
 AH="$APP/Contents/Frameworks/Cra Framework.framework/Versions/Current/Helpers/Cra Helper (Renderer).app"
 [ -e "$AH/Contents/Resources/Assets.car" ] && fail "the engine's helper keeps Chromium's catalog icon"
 $PB -c 'Print :CFBundleIconName' "$AH/Contents/Info.plist" >/dev/null 2>&1 && fail "the engine's helper still names a catalog icon"
+alert="$APP/Contents/Frameworks/Cra Framework.framework/Versions/Current/Helpers/Cra Helper (Alerts).app/Contents"
+[ "$($PB -c 'Print :CFBundleIdentifier' "$alert/Info.plist")" = io.github.iyasha.openbrowser.dev.framework.AlertNotificationService ] ||
+  fail "incorrect development notification identifier"
+[ "$(plutil -extract CFBundleDisplayName raw -o - "$alert/$strings")" = OpenBrowserDev ] ||
+  fail "wrong localized notification name"
+[ "$(plutil -extract CFBundleDisplayName raw -o - "$A/$strings")" = Cra ] ||
+  fail "modified the vendor notification helper"
 codesign --verify --deep --strict "$APP" 2>&1 || fail "the bundle's signature doesn't verify"
 cmp -s "$ENG/.cra-source" "$APP/Contents/Resources/engine-source" || fail "the bundle doesn't record its engine"
 
