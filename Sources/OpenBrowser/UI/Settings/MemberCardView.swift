@@ -74,16 +74,17 @@ private struct YourDataSection: View {
     }
 }
 
-/// Arc's "Arc isn't your default browser." pill with its blue "Make Arc your default" button.
+/// Arc's "Arc isn't your default browser." pill with its blue button, which says what every place that asks says
+/// (DefaultBrowserWording) where Arc's said "Make Arc your default".
 private struct DefaultBrowserBanner: View {
     let prompting: Bool
     let action: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
-            Text("OpenBrowser isn’t your default browser.").font(.system(size: 13))
+            Text(DefaultBrowserWording.notDefault).font(.system(size: 13))
             Button(action: action) {
-                Label(prompting ? "Confirm in the Dialog…" : "Make OpenBrowser your default", systemImage: "heart.fill")
+                Label(DefaultBrowserWording.button(prompting: prompting), systemImage: "heart.fill")
                     .font(.system(size: 13, weight: .medium)).foregroundStyle(.white)
                     .padding(.horizontal, 10).frame(height: 24)
                     .background(RoundedRectangle(cornerRadius: 5.5, style: .continuous).fill(Color.settingsAccent))

@@ -119,8 +119,9 @@ private struct DefaultBrowserStep: View {
             VStack(alignment: .leading, spacing: 8) {
                 SelectableRow(c: c, checked: system.isDefaultBrowser || model.setAsDefault, disabled: system.isDefaultBrowser,
                               toggle: { model.setAsDefault.toggle() }) {
-                    RowTitle(title: "Set OpenBrowser as default browser",
-                             caption: system.isDefaultBrowser ? "OpenBrowser already opens your links" : "Open links and web pages in OpenBrowser by default", c: c)
+                    // Dia's "Set Dia as default browser" row, in the words every place that asks uses (DefaultBrowserWording).
+                    RowTitle(title: DefaultBrowserWording.checkbox,
+                             caption: DefaultBrowserWording.detail(isDefault: system.isDefaultBrowser, current: system.defaultBrowserName), c: c)
                 }
                 SelectableRow(c: c, checked: model.launchAtLogin, toggle: { model.launchAtLogin.toggle() }) {
                     RowTitle(title: "Open OpenBrowser at login", caption: "Automatically open OpenBrowser when you sign in", c: c)
@@ -136,7 +137,7 @@ private struct DefaultBrowserStep: View {
             HStack(spacing: 6) {
                 SecondaryButton(title: "Skip", c: c) { model.continueFromDefaultBrowser(applying: false) }
                     .frame(width: 146)
-                PrimaryButton(title: system.isPromptingDefault ? "Confirm in the macOS dialog" : "Continue",
+                PrimaryButton(title: system.isPromptingDefault ? DefaultBrowserWording.pending : "Continue",
                               c: c, enabled: !model.applyingSystemOptions, width: 290) { model.continueFromDefaultBrowser() }
             }
             .frame(width: ImportMetrics.columnWidth + 2)

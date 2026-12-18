@@ -463,6 +463,13 @@ extension AppDelegate {
             }
             return true
         }
+        // defaultBrowserPrompting=1|0: every place that asks to be the default browser waits as it does while macOS's dialog
+        // is up, without asking macOS (DefaultBrowserWording; scenario default-browser-wording).
+        if let on = dict["defaultBrowserPrompting"] {
+            SystemIntegration.shared.debugPrompting(on == "1")
+            OpenBrowserLog.note("default browser prompting: \(SystemIntegration.shared.isPromptingDefault ? 1 : 0)")
+            return true
+        }
         // systemLooks=<label> (#1584): how often the default browser, the Dock and the login item were looked up.
         if let label = dict["systemLooks"] {
             let looks = SystemIntegration.shared.looks

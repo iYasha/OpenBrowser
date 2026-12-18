@@ -1,0 +1,31 @@
+# One wording for making OpenBrowser the default browser (Ivan, Dec 2026; OpenBrowserCore DefaultBrowserWording): the
+# onboarding, Settings' Account banner and General, the Home page's bar (Dia's) and the OpenBrowser menu's row (Arc's)
+# had five wordings for one press. The bar and the row say "Set as Default Browser", and while macOS's own dialog is up
+# both say "Confirm in the dialog…" and take no press, as Settings' buttons do. macOS is never asked here:
+# defaultBrowserPrompting stands in for its dialog.
+budget rss=600 stalls50=10
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "newTabOpens": "homePage"}
+wait 2
+openbrowser://debug?homePagePreview=ask
+wait 1
+openbrowser://debug?homePageDefaultButtons=asks
+expect-log home page default buttons asks: secondary=Try It for a Week primary=Set as Default Browser enabled=1$
+openbrowser://debug?menuRows=OpenBrowser&marks=1&label=asks
+expect-log menu rows asks: About OpenBrowser\|──\|Settings…\|Share OpenBrowser\|Set as Default Browser( \(off\))?\|Clear Browsing Data…
+# macOS's dialog is up: the bar's main button and the menu row say so, and neither takes a press.
+openbrowser://debug?defaultBrowserPrompting=1
+expect-log default browser prompting: 1$
+wait 1
+openbrowser://debug?homePageDefaultButtons=waits
+expect-log home page default buttons waits: secondary=Try It for a Week primary=Confirm in the dialog… enabled=0$
+openbrowser://debug?menuRows=OpenBrowser&marks=1&label=waits
+expect-log menu rows waits: About OpenBrowser\|──\|Settings…\|Share OpenBrowser\|Confirm in the dialog… \(off\)\|Clear Browsing Data…
+# The dialog answered: back to asking.
+openbrowser://debug?defaultBrowserPrompting=0
+expect-log default browser prompting: 0$
+wait 1
+openbrowser://debug?homePageDefaultButtons=back
+expect-log home page default buttons back: secondary=Try It for a Week primary=Set as Default Browser enabled=1$
+openbrowser://debug?menuRows=OpenBrowser&marks=1&label=back
+expect-log menu rows back: About OpenBrowser\|──\|Settings…\|Share OpenBrowser\|Set as Default Browser( \(off\))?\|Clear Browsing Data…
+reject-log fault:

@@ -2023,6 +2023,13 @@ Static only: strings and `__swift5_fieldmd` of `Dia.app/Contents/MacOS/Dia`, art
   left neighbour.
 - [U] Which checkboxes Dia ticks by default, its skip button title and which Dock order it uses.
   OpenBrowser ticks default browser and Dock, leaves login off, and labels the secondary button Skip.
+- *Deviation, Ivan (Dec 2026):* the places stay Arc's and Dia's (the onboarding row, Settings' Account banner, the
+  Home page's bar, the app menu's row), but they say one thing, Arc's menu row's: every button "Set as Default Browser"
+  (the banner said "Make OpenBrowser your default" after Arc's "Make Arc your default", General "Make Default", the
+  Home page's bar "Set OpenBrowser as Default"), the onboarding's checkbox "Set as default browser" (Dia's "Set Dia
+  as default browser"), the line beside one "Links from other apps open in ‹the default browser's name›.", and while
+  macOS's dialog is up every one dimmed with "Confirm in the dialog…" (`DefaultBrowserWording`; scenario
+  default-browser-wording).
 
 ## Dia onboarding steps and multi-browser import (Dia 1.54.2, 25 Oct 2026)
 

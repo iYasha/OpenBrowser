@@ -13,6 +13,12 @@ extension MainWindowController {
 
     func makeHomePage() -> HomePageView {
         let page = HomePageView(favicons: app.favicons)
+        // The Default Browser bar waits with every other place that asks while macOS's dialog is up, whichever place
+        // opened it (DefaultBrowserWording).
+        observeChanges(of: { SystemIntegration.shared.isPromptingDefault }) { [weak self, weak page] _ in
+            guard let self, let page, self.homeShown else { return }
+            page.extrasChanged()
+        }
         // A click or a key while the search is already open in the page goes on with it, not a new one.
         page.onSearch = { [weak self] in
             guard let self else { return }
@@ -325,6 +331,13 @@ extension MainWindowController {
         let s = homePage.debugSummary
         return "bar=\(s["defaultBar"] as? String ?? "-") isDefault=\(SystemIntegration.shared.isDefaultBrowser ? 1 : 0)"
     }
+
+    /// openbrowser://debug?homePageDefaultButtons=<label>: the bar's buttons as it shows them, "secondary=<title>
+    /// primary=<title> enabled=<0|1>", or "none" without the bar.
+    var debugHomeDefaultButtons: String {
+        guard homeShown else { return "shown=0" }
+        return homePage.debugSummary["defaultButtons"] as? String ?? "-"
+    }
 }
 
 /// The home page's extras between showings (MainWindowController.homeExtrasState).
@@ -381,6 +394,7 @@ extension MainWindowController {
             d.defaultBar = HomeDefaultBrowser.bar(isDefault: system.isDefaultBrowser, snoozedUntil: choices.defaultBrowserSnoozedUntil,
                                                   trial: choices.defaultBrowserTrial, previousName: previous, now: now)
         }
+        d.defaultPrompting = SystemIntegration.shared.isPromptingDefault
         // No Show Removed Sites: with only added sites on the row, a removed one has nothing to come back from.
         d.removedSites = 0
         d.isPrivate = homeIsPrivate
