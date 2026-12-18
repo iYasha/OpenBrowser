@@ -51,6 +51,11 @@ gains a finding fails, one that loses one is reported so the baseline can come d
       NSUserNotificationCenter banner from OpenBrowser for good ("You can't mix modern clients with legacy clients", GitHub
       #1310). Notify Me and Chromium's page banners (OpenBrowserModernNotifications) both go through UNUserNotificationCenter;
       OpenBrowser's own notices through SystemPageWatchNotificationCenter.
+  ui-colour-spelling
+      Words the app shows that spell "colour": OpenBrowser writes US English, "color", as its menus, the group swatches
+      and Easel do (a Containers tooltip said "Colour" beside them). A string counts as words the app shows when it
+      starts with a capital letter; readouts and log lines start lowercase or go through OpenBrowserLog or NSLog, and
+      camelCase keys ("floatingSidebarColour") aren't words.
   page-capture-one-at-a-time
       Page.captureScreenshot sent straight to a page (sendDevToolsMethod) anywhere but Services/PageCapture.swift.
       Chromium takes a clipped or full-page capture by emulating a size on the live page, and a capture started inside
@@ -235,6 +240,20 @@ def code(line):
     return line.split("//", 1)[0]
 
 
+COPY_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
+COLOUR = re.compile(r"\bcolour(?:s|ed)?\b", re.I)
+
+
+def colour_spellings(line):
+    """The literals on this line that read as words the app shows and spell "colour" (ui-colour-spelling)."""
+    if "OpenBrowserLog" in line or "NSLog(" in line:
+        return []
+    blanked = COPY_LITERAL.sub(lambda m: '"' + " " * len(m.group(1)) + '"', line)
+    cut = blanked.find("//")
+    return [m.group(1) for m in COPY_LITERAL.finditer(line[:cut] if cut >= 0 else line)
+            if m.group(1)[:1].isupper() and COLOUR.search(m.group(1))]
+
+
 def findings():
     out = collections.Counter()
     where = collections.defaultdict(list)
@@ -287,6 +306,8 @@ def findings():
                 hit("perf-boundary", rel, i)
             if rel.startswith("UI/Sidebar/") and re.search(r"\bNSScrollView\(\)", line):
                 hit("sidebar-responsive-scrolling", rel, i)
+            for _ in colour_spellings(raw):
+                hit("ui-colour-spelling", rel, i)
             for name in re.findall(r"\benum (\w+)Importer\b", line):
                 if not os.path.isdir(os.path.join(ROOT, "Tests", "Fixtures", name)):
                     hit("importer-without-fixture", f"{rel}:{name}", i)
@@ -331,6 +352,8 @@ def findings():
                         hit("wait-until-exit", os.path.relpath(full, ROOT), i)
                     if os.path.relpath(full, ROOT).startswith(PERF_CORE) and NETWORK.search(code(line)):
                         hit("perf-no-network", os.path.relpath(full, ROOT), i)
+                    for _ in colour_spellings(line):
+                        hit("ui-colour-spelling", os.path.relpath(full, ROOT), i)
     for folder in ("scripts", "Tests"):
         for n in sorted(os.listdir(os.path.join(ROOT, folder))):
             if n.endswith(".sh"):

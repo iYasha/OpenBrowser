@@ -108,6 +108,8 @@ a finding fails, and when one loses a finding the baseline comes down
 - `raw-observation-tracking`: `withObservationTracking` outside OpenBrowserCore's
   `observeChanges(of:apply:)`. A struct copied out before the closure is never tracked.
 - `importer-without-fixture`: an `…Importer` with no profile under `Tests/Fixtures`.
+- `ui-colour-spelling`: words the app shows (a string that starts with a capital) spelling "colour": the app
+  writes US English, "color". Readouts, log lines and camelCase keys aren't counted.
 - `core-platform-import`: `Packages/OpenBrowserCore` importing AppKit, Cocoa, SwiftUI, UIKit or OpenBrowserCEF
   ([CLAUDE.md](../CLAUDE.md) has the layers).
 - `perf-no-network`: networking under either Perf folder. The performance recorder never sends

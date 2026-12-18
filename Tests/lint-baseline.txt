@@ -15,3 +15,11 @@ raw-observation-tracking	UI/Windows/LittleWindowController+Toolbar.swift	1
 raw-observation-tracking	UI/Windows/MainWindowController+CommandBar.swift	1
 raw-observation-tracking	UI/Windows/MainWindowController+Observation.swift	1
 sidebar-responsive-scrolling	UI/Sidebar/FolderPreview.swift	1
+ui-colour-spelling	Packages/OpenBrowserCore/Sources/OpenBrowserCore/MCPProtocol.swift	1
+ui-colour-spelling	Packages/OpenBrowserCore/Sources/OpenBrowserCore/SettingsGate.swift	1
+ui-colour-spelling	Packages/OpenBrowserCore/Sources/OpenBrowserCore/SettingsIndex+Entries.swift	2
+ui-colour-spelling	Services/PageWatchModel.swift	1
+ui-colour-spelling	UI/Easel/EaselCanvasView.swift	1
+ui-colour-spelling	UI/Settings/DesignPages.swift	2
+ui-colour-spelling	UI/Settings/ShortcutsPane.swift	1
+ui-colour-spelling	UI/Sidebar/SpaceIconPicker.swift	2
