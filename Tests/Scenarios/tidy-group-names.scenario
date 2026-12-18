@@ -6,7 +6,7 @@ budget rss=1200 stalls50=40
 pace 0.5
 home
 env OPENBROWSER_TIDY_FAKE_MODEL=1
-seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "newTabsAtTop": false, "groupCommandClickedLinks": true, "tidyGroupNames": true}
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "newTabsAtTop": false, "groupCommandClickedLinks": true, "tidyGroupNames": true, "groupEmoji": true, "folderCards": true}
 
 openbrowser://debug?windowSize=1200x800
 openbrowser://open?url=${PAGE}?n=other
@@ -20,6 +20,10 @@ openbrowser://debug?clickAt=760,400&mods=1048576
 expect-log n=l1 HTTP
 wait 3
 expect-log Tidy Group Names: named a link group \(2 tabs
+# The model can choose a topic emoji even though both pages share a host.
+expect-log Group emoji: a group with tabs from 1 site got its emoji
+openbrowser://debug?groupIcons=topic
+expect-log group icons topic: .*Fixture page=picked:emoji
 openbrowser://debug?todayOrder=named
 expect-log today order named: \S+n=other \| Fixture page\{\S+n=page , \S+n=l1\}$
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(a=>(a.href='${PAGE}?n=l2',a.textContent='link',a.style.cssText='position:fixed;inset:0;z-index:10;background:pink',document.body.append(a),'placed l2'))(document.createElement('a'))"}
@@ -27,6 +31,7 @@ expect-log OpenBrowser cdp Runtime.evaluate .*"value":"placed l2"
 openbrowser://debug?clickAt=760,400&mods=1048576
 expect-log n=l2 HTTP
 wait 3
+reject-log Tidy Group Names: named a link group \(3 tabs
 openbrowser://debug?todayOrder=joined
 expect-log today order joined: \S+n=other \| Fixture page\{\S+n=page , \S+n=l1 , \S+n=l2\}$
 

@@ -138,9 +138,11 @@ picked result opens its tab scrolled to the row, lit for a moment. The index is 
 | Icon | OpenBrowser has its own icon picker, a departure from Arc's: Arc's Icon tab is one radio list of whole icons, and OpenBrowser's composes one from two parts (GitHub #1399). Under a large preview of the icon in use, a row of marks (the C in Segments, Original, Mono or Violet) and a row of backgrounds (Auto, Sand, Silver, Midnight, Blue, Violet, Forest, Amber, Coral) each pick their part, every mark going with every background; Auto, whose tile shows half of each, is Sand while macOS is in Light and Midnight in Dark, and the others keep their background in the Dark icon style too: 32 icons and the four on Auto, each an Icon Composer icon the Dock draws in the system's icon style on macOS 26 and later (`AppIconComposition`, scenario app-icon-composer). The five that shipped before keep their ids, so a saved Midnight, Mono or Violet stays picked. Arc's own set, redrawn around OpenBrowser's C, follows as Ready-made, then the user's own image. The pick shows in the Dock (and the Dock tile plug-in after OpenBrowser quits). Unlike Arc's AppIconApplier it never goes on the app itself, so Finder, /Applications and Launchpad keep OpenBrowser's own: Finder's custom icon on the bundle breaks the app's signature (GitHub #724; 0.1.54 and 0.1.55 did it as Arc does; AppIconBundle, scenario app-icon-signature) |
 
 OpenBrowser's own, not in Arc (GitHub #999, after Dia 1.58.1's "⌘-clicking links creates tab groups", Victor 30 Nov 2026):
-Settings ▸ Links ▸ "Group links you ⌘-click", off by default. A link ⌘-clicked (or middle-clicked) in a loose Today tab
-makes an open folder "Group N" in that tab's place with the tab and then the link's in it; further links from a tab in
-it go after that tab's list, the tabs it opened and the tabs those opened, as Dia 1.60.1's group reads A, 1, 1a, 1b, 2, 3
+Settings ▸ Tabs & Links ▸ New tabs ▸ "Group links you ⌘-click" starts on for new users, along with Open folders on cards,
+Tidy Group Names and Add emoji to new tab groups. Existing settings files keep their choices and the previous defaults for missing switches
+(scenario link-group-defaults). A link ⌘-clicked or middle-clicked in a loose Today tab makes an open group in that
+tab's place, initially named after the source site or "Group N". The source comes first, followed by the link.
+Further links follow the tabs opened from their source, including links from those tabs. Dia 1.60.1 reads A, 1, 1a, 1b, 2, 3
 (`LinkTabPlacement.afterList`). Once a tab in it closes, the tabs it opened end the list, so A's next link goes right
 below A, above them, as Arc 1.177.0 puts it in Today; *Deviation from Dia:* Dia 1.60.1's group puts it after them
 (measured 10 Dec 2026). Down to one
@@ -150,26 +152,40 @@ by New Folder Inside or a drag (`LinkGroupFolder.taking`), it stays. Unlike othe
 From a pane of a split in Today the whole split takes the tab's place, as one row, and the link's tab goes below it in
 the group (#1339, `LinkGroupFolder.row(of:)`, scenario link-group-split-command-click).
 Links ⌘-clicked in a pinned tab or a favorite (brady-sewall on #999, Dia 1.58.2 measured 30 Nov 2026, the same for both):
-the pinned tab or favorite stays where it is. Its first link opens loose where new tabs go; the second makes "Group N" in
-that tab's place with both; later ones go after the list of the newest tab it opened in the group, as Dia 1.60.1's group
+the pinned tab or favorite stays where it is. Its first link opens loose where new tabs go. The second groups both links
+in the first tab's place. Later ones go after the list of the newest tab it opened in the group, as Dia 1.60.1's group
 reads 1, 1a, 1b, 2, 3 (`LinkTabPlacement.listEnd`). The group goes at one tab like the others, and the tab
 left over doesn't wait for a second link again (`LinkGroupFolder.gather`, `SidebarItem.linkGroupSource`, StoreTests
 `pinnedLinkGroupsGather`, scenario link-group-pinned-command-click). Which tab waits isn't saved, as nothing shows it.
-Max ▸ Tidy Group Names (OpenBrowser's own, Victor 3 Dec 2026), off by default: a link group still called "Group N" gets a name
-from its tabs by the Mac's Apple Intelligence model once two of them have titles, the way Tidy Tabs names a group. The
-name is OpenBrowser's, so the folder stays a link group (it still gathers links and goes at one tab); a group someone renamed is a
-plain folder and never asked about (`LinkGroupNames`, `TidyGroupNamesService`, scripts/test-tidy-group-names.sh,
-scenario tidy-group-names).
-Max ▸ Add emoji to new tab groups (OpenBrowser's own, after Dia, whose cloud AI picks a group's emoji), off by default, beside
-Tidy Group Names and dimmed while Apple Intelligence can't run: on Open folders on cards a group in Today that first
-holds tabs from two or more sites gets one emoji, once, that the Mac's Apple Intelligence model picks from its tab
-titles, two seconds after, so the pages have their titles. The model gets the titles and nothing else, and nothing
-leaves the Mac. Tabs that join or leave later do not change it, an icon the person picks in Change Icon… replaces it,
-and a group that held two sites when OpenBrowser started, or when the switch came on, is not new. A ⌘-click group, a Tidy Tabs
-group and a live folder get none: they show their first tab or keep their glyph. A folder in Pinned gets none
-there, where it shows its first tab's logo; let go in Today it is a new group there, and so is a ⌘-click group that
-becomes the person's, by a name typed or a group put inside it. Without Apple Intelligence a group shows its first
-tab's logo (`GroupEmoji`, `GroupEmojiService`, scenarios tab-group-emoji and tab-group-emoji-off).
+Settings ▸ AI ▸ Max ▸ Tidy Group Names starts on for new users. Creating a link group, opening another link into
+it or receiving a page title (including a split pane's) schedules a check after one quiet second. If at least
+two tabs have titles and the group still has a site name or “Group N”, Apple Intelligence suggests a topic in one to three
+words in the user's preferred language. It passes up to 12 saved page titles in sidebar order, each limited to 80
+characters, and their hostnames. New users start with **Use page text** off. Manually enabling Tidy Group Names
+or turning on all Max features also enables page text. Expand Tidy Group Names to turn off **Use page text**
+while keeping automatic naming. This setting applies to this Mac only. It adds short Markdown excerpts from
+those tabs' loaded HTML pages. The reader skips private tabs, forms and editable fields. It never reloads a page.
+The excerpts share a 3,200-byte budget and stay in memory only for the on-device request. Tabs that miss the
+shared six-second deadline contribute only their titles and hostnames. If the model cannot name the group with
+excerpts, OpenBrowser retries with just the titles and hostnames (scenario link-group-page-text).
+
+The topic name stays as tabs come and go. Closing or dragging tabs and URL changes alone do not trigger naming.
+An in-flight model call can finish when another link joins. If the model gives no usable answer, OpenBrowser
+waits for the group's tabs to change before trying again. A model name keeps the link group temporary.
+A manual rename makes it a regular folder and takes precedence over any pending answer
+(`LinkGroupNames`, `TidyGroupNamesService`, scripts/test-tidy-group-names.sh, scenario tidy-group-names).
+
+Settings ▸ AI ▸ Max ▸ Add emoji to new tab groups works with Open folders on cards. When a new ⌘-click group
+appears in Today, OpenBrowser waits two seconds for titles. Apple Intelligence on the Mac chooses once between
+the first tab's site icon and a topic emoji, whether the tabs span one site or several. It gets the current
+icon's hostname and up to 20 titles with hostnames. Page text is only used for names. A manual icon takes
+precedence. An unavailable model or unusable answer leaves the default icon in place. Site icons on folders
+controls whether the default is a site icon or a folder.
+
+Regular Today groups get a single suggestion when they first span two sites after launch. Groups already
+spanning multiple sites at launch or when the setting comes on keep their icons. Tidy Tabs groups, live
+folders and pinned folders keep their existing icons too. A pinned folder moved to Today counts as new there
+(`GroupEmoji`, `GroupEmojiService`, scenarios link-group-defaults, tab-group-emoji and tab-group-emoji-off).
 Max ▸ Add color to new tab groups (OpenBrowser's own, after Dia's colors), off by default: on Open folders on cards, a group at
 the top of its list (a person's, a ⌘-click group, a Tidy Tabs group) that first holds tabs from two or more sites gets one
 of Dia's colors once. Each tab's toolbar color, once a reading of the page the tab shows has stored it (not the last
@@ -259,8 +275,8 @@ stay as they were
 (`LibraryClickBeside`, scenario library-click-beside). Off, OpenBrowser does what Arc 1.176.0 does: that click leaves the Library
 open, and only its back arrow or Esc closes it.
 
-OpenBrowser's own, not in Arc (GitHub #971, after Dia, Victor 30 Nov 2026): Settings ▸ Tabs ▸ "Open folders on cards", off by
-default, puts an open folder and its rows on a rounded card in Dia 1.58.1's own colours (white 12 % on dark spaces,
+Settings ▸ Design ▸ Sidebar ▸ "Open folders on cards" starts on for new users (GitHub #971). It puts an open folder
+and its rows on a rounded card in Dia 1.58.1's own colours (white 12 % on dark spaces,
 black 7 % on light ones, a 10 % hairline edge, no shadow, 10 pt corners, measured on a running Dia 30 Nov 2026); a folder
 open inside it gets a card of its own that starts where its parent's rows start their fill, a level (20 pt) further in,
 and ends a pad inside it on the right, as Dia's group inside a group does (`SidebarFolderCards`). A Tidy Tabs group sits

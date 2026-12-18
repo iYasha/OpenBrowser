@@ -16,7 +16,10 @@ struct MaxPane: View {
     var body: some View {
         @Bindable var store = store
         let available = service.status == .available
-        let features = [store.settings.tidyTabs, store.settings.tidyTabTitles, store.settings.tidyDownloads, store.settings.tidyGroupNames, store.settings.groupEmoji, store.settings.groupAutoColor, store.settings.fiveSecondPreviews, store.settings.askOnPage, store.settings.instantLinks, store.settings.chatGPTInCommandBar, store.settings.notifyMe]
+        let features = [store.settings.tidyTabs, store.settings.tidyTabTitles, store.settings.tidyDownloads,
+                        store.settings.tidyGroupNames, store.settings.groupNamePageText, store.settings.groupEmoji,
+                        store.settings.groupAutoColor, store.settings.fiveSecondPreviews, store.settings.askOnPage,
+                        store.settings.instantLinks, store.settings.chatGPTInCommandBar, store.settings.notifyMe]
         SettingsScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 MaxBanner()
@@ -44,6 +47,10 @@ struct MaxPane: View {
                                             }
                                             .buttonStyle(.link)
                                         }
+                                    } else if MaxMasterSwitch.pressTurnsOn(features) && !store.settings.groupNamePageText {
+                                        Text("This also lets Apple Intelligence read page text to name groups.")
+                                            .font(.system(size: 11)).foregroundStyle(.secondary)
+                                            .fixedSize(horizontal: false, vertical: true)
                                     }
                                 }
                             }
@@ -54,6 +61,7 @@ struct MaxPane: View {
                                 store.settings.tidyTabTitles = on
                                 store.settings.tidyDownloads = on
                                 store.settings.tidyGroupNames = on
+                                store.settings.groupNamePageText = on
                                 store.settings.groupEmoji = on
                                 store.settings.groupAutoColor = on
                                 store.settings.fiveSecondPreviews = on
@@ -100,17 +108,12 @@ struct MaxPane: View {
                     TidyDownloadsPicture()
                 }
                 SettingsCardDivider()
-                // OpenBrowser's own: the folder ⌘-clicked links make (Settings ▸ Links ▸ "Group links you ⌘-click") named by Max.
-                SettingsSwitchRow("Tidy Group Names",
-                                  detail: "Have the folders your ⌘-clicked links make named after their tabs, instead of Group 1, Group 2.",
-                                  isOn: $store.settings.tidyGroupNames, enabled: available) {
-                    TidyGroupNamesPicture()
-                }
+                TidyGroupNamesSettings(settings: $store.settings, available: available)
                 SettingsCardDivider()
                 // OpenBrowser's own, after Dia, beside Tidy Group Names: a group in Today on Open folders on cards gets an emoji
                 // (GroupEmoji).
                 SettingsSwitchRow("Add emoji to new tab groups",
-                                  detail: "When a tab group in Today first holds tabs from two or more sites, it gets an emoji picked from its tab titles. Works with Open folders on cards.",
+                                  detail: "For ⌘-clicked links, Apple Intelligence uses titles and site names to choose between the site icon and an emoji. Other groups in Today get an emoji when they span multiple sites. Requires Open folders on cards.",
                                   isOn: $store.settings.groupEmoji, enabled: available) {
                     GroupEmojiPicture()
                 }
@@ -169,6 +172,48 @@ struct MaxPane: View {
                 service.refresh()
                 try? await Task.sleep(for: .seconds(3))
             }
+        }
+    }
+}
+
+/// Expanding the title only reveals the option. Only an explicit switch action changes the saved preferences.
+struct TidyGroupNamesSettings: View {
+    @Binding var settings: AppSettings
+    let available: Bool
+    @State private var expanded = false
+    @Environment(\.settingsHighlight) private var highlight
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var summary: String {
+        if settings.tidyGroupNames && !settings.groupNamePageText {
+            return "Name groups of ⌘-clicked links using tab titles and site names on this Mac."
+        }
+        return "Name groups of ⌘-clicked links using tab titles and short page excerpts on this Mac."
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SettingsFeatureRow("Tidy Group Names", detail: summary, isExpanded: $expanded) {
+                TidyGroupNamesPicture()
+            } trailing: {
+                Toggle("Tidy Group Names", isOn: Binding(get: { available && settings.tidyGroupNames }, set: { enabled in
+                    settings.tidyGroupNames = enabled
+                    settings.groupNamePageText = enabled
+                }))
+                .settingsSwitch().labelsHidden().disabled(!available)
+            }
+            if expanded {
+                SettingsCardDivider().padding(.leading, SettingsMetrics.pictureTextInset)
+                SettingsSwitchRow("Use page text",
+                                  detail: "Include short excerpts from loaded tabs. They may contain personal information and stay on this Mac.",
+                                  isOn: $settings.groupNamePageText, enabled: available && settings.tidyGroupNames) {
+                    GroupPageTextPicture()
+                }
+            }
+        }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.16), value: expanded)
+        .onChange(of: highlight, initial: true) { _, target in
+            if target == "Use page text" { expanded = true }
         }
     }
 }
@@ -383,6 +428,47 @@ private struct TidyGroupNamesPicture: View {
                     .offset(x: [-32, -18, -4, 11, 25, 34, -26][i], y: [-12, 13, -14, 12, -13, 9, 9][i])
             }
         }
+    }
+}
+
+/// The highlighted place on the page supplies the name in the “Lisbon Trip” picture above.
+private struct GroupPageTextPicture: View {
+    private let ink = Color(red: 0.10, green: 0.36, blue: 0.34)
+
+    var body: some View {
+        ZStack {
+            Color(red: 0.62, green: 0.84, blue: 0.81)
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                .fill(Color.white.opacity(0.62))
+                .frame(width: 50, height: 34)
+                .rotationEffect(.degrees(-10)).offset(x: -5, y: -1)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 1.5) {
+                    ForEach(0..<3, id: \.self) { _ in
+                        Circle().fill(ink.opacity(0.45)).frame(width: 2, height: 2)
+                    }
+                }
+                line(40)
+                HStack(spacing: 2) {
+                    line(7)
+                    Text("Lisbon").font(.system(size: 6.5, weight: .bold)).foregroundStyle(ink)
+                        .fixedSize().padding(.horizontal, 2).padding(.vertical, 0.5)
+                        .background(Color(red: 1, green: 0.89, blue: 0.51), in: RoundedRectangle(cornerRadius: 1.5))
+                    line(6)
+                }
+                line(31)
+            }
+            .padding(5)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+            .shadow(color: ink.opacity(0.15), radius: 2, y: 1)
+            .offset(x: 2, y: 2)
+            Image(systemName: "sparkles").font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(ink).offset(x: 26, y: -15)
+        }
+    }
+
+    private func line(_ width: CGFloat) -> some View {
+        Capsule().fill(ink.opacity(0.24)).frame(width: width, height: 2)
     }
 }
 

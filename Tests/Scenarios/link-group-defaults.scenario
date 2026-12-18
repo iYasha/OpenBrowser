@@ -1,0 +1,28 @@
+# First launch, with no settings.json. The model stand-in names the group after the first page.
+# The model chooses the source favicon even with a second host. The source should stay selected.
+fresh
+home
+env OPENBROWSER_TIDY_FAKE_MODEL=1
+budget rss=1200 stalls50=40
+pace 0.5
+openbrowser://debug?windowSize=1200x800
+openbrowser://open?url=${PAGE}?n=source%26icon=1
+expect-log n=source&icon=1 HTTP
+wait 1
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(a=>(a.href='${WEBKIT}/page.html?n=child',a.textContent='link',a.style.cssText='position:fixed;inset:0;z-index:9',document.body.append(a),'placed link'))(document.createElement('a'))"}
+expect-log OpenBrowser cdp Runtime.evaluate .*"value":"placed link"
+openbrowser://debug?clickAt=760,400&mods=1048576
+expect-log n=child HTTP
+expect-log Tidy Group Names: named a link group \(2 tabs
+openbrowser://debug?selectedTab=source
+expect-log selected tab source: \S+n=source&icon=1$
+openbrowser://debug?todayOrder=fresh
+expect-log today order fresh: .*Fixture source\{\S+n=source&icon=1 , \S+n=child\}
+openbrowser://debug?groupHeaders=fresh
+expect-log group headers fresh: .*Fixture source\[dia icon=1 semibold .*chevron=open
+expect-log Group emoji: kept the site icon for a link group
+openbrowser://debug?groupIcons=fresh
+expect-log group icons fresh: .*Fixture source=tab:Fixture source
+
+reject-log Tidy Group Names: using .* page excerpts
+reject-log fault:

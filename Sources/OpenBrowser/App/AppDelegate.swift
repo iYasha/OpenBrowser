@@ -193,8 +193,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         }
         TidyTabsService.shared.notifyMeUnavailable = { PageWatchService.shared.cancelAll() }
         // Max ▸ Tidy Group Names: a ⌘-click link group named from its tabs (LinkGroupNames).
+        TidyGroupNamesService.shared.readPage = { [weak self] tab, url, done in
+            self?.readGroupNamePage(tab, url: url, completion: done)
+        }
         store.linkGroupChanged = { [unowned self] in TidyGroupNamesService.shared.groupChanged($0, store: self.store) }
-        store.tidyGroupNamesChanged = { enabled in if !enabled { TidyGroupNamesService.shared.cancelAll() } }
+        store.tidyGroupNamesDisabled = { TidyGroupNamesService.shared.cancelAll() }
         // Max ▸ Add color to new tab groups looks at the groups after every change to the sidebar or the settings, and
         // when a tab goes to another site; this first look only takes note of the groups there are (GroupAutoColor).
         let groupAutoColor = { [unowned self] in
@@ -203,8 +206,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         }
         store.onChange.append(groupAutoColor)
         groupAutoColor()
-        // Max ▸ Add emoji to new tab groups looks at the groups at the same times, and its first look only takes note too
-        // (GroupEmoji).
+        // Seed the icon watch so restored groups keep their icons.
         let groupEmoji = { [unowned self] in GroupEmojiService.shared.sidebarChanged(store: self.store, favicons: self.favicons) }
         store.onChange.append(groupEmoji)
         groupEmoji()

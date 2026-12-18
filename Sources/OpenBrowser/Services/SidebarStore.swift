@@ -73,7 +73,7 @@ final class SidebarStore {
             if settings.tidyTabs != oldValue.tidyTabs { tidyTabsChanged(settings.tidyTabs) }
             if settings.fiveSecondPreviews != oldValue.fiveSecondPreviews { fiveSecondPreviewsChanged(settings.fiveSecondPreviews) }
             if settings.tidyTabTitles != oldValue.tidyTabTitles { tidyTabTitlesChanged(settings.tidyTabTitles) }
-            if settings.tidyGroupNames != oldValue.tidyGroupNames { tidyGroupNamesChanged(settings.tidyGroupNames) }
+            if (oldValue.tidyGroupNames && !settings.tidyGroupNames) || (oldValue.groupNamePageText && !settings.groupNamePageText) { tidyGroupNamesDisabled() }
             if settings.notifyMe != oldValue.notifyMe { notifyMeChanged(settings.notifyMe) }
         }
     }
@@ -128,10 +128,9 @@ final class SidebarStore {
     /// may give it a shorter name (TidyTitlesService).
     @ObservationIgnored var tabPinned: (UUID) -> Void = { _ in }
 
-    /// A link group got a tab, or a tab in one its title: Max ▸ Tidy Group Names may name it (LinkGroupNames).
+    /// Link formation, another link opening, or a new page title may make the group ready for naming.
     @ObservationIgnored var linkGroupChanged: (UUID) -> Void = { _ in }
-
-    @ObservationIgnored var tidyGroupNamesChanged: (Bool) -> Void = { _ in }
+    @ObservationIgnored var tidyGroupNamesDisabled: () -> Void = {}
 
     /// A tab's page went to another host, with no change to the sidebar's tree: the group the tab is in may now hold tabs
     /// from two sites (GroupAutoColorService, GroupEmojiService).
@@ -1229,7 +1228,7 @@ extension SidebarStore {
     /// Max ▸ Tidy Group Names: the name Apple Intelligence gave a link group. Unlike `rename`, it stays a link group: the
     /// name is OpenBrowser's, so ⌘-clicked links still gather in it and it still goes when its tabs do (LinkGroupFolder).
     func nameLinkGroup(_ id: UUID, to name: String) {
-        guard var it = items[id], it.isLinkGroup else { return }
+        guard var it = items[id], it.isLinkGroup, it.title != name else { return }
         it.title = name
         items[id] = it
         touch()

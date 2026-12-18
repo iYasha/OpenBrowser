@@ -2,8 +2,14 @@ import Foundation
 
 /// Reads the current document, never a second URL request. Both traversal and returned data are bounded.
 public enum AskOnPageContent {
-    public static let script = #"""
+    public static let script = extraction(markdown: false)
+    public static let groupMarkdownScript = extraction(markdown: true)
+
+    /// Link groups only need a short excerpt. Keep headings and lists without copying link targets or editors.
+    private static func extraction(markdown: Bool) -> String {
+        #"""
     (() => {
+      const markdown = \#(markdown);
       if (!document.body || !['text/html', 'application/xhtml+xml'].includes(document.contentType)) return null;
       const excluded = new Set(['SCRIPT', 'STYLE', 'SVG', 'NOSCRIPT', 'TEMPLATE', 'NAV', 'HEADER', 'FOOTER',
         'INPUT', 'TEXTAREA', 'SELECT', 'OPTION', 'BUTTON', 'IFRAME', 'OBJECT', 'EMBED']);
@@ -14,6 +20,7 @@ public enum AskOnPageContent {
       const footnote = node => node.tagName === 'SUP' && /^\[[^\[\]]{1,24}\]$/.test(node.textContent.trim());
       const display = node => {
         if (node.nodeType !== 1) return '';
+        if (markdown && (node.isContentEditable || node.matches('form,aside,[role="textbox"],[role="navigation"],[role="search"]'))) return null;
         if (excluded.has(node.tagName) || node.hasAttribute('hidden') || node.getAttribute('aria-hidden') === 'true' ||
             footnote(node)) return null;
         const style = getComputedStyle(node);
@@ -45,11 +52,19 @@ public enum AskOnPageContent {
         }
       });
       // 16,384 UTF-16 units use at most 49,152 UTF-8 bytes, below the native 64 KiB text ceiling.
-      const maximumUnits = 16384;
+      const maximumUnits = markdown ? 2048 : 16384;
       let text = '', truncated = false;
       const newline = () => { if (text && !text.endsWith('\n') && text.length < maximumUnits) text += '\n'; };
       const complete = walk(root, 12000, (node, block) => {
-        if (node.nodeType === 1) { if (block || node.tagName === 'BR') newline(); return; }
+        if (node.nodeType === 1) {
+          if (block || node.tagName === 'BR') newline();
+          if (markdown) {
+            const marker = /^H[1-6]$/.test(node.tagName) ? '#'.repeat(Number(node.tagName[1])) + ' ' :
+              node.tagName === 'LI' ? '- ' : '';
+            if (marker) { newline(); text += marker.slice(0, maximumUnits - text.length); }
+          }
+          return;
+        }
         if (node.nodeType !== 3) return;
         const remaining = maximumUnits - text.length;
         if (remaining <= 0) return false;
@@ -69,6 +84,7 @@ public enum AskOnPageContent {
         contentType: document.contentType, truncated: truncated || !complete};
     })()
     """#
+    }
 
     /// Only a successful by-value HTML response for the exact captured document can become context.
     public static func page(evaluation: String?, expectedURL: String) -> AskOnPagePrompt.Page? {

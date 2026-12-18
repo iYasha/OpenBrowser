@@ -1,6 +1,6 @@
 import Foundation
 
-/// Settings ▸ Links ▸ "Group links you ⌘-click" (OpenBrowser's own, off by default), after Dia 1.58.1's "⌘-clicking links creates
+/// Settings ▸ Tabs & Links ▸ New tabs ▸ "Group links you ⌘-click" (on for new users), after Dia 1.58.1's "⌘-clicking links creates
 /// tab groups", measured on a running Dia (30 Nov 2026): ⌘-clicking a link in a loose Today tab makes a folder named
 /// "Group N" in that tab's place, open, holding the tab and then the link's tab; the tab stays the one shown. Every
 /// further ⌘-click from a tab in that folder adds its link's tab after that tab's list, the tabs it opened and the tabs

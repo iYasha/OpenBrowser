@@ -96,7 +96,7 @@ private struct GroupLookPicker: View {
 extension FaviconCache {
     /// A pick from Change Icon…'s picker (#640) as a custom icon: an emoji or a symbol drawn into a
     /// picture, or the picture itself. nil for Remove, and for what can't be drawn.
-    func importCustomIcon(_ icon: SpaceIcon) -> String? {
+    func importCustomIcon(_ icon: SpaceIcon, automaticLinkEmoji: Bool = false) -> String? {
         guard let prefix = TabCustomIcon.keyPrefix(for: icon) else { return nil }
         let image: NSImage?
         switch icon {
@@ -116,6 +116,6 @@ extension FaviconCache {
         case .none:
             image = nil
         }
-        return image.flatMap { importCustomIcon($0, prefix: prefix) }
+        return image.flatMap { importCustomIcon($0, prefix: automaticLinkEmoji ? GroupEmoji.linkEmojiPrefix : prefix) }
     }
 }

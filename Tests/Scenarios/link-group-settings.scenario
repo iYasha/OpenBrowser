@@ -1,0 +1,21 @@
+# The child switch starts collapsed. A search for the child opens its parent and keeps it open after the highlight.
+home
+env OPENBROWSER_TIDY_FAKE_MODEL=1
+budget rss=1200 stalls50=40
+pace 0.5
+openbrowser://debug?settingsPane=ai/max
+wait 1
+openbrowser://debug?settingsRows=collapsed&find=Tidy Group Names|Use page text
+expect-log settings rows collapsed: Tidy Group Names=shown, Use page text=hidden
+openbrowser://debug?settingsLayout=collapsed
+expect-log settings layout collapsed: ok
+openbrowser://debug?settingsSearch=use page text&pick=1
+expect-log settings search: showed ai/max, lit Use page text
+wait 2
+openbrowser://debug?settingsRows=expanded&find=Tidy Group Names|Use page text
+expect-log settings rows expanded: Tidy Group Names=shown, Use page text=shown
+openbrowser://debug?settingsPictures=group-names&find=Tidy Group Names|Use page text
+expect-log settings pictures group-names: Tidy Group Names=picture, Use page text=picture
+openbrowser://debug?settingsLayout=expanded
+expect-log settings layout expanded: ok
+reject-log fault:

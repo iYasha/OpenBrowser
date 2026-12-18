@@ -1,9 +1,9 @@
-# Settings ▸ Max ▸ "Add emoji to new tab groups" (OpenBrowser's own, off by default) on Open folders on cards, with the test
+# Settings ▸ Max ▸ "Add emoji to new tab groups" on Open folders on cards, with the test
 # model in place of Apple Intelligence (OPENBROWSER_TIDY_FAKE_MODEL=1, which answers 🧭): a group in Today gets one emoji, once,
 # when it first holds tabs from two or more sites (GroupEmoji). The fixture's tabs never load, so a logo is the globe. At
 # launch Old holds two sites already, so it is not new and keeps its first tab's logo. Trip holds one site; Beta, from
 # another site, is let go on it, and two seconds later Trip has the emoji. Gamma, from a third site, joins later and asks
-# nothing more. Group 1, a ⌘-click group, gets no emoji when Delta from another site joins it. An emoji picked in Trip's
+# nothing more. Group 1, a restored ⌘-click group, gets no new decision when Delta from another site joins it. An emoji picked in Trip's
 # Change Icon… replaces Apple Intelligence's, and nothing asks again. Each address is a host of its own: 127.0.0.1,
 # localhost and 127.0.0.2.
 env OPENBROWSER_TIDY_FAKE_MODEL=1

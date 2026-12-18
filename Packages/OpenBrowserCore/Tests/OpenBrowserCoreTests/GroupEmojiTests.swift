@@ -2,9 +2,7 @@ import OpenBrowserCore
 import Foundation
 import Testing
 
-/// Settings ▸ Max ▸ "Add emoji to new tab groups", OpenBrowser's own and off by default: on Open folders on cards and with Apple
-/// Intelligence on the Mac, a group in Today that first holds tabs from two or more sites gets one emoji, once, picked
-/// from its tab titles and nothing else.
+/// New link groups can keep the favicon or get a topic emoji. Regular groups get one suggestion at two sites.
 struct GroupEmojiTests {
     /// A sidebar the tests change between the watch's looks: Pinned and Today, and the groups in them.
     struct Sidebar {
@@ -59,17 +57,18 @@ struct GroupEmojiTests {
         }
     }
 
-    /// Off on a new Mac and in a settings.json that predates it, saved when on, and reported like the other settings.
-    @Test func theSwitchStartsOffAndIsReportedLikeTheOthers() throws {
-        #expect(!AppSettings().groupEmoji)
+    @Test func theSwitchStartsOnForFreshProfilesOnly() throws {
+        #expect(AppSettings().groupEmoji)
         #expect(!(try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))).groupEmoji)
-        var on = AppSettings()
-        on.groupEmoji = true
-        #expect(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(on)).groupEmoji)
+        for value in [true, false] {
+            var settings = AppSettings()
+            settings.groupEmoji = value
+            #expect(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(settings)).groupEmoji == value)
+        }
     }
 
     /// OpenBrowser asks only on cards, with the switch on and Apple Intelligence available, for a group in Today that is not a
-    /// ⌘-click group, a Tidy Tabs group or a live folder, has no icon, holds tabs from two or more sites and was not asked
+    /// Tidy Tabs group or a live folder, has no icon, holds tabs from two or more sites and was not asked
     /// about before. A pinned folder is no new tab group, so it gets none, though it shows its first tab's logo on cards.
     @Test func asksOnlyWhenEveryConditionHolds() {
         var s = Sidebar()
@@ -91,7 +90,10 @@ struct GroupEmojiTests {
         #expect(!asks(askedBefore: true), "once")
         var link = group
         link.linkGroup = true
-        #expect(!asks(link), "a ⌘-click group shows the tab clicked from")
+        #expect(asks(link), "mixed-site ⌘-click groups get an emoji")
+        #expect(asks(link, sites: 1), "the model can pick an emoji even for one site")
+        link.groupShowsFolder = true
+        #expect(!asks(link), "a manually chosen folder wins")
         var picked = group
         picked.groupIconKey = "custom-emoji-trip"
         #expect(!asks(picked), "a picked icon stays")
@@ -161,10 +163,53 @@ struct GroupEmojiTests {
         #expect(cut.first?.hasPrefix("Page 1 ") == true && cut.last?.hasPrefix("Page 20 ") == true)
     }
 
-    /// The watch asks about a group once, when it first holds tabs from two or more sites. Its first look only takes note:
+    @Test func linkIconPromptProvidesTheFirstSiteAndBoundedTitlesWithoutURLs() {
+        var s = Sidebar()
+        let id = s.group("Group 1", []) { $0.linkGroup = true }
+        s.add("https://www.github.com/repo?token=secret", title: "Review\npull requests", to: id)
+        s.add("https://docs.example/secret", title: "Review checklist", to: id)
+        s.add("https://github.com/secret", title: "https://github.com/secret", to: id)
+        let group = s.items[id]!
+        let site = GroupEmoji.faviconSite(of: group, item: s.item)
+        let titles = GroupEmoji.titles(of: group, item: s.item)
+        let prompt = GroupEmoji.prompt(titles: titles, faviconSite: site)
+        #expect(site == "github.com")
+        #expect(prompt.contains("Current favicon: github.com"))
+        #expect(titles == ["Review pull requests (github.com)", "Review checklist (docs.example)"])
+        #expect(!prompt.contains("secret"))
+        #expect(GroupEmoji.linkChoice(keepFavicon: true, emoji: "🧭") == .favicon)
+        #expect(GroupEmoji.linkChoice(keepFavicon: false, emoji: "🧭") == .emoji("🧭"))
+        #expect(GroupEmoji.linkChoice(keepFavicon: false, emoji: "Compass") == .favicon)
+    }
+
+    @Test func linkGroupsGetOneIconDecisionRegardlessOfSiteCount() {
+        var s = Sidebar()
+        var watch = GroupEmoji.Watch()
+        func look() -> [UUID] {
+            watch.groupsToAsk(s.groups, item: s.item, cards: true, enabled: true, available: true)
+        }
+        _ = s.group("Restored", ["https://a.example/", "https://b.example/"]) { $0.linkGroup = true }
+        #expect(look() == [], "do not ask again for a restored group")
+        let id = s.group("New", ["https://a.example/", "https://www.a.example/x"]) { $0.linkGroup = true }
+        #expect(look() == [id], "even a single site can use a topic emoji")
+        let next = s.add("https://result.example/", to: id)
+        #expect(look() == [], "a favicon decision survives a second site")
+        s.remove(next)
+        #expect(look() == [], "closing a tab does not trigger a new decision")
+        let mixed = s.group("Search", ["https://a.example/", "https://result.example/"]) { $0.linkGroup = true }
+        #expect(look() == [mixed])
+        s.items[mixed]!.groupIconKey = GroupEmoji.linkEmojiPrefix + "generated"
+        s.remove(s.items[mixed]!.children.last!)
+        #expect(look() == [])
+        #expect(!GroupEmoji.restoreLogo(s.items[mixed]!, enabled: true), "a site change keeps the chosen emoji")
+        #expect(GroupEmoji.restoreLogo(s.items[mixed]!, enabled: false))
+        s.items[mixed]!.groupIconKey = "custom-emoji-manual"
+        #expect(!GroupEmoji.restoreLogo(s.items[mixed]!, enabled: false))
+    }
+
+    /// The watch asks about a regular group once, when it first holds tabs from two or more sites. Its first look only takes note:
     /// a group that holds two sites already is not new. Tabs that join or leave later ask nothing more, nor does a group
-    /// with a picked icon once its icon is removed. A ⌘-click group and a pinned folder take none and are not noted: a
-    /// ⌘-click group that becomes the person's, and a pinned folder let go in Today, are new groups there. While cards,
+    /// with a picked icon once its icon is removed. A pinned folder let go in Today is a new group there. While cards,
     /// the switch or Apple Intelligence is off, nothing is asked, and the first look after that only takes note again.
     @Test func aGroupIsAskedAboutOnceWhenItFirstHoldsTwoSites() {
         var s = Sidebar()
@@ -195,9 +240,9 @@ struct GroupEmojiTests {
 
         let link = s.group("Group 1", ["https://search.example/"]) { $0.linkGroup = true }
         s.add("https://result.example/", to: link)
-        #expect(look() == [], "a ⌘-click group")
+        #expect(look() == [link], "a mixed-site ⌘-click group")
         s.items[link]!.linkGroup = nil
-        #expect(look() == [link], "once it is the person's, it is a new group with two sites")
+        #expect(look() == [], "renaming it does not ask twice")
 
         let work = s.group("Work", ["https://a.example/", "https://b.example/"], pinned: true)
         #expect(look() == [], "a pinned folder")

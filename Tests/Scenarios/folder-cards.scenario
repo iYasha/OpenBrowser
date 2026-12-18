@@ -1,5 +1,5 @@
 # promise: #971
-# Settings ▸ Tabs ▸ "Open folders on cards" (GitHub #971, after Dia; OpenBrowser's own, off by default). Off, the sidebar is
+# Settings ▸ Design ▸ Sidebar ▸ "Open folders on cards" (GitHub #971, after Dia). With older settings, the sidebar is
 # Arc's: no cards, every row full width. On, the open folder Project and its rows sit on a card, and Design, open
 # inside it, on a card of its own that starts where Project's rows start their fill, a level (a 4 pt pad and the
 # 16 pt indent) further in, as in Dia (SidebarFolderCards); the rows on a card sit a pad in per card.

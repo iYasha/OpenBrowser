@@ -1,0 +1,31 @@
+# The separate opt-in reads the source and the background tab in their existing renderers.
+# The fake model still gives a deterministic name. The log counts excerpts without printing them.
+home
+env OPENBROWSER_TIDY_FAKE_MODEL=1
+budget rss=1200 stalls50=40
+pace 0.5
+seed settings.json {"hasSeenImportPrompt":true,"toolbarDefaultMigrated":true,"groupCommandClickedLinks":true,"folderCards":true,"tidyGroupNames":true,"groupNamePageText":true}
+openbrowser://debug?windowSize=1200x800
+openbrowser://open?url=${PAGE}?n=source
+expect-log n=source HTTP
+wait 1
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(a=>(a.href='${PAGE}?n=background',a.textContent='link',a.style.cssText='position:fixed;inset:0;z-index:9',document.body.append(a),'placed link'))(document.createElement('a'))"}
+expect-log OpenBrowser cdp Runtime.evaluate .*"value":"placed link"
+openbrowser://debug?clickAt=760,400&mods=1048576
+expect-log n=background HTTP
+expect-log Tidy Group Names: using 2 page excerpts
+expect-log Tidy Group Names: named a link group \(2 tabs
+openbrowser://debug?todayOrder=read
+expect-log today order read: .*Fixture source\{\S+n=source , \S+n=background\}
+
+# A third tab joining after the answer keeps the name without requesting more excerpts.
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"document.links[document.links.length-1].href='${PAGE}?n=third'"}
+expect-log OpenBrowser cdp Runtime.evaluate .*n=third
+openbrowser://debug?clickAt=760,400&mods=1048576
+expect-log n=third HTTP
+wait 3
+reject-log Tidy Group Names: using 3 page excerpts
+reject-log Tidy Group Names: named a link group \(3 tabs
+openbrowser://debug?todayOrder=joined
+expect-log today order joined: .*Fixture source\{\S+n=source , \S+n=background , \S+n=third\}
+reject-log fault:

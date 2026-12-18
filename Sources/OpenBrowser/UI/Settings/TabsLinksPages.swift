@@ -223,7 +223,7 @@ struct NewTabsPage: View {
                                   detail: "A link you ⌘-click or middle-click opens below the tab you’re reading, after the tabs it opened before and the tabs those opened, instead of with your other new tabs. From a pinned tab or a favorite, the first link opens with your new tabs and the next ones line up after it until another tab opens there.",
                                   isOn: $store.settings.backgroundTabsBelowCurrent) { SettingsArt.backgroundTabsBelowCurrent }
                 SettingsCardDivider()
-                // Not in Arc, off by default: Dia's "⌘-clicking links creates tab groups" (LinkGroupFolder).
+                // Dia's "⌘-clicking links creates tab groups" (LinkGroupFolder).
                 SettingsSwitchRow("Group links you ⌘-click",
                                   detail: "⌘-clicking or middle-clicking a link in a Today tab puts that tab and the new one in a folder, and more links from it join the folder. From a pinned tab or a favorite, which stays where it is, the second link puts the first and itself in a folder in Today. Once only one tab is left, the folder goes away. Rename the folder to keep it.",
                                   isOn: $store.settings.groupCommandClickedLinks) { SettingsArt.groupCommandClickedLinks }

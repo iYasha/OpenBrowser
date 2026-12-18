@@ -772,17 +772,15 @@ public struct AppSettings: Codable, Equatable {
     /// OpenBrowser's own, not in Arc (GitHub #498), off by default: a link middle-clicked in a split's pane opens
     /// as a new pane beside it instead of a tab behind the page (`LinkSplitClick.middleClickAddsPane`).
     public var splitMiddleClickAddsPane: Bool = false
-    /// OpenBrowser's own, not in Arc (after Dia's "⌘-clicking links creates tab groups"), off by default: ⌘-clicking a link in a
-    /// Today tab puts that tab and the link's in a folder that goes away when one tab is left (`LinkGroupFolder`).
-    public var groupCommandClickedLinks: Bool = false
+    /// New users start with link groups. A ⌘-click in Today groups the source and the link until one tab remains.
+    public var groupCommandClickedLinks: Bool = true
     /// Settings ▸ Links ▸ "⌥⇧-click opens tab in group", OpenBrowser's own, not in Arc (after Dia), off by default: a link
     /// ⌥⇧-clicked in a tab of a group opens as a tab in that group, where new tabs go (its top or its end, as
     /// `newTabsAtTop` says), behind the page, instead of a Peek
     /// (`GroupLinkClick`). From a tab in no group the click stays a Shift-click.
     public var optionShiftClickOpensTabInGroup: Bool = false
-    /// OpenBrowser's own, not in Arc (GitHub #971, after Dia), off by default: an open folder and its rows sit on a rounded
-    /// card, Dia's tab group card (`SidebarFolderCards`).
-    public var folderCards: Bool = false
+    /// New users see open groups and folders on rounded cards (`SidebarFolderCards`, #971).
+    public var folderCards: Bool = true
     /// Settings ▸ Tabs ▸ "Site icons on folders", on by default, read only on Open folders on cards (Discord, Ady, 9 Dec
     /// 2026): a folder shows its first tab's site icon there, as in Dia (`GroupIcon`). Off, every folder keeps Arc's
     /// folder glyph, and only an icon picked for it in Change Icon…, or the emoji Max adds, shows instead.
@@ -1200,18 +1198,17 @@ public struct AppSettings: Codable, Equatable {
     /// Arc Max's Tidy Downloads (renameDownloadsEnabled): a finished download gets a readable name from
     /// the Mac's Apple Intelligence model. Off by default, like Arc Max.
     public var tidyDownloads: Bool = false
-    /// Max ▸ Tidy Group Names (OpenBrowser's own, Victor 3 Dec 2026): a folder ⌘-clicked links make ("Group 1",
-    /// LinkGroupFolder) gets a short name from its tabs by the Mac's Apple Intelligence model (LinkGroupNames).
-    /// Off by default, as Max's other renames are.
-    public var tidyGroupNames: Bool = false
+    /// Max ▸ Tidy Group Names starts on for new users. Apple Intelligence can replace a link group's
+    /// initial site name or "Group N" with a short name based on its tabs (`LinkGroupNames`).
+    public var tidyGroupNames: Bool = true
+    /// New profiles start with titles alone. Enabling Max or Tidy Group Names also enables this per-Mac option.
+    public var groupNamePageText: Bool = false
     /// Max ▸ Add color to new tab groups (OpenBrowser's own): on Open folders on cards, a group that first holds tabs from two or
     /// more sites gets one of Dia's colors from its pages' colors, picked with its tab titles by the Mac's Apple
     /// Intelligence model (GroupAutoColor). Off by default, as Max's other features that change the sidebar are.
     public var groupAutoColor: Bool = false
-    /// Settings ▸ Max ▸ "Add emoji to new tab groups", OpenBrowser's own, not in Arc (after Dia, whose cloud AI picks a group's
-    /// emoji), off by default: on Open folders on cards, a group in Today that first holds tabs from two or more sites
-    /// gets one emoji that the Mac's Apple Intelligence model picks from its tab titles (`GroupEmoji`).
-    public var groupEmoji: Bool = false
+    /// New profiles let Apple Intelligence choose a site icon or emoji for link groups on cards.
+    public var groupEmoji: Bool = true
     /// Arc Max's 5-Second Previews (hoverCardsEnabled, Arc's hover cards): hover or Shift-hover
     /// on a link generates a summary of the webpage using the Mac's Apple Intelligence model.
     /// Off by default, like Arc Max.
@@ -1523,6 +1520,8 @@ extension AppSettings {
             splitStacks = try c.decodeIfPresent(Bool.self, forKey: .splitStacks) ?? true
         }
         splitMiddleClickAddsPane = try c.decodeIfPresent(Bool.self, forKey: .splitMiddleClickAddsPane) ?? false
+        // Only a new profile starts with link groups, cards and Tidy Group Names enabled.
+        // Older settings files that predate the switches keep their original defaults.
         groupCommandClickedLinks = try c.decodeIfPresent(Bool.self, forKey: .groupCommandClickedLinks) ?? false
         optionShiftClickOpensTabInGroup = try c.decodeIfPresent(Bool.self, forKey: .optionShiftClickOpensTabInGroup) ?? false
         folderCards = try c.decodeIfPresent(Bool.self, forKey: .folderCards) ?? false
@@ -1647,6 +1646,7 @@ extension AppSettings {
         tidyTabTitles = try c.decodeIfPresent(Bool.self, forKey: .tidyTabTitles) ?? false
         tidyDownloads = try c.decodeIfPresent(Bool.self, forKey: .tidyDownloads) ?? false
         tidyGroupNames = try c.decodeIfPresent(Bool.self, forKey: .tidyGroupNames) ?? false
+        groupNamePageText = try c.decodeIfPresent(Bool.self, forKey: .groupNamePageText) ?? false
         groupAutoColor = try c.decodeIfPresent(Bool.self, forKey: .groupAutoColor) ?? false
         groupEmoji = try c.decodeIfPresent(Bool.self, forKey: .groupEmoji) ?? false
         fiveSecondPreviews = try c.decodeIfPresent(Bool.self, forKey: .fiveSecondPreviews) ?? false
