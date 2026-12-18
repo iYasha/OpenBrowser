@@ -4,12 +4,14 @@ import Foundation
 public enum AskOnPageContent {
     public static let script = extraction(markdown: false)
     public static let groupMarkdownScript = extraction(markdown: true)
+    public static let historyScript = extraction(markdown: true, history: true)
 
     /// Link groups only need a short excerpt. Keep headings and lists without copying link targets or editors.
-    private static func extraction(markdown: Bool) -> String {
+    private static func extraction(markdown: Bool, history: Bool = false) -> String {
         #"""
     (() => {
       const markdown = \#(markdown);
+      const history = \#(history);
       if (!document.body || !['text/html', 'application/xhtml+xml'].includes(document.contentType)) return null;
       const excluded = new Set(['SCRIPT', 'STYLE', 'SVG', 'NOSCRIPT', 'TEMPLATE', 'NAV', 'HEADER', 'FOOTER',
         'INPUT', 'TEXTAREA', 'SELECT', 'OPTION', 'BUTTON', 'IFRAME', 'OBJECT', 'EMBED']);
@@ -21,9 +23,11 @@ public enum AskOnPageContent {
       const display = node => {
         if (node.nodeType !== 1) return '';
         if (markdown && (node.isContentEditable || node.matches('form,aside,[role="textbox"],[role="navigation"],[role="search"]'))) return null;
+        if (history && node.matches('dialog,[inert],[role="banner"],[role="complementary"],[role="form"],[role="searchbox"],[data-ad-slot],.ad,.ads,.advertisement')) return null;
         if (excluded.has(node.tagName) || node.hasAttribute('hidden') || node.getAttribute('aria-hidden') === 'true' ||
             footnote(node)) return null;
         const style = getComputedStyle(node);
+        if (history && (style.opacity === '0' || style.contentVisibility === 'hidden')) return null;
         if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse') return null;
         return style.display;
       };
@@ -51,6 +55,15 @@ public enum AskOnPageContent {
           root = node; return false;
         }
       });
+      // Discussion pages can spend the entire excerpt on repository controls.
+      // Use the same visibility and editor checks on the way to the article.
+      if (history && root.querySelector('.markdown-body, [itemprop~="articleBody"]')) {
+        walk(root, 6000, node => {
+          if (node.nodeType === 1 && node.matches('.markdown-body, [itemprop~="articleBody"]') && node.querySelector('p, li')) {
+            root = node; return false;
+          }
+        });
+      }
       // 16,384 UTF-16 units use at most 49,152 UTF-8 bytes, below the native 64 KiB text ceiling.
       const maximumUnits = markdown ? 2048 : 16384;
       let text = '', truncated = false;
@@ -80,7 +93,10 @@ public enum AskOnPageContent {
         text += piece;
         if (truncated) return false;
       }, (node, block) => { if (block) newline(); });
+      const description = history ? [...new Set(['meta[name="description" i]', 'meta[property="og:description" i]']
+        .map(selector => document.head?.querySelector(selector)?.content?.slice(0, 240).trim()).filter(Boolean))].join(' ') : undefined;
       return {url: document.URL.slice(0, 8192), title: document.title.slice(0, 1024), text: text.trim(),
+        ...(history ? {description} : {}),
         contentType: document.contentType, truncated: truncated || !complete};
     })()
     """#
@@ -102,11 +118,21 @@ public enum AskOnPageContent {
         return AskOnPagePolicy.supportsURL(URL(string: url))
     }
 
+    public static func historyContext(_ evaluation: String?, expectedURL: String) -> (title: String, description: String, text: String)? {
+        guard let evaluation, evaluation.utf8.count <= 100_000, supportsURL(expectedURL),
+              let response = try? JSONDecoder().decode(Evaluation.self, from: Data(evaluation.utf8)),
+              let value = response.result.value, value.url == expectedURL, let description = value.description,
+              ["text/html", "application/xhtml+xml"].contains(value.contentType),
+              value.title.utf8.count <= 4096, description.utf8.count <= 2048, value.text.utf8.count <= 8192 else { return nil }
+        return (value.title, description, value.text)
+    }
+
     private struct Evaluation: Decodable {
         struct Remote: Decodable { let value: Value? }
         struct Value: Decodable {
             let url: String
             let title: String
+            let description: String?
             let text: String
             let contentType: String
             let truncated: Bool

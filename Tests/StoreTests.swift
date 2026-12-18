@@ -2,6 +2,7 @@ import AppKit
 import Compression
 import CryptoKit
 import Foundation
+import NaturalLanguage
 import Observation
 import SQLite3
 
@@ -123,6 +124,7 @@ enum StoreTests {
             { littleWindowArchiveKeepsItsProfile() },
             { aLateTitleRetitlesTheVisit() },
             { historyFromBeforeProfilesTakesThemFromChromium() },
+            { try semanticHistory() },
             { persistenceFaults() },
             { try sharedEaselNeedsItsDocument() },
             { incognitoStaysOffDisk() },
@@ -2987,6 +2989,101 @@ enum StoreTests {
         store.deleteFolder(folder.id)
         expect(store.item(folder.id) == nil && tabs.allSatisfy { store.item($0) == nil }, "deleting the folder deletes its MR tabs")
         expect(store.integrityProblems().isEmpty, "deleting a live folder leaves no orphan tabs")
+    }
+
+    @MainActor
+    private static func semanticHistory() throws {
+        let store = AppComposition(clock: ManualScheduler()).store
+        var changes: [String] = []
+        store.semanticHistoryChanged = { event in
+            switch event {
+            case .settings: changes.append("settings")
+            case .delete(let url, _): changes.append(url)
+            case .clear: changes.append("clear")
+            case .removeProfile: changes.append("profile")
+            case .imported: changes.append("import")
+            }
+        }
+        let url = "https://docs.example.org/start"
+        store.settings.semanticHistory = true
+        store.settings.semanticHistoryExcludedSites = ["bank.example.org"]
+        store.deleteHistoryPage(url, profile: nil)
+        store.clearHistory(.allTime)
+        store.settings.semanticHistory = false
+        expect(changes == ["settings", "settings", url, "clear", "settings"], "index receives consent, exclusions and history deletions synchronously")
+        guard NLEmbedding.sentenceEmbedding(for: .english) != nil else { return }
+        let dir = AppPaths.file("SemanticHistory")
+        let history = AppPaths.file("TestHistory")
+        let file = dir.appendingPathComponent("home.sqlite")
+        let home = SemanticHistoryIndex(file: file, history: history)
+        let work = SemanticHistoryIndex(file: dir.appendingPathComponent("work.sqlite"), history: history)
+        let entry = HistoryEntry(url: url, title: "The morning paper", lastVisit: Date(timeIntervalSince1970: 100), visitCount: 1)
+        let sentence = "How to save battery power on a laptop computer"
+        func finds(_ db: SemanticHistoryIndex) -> Bool {
+            db.search(sentence, history: [url: entry], excluding: []).first?.entry.url == url
+        }
+        home.index(entry, text: sentence)
+        expect(finds(home) && !finds(work), "body-only matches belong to the profile where the page was read")
+        home.close()
+        let data = try Data(contentsOf: file)
+        for value in [url, entry.title, sentence] {
+            expect(data.range(of: Data(value.utf8)) == nil, "no plaintext history or excerpts in the vector database")
+        }
+        home.backfill([entry], excluding: [])
+        expect(finds(home), "reopening and backfilling cannot overwrite a richer embedding")
+        home.clear(.since(Date(timeIntervalSince1970: 101)))
+        expect(finds(home), "a later time range preserves this page")
+        home.clear(.since(entry.lastVisit))
+        expect(!finds(home), "history clearing includes the boundary")
+        var matching = entry
+        matching.title = sentence
+        home.backfill([matching], excluding: [])
+        expect(!finds(home), "an unfinished backfill cannot undo history clearing")
+        home.resetBackfill()
+        home.index(entry, text: sentence)
+        home.remove(url)
+        home.backfill([matching], excluding: [])
+        expect(!finds(home), "deletion removes an indexed visit")
+        home.index(entry, text: sentence)
+        home.exclude(["example.org"])
+        expect(!finds(home), "adding an exclusion purges indexed subdomains")
+        home.resetBackfill()
+        var source: OpaquePointer?
+        sqlite3_open(history.path, &source)
+        defer { sqlite3_close(source) }
+        sqlite3_exec(source, "CREATE TABLE urls(id INTEGER PRIMARY KEY, url TEXT, title TEXT, hidden INTEGER, visit_count INTEGER, last_visit_time INTEGER)", nil, nil, nil)
+        sqlite3_exec(source, "INSERT INTO urls VALUES(123,'\(url)','\(sentence)',0,4,13300000000000000)", nil, nil, nil)
+        expect(home.backfill(before: .max, excluding: []) == 123, "Chromium backfill reads profile history")
+        home.index(entry, text: sentence)
+        expect(home.search(sentence, history: [:], excluding: []).first?.entry.visitCount == 4, "history outside history.json resolves from Chromium")
+        sqlite3_exec(source, "DELETE FROM urls", nil, nil, nil)
+        expect(!finds(home), "a deleted Chromium row cannot reappear through the recent history cache")
+        home.close()
+        work.close()
+
+        let service = SemanticHistoryService()
+        func waitFor(_ condition: () -> Bool) -> Bool {
+            let deadline = Date().addingTimeInterval(5)
+            while !condition() && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.01)) }
+            return condition()
+        }
+        service.start(store: store)
+        expect(waitFor { !FileManager.default.fileExists(atPath: dir.path) }, "launching with consent off removes leftover files")
+        store.recordVisit(url: url, title: sentence, profile: nil)
+        MaxMasterSwitch.setAll(true, in: &store.settings)
+        var result: [String]?
+        service.search(sentence, profile: nil) { result = $0.map(\.entry.url) }
+        expect(waitFor { result != nil } && result == [url], "opt-in indexes existing history without reloading a page")
+        store.settings.semanticHistoryExcludedSites = ["example.org"]
+        result = nil
+        service.search(sentence, profile: nil) { result = $0.map(\.entry.url) }
+        expect(waitFor { result != nil } && result == [], "an excluded site disappears from search")
+        store.settings.semanticHistoryExcludedSites = []
+        var stale = false
+        service.search(sentence, profile: nil) { _ in stale = true }
+        MaxMasterSwitch.setAll(false, in: &store.settings)
+        expect(waitFor { !FileManager.default.fileExists(atPath: dir.path) } && !stale, "Turn Off Max drops pending replies and deletes the index")
+        expect(store.history[url] != nil, "opting out preserves regular history")
     }
 
     /// Every date the store writes comes from its clock.

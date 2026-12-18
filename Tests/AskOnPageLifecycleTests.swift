@@ -34,7 +34,7 @@ enum AskOnPageLifecycleTests {
         await realStoreOffOn()
         await streamsAndStoreIdentity()
         await completedAndMasterReplacement()
-        masterSwitchIncludesGroupPageText()
+        masterSwitchIncludesPageTextAndHistory()
         await realProfileOffOn()
         await actualAvailabilityEdges()
         await freshAvailabilityAtDelivery()
@@ -233,14 +233,29 @@ enum AskOnPageLifecycleTests {
             "Ask invalidation preserves the master switch's other feature values")
     }
 
-    private static func masterSwitchIncludesGroupPageText() {
+    private static func applyProductionMaxSwitch(_ store: SidebarStore, _ on: Bool) {
+        MaxMasterSwitch.setAll(on, in: &store.settings)
+    }
+
+    private static func masterSwitchIncludesPageTextAndHistory() {
         let store = store()
         store.settings = AppSettings()
         expect(store.settings.tidyGroupNames && !store.settings.groupNamePageText, "fresh settings use titles only")
+        expect(!store.settings.semanticHistory, "history search starts off")
+        store.settings.semanticHistoryExcludedSites = ["example.org"]
         applyProductionMaxSwitch(store, true)
         expect(store.settings.tidyGroupNames && store.settings.groupNamePageText, "Turn On All enables page text")
+        expect(store.settings.semanticHistory, "Turn On All enables semantic history")
+        expect(MaxMasterSwitch.title(MaxMasterSwitch.features(in: store.settings)) == "Turn Off Max", "all features are on")
+        store.settings.semanticHistory = false
+        expect(MaxMasterSwitch.title(MaxMasterSwitch.features(in: store.settings)) == "Turn On All", "history alone can put Max in the mixed state")
+        applyProductionMaxSwitch(store, true)
+        expect(store.settings.semanticHistory, "Turn On All restores history after an individual opt-out")
         applyProductionMaxSwitch(store, false)
         expect(!store.settings.tidyGroupNames && !store.settings.groupNamePageText, "Turn Off Max disables both")
+        expect(!store.settings.semanticHistory, "Turn Off Max disables semantic history")
+        expect(MaxMasterSwitch.title(MaxMasterSwitch.features(in: store.settings)) == "Turn On Max", "all features are off")
+        expect(store.settings.semanticHistoryExcludedSites == ["example.org"], "Max preserves excluded sites")
     }
 
     // promise: #393

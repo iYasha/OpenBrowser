@@ -1,0 +1,28 @@
+# Reproduce a pasted sentence from the current page in ⌘T, then the same page as a background tab and history.
+budget rss=1000 stalls50=25
+seed settings.json {"hasSeenImportPrompt":true,"toolbarDefaultMigrated":true,"semanticHistory":true,"searchSuggestions":false}
+openbrowser://open?url=${ORIGIN}/semantic-pull-request.html
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+wait 7
+openbrowser://commandbar?query=The%20existing%20sidebar%20address%20now%20shows%20domain%20%2F%20page%20title
+wait 2
+openbrowser://debug?commandBarRows=current
+expect-log OpenBrowser command bar rows current: .*tab:http://127\.0\.0\.1:[0-9]+/semantic-pull-request\.html.*completion=-
+openbrowser://dismiss
+openbrowser://open?url=${PAGE}?n=next
+wait 1
+openbrowser://commandbar?query=The%20existing%20sidebar%20address%20now%20shows%20domain%20%2F%20page%20title
+wait 2
+openbrowser://debug?commandBarRows=background
+expect-log OpenBrowser command bar rows background: .*tab:http://127\.0\.0\.1:[0-9]+/semantic-pull-request\.html
+openbrowser://dismiss
+openbrowser://action/previousTab
+wait 1
+openbrowser://action/closeTab
+wait 1
+openbrowser://commandbar?query=The%20existing%20sidebar%20address%20now%20shows%20domain%20%2F%20page%20title
+wait 2
+openbrowser://debug?commandBarRows=closed
+expect-log OpenBrowser command bar rows closed: .*history:http://127\.0\.0\.1:[0-9]+/semantic-pull-request\.html
+reject-log OpenBrowser command bar rows closed: .*tab:http://127\.0\.0\.1:[0-9]+/page\.html
+openbrowser://dismiss

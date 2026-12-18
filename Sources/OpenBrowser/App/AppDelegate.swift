@@ -332,6 +332,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         LiveFolderManager.shared.start(store: store)
         // Max ▸ Notify Me: watched pages checked in the background, whether or not OpenBrowser is in front.
         startNotifyMe()
+        SemanticHistoryService.shared.start(store: store)
         store.attributeHistoryProfiles()
         // An import's whole history goes into the profiles' Chromium history in the background (#1726); what a quit
         // cut short goes on once the launch has settled.

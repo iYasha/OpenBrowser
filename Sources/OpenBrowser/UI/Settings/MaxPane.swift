@@ -16,10 +16,7 @@ struct MaxPane: View {
     var body: some View {
         @Bindable var store = store
         let available = service.status == .available
-        let features = [store.settings.tidyTabs, store.settings.tidyTabTitles, store.settings.tidyDownloads,
-                        store.settings.tidyGroupNames, store.settings.groupNamePageText, store.settings.groupEmoji,
-                        store.settings.groupAutoColor, store.settings.fiveSecondPreviews, store.settings.askOnPage,
-                        store.settings.instantLinks, store.settings.chatGPTInCommandBar, store.settings.notifyMe]
+        let features = MaxMasterSwitch.features(in: store.settings)
         SettingsScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 MaxBanner()
@@ -47,8 +44,12 @@ struct MaxPane: View {
                                             }
                                             .buttonStyle(.link)
                                         }
-                                    } else if MaxMasterSwitch.pressTurnsOn(features) && !store.settings.groupNamePageText {
-                                        Text("This also lets Apple Intelligence read page text to name groups.")
+                                    } else if MaxMasterSwitch.pressTurnsOn(features) {
+                                        Text("Max uses page text to name groups and indexes short excerpts for history search on this Mac.")
+                                            .font(.system(size: 11)).foregroundStyle(.secondary)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    } else {
+                                        Text("Turning off Max deletes the local history search index.")
                                             .font(.system(size: 11)).foregroundStyle(.secondary)
                                             .fixedSize(horizontal: false, vertical: true)
                                     }
@@ -57,18 +58,7 @@ struct MaxPane: View {
                         } trailing: {
                             let on = MaxMasterSwitch.pressTurnsOn(features)
                             Button(MaxMasterSwitch.title(features)) {
-                                store.settings.tidyTabs = on
-                                store.settings.tidyTabTitles = on
-                                store.settings.tidyDownloads = on
-                                store.settings.tidyGroupNames = on
-                                store.settings.groupNamePageText = on
-                                store.settings.groupEmoji = on
-                                store.settings.groupAutoColor = on
-                                store.settings.fiveSecondPreviews = on
-                                store.settings.askOnPage = on
-                                store.settings.instantLinks = on
-                                store.settings.chatGPTInCommandBar = on
-                                store.settings.notifyMe = on
+                                MaxMasterSwitch.setAll(on, in: &store.settings)
                             }
                             .buttonStyle(.borderedProminent)
                             .tint(MaxMasterSwitch.isEmphasised(features) ? Color(.sRGB, red: 0.2, green: 0.22, blue: 0.98) : .gray)
@@ -145,6 +135,17 @@ struct MaxPane: View {
                     FiveSecondPreviewsPicture()
                 }
                 SettingsCardDivider()
+                // Apple Natural Language also works when Apple Intelligence is unavailable.
+                SettingsSwitchRow("Semantic History Search",
+                                  detail: "Find pages by meaning in ⌘T. Your Mac uses titles, addresses and short page excerpts that may contain personal information. Turning this off deletes the local index.",
+                                  isOn: $store.settings.semanticHistory) {
+                    SemanticHistoryPicture()
+                } below: {
+                    if store.settings.semanticHistory {
+                        SemanticHistorySites(sites: $store.settings.semanticHistoryExcludedSites)
+                    }
+                }
+                SettingsCardDivider()
                 // Arc's last Max row (gptSiteSearchEnabled, #828). It needs no Apple Intelligence: the message goes
                 // to chatgpt.com as a page.
                 SettingsSwitchRow(ChatGPTCommandBar.settingsTitle,
@@ -157,8 +158,8 @@ struct MaxPane: View {
                     if store.settings.notifyMe, available {
                         NotifyMeWatchList().padding(.top, 14)
                     }
-            MaxFooter(status: service.status, instantLinks: store.settings.instantLinks, chatGPT: store.settings.chatGPTInCommandBar)
-                .padding(.top, 14)
+                    MaxFooter(status: service.status, instantLinks: store.settings.instantLinks, chatGPT: store.settings.chatGPTInCommandBar)
+                        .padding(.top, 14)
                 }
                 .padding(.horizontal, SettingsMetrics.paneInset)
                 .padding(.bottom, SettingsMetrics.paneBottom)
@@ -173,6 +174,57 @@ struct MaxPane: View {
                 try? await Task.sleep(for: .seconds(3))
             }
         }
+    }
+}
+
+private struct SemanticHistoryPicture: View {
+    var body: some View {
+        ArtCanvas(tint: .lavender) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 4) {
+                    Image(systemName: "magnifyingglass").font(.system(size: 7, weight: .bold))
+                    Capsule().frame(width: 25, height: 2.5)
+                }
+                Divider()
+                HStack(spacing: 5) {
+                    Image(systemName: "clock.arrow.circlepath").font(.system(size: 9))
+                    ArtLines(count: 2, width: 34)
+                }
+            }
+            .foregroundStyle(ArtTint.lavender.ink).padding(6).frame(width: 64)
+            .background(.white, in: RoundedRectangle(cornerRadius: 5)).artLift().at(12, 8)
+        }
+    }
+}
+
+private struct SemanticHistorySites: View {
+    @Binding var sites: [String]
+    @State private var input = ""
+
+    var body: some View {
+        DisclosureGroup("Excluded sites") {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Excludes each site and its subdomains from semantic search. Regular history is unchanged.")
+                    .fixedSize(horizontal: false, vertical: true)
+                ForEach(sites, id: \.self) { site in
+                    HStack {
+                        Text(site).lineLimit(1).truncationMode(.middle)
+                        Spacer()
+                        Button("Remove") { sites.removeAll { $0 == site } }
+                    }
+                }
+                HStack {
+                    TextField("example.com", text: $input).onSubmit(add)
+                    Button("Add", action: add).disabled(SemanticHistory.site(input) == nil)
+                }
+            }.controlSize(.small)
+        }.font(.system(size: 11))
+    }
+
+    private func add() {
+        guard let site = SemanticHistory.site(input), !site.isEmpty else { return }
+        if !sites.contains(site) { sites.append(site) }
+        input = ""
     }
 }
 

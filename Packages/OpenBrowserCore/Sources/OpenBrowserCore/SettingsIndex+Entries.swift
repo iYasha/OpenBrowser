@@ -163,6 +163,7 @@ extension SettingsIndex {
         SettingsEntry(tab: .ai, page: .max, section: "", title: "Add color to new tab groups", detail: "When a tab group first holds tabs from two or more sites, it gets the group color that best fits its pages’ own colors and titles. Works with Open folders on cards.", marked: true),
         SettingsEntry(tab: .ai, page: .max, section: "", title: "Notify Me", detail: "Tell OpenBrowser what to look for on a page and it checks in the background and notifies you. Pages load unseen, with your sign-ins. Checks run while OpenBrowser is open.", marked: true),
         SettingsEntry(tab: .ai, page: .max, section: "", title: "5-Second Previews", detail: "Instant summaries appear when you hover over links on certain websites (Google results, X and Hacker News). Or hold Shift while hovering to preview any link.", marked: true),
+        SettingsEntry(tab: .ai, page: .max, section: "", title: "Semantic History Search", detail: "Find pages by meaning in ⌘T. Your Mac uses titles, addresses and short page excerpts that may contain personal information. Turning this off deletes the local index.", marked: true),
         SettingsEntry(tab: .ai, page: .max, section: "", title: "Tidy Group Names", detail: "", marked: true),
         SettingsEntry(tab: .ai, page: .max, section: "", title: "Use page text", detail: "Include short excerpts from loaded tabs. They may contain personal information and stay on this Mac.", marked: true),
         SettingsEntry(tab: .ai, page: .agents, section: "", title: "Connect an agent", detail: "", marked: true),

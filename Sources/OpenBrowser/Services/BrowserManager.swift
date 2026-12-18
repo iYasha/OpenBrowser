@@ -202,6 +202,7 @@ protocol BrowserManagerDelegate: AnyObject {
     /// The page `tabID` loaded after its load ended the find bar's search there (FindAfterLoad): the bar may search it again.
     func browserManager(findPageLoaded tabID: UUID)
     func browserManagerDidLoadFormPage(_ browser: OpenBrowserPage)
+    func browserManager(visited runtime: TabRuntime, url: String)
     func browserManager(findAction action: OpenBrowserFindAction)
     func browserManager(download: OpenBrowserDownloadInfo)
     func browserManager(fullscreen: Bool, tabID: UUID)
@@ -270,6 +271,7 @@ protocol BrowserManagerDelegate: AnyObject {
 extension BrowserManagerDelegate {
     func browserManager(findPageLoaded tabID: UUID) {}
     func browserManagerDidLoadFormPage(_ browser: OpenBrowserPage) {}
+    func browserManager(visited runtime: TabRuntime, url: String) {}
     func browserManagerProtectedVideoPromptChanged(_ tabID: UUID) {}
     func browserManagerAsksExtensionInstall(_ prompt: [String: Any], icon: NSImage?, acceptDelay: TimeInterval,
                                             answer: @escaping (Bool) -> Void) -> (() -> Void)? { nil }
@@ -2444,6 +2446,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
               rt.historyTitle.movedWithinPage(to: url, replaced: replaced, at: clock.now) else { return }
         // The document's title until the page sets the new page's, as Chromium's entry keeps it.
         store.recordVisit(url: url, title: browser.currentTitle, profile: store.profileID(item: id))
+        delegate?.browserManager(visited: rt, url: url)
     }
 
     func browser(_ browser: OpenBrowserPage, didFinishLoadingURL url: String, title: String, statusCode: Int) {
@@ -2477,6 +2480,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
         }
         if url.hasPrefix("chrome://settings") { watchClearBrowsingData(browser, item: id) }
         store.recordVisit(url: url, title: title.isEmpty ? (store.item(id)?.tab?.savedTitle ?? "") : title, profile: store.profileID(item: id))
+        if statusCode < 400, let rt = runtimes[id] { delegate?.browserManager(visited: rt, url: url) }
     }
 
     /// A page that loaded without reporting a title names the tab by its own `document.title` (#1560): one without a

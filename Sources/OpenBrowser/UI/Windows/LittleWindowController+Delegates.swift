@@ -340,6 +340,12 @@ extension LittleWindowController {
         peekParent?.syncPeekAddress()
         guard !isIncognito else { return }
         store.recordVisit(url: url, title: title, profile: state.profileID)
+        if statusCode < 400, store.settings.semanticHistory {
+            SemanticHistoryService.shared.visit(browser, url: url, profile: state.profileID) { [weak self, weak browser] in
+                guard let self, let browser else { return false }
+                return self.browser === browser && !self.isIncognito
+            }
+        }
     }
 
     func browser(_ browser: OpenBrowserPage, didLoadFavicon image: NSImage, forURL iconURL: String) {

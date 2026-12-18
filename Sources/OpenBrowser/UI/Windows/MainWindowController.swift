@@ -1147,6 +1147,15 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
 
     func browserManagerProtectedVideoPromptChanged(_ tabID: UUID) { syncProtectedVideoPrompt() }
     func browserManagerDidLoadFormPage(_ browser: OpenBrowserPage) { app.watchVerificationFields(in: browser) }
+    func browserManager(visited runtime: TabRuntime, url: String) {
+        guard store.settings.semanticHistory, store.container(ofItem: runtime.tabID) == nil else { return }
+        let revision = runtime.navigationRevision, id = runtime.tabID, profile = store.profileID(item: id)
+        SemanticHistoryService.shared.visit(runtime.browser, url: url, profile: profile) { [weak self, weak runtime] in
+            guard let self, let runtime, self.browsers.runtime(for: id) === runtime else { return false }
+            return !runtime.discarded && runtime.navigationRevision == revision && !self.store.isIncognito(item: id)
+                && self.store.profileID(item: id) == profile && self.store.container(ofItem: id) == nil
+        }
+    }
 
     /// Chromium's extension install prompt for a page of this window (#998): OpenBrowser's sheet over it.
     func browserManagerAsksExtensionInstall(_ prompt: [String: Any], icon: NSImage?, acceptDelay: TimeInterval,
