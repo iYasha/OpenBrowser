@@ -28,11 +28,8 @@ extension MainWindowController {
         panel.ignoresMouseEvents = true
         let find = FindBarPanel()
         shell.moveOverlays(to: panel.contentView!, findBar: find)
-        let ask = askOnPage.view
-        ask.frame = find.contentView!.bounds
-        ask.autoresizingMask = [.width, .height]
-        ask.isHidden = true
-        find.contentView!.addSubview(ask)
+        // The bar grows into Ask on Page where the setting and the model let it (AskOnPageBar).
+        (shell.findHost as? FindBarView)?.ask = askOnPage
         window.addChildWindow(panel, ordered: .above)
         overlayPanel = panel
         findPanel = find

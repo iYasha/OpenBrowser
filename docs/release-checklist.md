@@ -179,18 +179,20 @@ built release app with a test profile. Note anything that fails in the release's
   its color with the rows; a dropped row is in place at once.
 
 - **#393, Ask on Page:** with Apple Intelligence on and Settings ▸ Max ▸ Ask on Page on, press ⌘F on a
-  long article: the card reads "Find or ask…"; typing a word finds it (count, ↑ ↓, highlights in the
-  page). Type a question: Return asks once the count says 0 (Ask asks at once). The question in the space's
+  long article: the find bar reads "Find or ask…", the plain find bar's size; typing a word finds it (count, ↑ ↓,
+  highlights in the page). Type a question: once the count says 0 the bar grows smoothly to the wider size with
+  "Ask ↩" in it, and doesn't shrink back between letters; Return asks (Ask asks at once). The question in the space's
   colour, "This page was long, so I read the first N%.", an answer with its key words in bold and a quote on
   a rule. Find on Page selects and scrolls to the whole quote in the page, also one across a Wikipedia "[3]";
   a quote the page doesn't have says "Quote not found" when the answer is done. Ask a follow-up; past 450 pt the conversation scrolls
-  with fades. Esc or ✕ closes it and the next ⌘F starts over. Compare with Arc's card on the same page
+  with fades. Esc ends the conversation and leaves the find bar; Esc again or ✕ closes it and the next ⌘F starts
+  over. With Reduce motion on the bar changes width at once. Compare with Arc's card on the same page
   (Arc's own numbers are in arc-reverse-engineering.md; its placement, corner and colours weren't read).
 
 - **#1097, Ask on Page in a Peek:** the same settings, ⇧-click a link to a long article so it opens in a
   Peek, and ⌘F there: the same card over the Peek's page, top trailing, in the space's colour. Ask a
   question, then Find on Page: the quote is selected and scrolled to in the Peek, not in the tab behind it.
-  Esc closes the card and leaves the Peek open. `ask-on-page-peek` covers the rest with the test model.
+  Esc ends the conversation, Esc again closes the bar and leaves the Peek open. `ask-on-page-peek` covers the rest with the test model.
 
 - **#417, Ask on Page follow-ups:** on a long article ask something the page can't answer ("why did el
   salvador succeed?"), then "Summarize the key points of this article in bullet points": the second answer

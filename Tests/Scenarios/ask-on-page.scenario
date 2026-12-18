@@ -25,7 +25,7 @@ openbrowser://debug?findQuery=How%20do%20reactions%20work%3F
 expect-log find generation=[0-9A-F-]+ identifier=[0-9]+ count=0 ordinal=0 final=true purpose=ordinary
 openbrowser://debug?askQuery=How%20do%20reactions%20work%3F
 until-log openbrowser://debug?askOnPage=asked ask asked: enabled=true canAsk=true messages=1 finished=true quotes=1 read=- search=\[\] height=[0-9]+$
-reject-log ask asked: .*height=48$
+reject-log ask asked: .*height=32$
 
 # Find the complete verified plain quote and preserve the conversation. The found status is
 # from the current guarded DOM operation. CEF native Find clears window.getSelection(); the

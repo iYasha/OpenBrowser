@@ -5,15 +5,14 @@ import OpenBrowserCEF
 /// FindBarPanel), top trailing over this window's page, finding on that page. The browser window's
 /// bar goes through its BrowserManager's tabs; this one has one page, whose search session
 /// LittlePageAsk keeps (results of an older search are dropped). In a Peek, with Settings' Ask on Page
-/// on and the on-device model ready, the panel shows the browser window's Ask on Page card instead
-/// (#1097, AskOnPagePolicy.offered); a Little Window keeps the plain bar.
+/// on and the on-device model ready, the bar grows into Ask as the browser window's does
+/// (#1097, AskOnPagePolicy.offered, AskOnPageBar); a Little Window keeps the plain bar.
 @MainActor
 final class LittleFindBar {
     let overlay = OverlayState()
     /// The page's search, and what Ask on Page reads of it.
     let page: LittlePageAsk
     private var panel: FindBarPanel?
-    private var findView: NSView?
     /// The Little Window (or Peek) the bar hangs on.
     private let window: () -> NSWindow?
     /// Its page now.
@@ -95,6 +94,7 @@ final class LittleFindBar {
         guard overlay.findVisible else { return }
         overlay.findVisible = false
         overlay.findMatchCount = nil
+        overlay.findFinal = false
         ask?.reset()
         stop(clearSelection: true)
         guard let panel else { return }
@@ -126,7 +126,8 @@ final class LittleFindBar {
         } else {
             frame = FindBarPlacement.frame(page: page.rect, size: OpenBrowserMetrics.findBarSize, inset: inset, toolbarOverPage: page.cover)
         }
-        if panel.frame != frame { panel.setFrame(frame, display: true) }
+        // The bar growing into Ask and back (AskOnPageBar) animates its width; anything else is set at once.
+        panel.place(frame)
     }
 
     /// A new document started loading, or the window has a new page: matches of the old one are gone.
@@ -134,6 +135,7 @@ final class LittleFindBar {
         page.pageChanged()
         overlay.findMatchCount = nil
         overlay.findActiveMatch = 0
+        overlay.findFinal = false
         pageUpdated()
     }
 
@@ -155,7 +157,6 @@ final class LittleFindBar {
         hide(refocus: false)
         ask?.reset()
         panel = nil
-        findView = nil
     }
 
     func find(_ query: String, forward: Bool) {
@@ -169,9 +170,10 @@ final class LittleFindBar {
                           finalUpdate: finalUpdate), overlay.findVisible else { return }
         overlay.findMatchCount = page.findState.count
         overlay.findActiveMatch = page.findState.activeMatch
+        overlay.findFinal = page.findState.finalUpdate
     }
 
-    /// Ask on Page's card or the plain bar, by the window, the setting and the model, as a browser
+    /// Whether the bar can grow into Ask on Page, by the window, the setting and the model, as a browser
     /// window's syncAskOnPage.
     private func syncAsk() {
         guard let ask else { return }
@@ -180,10 +182,6 @@ final class LittleFindBar {
         if ask.state.enabled != enabled {
             ask.state.enabled = enabled
             if !enabled { ask.reset() }
-        }
-        if panel != nil {
-            findView?.isHidden = enabled
-            ask.view.isHidden = !enabled
         }
         ask.setTone(themeHex: tone())
         if enabled { page.refreshDocument() }
@@ -269,15 +267,7 @@ final class LittleFindBar {
         view.frame = panel.contentView!.bounds
         view.autoresizingMask = [.width, .height]
         panel.contentView!.addSubview(view)
-        findView = view
-        if let ask {
-            let card = ask.view
-            card.frame = panel.contentView!.bounds
-            card.autoresizingMask = [.width, .height]
-            panel.contentView!.addSubview(card)
-            view.isHidden = ask.state.enabled
-            card.isHidden = !ask.state.enabled
-        }
+        view.ask = ask
         // Little Arc's palette is dark whatever macOS uses; a Peek follows macOS.
         panel.appearance = window()?.appearance
         self.panel = panel

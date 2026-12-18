@@ -2,7 +2,7 @@ import AppKit
 import Observation
 import SwiftUI
 
-/// The existing native Find or Ask card. The window's service alone owns requests and dialogue.
+/// Ask on Page in the find bar (AskOnPageBar). The window's service alone owns requests and dialogue.
 @MainActor
 @Observable
 final class AskOnPageState {
@@ -11,10 +11,16 @@ final class AskOnPageState {
     var canAsk = false
     /// The card follows its own effective appearance, independently of the space (#408).
     var tone = AskOnPageTone(themeHex: "#DDDDDD")
+    /// The whole bar's height: its row, and the conversation under it.
     var height: CGFloat = AskOnPageMetrics.rowHeight
-    var inputHeight: CGFloat = AskOnPageMetrics.rowHeight
+    /// The row and the hairline under it, which the conversation's room leaves out.
+    let inputHeight: CGFloat = AskOnPageMetrics.rowHeight + 1
+    /// The bar shows Ask: grown, with the pill (AskOnPageBar.shows).
+    var showsAsk = false
+    /// The find bar's width while it finds, Ask's while it shows Ask or a conversation is open (AskOnPageBar.width).
+    var barWidth = AskOnPageBar.findWidth
     var availableSize = CGSize(width: AskOnPageLayout.maximumWidth, height: CGFloat.greatestFiniteMagnitude)
-    var width: CGFloat { min(AskOnPageLayout.maximumWidth, availableSize.width) }
+    var width: CGFloat { min(barWidth, availableSize.width) }
     var conversationHeightLimit: CGFloat {
         AskOnPageLayout.conversationHeight(content: AskOnPageLayout.maximumConversationHeight,
                                           input: inputHeight, available: availableSize.height)
@@ -25,8 +31,8 @@ final class AskOnPageState {
 }
 
 enum AskOnPageMetrics {
-    static let rowHeight: CGFloat = 48
-    static let radius: CGFloat = 10
+    /// The find bar's row (FindBarLayout): the bar Ask grows from.
+    static let rowHeight: CGFloat = FindBarLayout.size.height
 }
 
 /// One window's existing card and Find callbacks, backed by exactly one guided service.
@@ -54,17 +60,53 @@ final class AskOnPageController {
     }
     func setTone(themeHex: String) { state.tone = AskOnPageTone(themeHex: themeHex) }
 
+    /// The conversation, under the find bar's row (FindBarView hosts it); the bar's own card is behind both.
     private func makeView() -> NSView {
-        let container = NSView()
-        let card = MaterialCardView(radius: AskOnPageMetrics.radius)
-        card.autoresizingMask = [.width, .height]
-        container.addSubview(card)
-        let host = NSHostingView(rootView: AskOnPageView(state: state, overlay: overlay, controller: self))
-        host.autoresizingMask = [.width, .height]
+        let host = NSHostingView(rootView: AskOnPageView(state: state, controller: self))
         host.sizingOptions = []
-        container.addSubview(host)
-        container.wantsLayer = true
-        return container
+        return host
+    }
+
+    /// What the find bar shows of Ask, read inside its observation (AskOnPageBar).
+    struct Bar: Equatable {
+        /// The setting on and the model ready: the bar can grow into Ask.
+        let offered: Bool
+        /// This page can be asked about.
+        let canAsk: Bool
+        let inConversation: Bool
+        /// Return asks with the field as it is: the bar is grown and shows the pill.
+        let asks: Bool
+    }
+
+    /// Whether Return asks with the field as it is, by the same evidence `submit` takes (a final none for exactly these
+    /// words), held while the page searches the words just typed (AskOnPageBar.shows).
+    var bar: Bar {
+        let canAsk = state.enabled && state.canAsk, query = overlay.findQuery
+        let pending = !overlay.findFinal && (overlay.findMatchCount ?? 0) == 0
+        let asks = AskOnPageBar.shows(query: query, finalZero: canAskFromFind(query, true), pending: pending,
+                                      showing: state.showsAsk, inConversation: state.inConversation, canAsk: canAsk)
+        return Bar(offered: state.enabled, canAsk: canAsk, inConversation: state.inConversation, asks: asks)
+    }
+
+    /// The bar grows to Ask's width while it shows Ask or a conversation is open, and back to the find bar's.
+    func barChanged(asks: Bool) {
+        if state.showsAsk != asks { state.showsAsk = asks }
+        let width = AskOnPageBar.width(asks: asks, inConversation: state.inConversation)
+        guard state.barWidth != width else { return }
+        state.barWidth = width
+        onResize()
+    }
+
+    /// Esc in the bar: the answer goes, then the words the page hasn't, then the bar (AskOnPageBar.escape).
+    func escape() {
+        switch AskOnPageBar.escape(asks: state.showsAsk, inConversation: state.inConversation) {
+        case .endConversation:
+            service.clear()
+            // Typing didn't find during the conversation: what the field holds is searched now, as the find bar's.
+            if !overlay.findQuery.isEmpty { onFind(overlay.findQuery, true) }
+        case .clear: overlay.findQuery = ""
+        case .close: onClose()
+        }
     }
 
     func heightChanged(_ h: CGFloat) {
@@ -147,224 +189,39 @@ final class AskOnPageController {
     }
 }
 
-/// Arc uses a native field editor. Focus tokens select all once; ordinary updates preserve selection.
-@MainActor
-final class AskOnPageTextField: NSTextField, NSTextFieldDelegate {
-    private let overlay: OverlayState
-    private weak var controller: AskOnPageController?
-    private var appliedFocusToken: Int?
-    private var scheduledFocusToken: Int?
-
-    init(overlay: OverlayState, controller: AskOnPageController?) {
-        self.overlay = overlay; self.controller = controller
-        super.init(frame: .zero)
-        isBordered = false; isBezeled = false; drawsBackground = false
-        focusRingType = .none; usesSingleLineMode = true
-        cell?.wraps = false; cell?.isScrollable = true
-        setContentHuggingPriority(.defaultLow, for: .horizontal)
-        setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        delegate = self
-        setAccessibilityIdentifier("askOnPageInput")
-    }
-    required init?(coder: NSCoder) { fatalError() }
-
-    func update(query: String, placeholder: String, fontSize: CGFloat, focusToken: Int, visible: Bool) {
-        if stringValue != query { stringValue = query }
-        font = .systemFont(ofSize: fontSize, weight: .medium)
-        placeholderString = placeholder
-        setAccessibilityLabel(placeholder)
-        if visible { requestFocus(token: focusToken) }
-    }
-
-    override func viewDidMoveToWindow() { super.viewDidMoveToWindow(); requestFocus(token: overlay.findFocusToken) }
-
-    private func requestFocus(token: Int) {
-        guard overlay.findVisible, appliedFocusToken != token, scheduledFocusToken != token else { return }
-        scheduledFocusToken = token
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
-            if self.scheduledFocusToken == token { self.scheduledFocusToken = nil }
-            guard self.overlay.findVisible, self.overlay.findFocusToken == token,
-                  self.controller?.state.enabled == true, !self.isHiddenOrHasHiddenAncestor,
-                  let window = self.window else { return }
-            var editor = self.currentEditor()
-            if editor == nil || window.firstResponder !== editor {
-                guard window.makeFirstResponder(self) else { return }
-                editor = self.currentEditor()
-            }
-            guard let editor else { return }
-            editor.selectAll(nil)
-            self.appliedFocusToken = token
-        }
-    }
-
-    func controlTextDidChange(_ obj: Notification) { overlay.findQuery = stringValue }
-
-    func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
-        performCommand(selector, modifiers: NSApp.currentEvent?.modifierFlags ?? [])
-    }
-
-    /// The native delegate supplies selectors and actual event modifiers; unrelated editor commands stay native.
-    func performCommand(_ selector: Selector, modifiers: NSEvent.ModifierFlags) -> Bool {
-        guard overlay.findVisible, let controller else { return false }
-        let modifiers = modifiers.intersection([.shift, .control, .option, .command])
-        switch selector {
-        case #selector(NSResponder.moveDown(_:)) where modifiers.isEmpty:
-            controller.onFind(overlay.findQuery, true)
-        case #selector(NSResponder.moveUp(_:)) where modifiers.isEmpty:
-            controller.onFind(overlay.findQuery, false)
-        case #selector(NSResponder.insertNewline(_:)) where modifiers.isEmpty:
-            controller.submit(shift: false)
-        case #selector(NSResponder.insertNewline(_:)) where modifiers == .shift:
-            controller.onFind(overlay.findQuery, false)
-        case #selector(NSResponder.insertLineBreak(_:)) where modifiers == .shift,
-             #selector(NSResponder.insertNewlineIgnoringFieldEditor(_:)) where modifiers == .shift:
-            controller.onFind(overlay.findQuery, false)
-        case #selector(NSResponder.cancelOperation(_:)):
-            controller.onClose()
-        default: return false
-        }
-        return true
-    }
-}
-
-/// Value inputs are captured during SwiftUI body evaluation, including explicit Cmd-F focus requests.
-struct AskOnPageInput: NSViewRepresentable {
-    let overlay: OverlayState
-    weak var controller: AskOnPageController?
-    let query: String
-    let placeholder: String
-    let fontSize: CGFloat
-    let focusToken: Int
-    let visible: Bool
-
-    init(state: AskOnPageState, overlay: OverlayState, controller: AskOnPageController?) {
-        self.overlay = overlay; self.controller = controller
-        query = overlay.findQuery; focusToken = overlay.findFocusToken; visible = overlay.findVisible
-        fontSize = state.inConversation ? 14 : 16
-        placeholder = AskOnPagePolicy.placeholder(canAsk: state.canAsk, inConversation: state.inConversation)
-    }
-    func makeNSView(context: Context) -> AskOnPageTextField { AskOnPageTextField(overlay: overlay, controller: controller) }
-    func updateNSView(_ field: AskOnPageTextField, context: Context) { update(field) }
-    func update(_ field: AskOnPageTextField) {
-        field.update(query: query, placeholder: placeholder, fontSize: fontSize, focusToken: focusToken, visible: visible)
-    }
-    func sizeThatFits(_ proposal: ProposedViewSize, nsView: AskOnPageTextField, context: Context) -> CGSize? {
-        CGSize(width: max(0, proposal.width ?? 0), height: ceil(nsView.intrinsicContentSize.height))
-    }
-}
-
 // MARK: - The card
 
+/// The conversation under the find bar's row. The row itself is FindBarView's: this view only leaves its room.
 struct AskOnPageView: View {
     @Bindable var state: AskOnPageState
-    @Bindable var overlay: OverlayState
     weak var controller: AskOnPageController?
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var closeHovered = false
 
     var body: some View {
         let spring: Animation? = reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.75, blendDuration: 0.1)
         return VStack(alignment: .leading, spacing: 0) {
+            Color.clear.frame(height: AskOnPageMetrics.rowHeight)
             Group {
                 if state.inConversation {
-                    AskOnPageConversation(state: state, controller: controller)
-                        .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+                    VStack(alignment: .leading, spacing: 0) {
+                        Rectangle().fill(Color.primary.opacity(0.08)).frame(height: 1)
+                        AskOnPageConversation(state: state, controller: controller)
+                    }
+                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
                 }
             }
             // A new question springs in; the streaming answer doesn't animate. A spring on every
             // snapshot never settled and laid the whole text out on every frame (#417).
             .animation(spring, value: state.service.current?.id ?? state.service.messages.last?.id)
-            inputRow
         }
-        .frame(width: state.width, alignment: .top)
+        .frame(maxWidth: .infinity, alignment: .top)
         .fixedSize(horizontal: false, vertical: true)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { controller?.heightChanged($0) }
         .frame(maxHeight: .infinity, alignment: .top)
-        // Arc's card is nearly opaque (the reporter's capture): the material only shows at its edge.
-        .background(RoundedRectangle(cornerRadius: AskOnPageMetrics.radius, style: .continuous)
-            .fill(Color(white: AskOnPageTone.card(dark: scheme == .dark)).opacity(scheme == .dark ? 0.96 : 0.97)))
-        .overlay(alignment: .topTrailing) {
-            if state.inConversation { closeButton.padding([.top, .trailing], 9) }
-        }
-        .animation(reduceMotion ? nil : .easeInOut, value: state.inConversation)
+        .animation(reduceMotion ? nil : .easeOut(duration: AskOnPageBar.growDuration), value: state.inConversation)
         .transaction { if reduceMotion { $0.disablesAnimations = true } }
         .onChange(of: state.service.phase) { controller?.restoreFailedQuestion() }
-        .onExitCommand { controller?.onClose() }
-    }
-
-    /// The native baseline row includes Find controls; only conversation input gets an inset band.
-    private var inputRow: some View {
-        let font = NSFont.systemFont(ofSize: state.inConversation ? 14 : 16, weight: .medium)
-        let ascent = font.ascender, descent = font.descender
-        return HStack(alignment: .firstTextBaseline, spacing: 8) {
-            AskOnPageInput(state: state, overlay: overlay, controller: controller)
-                .frame(minWidth: 0, maxWidth: .infinity)
-                .alignmentGuide(.firstTextBaseline) { dimensions in
-                    (dimensions.height - ascent + descent) / 2 + ascent
-                }
-            findControls
-            if !state.inConversation {
-                iconButton("xmark", label: "Close") { controller?.onClose() }
-            }
-        }
-        .padding(12).padding(.leading, 6)
-        .background {
-            if state.inConversation {
-                RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Color.primary.opacity(0.06)).padding(6)
-            }
-        }
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { state.inputHeight = $0 }
-    }
-
-    @ViewBuilder private var findControls: some View {
-            if !state.inConversation, !overlay.findQuery.isEmpty, let matches = overlay.findMatchCount {
-                let countLabel = matches == 0 ? "No matches" : "\(overlay.findActiveMatch)/\(matches)"
-                Text(countLabel)
-                    .font(.system(size: 13, weight: .medium, design: .rounded)).monospacedDigit()
-                    .foregroundStyle(.primary.opacity(0.5))
-                    .lineLimit(1).truncationMode(.middle)
-                    .help(countLabel).accessibilityLabel(countLabel)
-                if matches > 0 {
-                    iconButton("arrow.up", label: "Previous") { controller?.onFind(overlay.findQuery, false) }
-                    iconButton("arrow.down", label: "Next") { controller?.onFind(overlay.findQuery, true) }
-                }
-            }
-            // Arc shows Ask with the field still empty (the reporter's capture); it asks once there is text.
-            if state.canAsk {
-                let ready = AskOnPagePolicy.showsAskButton(query: overlay.findQuery, canAsk: state.canAsk)
-                Button { if ready { controller?.ask(overlay.findQuery) } } label: {
-                    Text("Ask").font(.callout.weight(.semibold)).foregroundStyle(.white)
-                        .fixedSize()
-                        .padding(.vertical, 5).padding(.horizontal, 12)
-                        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color(state.tone.button)))
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("askOnPageAsk")
-                .accessibilityLabel("Submit")
-            }
-    }
-
-    private func iconButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 12, weight: .semibold)).foregroundStyle(.primary.opacity(0.45))
-                .frame(width: 18, height: 18).contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-    }
-
-    /// Arc's close button: a plain ✕ on the card; its material square shows under the pointer.
-    private var closeButton: some View {
-        Button { controller?.onClose() } label: {
-            Image(systemName: "xmark").font(.system(size: 12, weight: .regular)).foregroundStyle(.primary.opacity(0.5))
-                .frame(width: 22, height: 22)
-                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(.ultraThinMaterial).opacity(closeHovered ? 1 : 0))
-        }
-        .buttonStyle(.plain)
-        .onHover { closeHovered = $0 }
-        .accessibilityLabel("Close")
+        .onExitCommand { controller?.escape() }
     }
 }
 
@@ -387,7 +244,7 @@ private struct AskOnPageConversation: View {
                         messageView(message, proxy: proxy)
                     }
                 }
-                .padding(.horizontal, 18).padding(.top, 17).padding(.bottom, 12)
+                .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
             }
@@ -431,7 +288,6 @@ private struct AskOnPageMessageView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text(message.question).font(.body.bold()).foregroundStyle(Color(state.tone.question(dark: scheme == .dark)))
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.trailing, 24)
                 .textSelection(.enabled)
             if let line = AskOnPagePrompt.fractionLine(message.fractionRead) {
                 Text(line).font(.subheadline.bold()).foregroundStyle(.primary.opacity(0.5))
