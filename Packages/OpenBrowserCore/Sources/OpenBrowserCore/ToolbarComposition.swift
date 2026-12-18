@@ -103,6 +103,10 @@ public struct ToolbarComposition: Equatable, Sendable {
 
     public var left: [Item] = []
     public var right: [Item] = []
+    /// The grip stays in front of navigation even on an unfocused or empty split pane.
+    /// The grip and three navigation buttons use the same 111 pt as navigation alone.
+    public let gripWidth: CGFloat
+    public var navigationWidth: CGFloat { gripWidth > 0 ? 28 : 37 }
     /// A right-click (or ⌃-click) on ↻ shows the reload menu (PR #517): every working ↻, a split
     /// pane's too, whose bar focuses its page as the menu opens so the commands act on that pane.
     public var reloadMenu = false
@@ -114,6 +118,7 @@ public struct ToolbarComposition: Equatable, Sendable {
     public init(kind: Kind, inSplit: Bool, sidebarVisible: Bool, sidebarSide: SidebarSide = .left, focusedPane: Bool,
                 hovered: Bool = false, canGoBack: Bool, canGoForward: Bool, isLoading: Bool, pinnedExtensions: [String],
                 translatable: Bool = false, blockedPopups: Bool = false, reader: ReaderButton = .none) {
+        gripWidth = inSplit ? 27 : 0
         // Arc's essential controls only: a split pane that neither has the focus nor the pointer.
         let essentialOnly = inSplit && !focusedPane && !hovered
         // Never in a split pane or an empty one.

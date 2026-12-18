@@ -189,6 +189,8 @@ final class OpenBrowserWindow: NSWindow {
         case .leftMouseUp: if stripPress.keeps(.release) { return }
         default: break
         }
+        // Escape belongs to a lifted pane before it reaches the page.
+        if event.type == .keyDown, event.keyCode == 53, (windowController as? MainWindowController)?.shell.cancelPaneMove() == true { return }
         // The key pressed, for the Esc Chrome makes of a page's ⌘. (CommandPeriodKey, #1955): a page's key comes
         // here past the app's key monitors.
         if event.type == .keyDown { BrowserManager.lastKeyDown = event }

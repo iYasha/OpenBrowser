@@ -2028,8 +2028,7 @@ extension SidebarStore {
         rename(splitID, to: nil)
     }
 
-    /// Two panes of one split trade places, each place keeping its size (`SplitPaneSwap`, #1417): the pane menu's
-    /// Swap Panes and a pane dragged by its toolbar onto another.
+    /// The pane menu's Swap Panes (#1417).
     @discardableResult
     func swapSplitPanes(_ a: UUID, _ b: UUID) -> Bool {
         guard let split = splitContaining(a), splitContaining(b)?.id == split.id, var item = items[split.id], let data = item.split,
@@ -2037,6 +2036,17 @@ extension SidebarStore {
         item.children = out.children
         item.data = .split(out.data)
         items[split.id] = item
+        touch()
+        return true
+    }
+
+    /// Commit the preview once. A pane closed, moved or added since the press invalidates it.
+    func reorderSplitPanes(_ drag: SplitPaneDrag, order: [UUID]) -> Bool {
+        guard var item = splitContaining(drag.pane), item.children == drag.children, let data = item.split,
+              let result = SplitPaneDrag.reordered(data, children: item.children, order: order) else { return false }
+        item.children = order
+        item.data = .split(result)
+        items[item.id] = item
         touch()
         return true
     }

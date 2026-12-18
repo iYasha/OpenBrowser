@@ -145,6 +145,7 @@ final class ShellView: NSView {
     private var animatingFrames = false
     /// Set while panes animate open/closed; layout() keeps their frames.
     private var animatingPanes = false
+    var paneReorder: SplitPaneReorder?
     /// Arc's loading bar at the window's top middle (in the margin above the card, or on the card's
     /// top), for the front tab.
     let loadingIndicator = LoadingIndicatorView()
@@ -793,6 +794,7 @@ final class ShellView: NSView {
         let shownIDs = ids.isEmpty ? [ShellView.noTabID] : ids
         let previous = paneCards.map(\.tabID)
         let structural = previous != shownIDs || orientation != splitOrientation
+        if structural { cancelPaneMove() }
         if stacks != splitStacks { splitStacks = stacks; needsLayout = true }
         paneIDs = ids
         paneFactors = factors
@@ -1592,7 +1594,7 @@ final class ShellView: NSView {
 
     /// While a card moves its hole would trail it, so the blur covers the window again until the next layout.
     private var cardsMoving: Bool {
-        animatingFrames || contentContainer.layer?.animationKeys()?.isEmpty == false
+        paneReorder != nil || animatingFrames || contentContainer.layer?.animationKeys()?.isEmpty == false
             || paneCards.contains { $0.layer?.animationKeys()?.isEmpty == false }
     }
 
@@ -1731,7 +1733,16 @@ final class ShellView: NSView {
         defer { refreshLoadingInk() }
         let toolbarVisible = panesShowBars
         let floating = toolbarFloats
-        let layout = paneLayout(in: cb)
+        var layout = paneLayout(in: cb)
+        if let reorder = paneReorder {
+            if reorder.drag.children.map({ layout.frames[$0] }) == reorder.drag.frames && !contentFullscreen {
+                reorder.preview(in: &layout)
+            } else {
+                // A resize or a new layout invalidated the places captured on mouse-down.
+                paneReorder = nil
+                reorder.end()
+            }
+        }
         for c in paneCards {
             c.showToolbar = toolbarVisible
             c.floatsToolbar = floating
@@ -1754,7 +1765,7 @@ final class ShellView: NSView {
         layoutDropRegion(layout, animated: animated)
         for (i, h) in handles.enumerated() {
             // The drop region's gap has no handle; the others wait for the drop.
-            h.isHidden = i >= layout.gaps.count || dropPreview != nil
+            h.isHidden = i >= layout.gaps.count || dropPreview != nil || paneReorder != nil
             if i < layout.dividers.count, h.orientation != layout.dividers[i].axis { h.orientation = layout.dividers[i].axis }
             if !animatingPanes, i < layout.gaps.count {
                 if animated { h.animator().frame = layout.gaps[i] } else { h.frame = layout.gaps[i] }
