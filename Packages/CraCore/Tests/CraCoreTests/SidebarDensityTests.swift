@@ -9,7 +9,6 @@ import Testing
         #expect(AppSettings().sidebarDensity == .arc)
         let s = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
         #expect(s.sidebarDensity == .arc)
-        #expect(UsageStats.reportedSettings.contains("sidebarDensity"))
     }
 
     /// Saved and read back; a value from a newer Cra loads Arc's instead of failing the file.
@@ -61,7 +60,6 @@ import Testing
         #expect(TabSize.arc.rowHeight == 40 && TabSize.arc.textSize == 14 && TabSize.arc.rowCorner == 10 && TabSize.arc.tileHeight == 47)
         let s = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
         #expect(s.tabHeight == 40 && s.tabTextSize == 14 && s.sidebarDensity == .arc)
-        #expect(UsageStats.reportedSettings.isSuperset(of: ["tabHeight", "tabTextSize"]))
     }
 
     /// Cra 0.1.60's Compact tabs switch loads as a 32 pt Tab height, so nobody's sidebar changes on update.
@@ -176,7 +174,6 @@ import Testing
         var s = AppSettings()
         s.showSpaceHeader = false
         #expect(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s)).showSpaceHeader == false)
-        #expect(UsageStats.reportedSettings.contains("showSpaceHeader"))
         let v = SpaceHeaderVisibility(AppSettings(), spaceCount: 3)
         #expect(!v.hidesHeader(standalone: false) && !v.hidesSpaceIcons(standalone: false))
     }

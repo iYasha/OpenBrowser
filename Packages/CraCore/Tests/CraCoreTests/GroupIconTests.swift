@@ -178,7 +178,6 @@ struct GroupIconTests {
         var off = AppSettings()
         off.siteIconsOnFolders = false
         #expect(try !JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(off)).siteIconsOnFolders)
-        #expect(UsageStats.reportedSettings.contains("siteIconsOnFolders"))
         #expect(SettingsIndex.entries.contains { $0.title == "Site icons on folders" })
         #expect(GroupEmoji.takes(s.design, item: all, cards: true), "the emoji Max adds is a pick of its own")
     }

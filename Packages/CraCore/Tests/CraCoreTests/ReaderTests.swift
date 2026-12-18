@@ -161,8 +161,6 @@ struct ReaderTests {
     func theSettingsAreReported() {
         var s = AppSettings()
         s.reader = ReaderSettings(theme: .dark)
-        #expect(UsageStats.changedSettings(s)["readerTheme"] == "dark")
-        #expect(UsageStats.changedSettings(AppSettings())["readerTheme"] == nil)
     }
 
     // MARK: Fixture pages, in a real web view

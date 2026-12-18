@@ -67,6 +67,5 @@ struct AutoArchiveToastSwitchTests {
         var off = AppSettings()
         off.autoArchiveToast = false
         #expect(try !JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(off)).autoArchiveToast)
-        #expect(UsageStats.reportedSettings.contains("autoArchiveToast"))
     }
 }

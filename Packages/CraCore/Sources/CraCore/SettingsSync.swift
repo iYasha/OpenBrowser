@@ -365,10 +365,6 @@ public extension AppSettings {
     /// (each Mac's own consent) and the one-time prompts and migrations are each Mac's own.
     func forSync() -> AppSettings {
         var s = self
-        s.sendAnonymousData = true
-        s.shareUsageStats = false
-        s.crashReports = .ask
-        s.askedToShare = false
         s.downloadLocations = [:]
         s.hasSeenImportPrompt = false
         s.chromeEngine = AppSettings().chromeEngine
@@ -386,10 +382,6 @@ public extension AppSettings {
     /// Settings from another Mac, with this Mac's own fields kept.
     func applyingSynced(_ remote: AppSettings) -> AppSettings {
         var s = remote
-        s.sendAnonymousData = sendAnonymousData
-        s.shareUsageStats = shareUsageStats
-        s.crashReports = crashReports
-        s.askedToShare = askedToShare
         s.downloadLocations = downloadLocations
         s.hasSeenImportPrompt = hasSeenImportPrompt
         s.chromeEngine = chromeEngine

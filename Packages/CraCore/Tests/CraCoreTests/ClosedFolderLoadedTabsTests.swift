@@ -38,7 +38,6 @@ struct ClosedFolderLoadedTabsTests {
         on.showLoadedTabsInClosedFolders = true
         #expect(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(on)).showLoadedTabsInClosedFolders)
         #expect(SettingsMerge.merge(base: AppSettings(), local: AppSettings(), remote: on).showLoadedTabsInClosedFolders)
-        #expect(UsageStats.reportedSettings.contains("showLoadedTabsInClosedFolders"))
         #expect(SettingsIndex.entries.contains { $0.title == "Show loaded tabs in closed folders" && $0.page == .sidebar })
     }
 }

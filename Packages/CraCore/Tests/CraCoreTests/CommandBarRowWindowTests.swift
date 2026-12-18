@@ -122,7 +122,6 @@ struct CommandBarRowWindowTests {
         #expect(CommandBarRowWindow.recentRows(s) == 20, "no more than the largest choice")
         #expect(CommandBarRowWindow.rows(s) == 5, "never fewer than the rows in view")
         #expect(CommandBarRowWindow.recentRowChoices.first == 5 && CommandBarRowWindow.rowChoices.first == 15, "Arc's first")
-        #expect(UsageStats.reportedSettings.isSuperset(of: ["commandBarRecentRows", "commandBarRows"]))
     }
 
     /// Recent tabs ▸ None (Discussions #1563, not in Arc): the empty bar is the field alone, and a save keeps it.

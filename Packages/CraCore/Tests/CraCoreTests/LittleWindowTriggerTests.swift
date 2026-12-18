@@ -88,7 +88,6 @@ struct LittleWindowTriggerTests {
         let saved = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(off))
         #expect(!saved.littleWindowOnOptionCommandClick)
         #expect(AppSettings().applyingSynced(saved).littleWindowOnOptionCommandClickDefaultMigrated)
-        #expect(UsageStats.unreportedSettings.contains("littleWindowOnOptionCommandClickDefaultMigrated"))
         // With it on, a ⌘⌥-clicked link is a Little Window, and Split View stays ⌥ alone.
         #expect(Self.opens { _ in })
         #expect(!LittleWindowTrigger.opens(Self.link, clickModifiers: Self.option, clickAge: 0.05, enabled: true))

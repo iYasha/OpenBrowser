@@ -18,7 +18,7 @@ struct SharedBoostTests {
         #expect(boost.host == "youtube.com")
         #expect(boost.problems.isEmpty)
         let link = try #require(boost.link)
-        #expect(link.hasPrefix("https://crabrowser.app/boost#"))
+        #expect(link.hasPrefix("openbrowser-boost:"))
         #expect(!link.contains("?"))
         #expect(SharedBoost.from(link: link) == boost)
         let install = try #require(boost.installURL)
@@ -26,7 +26,7 @@ struct SharedBoostTests {
         #expect(SharedBoost.from(link: install) == boost)
         // A browser may write it cra-boost://…
         #expect(SharedBoost.from(link: "openbrowser-boost://" + install.dropFirst("openbrowser-boost:".count)) == boost)
-        #expect(SharedBoost.from(link: "https://crabrowser.app/folder#" + (boost.payload ?? "")) == nil)
+        #expect(SharedBoost.from(link: "openbrowser://folder#" + (boost.payload ?? "")) == nil)
     }
 
     @Test func sharesTheLookNeverTheScript() throws {
@@ -130,15 +130,15 @@ struct SharedBoostTests {
     }
 
     @Test func refusesGarbage() {
-        #expect(SharedBoost.from(link: "https://crabrowser.app/boost#") == nil)
-        #expect(SharedBoost.from(link: "https://crabrowser.app/boost#!!!") == nil)
+        #expect(SharedBoost.from(link: "openbrowser-boost:") == nil)
+        #expect(SharedBoost.from(link: "openbrowser-boost:!!!") == nil)
         #expect(SharedBoost.from(link: "openbrowser-boost:" + String(repeating: "A", count: 70_000)) == nil)
         #expect(SharedBoost.from(link: "https://example.com/boost#abc") == nil)
     }
 
     /// Made by this version. If this fails, links people already sent stop installing. The site's
     /// test (cra-website src/lib/boost-link.test.ts) decodes the same string.
-    static let versionOneLink = "https://crabrowser.app/boost#LY6xCsMwDER_xWhOTDt0MXQvFLoUusQZHEvFBicOthNwQ_69Cu12vDudbgMzxKWAgkcUTxdTySI7CitlCQ0MlZ2XtyWmuw9oXGBoc2YqR9RaOY9Ik9hEnI31pSpxkhexc8rFfNRWbl8GkjaODCczEsObR_p_Y7iCOjfwMfNMCKqDWrBNRKE9hrxZTkiJEidNV3wJdNXwO9bQQ79_AQ"
+    static let versionOneLink = "openbrowser-boost:LY6xCsMwDER_xWhOTDt0MXQvFLoUusQZHEvFBicOthNwQ_69Cu12vDudbgMzxKWAgkcUTxdTySI7CitlCQ0MlZ2XtyWmuw9oXGBoc2YqR9RaOY9Ik9hEnI31pSpxkhexc8rFfNRWbl8GkjaODCczEsObR_p_Y7iCOjfwMfNMCKqDWrBNRKE9hrxZTkiJEidNV3wJdNXwO9bQQ79_AQ"
 
     @Test func versionOneStillInstalls() throws {
         let boost = try #require(SharedBoost.from(link: Self.versionOneLink))

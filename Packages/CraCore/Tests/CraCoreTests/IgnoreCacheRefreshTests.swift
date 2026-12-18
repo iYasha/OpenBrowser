@@ -17,6 +17,5 @@ struct IgnoreCacheRefreshTests {
         #expect(try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8)).ignoreCacheHosts.isEmpty)
         s.setRefreshIgnoresCache(false, url: "https://app.example.com/c")
         #expect(!s.refreshesIgnoringCache(url: "https://app.example.com/a"), "Reload in the menu puts it back")
-        #expect(UsageStats.unreportedSettings.contains("ignoreCacheHosts"), "sites never go into a report")
     }
 }

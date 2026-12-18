@@ -8,7 +8,6 @@ import Testing
 struct TabHoverCardTests {
     @Test func offByDefaultAndReported() throws {
         #expect(!AppSettings().tabHoverCard, "off by default: Arc's row, its ✕ and its name tip")
-        #expect(UsageStats.reportedSettings.contains("tabHoverCard"), "reported like every switch")
         let decoder = JSONDecoder()
         #expect(try !decoder.decode(AppSettings.self, from: Data("{}".utf8)).tabHoverCard)
         #expect(try decoder.decode(AppSettings.self, from: Data(#"{"tabHoverCard": true}"#.utf8)).tabHoverCard, "kept once switched on")

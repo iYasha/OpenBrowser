@@ -1,11 +1,7 @@
 import AppKit
 import CraCore
 
-/// Boosts from the gallery (crabrowser.app/boosts) and Share Boost… links. The site's Open in Cra
-/// button is a `cra-boost:` address with the boost packed in it (SharedBoost): macOS hands it to Cra
-/// from any browser, and a Cra page's click on one comes here directly (AppLinkPrompt, CraCEF's
-/// OnBeforeBrowse). Nothing is added without the user's yes, and only a boost's look ever is: the
-/// format has no JavaScript, and CSS that would load anything is refused (`SharedBoost.problems`).
+/// Ask before installing a shared Boost. Only its appearance can be shared.
 @MainActor
 enum BoostInstall {
     /// Whether `url` is a boost to install. Then it is dealt with here and must not load or open.
@@ -56,7 +52,7 @@ enum BoostInstall {
         }
     }
 
-    /// Share Boost…: the boost's look in a crabrowser.app link, copied. A boost's JavaScript stays
+    /// Share Boost…: the boost's look in a OpenBrowser link, copied. A boost's JavaScript stays
     /// on this Mac, and the toast says so.
     static func share(_ boost: Boost, toast: (String) -> Void) {
         let shared = SharedBoost(boost)

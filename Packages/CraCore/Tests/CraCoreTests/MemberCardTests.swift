@@ -59,7 +59,6 @@ struct MemberCardTests {
         settings.memberName = nil
         let cleared = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(settings))
         #expect(cleared.memberName == nil)
-        #expect(!UsageStats.reportedSettings.contains("memberName"))
         let card = MemberCard(fullName: settings.memberName ?? "Victor Kildahl", since: Self.day(2026, 10, 25),
                               now: Self.day(2026, 11, 12), calendar: Self.utc)
         #expect(card.name == "Victor Kildahl")

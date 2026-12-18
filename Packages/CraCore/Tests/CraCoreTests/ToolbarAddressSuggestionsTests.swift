@@ -47,7 +47,6 @@ struct ToolbarAddressSuggestionsTests {
         var on = AppSettings()
         on.suggestionsUnderToolbarAddress = true
         #expect(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(on)).suggestionsUnderToolbarAddress)
-        #expect(UsageStats.reportedSettings.contains("suggestionsUnderToolbarAddress"))
         #expect(SettingsIndex.entries.contains { $0.title == "Show suggestions under the toolbar’s address" && $0.page == .addressBar })
     }
 }

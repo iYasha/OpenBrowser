@@ -23,9 +23,6 @@ struct ExtensionPopoverTests {
         let back = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s))
         #expect(back.extensionPopupsAttachedToIcon)
         #expect(ExtensionPopupStyle(attachedToIcon: back.extensionPopupsAttachedToIcon) == .popover)
-        #expect(UsageStats.reportedSettings.contains("extensionPopupsAttachedToIcon"))
-        #expect(UsageStats.changedSettings(s)["extensionPopupsAttachedToIcon"] == "true")
-        #expect(UsageStats.changedSettings(AppSettings())["extensionPopupsAttachedToIcon"] == nil)
     }
 
     /// The arrow's tip is under the middle of the button (16 pt left of its right edge, where popups hang from),

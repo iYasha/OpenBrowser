@@ -129,8 +129,6 @@ struct SplitStackLayoutTests {
         var off = AppSettings()
         off.splitStacks = false
         #expect(try !decoder.decode(AppSettings.self, from: encoder.encode(off)).splitStacks)
-        #expect(UsageStats.reportedSettings.contains("splitStacks"))
-        #expect(UsageStats.unreportedSettings.contains("splitStacksDefaultMigrated"))
 
         #expect(try decoder.decode(SplitData.self, from: Data("{}".utf8)).stacks == nil)
         #expect(!String(decoding: try encoder.encode(SplitData()), as: UTF8.self).contains("stacks"), "nothing new in a split without them")

@@ -40,7 +40,6 @@ struct PageFirstClickTests {
         #expect(PageFirstClick.sidebarRowTakesClick(broughtCraForward: false, switchFromBehind: false), "Cra in front: every click switches")
         #expect(PageFirstClick.sidebarRowTakesClick(broughtCraForward: false, switchFromBehind: true))
         #expect(!AppSettings().switchTabsFromBehind, "off by default, as Arc")
-        #expect(UsageStats.reportedSettings.contains("switchTabsFromBehind"), "reported like every switch (Victor, 1 Dec 2026)")
     }
 
     /// A click on a sidebar row or favorite while a Peek (or another of Cra's windows) has the keys: the browser window

@@ -34,14 +34,14 @@ struct FolderShareLinkTests {
         let folder = FolderShareLink.folder(trip) { tree[$0] ?? [] }
         #expect(folder == expected)
         let link = try #require(FolderShareLink.url(for: folder))
-        #expect(link.hasPrefix("https://crabrowser.app/folder#"))
+        #expect(link.hasPrefix("openbrowser://folder#"))
         // Nothing readable before the #: the server sees only /folder.
         #expect(!link.contains("?"))
         #expect(FolderShareLink.folder(from: link) == folder)
     }
 
     /// A link made by this version. If this fails, links people already sent stop opening.
-    static let versionOneLink = "https://crabrowser.app/folder#XY7NCoMwEIRfRfYcDBZiIVBaEMTeeuit9BB0awQ1wWxLQfLutQpBcpyfb5gZOpCPGQgklH3XanIJmaQwFketWhyBwXvJNJF1kvPX1knxqwbbI3eoplqfyZyKWwWebUuVIewjUv-9wIXqoGxYi4h9xC9CpPmRZYdU5Cu8-21ME99crIDWVoN_srV7bVC5oO5TZxfyAzLzPw"
+    static let versionOneLink = "openbrowser://folder#XY7NCoMwEIRfRfYcDBZiIVBaEMTeeuit9BB0awQ1wWxLQfLutQpBcpyfb5gZOpCPGQgklH3XanIJmaQwFketWhyBwXvJNJF1kvPX1knxqwbbI3eoplqfyZyKWwWebUuVIewjUv-9wIXqoGxYi4h9xC9CpPmRZYdU5Cu8-21ME99crIDWVoN_srV7bVC5oO5TZxfyAzLzPw"
 
     @Test(.bug("https://github.com/VictorKildahl/cra/issues/357"))
     func versionOneStillOpens() {
@@ -72,7 +72,7 @@ struct FolderShareLinkTests {
         let json = #"{"v":1,"t":"x","i":[{"t":"a","u":"javascript:alert(1)"},{"t":"b","u":"data:text/html,hi"},{"t":"c","u":"https://ok.example/"}]}"#
         let link = FolderShareLink.prefix + base64URL(try deflate(Data(json.utf8)))
         #expect(FolderShareLink.folder(from: link) == .init(title: "x", items: [.link(title: "c", url: "https://ok.example/")]))
-        #expect(FolderShareLink.folder(from: "https://crabrowser.app/folder#not-a-folder") == nil)
+        #expect(FolderShareLink.folder(from: "openbrowser://folder#not-a-folder") == nil)
         let later = #"{"v":2,"t":"x","i":[{"t":"c","u":"https://ok.example/"}]}"#
         #expect(FolderShareLink.folder(from: FolderShareLink.prefix + base64URL(try deflate(Data(later.utf8)))) == nil)
     }

@@ -26,7 +26,7 @@ cra://debug?answerDialog=Cancel
 expect-log dialog Send this Easel to anyone, on any browser\. answered Cancel: -$
 cra://debug?tabMenu=1&label=easel-again&run=Share Easel…
 cra://debug?answerDialog=Copy Link to Easel
-expect-log easel share: 5 items, [0-9]+ characters, pictures full, https://crabrowser\.app/easel#
+expect-log easel share: 5 items, [0-9]+ characters, pictures full, openbrowser-easel:
 
 # A page's script can't offer one without a click.
 cra://open?url=${PAGE}?n=easellink

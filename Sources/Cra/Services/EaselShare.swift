@@ -3,10 +3,7 @@ import CraCore
 import ImageIO
 import UniformTypeIdentifiers
 
-/// Share Easel… and the site's Open in Cra for an easel. Arc kept a shared easel on arc.net; Cra's
-/// link carries the easel itself after the # of crabrowser.app/easel#…, pictures shrunk to fit
-/// (EaselShareLink), so nothing is stored anywhere. The site's page draws it for anyone, and its
-/// Open in Cra button (`cra-easel:`) adds a copy here after asking, as a gallery boost does.
+/// OpenBrowser easel links embed their contents. Ask before adding a copy.
 @MainActor
 enum EaselShare {
     /// Share Easel… on an easel's sidebar row or its Library card: Arc's warning first (unless it was
@@ -37,7 +34,7 @@ enum EaselShare {
                 let board = AppDelegate.pasteboard
                 board.clearContents()
                 board.setString(made.link, forType: .string)
-                CraLog.note("easel share: \(easel.items.count) items, \(made.link.count) characters, pictures \(made.fit), \(made.link.prefix(29))")
+                CraLog.note("easel share: \(easel.items.count) items, \(made.link.count) characters, pictures \(made.fit), \(EaselShareLink.prefix)")
                 switch made.fit {
                 case .full, .shrunk: toast("Copied Easel URL")
                 case .dropped: toast("Copied Easel URL, Without Its Pictures")

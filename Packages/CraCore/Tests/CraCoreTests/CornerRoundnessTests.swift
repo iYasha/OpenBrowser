@@ -13,7 +13,6 @@ import Testing
         #expect(AppSettings().cornerRoundness == 100 && AppSettings().tabSize.roundness == .arc)
         let s = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
         #expect(s.cornerRoundness == 100)
-        #expect(UsageStats.reportedSettings.contains("cornerRoundness"))
     }
 
     /// Saved and read back; an unreadable value loads Arc's instead of failing the file.

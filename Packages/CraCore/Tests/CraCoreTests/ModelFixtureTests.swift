@@ -223,7 +223,6 @@ struct ModelFixtureTests {
         #expect(odd.recentGroupColors == [.custom(0x12A5A8)] && odd.folderCards)
         let wrong = try Self.decoder.decode(AppSettings.self, from: Data(#"{"recentGroupColors": 3, "folderCards": true}"#.utf8))
         #expect(wrong.recentGroupColors.isEmpty && wrong.folderCards)
-        #expect(UsageStats.unreportedSettings.contains("recentGroupColors"), "colors never go into a report")
     }
 
     /// A newer Cra's source this one doesn't know loads as a plugin folder, not as a corrupt file.

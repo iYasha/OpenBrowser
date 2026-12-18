@@ -23,7 +23,7 @@ For a separate development profile, use `scripts/dev.sh --bundle` to create `bui
 
 OpenBrowser keeps its profile in `~/Library/Application Support/OpenBrowser`. The dev script uses `build/dev-data` and a Finder launch of the development bundle uses `~/Library/Application Support/OpenBrowserDev`. Neither imports Cra's profile automatically.
 
-The Help menu and project links point to this repository. Some inherited features still reference Cra services, including its sharing links. This rename is not a network or privacy audit.
+The [privacy notes](docs/sharing.md) explain local sharing and network services. OpenBrowser has no daily check-in, usage uploader or automatic crash uploads.
 
 ## Using OpenBrowser
 

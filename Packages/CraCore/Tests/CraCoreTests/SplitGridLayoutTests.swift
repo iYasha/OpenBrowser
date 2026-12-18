@@ -124,7 +124,6 @@ struct SplitGridLayoutTests {
         var on = AppSettings()
         on.splitGrid = true
         #expect(try decoder.decode(AppSettings.self, from: encoder.encode(on)).splitGrid)
-        #expect(UsageStats.reportedSettings.contains("splitGrid"))
 
         #expect(try decoder.decode(SplitData.self, from: Data("{}".utf8)).grid == nil)
         #expect(!String(decoding: try encoder.encode(SplitData()), as: UTF8.self).contains("grid"), "nothing new in a split without one")

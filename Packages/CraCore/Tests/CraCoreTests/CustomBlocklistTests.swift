@@ -186,8 +186,6 @@ struct CustomBlocklistTests {
         settings.customBlocklists = ["https://big.oisd.nl"]
         let back = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(settings))
         #expect(back.customBlocklists == ["https://big.oisd.nl"])
-        #expect(UsageStats.unreportedSettings.contains("customBlocklists"))
-        #expect(UsageStats.changedSettings(settings)["customBlocklists"] == nil)
 
         var mobile = MobileSettings()
         mobile.customBlocklists = ["https://big.oisd.nl"]

@@ -23,10 +23,10 @@ expect-log picked menu copy ran Copy Links: \S*n=three⏎\S*n=two⏎\S*n=one pic
 cra://debug?pickedMenu=2&label=share&run=Share 2 Items
 expect-log picked menu share ran Share 2 Items: - picks=2$
 cra://debug?answerDialog=Cancel
-expect-log dialog Send this Folder to anyone, on any browser\. answered Cancel: -$
+expect-log dialog Share this Folder with another OpenBrowser user\. answered Cancel: -$
 cra://debug?pickedMenu=2&label=share-again&run=Share 2 Items
 cra://debug?answerDialog=Copy Link to Folder
-expect-log dialog Send this Folder to anyone, on any browser\. answered Copy Link to Folder: https://crabrowser\.app/folder#[A-Za-z0-9_-]+$
+expect-log dialog Share this Folder with another OpenBrowser user\. answered Copy Link to Folder: openbrowser://folder#[A-Za-z0-9_-]+$
 # The newest tab pinned and right-clicked: the same menu without Archive Tabs Below.
 cra://action/pinTab
 wait 1

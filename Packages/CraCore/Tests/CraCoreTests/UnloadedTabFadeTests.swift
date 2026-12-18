@@ -61,7 +61,6 @@ struct UnloadedTabFadeTests {
         var on = AppSettings()
         on.fadeUnloadedTodayTabs = true
         #expect(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(on)).fadeUnloadedTodayTabs)
-        #expect(UsageStats.reportedSettings.contains("fadeUnloadedTodayTabs"))
         #expect(SettingsIndex.entries.contains { $0.title == "Fade tabs that aren’t loaded" && $0.page == .behavior })
     }
 
@@ -73,7 +72,6 @@ struct UnloadedTabFadeTests {
         var on = AppSettings()
         on.fadeUnloadedPinnedTabs = true
         #expect(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(on)).fadeUnloadedPinnedTabs)
-        #expect(UsageStats.reportedSettings.contains("fadeUnloadedPinnedTabs"))
         #expect(SettingsIndex.entries.contains { $0.title == "Fade tabs that aren’t loaded" && $0.page == .behavior })
     }
 
@@ -100,6 +98,5 @@ struct UnloadedTabFadeTests {
         var on = AppSettings()
         on.fadeUnloadedFavorites = true
         #expect(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(on)).fadeUnloadedFavorites)
-        #expect(UsageStats.reportedSettings.contains("fadeUnloadedFavorites"))
     }
 }

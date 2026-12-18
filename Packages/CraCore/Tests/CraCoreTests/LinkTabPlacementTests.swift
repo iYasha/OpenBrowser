@@ -89,8 +89,6 @@ struct LinkTabPlacementTests {
         let saved = try ModelFixtureTests.decoder.decode(AppSettings.self, from: ModelFixtureTests.encoder.encode(off))
         #expect(!saved.backgroundTabsBelowCurrent)
         #expect(AppSettings().applyingSynced(saved).backgroundTabsBelowCurrentDefaultMigrated)
-        #expect(UsageStats.reportedSettings.contains("backgroundTabsBelowCurrent"))
-        #expect(UsageStats.unreportedSettings.contains("backgroundTabsBelowCurrentDefaultMigrated"))
     }
 
     @Test(.bug("https://github.com/VictorKildahl/cra/issues/532"))

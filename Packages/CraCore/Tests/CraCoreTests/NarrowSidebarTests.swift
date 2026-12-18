@@ -93,7 +93,5 @@ struct NarrowSidebarTests {
         s.narrowSidebar = true
         let back = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s))
         #expect(back.narrowSidebar && back.tabSize.narrow)
-        #expect(UsageStats.reportedSettings.contains("narrowSidebar"))
-        #expect(UsageStats.changedSettings(s)["narrowSidebar"] == "true")
     }
 }

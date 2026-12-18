@@ -19,7 +19,6 @@ import Testing
         on.selectedTabGlow = .soft
         let back = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(on))
         #expect(back.glassStyle == .clear && back.selectedTabGlow == .soft)
-        #expect(UsageStats.reportedSettings.isSuperset(of: ["glassStyle", "selectedTabGlow"]))
     }
 
     /// Clear glass needs the sidebar controls' glass, macOS's support, and transparency.

@@ -74,8 +74,6 @@ struct SidebarSideTests {
     @Test(.bug("https://github.com/VictorKildahl/cra/issues/464")) func theSideIsReported() {
         var settings = AppSettings()
         settings.sidebarSide = .right
-        #expect(UsageStats.reportedSettings.contains("sidebarSide"))
-        #expect(UsageStats.changedSettings(settings)["sidebarSide"] == "right")
     }
 
     // MARK: The hidden sidebar

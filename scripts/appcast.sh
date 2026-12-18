@@ -70,14 +70,14 @@ cat > "$OUT" <<XML
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
   <channel>
     <title>OpenBrowser</title>
-    <link>https://crabrowser.app/release-notes</link>
+    <link>https://github.com/iYasha/openbrowser/releases</link>
     <item>
       <title>OpenBrowser $VERSION</title>
       <pubDate>$(LC_ALL=C date -u "+%a, %d %b %Y %H:%M:%S +0000")</pubDate>
       <sparkle:version>$BUILD</sparkle:version>
       <sparkle:shortVersionString>$VERSION</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>$MIN_OS</sparkle:minimumSystemVersion>
-      <sparkle:fullReleaseNotesLink>https://crabrowser.app/release-notes</sparkle:fullReleaseNotesLink>$DESCRIPTION
+      <sparkle:fullReleaseNotesLink>https://github.com/iYasha/openbrowser/releases</sparkle:fullReleaseNotesLink>$DESCRIPTION
       <enclosure url="$URL" type="application/octet-stream" $ENCLOSURE/>$DELTAS
     </item>
   </channel>

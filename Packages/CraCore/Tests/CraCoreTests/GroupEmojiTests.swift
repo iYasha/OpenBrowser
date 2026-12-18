@@ -66,9 +66,6 @@ struct GroupEmojiTests {
         var on = AppSettings()
         on.groupEmoji = true
         #expect(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(on)).groupEmoji)
-        #expect(UsageStats.reportedSettings.contains("groupEmoji"))
-        #expect(!UsageStats.unreportedSettings.contains("groupEmoji"))
-        #expect(UsageStats.changedSettings(on)["groupEmoji"] == "true")
     }
 
     /// Cra asks only on cards, with the switch on and Apple Intelligence available, for a group in Today that is not a

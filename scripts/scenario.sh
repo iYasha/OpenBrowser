@@ -500,13 +500,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             time.sleep(float(m.group(1)))
             self.path = self.path.split("?", 1)[0]
         super().do_GET()
-    # Settings ▸ Privacy sharing posts here under CRA_SHARING_ENDPOINT=${ORIGIN}.
     def do_POST(self):
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
         kind = self.headers.get("Content-Type")
-        # The install check-in is three short fields: logged whole, so a scenario can expect its id.
-        shown = " " + " ".join(body.decode("utf-8", "replace").split()) if self.path.endswith("/checkin") else ""
-        print(f"POST {self.path} {len(body)} bytes {kind}{shown}", flush=True)
+        print(f"POST {self.path} {len(body)} bytes {kind}", flush=True)
         # /echo: a form that posts and gets a page back (an order, a search), the page a reload asks about.
         if self.path.startswith("/echo"):
             text = body.decode("utf-8", "replace")

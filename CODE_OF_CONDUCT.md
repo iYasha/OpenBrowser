@@ -57,7 +57,7 @@ offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the
-maintainer at **hello@crabrowser.app**. All complaints will be reviewed and investigated
+maintainer through the [project repository](https://github.com/iYasha/openbrowser). All complaints will be reviewed and investigated
 promptly and fairly.
 
 The maintainer is obligated to respect the privacy and security of the reporter of any

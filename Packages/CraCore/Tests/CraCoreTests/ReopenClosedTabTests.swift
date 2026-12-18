@@ -253,7 +253,6 @@ struct ReopenClosedTabTests {
         var on = AppSettings()
         on.reopenClosedTabKeepsSelection = true
         #expect(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(on)).reopenClosedTabKeepsSelection)
-        #expect(UsageStats.reportedSettings.contains("reopenClosedTabKeepsSelection"))
     }
     // #806: ⌘Z right after Remove Favorite puts the favorite back. A space's own favorite is archived
     // in the same moment, so the tie goes to the favorite, not to the archive (which reopens in Pinned).

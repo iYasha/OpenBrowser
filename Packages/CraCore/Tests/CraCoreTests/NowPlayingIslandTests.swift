@@ -12,7 +12,6 @@ import Testing
         #expect(AppSettings().nowPlayingStyle == .arc)
         let s = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
         #expect(s.nowPlayingStyle == .arc)
-        #expect(UsageStats.reportedSettings.contains("nowPlayingStyle"))
     }
 
     /// Saved and read back; a style from a newer Cra loads Arc's instead of failing the file.

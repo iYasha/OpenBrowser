@@ -44,7 +44,7 @@ struct EaselShareLinkTests {
         let original = easel()
         let shared = try #require(EaselShareLink.link(for: original, picture: pictures))
         #expect(shared.fit == .full)
-        #expect(shared.link.hasPrefix("https://crabrowser.app/easel#"))
+        #expect(shared.link.hasPrefix("openbrowser-easel:"))
         // Nothing readable before the #: the server sees only /easel.
         #expect(!shared.link.contains("?"))
         let back = try #require(EaselShareLink.easel(from: shared.link))
@@ -125,10 +125,10 @@ struct EaselShareLinkTests {
         let install = try #require(EaselShareLink.installLink(for: shared.link))
         #expect(install.hasPrefix("openbrowser-easel:"))
         #expect(EaselShareLink.isInstallLink(install) && EaselShareLink.isInstallLink("OPENBROWSER-EASEL:abc"))
-        #expect(!EaselShareLink.isInstallLink(shared.link))
+        #expect(EaselShareLink.isInstallLink(shared.link))
         let a = try #require(EaselShareLink.easel(from: install)), b = try #require(EaselShareLink.easel(from: "openbrowser-easel://" + install.dropFirst("openbrowser-easel:".count)))
         #expect(a.easel.items.map(\.kind).count == 8 && b.easel.title == a.easel.title)
-        #expect(EaselShareLink.installLink(for: "https://crabrowser.app/folder#abc") == nil)
+        #expect(EaselShareLink.installLink(for: "openbrowser://folder#abc") == nil)
     }
 
     // MARK: Version 1, as links already sent hold it
@@ -147,7 +147,7 @@ struct EaselShareLinkTests {
 
     /// The website's src/lib/easel-link.test.ts reads this same string (cra-website): if either side
     /// fails, links people already sent stop opening.
-    static let versionOneLink = "https://crabrowser.app/easel#Nc7BCsIwEATQf5nzYrY1iga8CIJXz9JDqZFGUxvaVIrSf3ejFkKYXV6GvOFgzm9c5WZi2jAtuSDcYRDtGEHoJR6t963kF0yuJ_r5jClPnPT8QpQLvU2PahnD0AVvMfsVk5y1Jr35--CqOHTJNzA8O6aMpXS1pWWu_9K7x11YlN_iMJZN6iUMMtUxht4oZX_bRdU2qsRUfDvPUNubyk-7HWQRhFe18z41Sd63ZXeR_ITJpg8"
+    static let versionOneLink = "openbrowser-easel:Nc7BCsIwEATQf5nzYrY1iga8CIJXz9JDqZFGUxvaVIrSf3ejFkKYXV6GvOFgzm9c5WZi2jAtuSDcYRDtGEHoJR6t963kF0yuJ_r5jClPnPT8QpQLvU2PahnD0AVvMfsVk5y1Jr35--CqOHTJNzA8O6aMpXS1pWWu_9K7x11YlN_iMJZN6iUMMtUxht4oZX_bRdU2qsRUfDvPUNubyk-7HWQRhFe18z41Sd63ZXeR_ITJpg8"
 
     @Test func versionOneLinkIsPinned() throws {
         let (easel, pictures) = Self.versionOneEasel()
@@ -160,7 +160,7 @@ struct EaselShareLinkTests {
 
     private func pack(_ json: String) -> String {
         let deflated = try! (Data(json.utf8) as NSData).compressed(using: .zlib) as Data
-        return "https://crabrowser.app/easel#" + deflated.base64EncodedString()
+        return "openbrowser-easel:" + deflated.base64EncodedString()
             .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
     }
 
@@ -212,7 +212,7 @@ struct EaselShareLinkTests {
 
         #expect(EaselShareLink.easel(from: pack(#"{"v":2,"t":"Later","i":[{"k":"rect","f":[0,0,1,1]}]}"#)) == nil)
         #expect(EaselShareLink.easel(from: pack(#"{"v":1,"t":"Empty","i":[]}"#)) == nil)
-        #expect(EaselShareLink.easel(from: "https://crabrowser.app/easel#not-a-link") == nil)
-        #expect(EaselShareLink.easel(from: "https://crabrowser.app/folder#abc") == nil)
+        #expect(EaselShareLink.easel(from: "openbrowser-easel:not-a-link") == nil)
+        #expect(EaselShareLink.easel(from: "openbrowser://folder#abc") == nil)
     }
 }

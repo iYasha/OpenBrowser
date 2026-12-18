@@ -45,7 +45,6 @@ struct ToolbarAutoHideTests {
         tracker.hideDelay = ToolbarAutoHide.hideDelay(atOnce: true)
         tracker.sample(.strip, at: 10)
         #expect(tracker.shown)
-        #expect(UsageStats.reportedSettings.contains("revealToolbarAtOnce"))
     }
 
     @Test func onlyAShownToolbarHides() {
@@ -481,7 +480,6 @@ struct PeekToolbarAutoHideTests {
         // Its own switch: the Little Window's and the browser window's bars are left as they were.
         #expect(!saved.autoHideLittleWindowToolbar)
         #expect(!saved.autoHideToolbar)
-        #expect(UsageStats.reportedSettings.contains("autoHidePeekToolbar"))
     }
 
     @Test(.bug("https://github.com/VictorKildahl/cra/issues/493"))

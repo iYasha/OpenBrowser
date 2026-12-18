@@ -170,6 +170,5 @@ struct DarkWebsitesTests {
         // Default AppSettings omits adaptiveDarkSites completely from JSON.
         let plain = try JSONEncoder().encode(AppSettings())
         #expect(!String(decoding: plain, as: UTF8.self).contains("adaptiveDarkSites"))
-        #expect(!UsageStats.reportedSettings.contains("adaptiveDarkSites"))
     }
 }

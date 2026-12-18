@@ -19,7 +19,7 @@ dr = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(dr)
 
 RELEASE = json.loads((ROOT / "Tests/Fixtures/DiscordRelease/v0.1.64.json").read_text())
-NOTES = "https://crabrowser.app/release-notes/0-1-64-websites-as-apps-agents-in-the-sidebar"
+NOTES = "https://github.com/iYasha/openbrowser/releases/0-1-64-websites-as-apps-agents-in-the-sidebar"
 EXPECTED = (
     "**Cra 0.1.64 is out**: Websites as apps, agents in the sidebar\n"
     "Install any website as an app with its own window and Dock icon, see agents at work in the sidebar, "

@@ -15,7 +15,7 @@ public enum TabGroupEdits {
     /// Sidebar and Pin to rows of a group).
     public static func containerName(cards: Bool) -> String { cards ? "Group" : "Folder" }
 
-    /// The Share row of a folder's menu, which copies its crabrowser.app link (FolderShareLink, #357): Arc's Share
+    /// The Share row of a folder's menu, which copies its OpenBrowser link (FolderShareLink, #357): Arc's Share
     /// Folder…, and on cards Share Group…, as New Group in the same menu says Group. Its question and its toast say the
     /// same word (`containerName`).
     public static func shareRow(cards: Bool) -> String {

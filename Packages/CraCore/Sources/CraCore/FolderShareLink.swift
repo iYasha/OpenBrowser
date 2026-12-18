@@ -1,19 +1,12 @@
+import Compression
 import Foundation
 
-/// Share Folder… on a sidebar folder (GitHub #357). Arc saved the folder on arc.net, copied an
-/// `arc.net/folder/…` link and said "Copied Folder URL"; whoever opened it saw the folder's tabs on
-/// a web page, with or without Arc. Cra has no server, so the folder travels in the link itself:
-/// its names and addresses as JSON, deflated, base64url'd, after the `#` of
-/// `crabrowser.app/folder#…`. Browsers never send the part after `#` to a server, so the site only
-/// serves a static page that unpacks it in the reader's browser (cra-website `src/app/folder`), and
-/// nothing about the folder is stored anywhere.
-///
-/// The format is a promise: links people have already sent must keep opening. A change adds a new
-/// `v`, it never changes what version 1 means.
+/// A shared folder travels as compressed JSON in a local app link.
+/// Version 1 uses base64url and never loads the contained sites on receipt.
 ///
 ///     {"v":1,"t":"Trip","i":[{"t":"Flights","u":"https://…"},{"t":"Hotels","i":[…]}]}
 public enum FolderShareLink {
-    public static let prefix = Sharing.base + "/folder#"
+    public static let prefix = "openbrowser://folder#"
     public static let version = 1
     /// Names past this are cut, so one long page title doesn't make the link longer than it needs.
     public static let titleLimit = 120
@@ -98,19 +91,32 @@ public enum FolderShareLink {
         guard let json = try? encoder.encode(wire),
               let deflated = try? (json as NSData).compressed(using: .zlib) as Data
         else { return nil }
-        return prefix + base64URL(deflated)
+        let link = prefix + base64URL(deflated)
+        return folder.linkCount <= 250 && json.count <= 2_000_000 && link.utf8.count <= 1_000_000 ? link : nil
     }
 
     /// Reads a shared link back, as the site's page does. Anything that isn't a version-1 folder
     /// link is nil, and a link that isn't a web page is dropped, whoever made the link.
     public static func folder(from link: String) -> Folder? {
-        guard link.hasPrefix(prefix),
+        guard link.hasPrefix(prefix), link.utf8.count <= 1_000_000,
               let data = data(base64URL: String(link.dropFirst(prefix.count))),
-              let json = try? (data as NSData).decompressed(using: .zlib) as Data,
+              let json = unpack(data),
               let wire = try? JSONDecoder().decode(Wire.self, from: json), wire.v == version
         else { return nil }
         let folder = Folder(title: clip(wire.t) ?? "Folder", items: (wire.i ?? []).compactMap(node))
         return folder.linkCount > 0 ? folder : nil
+    }
+
+    /// A small untrusted link must not allocate an unlimited expansion.
+    private static func unpack(_ data: Data) -> Data? {
+        var bytes = [UInt8](repeating: 0, count: 2_000_001)
+        let capacity = bytes.count
+        let size = data.withUnsafeBytes { buffer -> Int in
+            guard let input = buffer.bindMemory(to: UInt8.self).baseAddress else { return 0 }
+            return compression_decode_buffer(&bytes, capacity, input, data.count, nil, COMPRESSION_ZLIB)
+        }
+        guard size > 0, size < capacity else { return nil }
+        return Data(bytes.prefix(size))
     }
 
     private static func node(_ wire: Wire) -> Node? {

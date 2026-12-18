@@ -34,7 +34,6 @@ struct PowerSavingTests {
         s.powerSaving = .onBattery
         let back = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s))
         #expect(back.powerSaving == .onBattery)
-        #expect(UsageStats.reportedSettings.contains("powerSavingOnBatteryOnly"))
     }
 
     @Test(.bug("https://github.com/VictorKildahl/cra/issues/1483"))
@@ -68,6 +67,5 @@ struct PowerSavingTests {
         #expect(back.powerSaving == .lowBattery)
         let older = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"powerSavingMode": true, "powerSavingOnBatteryOnly": true}"#.utf8))
         #expect(older.powerSaving == .onBattery)
-        #expect(UsageStats.reportedSettings.contains("powerSavingLowBatteryOnly"))
     }
 }

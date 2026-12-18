@@ -62,7 +62,6 @@ struct TabSwitcherRingTests {
         settings.tabSwitcherRingsAcrossSpaces = true
         let saved = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(settings))
         #expect(saved.recentTabsInCurrentSpace && saved.tabSwitcherRingsAcrossSpaces)
-        #expect(UsageStats.reportedSettings.isSuperset(of: ["recentTabsInCurrentSpace", "tabSwitcherRingsAcrossSpaces"]))
     }
 
     @Test(.bug("https://github.com/VictorKildahl/cra/issues/1526"))

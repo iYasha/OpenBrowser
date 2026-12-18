@@ -84,13 +84,8 @@ struct PrivacyStep: View {
                     RowTitle(title: "Enable Anudeep’s Blacklist",
                              caption: "Block additional advertising and tracking servers.", c: c)
                 }
-                SelectableRow(c: c, checked: model.sharesToImproveCra, toggle: { model.sharesToImproveCra.toggle() }) {
-                    RowSymbol(name: "chart.bar.fill", c: c)
-                    RowTitle(title: "Help improve OpenBrowser by sharing usage stats",
-                             caption: "And crash reports. Never the sites you visit.", c: c)
-                }
                 Link(destination: URL(string: SiteLinks.privacy)!) {
-                    (Text("Learn more").underline() + Text(" about what OpenBrowser shares and what it never does."))
+                    (Text("Learn more").underline() + Text(" about OpenBrowser privacy."))
                         .font(.system(size: 12))
                         .foregroundStyle(c.body)
                 }

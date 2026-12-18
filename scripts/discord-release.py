@@ -34,7 +34,7 @@ import urllib.request
 
 REPO = "VictorKildahl/cra"
 API = "https://discord.com/api/v10"
-NOTES_INDEX = "https://crabrowser.app/release-notes"
+NOTES_INDEX = "https://github.com/iYasha/openbrowser/releases"
 ANNOUNCEMENTS = "1574814965100060774"  # the Cra server's #announcements
 USER_AGENT = "DiscordBot (https://github.com/VictorKildahl/cra, 1.0)"
 WAIT_SECONDS = 3 * 60 * 60

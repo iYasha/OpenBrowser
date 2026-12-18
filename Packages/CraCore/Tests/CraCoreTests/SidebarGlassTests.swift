@@ -60,7 +60,6 @@ struct SidebarGlassTests {
         #expect(!AppSettings().translucentSidebar)
         let s = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
         #expect(!s.translucentSidebar)
-        #expect(UsageStats.reportedSettings.contains("translucentSidebar"))
     }
 
     @Test func liquidGlassControlsAreAnIndependentOptIn() throws {
@@ -120,7 +119,6 @@ struct SidebarGlassTests {
         #expect(!settings.usesMonochromeFavoriteGlass)
         let saved = try decoder.decode(AppSettings.self, from: JSONEncoder().encode(settings))
         #expect(saved.sidebarGlassMonochromeTint)
-        #expect(UsageStats.reportedSettings.contains("sidebarGlassMonochromeTint"))
     }
 
     @Test func glassOpacityDefaultsTo65AndRemembersItsValue() throws {

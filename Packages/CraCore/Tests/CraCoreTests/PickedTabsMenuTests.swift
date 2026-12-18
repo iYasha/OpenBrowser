@@ -65,7 +65,7 @@ struct PickedTabsMenuTests {
             .link(title: "Page 2", url: "https://docs.example/page-2"),
         ]))
         let link = try #require(FolderShareLink.url(for: folder))
-        #expect(link.hasPrefix("https://crabrowser.app/folder#"))
+        #expect(link.hasPrefix("openbrowser://folder#"))
         #expect(FolderShareLink.folder(from: link) == folder)
         #expect(FolderShareLink.url(for: FolderShareLink.picked([settings])) == nil)
     }

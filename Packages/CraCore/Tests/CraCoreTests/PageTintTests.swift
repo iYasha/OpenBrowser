@@ -68,7 +68,6 @@ struct PageTintTests {
         #expect(!(try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))).sidebarFollowsPage)
         let on = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode({ var s = AppSettings(); s.sidebarFollowsPage = true; return s }()))
         #expect(on.sidebarFollowsPage, "saved and read back")
-        #expect(UsageStats.reportedSettings.contains("sidebarFollowsPage"))
     }
 
     /// Under "Translucent sidebar" (Ideas #366) the page's colour at the glass's thin opacity read as another colour

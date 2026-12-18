@@ -88,8 +88,5 @@ struct StretchLastFavoritesRowTests {
         s.stretchLastFavoritesRow = true
         let back = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s))
         #expect(back.stretchLastFavoritesRow && back.tabSize.stretchLastFavoritesRow)
-        #expect(UsageStats.reportedSettings.contains("stretchLastFavoritesRow"))
-        #expect(UsageStats.changedSettings(s)["stretchLastFavoritesRow"] == "true")
-        #expect(UsageStats.changedSettings(AppSettings())["stretchLastFavoritesRow"] == nil)
     }
 }

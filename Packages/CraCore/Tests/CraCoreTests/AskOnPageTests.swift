@@ -269,7 +269,6 @@ struct AskOnPagePolicyTests {
         var on = AppSettings()
         on.askOnPage = true
         #expect(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(on)).askOnPage)
-        #expect(UsageStats.reportedSettings.contains("askOnPage"))
     }
     @Test(.bug("https://github.com/VictorKildahl/cra/issues/393"))
     func returnRequiresAnOwnedFinalZeroAndNeverAsksBackward() {

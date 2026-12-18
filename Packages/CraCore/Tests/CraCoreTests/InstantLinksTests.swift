@@ -351,6 +351,5 @@ struct InstantLinksTests {
         var on = AppSettings()
         on.instantLinks = true
         #expect(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(on)).instantLinks)
-        #expect(UsageStats.reportedSettings.contains("instantLinks"))
     }
 }

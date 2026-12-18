@@ -39,12 +39,24 @@ if CommandLine.arguments.count >= 2, CommandLine.arguments[1] == "--cli" {
                           readOnlyPath: { AppPaths.readOnlyFile("mcp.sock").path })
 }
 
-let forbidden = ["use-mock-keychain"]
+// The prebuilt bridge takes Chromium arguments from NSProcessInfo. Supply
+// these before AppKit starts, also for Finder launches of the ad hoc build.
+let forbidden = ["use-mock-keychain", "no-sandbox", "single-process", "disable-site-isolation-trials",
+                 "disable-web-security", "enable-crash-reporter", "enable-crash-reporter-for-testing",
+                 "force-enable-metrics-reporting", "enable-metrics-reporting"]
 for argument in CommandLine.arguments.dropFirst() where argument.hasPrefix("-") {
     if forbidden.contains(String(argument.drop(while: { $0 == "-" }).prefix(while: { $0 != "=" }))) {
         NSLog("OpenBrowser: refused insecure launch switch")
         exit(1)
     }
+}
+let protections = ["--disable-breakpad", "--disable-crash-reporter", "--metrics-recording-only", "--site-per-process"]
+if !CommandLine.arguments.dropFirst().starts(with: protections) {
+    let args = [CommandLine.arguments[0]] + protections + Array(CommandLine.arguments.dropFirst())
+    var argv = args.map { strdup($0) } + [nil]
+    guard let executable = Bundle.main.executablePath else { exit(1) }
+    execv(executable, &argv)
+    exit(1)
 }
 
 // `Cra 'ext+container:…'` from a shell (#1716): handed to Cra through macOS, as `open` would, before anything of Cra starts.

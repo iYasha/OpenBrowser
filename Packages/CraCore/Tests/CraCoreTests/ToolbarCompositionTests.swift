@@ -247,7 +247,6 @@ struct ToolbarReaderTests {
         var on = AppSettings()
         on.showReaderButton = true
         #expect(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(on)).showReaderButton)
-        #expect(UsageStats.reportedSettings.contains("showReaderButton"))
         #expect(SettingsIndex.entries.contains { $0.title == "Show the Reader button" && $0.page == .addressBar })
     }
 

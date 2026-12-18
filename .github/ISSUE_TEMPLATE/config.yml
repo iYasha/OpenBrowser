@@ -10,7 +10,7 @@ contact_links:
     url: https://github.com/VictorKildahl/cra/security/advisories/new
     about: Report vulnerabilities privately, not as a public issue.
   - name: Help centre
-    url: https://crabrowser.app/help
+    url: https://github.com/iYasha/openbrowser#using-openbrowser
     about: Guides to every part of Cra.
   - name: Discord
     url: https://discord.gg/nQMSBTgFRy

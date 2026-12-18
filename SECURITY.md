@@ -31,6 +31,6 @@ Out of scope: bugs in Chromium itself, which belong with the
 If Cra ships a Chromium version with a known, fixed vulnerability for longer than a few
 days, that is worth an ordinary issue.
 
-What Cra protects and how is on [crabrowser.app/security](https://crabrowser.app/security).
+Read the [privacy notes](docs/sharing.md) for details about reporting.
 Since 0.1.44 Cra has Google Safe Browsing, as Chrome does: a page or download on Google's phishing
 and malware lists shows Chrome's warning instead.

@@ -447,6 +447,5 @@ struct LibrarySwipeContentTests {
         let again = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(off))
         #expect(!again.hapticFeedbackOnSpaceSwipe, "saved and loaded, it stays off")
         #expect(again.hapticFeedbackOnReorder, "the reorder ticks keep their own switch")
-        #expect(UsageStats.changedSettings(off)["hapticFeedbackOnSpaceSwipe"] == "false")
     }
 }

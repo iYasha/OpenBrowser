@@ -17,9 +17,6 @@ struct ExtensionSidePanelLookTests {
         let back = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s))
         #expect(back.sidePanelHeaderAbove)
         #expect(ExtensionSidePanelLook(headerAbove: back.sidePanelHeaderAbove) == .headerAbove)
-        #expect(UsageStats.reportedSettings.contains("sidePanelHeaderAbove"))
-        #expect(UsageStats.changedSettings(s)["sidePanelHeaderAbove"] == "true")
-        #expect(UsageStats.changedSettings(AppSettings())["sidePanelHeaderAbove"] == nil)
     }
 
     /// Off, the card is the one Cra always drew: a 36 pt header at its top with the icon 12 pt in, the name 8 pt

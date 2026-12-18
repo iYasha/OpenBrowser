@@ -1,10 +1,6 @@
 import Foundation
 
-/// A Boost that travels between Macs: a gallery boost (`boosts/<slug>/boost.json` in this repo,
-/// listed on crabrowser.app/boosts), a Share Boost… link (`crabrowser.app/boost#…`) and the site's
-/// Open in Cra button (`cra-boost:…`). Arc kept shared boosts on arc.net; Cra has no server, so the
-/// boost itself rides in the link after the `#` (or after `cra-boost:`), deflated and base64url'd
-/// like `FolderShareLink`, and the gallery's file is the same JSON.
+/// A local openbrowser-boost: link contains a compressed copy of a Boost.
 ///
 /// Look only: a shared boost restyles a site and hides parts of it, it never runs code there. The
 /// format has no field for a boost's JavaScript (a `js` key in a link is ignored), and the CSS may
@@ -18,7 +14,7 @@ import Foundation
 public struct SharedBoost: Codable, Equatable, Sendable {
     public static let version = 1
     /// What Share Boost… copies; the site's page shows the boost and its Open in Cra button.
-    public static let linkPrefix = Sharing.base + "/boost#"
+    public static let linkPrefix = installScheme + ":"
     /// What Open in Cra opens: macOS hands it to Cra, which asks before adding anything.
     public static let installScheme = "openbrowser-boost"
     public static let nameLimit = 60
@@ -213,13 +209,11 @@ public struct SharedBoost: Codable, Equatable, Sendable {
     /// The Open in Cra address for this boost.
     public var installURL: String? { problems.isEmpty ? payload.map { Self.installScheme + ":" + $0 } : nil }
 
-    /// The boost in a crabrowser.app/boost link or a cra-boost: address, nil for anything else.
+    /// The boost in a openbrowser-boost: link or a cra-boost: address, nil for anything else.
     /// It may still have `problems`: the caller says why it won't install.
     public static func from(link: String) -> SharedBoost? {
         let packed: Substring
-        if link.hasPrefix(linkPrefix) {
-            packed = link.dropFirst(linkPrefix.count)
-        } else if link.lowercased().hasPrefix(installScheme + ":") {
+        if link.lowercased().hasPrefix(installScheme + ":") {
             packed = link.dropFirst(installScheme.count + 1).drop { $0 == "/" }
         } else {
             return nil

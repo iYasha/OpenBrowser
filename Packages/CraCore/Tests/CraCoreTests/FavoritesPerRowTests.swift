@@ -79,8 +79,5 @@ struct FavoritesPerRowTests {
             #expect(d.favoritesPerRow == read)
         }
         #expect(TabSize(favoritesPerRow: 20).favoritesPerRow == 8)
-        #expect(UsageStats.reportedSettings.contains("favoritesPerRow"))
-        #expect(UsageStats.changedSettings(s)["favoritesPerRow"] == "6")
-        #expect(UsageStats.changedSettings(AppSettings())["favoritesPerRow"] == nil)
     }
 }

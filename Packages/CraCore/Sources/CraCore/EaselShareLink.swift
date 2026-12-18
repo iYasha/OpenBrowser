@@ -1,13 +1,6 @@
 import Foundation
 
-/// Share Easel… (byearc's "Easels: a shareable canvas"). Arc kept a shared easel on arc.net and
-/// copied its link ("Copied Easel URL"); anyone could view it in any browser and only Arc could edit
-/// it. Cra has no server, so the easel travels in the link itself, as a shared folder does
-/// (`FolderShareLink`): its items as JSON with its pictures in it, deflated, base64url'd, after the `#`
-/// of `crabrowser.app/easel#…`. Browsers never send the part after `#` to a server, so the site only
-/// serves a static page that draws the easel in the reader's browser (cra-website `src/app/easel`),
-/// and nothing about the easel is stored anywhere. The page's Open in Cra button is the same payload
-/// after `cra-easel:`, which adds a copy to the reader's Cra after asking.
+/// A local openbrowser-easel: link contains a compressed copy of the canvas.
 ///
 /// Pictures make a link long, so they go in shrunk: each step makes them smaller until the link
 /// fits `linkLimit`, and when even the smallest doesn't fit they are left out (a capture keeps its
@@ -19,7 +12,7 @@ import Foundation
 ///     {"v":1,"t":"Trip","i":[{"k":"text","f":[120,160,300,40],"s":"Hi","z":20},
 ///                            {"k":"picture","f":[…],"m":0}],"m":["<base64 JPEG>"]}
 public enum EaselShareLink {
-    public static let prefix = Sharing.base + "/easel#"
+    public static let prefix = installScheme + ":"
     /// What Open in Cra opens: macOS hands it to Cra, which asks before adding anything.
     public static let installScheme = "openbrowser-easel"
     public static let version = 1
@@ -156,9 +149,7 @@ public enum EaselShareLink {
     /// that isn't a version-1 easel with something on it.
     public static func easel(from link: String) -> Received? {
         var payload: Substring
-        if link.hasPrefix(prefix) {
-            payload = link.dropFirst(prefix.count)
-        } else if isInstallLink(link) {
+        if isInstallLink(link) {
             payload = link.dropFirst(installScheme.count + 1)
             while payload.hasPrefix("/") { payload = payload.dropFirst() }
         } else { return nil }

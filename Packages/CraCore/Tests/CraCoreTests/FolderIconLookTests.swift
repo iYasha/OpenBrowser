@@ -13,7 +13,6 @@ struct FolderIconLookTests {
         on.moreFolderIcons = true
         let back = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(on))
         #expect(back.moreFolderIcons)
-        #expect(UsageStats.reportedSettings.contains("moreFolderIcons"))
         #expect(SettingsIndex.entries.contains { $0.title == "More folder icons" })
     }
 

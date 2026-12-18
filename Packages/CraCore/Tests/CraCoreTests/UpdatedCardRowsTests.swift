@@ -37,7 +37,6 @@ struct UpdatedCardRowsTests {
         #expect(back.askedToStar)
         #expect(s.forSync().askedToStar)
         #expect(AppSettings().applyingSynced(s).askedToStar)
-        #expect(UsageStats.unreportedSettings.contains("askedToStar"))
     }
 
     /// Route direct GitHub links like addresses entered in the command bar.

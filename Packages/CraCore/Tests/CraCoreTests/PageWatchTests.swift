@@ -290,7 +290,6 @@ struct PageWatchTests {
         on.notifyMe = true
         let back = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(on))
         #expect(back.notifyMe)
-        #expect(UsageStats.reportedSettings.contains("notifyMe"))
     }
 
     // MARK: Already so when the watch began

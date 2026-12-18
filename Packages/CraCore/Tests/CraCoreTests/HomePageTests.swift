@@ -22,9 +22,6 @@ struct HomePageTests {
         #expect(saved.newTabOpens == .homePage)
         #expect(saved.homeHiddenSites == ["example.com"])
         #expect(saved == settings)
-        #expect(UsageStats.reportedSettings.contains("newTabOpens"))
-        #expect(UsageStats.unreportedSettings.contains("homeHiddenSites"))
-        #expect(UsageStats.changedSettings(settings)["newTabOpens"] == "homePage")
     }
 
     @Test func aNewTabsRowWearsTheCraMarkUnlessItHasItsOwnIcon() {

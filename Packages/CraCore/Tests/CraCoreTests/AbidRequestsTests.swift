@@ -60,7 +60,6 @@ struct DarkWebsitesKeptLightTests {
         // A list written by hand with hosts alone still loads.
         let hand = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"lightWebsites":[{"host":"a.test"}]}"#.utf8))
         #expect(hand.keepsLight(url: "https://www.a.test/"))
-        #expect(!UsageStats.reportedSettings.contains("lightWebsites"), "only listed switches are reported")
     }
 }
 

@@ -185,7 +185,5 @@ struct GroupLinkClickTests {
         var on = AppSettings()
         on.optionShiftClickOpensTabInGroup = true
         #expect(try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(on)).optionShiftClickOpensTabInGroup)
-        #expect(UsageStats.reportedSettings.contains("optionShiftClickOpensTabInGroup"))
-        #expect(UsageStats.changedSettings(on)["optionShiftClickOpensTabInGroup"] == "true")
     }
 }

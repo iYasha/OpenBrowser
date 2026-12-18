@@ -325,7 +325,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         }
         composition.sync.registerForPush = { NSApp.registerForRemoteNotifications() }
         composition.sync.start()
-        SharingService.shared.start(store: store, clock: composition.clock)
         observeSystemWake()
         logSidebarProblems()
         LiveFolderManager.shared.start(store: store)
@@ -1199,14 +1198,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         // A link from another app soon after starting on a new tab: its tab is what the window
         // shows, so the bar that was waiting for a new tab goes.
         if store.settings.startOnNewTab, let m = main, m.commandBar.isOpen, m.selectedTab == nil { m.commandBar.close() }
-        // The gallery's Open in Cra (crabrowser.app/boosts) from any browser: asked about first.
+        // Ask before installing a shared Boost.
         if BoostInstall.isBoostLink(url) {
             main.showWindow(nil)
             if !HitchMonitor.background { NSApp.activate(ignoringOtherApps: true) }
             BoostInstall.offer(url, over: main.window, from: "another app")
             return
         }
-        // An easel's Open in Cra (crabrowser.app/easel): asked about first, as a boost is.
+        // An easel's Open in Cra (openbrowser-easel:): asked about first, as a boost is.
         if EaselShare.isEaselLink(url) {
             main.showWindow(nil)
             if !HitchMonitor.background { NSApp.activate(ignoringOtherApps: true) }
@@ -1867,7 +1866,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     /// browser must not reach them. CRA_COMMAND_FILE and the scriptingURLs default do.
     static func isUserFacing(_ u: URL) -> Bool {
         switch u.host {
-        case "commandbar", "dismiss":
+        case "commandbar", "dismiss", "folder":
             return true
         case "open":
             let target = URLComponents(url: u, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "url" }?.value
@@ -1893,6 +1892,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             NSApp.activate(ignoringOtherApps: true)
         }
         switch u.host {
+        case "folder":
+            guard let folder = FolderShareLink.folder(from: u.absoluteString), folder.linkCount <= 250 else { return }
+            let question = AppDialog(title: "Add a shared folder?",
+                                     message: "Add “\(folder.title)” with \(folder.linkCount) links to your pinned tabs?",
+                                     actions: [DialogAction("Add Folder"), .cancel])
+            guard question.runModal() == .alertFirstButtonReturn else { return }
+            let space = store.focusedSpace(window: nil)
+            func add(_ name: String, _ items: [FolderShareLink.Node], to parent: UUID) {
+                let id = store.createFolder(named: name, in: parent, open: false).id
+                for item in items {
+                    switch item {
+                    case let .link(title, url):
+                        store.createTab(url: url, title: title, in: space.id, pinned: true, select: false, parent: id)
+                    case let .folder(title, children):
+                        add(title, children, to: id)
+                    }
+                }
+            }
+            add(folder.title, folder.items, to: space.pinnedContainerID)
         case "commandbar":
             // With the bar already open a new query is the next keystroke, not a new session.
             if !(main.commandBar.isOpen && q("query") != nil) { main.openCommandBar(q("mode") == "edit" ? .editURL : .newTab) }

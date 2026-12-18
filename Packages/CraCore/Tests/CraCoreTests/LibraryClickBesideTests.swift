@@ -89,7 +89,5 @@ struct LibraryClickBesideTests {
         s.libraryClickBesideCloses = true
         let back = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s))
         #expect(back.libraryClickBesideCloses)
-        #expect(UsageStats.reportedSettings.contains("libraryClickBesideCloses"))
-        #expect(UsageStats.changedSettings(s)["libraryClickBesideCloses"] == "true")
     }
 }
