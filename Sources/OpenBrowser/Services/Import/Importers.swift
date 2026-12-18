@@ -953,6 +953,7 @@ extension SidebarStore {
                 return
             }
             try? fm.removeItem(at: file)
+            if added > 0 { self.semanticHistoryChanged(.imported) }
             OpenBrowserLog.note(added >= 0 ? "import: \(added) pages into the profile's Chromium history" : "import: a whole history the engine couldn't read")
             self.takeWholeHistory()
         }

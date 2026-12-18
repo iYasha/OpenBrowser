@@ -1,0 +1,47 @@
+# Only the body discusses battery life and uses different wording. The second tab leaves the article open for Switch to Tab.
+budget rss=1000 stalls50=25
+env OPENBROWSER_TIDY_FAKE_MODEL=not-offered
+seed settings.json {"hasSeenImportPrompt":true,"toolbarDefaultMigrated":true,"semanticHistory":true,"searchSuggestions":false}
+openbrowser://open?url=${ORIGIN}/semantic-article.html
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+wait 7
+openbrowser://open?url=${PAGE}?n=next
+wait 1
+openbrowser://commandbar?query=saving%20power%20on%20a%20laptop
+wait 2
+openbrowser://debug?commandBarRows=related
+expect-log OpenBrowser command bar rows related: .*tab:http://127\.0\.0\.1:[0-9]+/semantic-article\.html.*completion=-
+openbrowser://dismiss
+openbrowser://commandbar?query=battery
+wait 1
+openbrowser://debug?commandBarRows=single
+reject-log OpenBrowser command bar rows single: .*semantic-article\.html
+openbrowser://dismiss
+# Once closed it should be a deletable history suggestion, even with no title match.
+openbrowser://action/previousTab
+wait 1
+openbrowser://action/closeTab
+wait 1
+openbrowser://commandbar?query=saving%20power%20on%20a%20laptop
+wait 2
+openbrowser://debug?commandBarRows=closed
+expect-log OpenBrowser command bar rows closed: .*history:http://127\.0\.0\.1:[0-9]+/semantic-article\.html
+openbrowser://debug?commandBarDeleteRow=semantic-article
+expect-log command bar deleted semantic-article: yes$
+openbrowser://dismiss
+openbrowser://commandbar?query=saving%20power%20on%20a%20laptop
+wait 2
+openbrowser://debug?commandBarRows=deleted
+expect-log OpenBrowser command bar rows deleted: open=1
+reject-log OpenBrowser command bar rows deleted: .*semantic-article\.html
+openbrowser://dismiss
+# The local option is discoverable even without an Apple Intelligence model.
+openbrowser://debug?settingsPane=ai/max
+wait 1
+openbrowser://debug?settingsSearch=semantic history&pick=1
+expect-log settings search: showed ai/max, lit Semantic History Search
+wait 1
+openbrowser://debug?settingsRows=semantic&find=Semantic History Search
+expect-log settings rows semantic: Semantic History Search=shown
+openbrowser://debug?settingsLayout=semantic
+expect-log settings layout semantic: ok

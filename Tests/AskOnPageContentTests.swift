@@ -162,6 +162,21 @@ enum AskOnPageContentTests {
         expect(!markdown.contains("secret"), "forms, editors, hidden text and link destinations stay out")
         expect(markdown.utf16.count <= 2048 && excerpt["truncated"] as? Bool == true, "the group excerpt is bounded in the page")
 
+        _ = try await evaluate("""
+            document.head.insertAdjacentHTML('beforeend', '<meta name="description" content="Local test"><meta property="og:description" content="Local test">');
+            document.querySelector('main').insertAdjacentHTML('afterbegin', '<div class="ad">ad secret</div><div style="opacity:0">transparent secret</div>'); true
+            """, in: web)
+        let value = try await evaluate(AskOnPageContent.historyScript, in: web)
+        let json = try JSONSerialization.data(withJSONObject: ["result": ["value": value]])
+        let payload = String(decoding: json, as: UTF8.self)
+        let history = AskOnPageContent.historyContext(payload, expectedURL: fixture.absoluteString)
+        expect(history?.description == "Local test" && history?.text.contains("## Sidebar preview") == true,
+               "semantic history gets the heading and deduplicated page description")
+        expect(history?.text.contains("secret") == false && (history?.text.utf16.count ?? .max) <= 2048,
+               "semantic history ignores hidden and editable text, forms, ads and link targets")
+        expect(AskOnPageContent.historyContext(payload, expectedURL: fixture.absoluteString + "?other") == nil,
+               "a stale page reply cannot enrich another address")
+
         _ = try await evaluate("document.body.innerHTML = '<p>A readable document without main or article markers still supplies its body text.</p><p>Another paragraph.</p>'", in: web)
         let (body, _) = try await snapshot(web)
         expect(body?.text == "A readable document without main or article markers still supplies its body text.\nAnother paragraph.",

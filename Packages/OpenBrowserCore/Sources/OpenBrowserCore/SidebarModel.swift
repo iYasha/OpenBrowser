@@ -1203,6 +1203,9 @@ public struct AppSettings: Codable, Equatable {
     public var tidyGroupNames: Bool = true
     /// New profiles start with titles alone. Enabling Max or Tidy Group Names also enables this per-Mac option.
     public var groupNamePageText: Bool = false
+    /// Enabled on this Mac by its own switch or by turning on all Max features.
+    public var semanticHistory = false
+    public var semanticHistoryExcludedSites: [String] = []
     /// Max ▸ Add color to new tab groups (OpenBrowser's own): on Open folders on cards, a group that first holds tabs from two or
     /// more sites gets one of Dia's colors from its pages' colors, picked with its tab titles by the Mac's Apple
     /// Intelligence model (GroupAutoColor). Off by default, as Max's other features that change the sidebar are.
@@ -1396,7 +1399,7 @@ public struct WindowPrefs: Codable, Equatable {
     }
 }
 
-public struct HistoryEntry: Codable, Equatable {
+public struct HistoryEntry: Codable, Equatable, Sendable {
     public var url: String
     public var title: String
     public var lastVisit: Date
@@ -1647,6 +1650,8 @@ extension AppSettings {
         tidyDownloads = try c.decodeIfPresent(Bool.self, forKey: .tidyDownloads) ?? false
         tidyGroupNames = try c.decodeIfPresent(Bool.self, forKey: .tidyGroupNames) ?? false
         groupNamePageText = try c.decodeIfPresent(Bool.self, forKey: .groupNamePageText) ?? false
+        semanticHistory = (try? c.decode(Bool.self, forKey: .semanticHistory)) ?? false
+        semanticHistoryExcludedSites = (try? c.decode([String].self, forKey: .semanticHistoryExcludedSites)) ?? []
         groupAutoColor = try c.decodeIfPresent(Bool.self, forKey: .groupAutoColor) ?? false
         groupEmoji = try c.decodeIfPresent(Bool.self, forKey: .groupEmoji) ?? false
         fiveSecondPreviews = try c.decodeIfPresent(Bool.self, forKey: .fiveSecondPreviews) ?? false

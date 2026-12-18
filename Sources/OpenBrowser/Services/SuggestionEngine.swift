@@ -29,6 +29,7 @@ struct Suggestion: Identifiable, Equatable {
     /// Matched only as scattered letters ("pota" in "grænselandsPOrTAl"): listed after the
     /// search engine's suggestions, which Arc shows instead of such matches.
     var loose = false
+    var semanticOnly = false
     /// A search engine's suggestion that is an address (a `.history` row the user may never have visited).
     var fromSearchEngine = false
     /// A space's row: the space's name, drawn in a pill after "Focus on" with its icon, as Arc does.
@@ -80,6 +81,8 @@ final class SuggestionEngine {
     private let remote = SearchSuggestions()
     /// The profile's whole Chromium history, beyond history.json's newest 5,000 pages (#730).
     private let chromium = ChromiumHistory()
+    private var semanticTask: Task<Void, Never>?
+    private var semanticAnswer: (query: String, profile: UUID?, generation: Int, hits: [SemanticHistoryIndex.Hit])?
     /// Arc's command bar always shows five rows; search suggestions make up what the
     /// tabs, history and commands don't fill, so the bar keeps its height while you type.
     /// More rows than that scroll behind them (OpenBrowserCore CommandBarRowWindow, #805).
@@ -125,6 +128,10 @@ final class SuggestionEngine {
             items.append(contentsOf: archiveSuggestions(q))
             items.append(contentsOf: historySuggestions(q, openURLs: searchIndex.openURLs))
             items.append(contentsOf: topDomainSuggestions(q))
+            if store.settings.semanticHistory, let answer = semanticAnswer,
+               answer.profile == barProfile, answer.query == q, answer.generation == SemanticHistoryService.shared.generation {
+                mergeSemantic(answer.hits, query: q, into: &items, current: currentTabID)
+            }
         }
         items.append(contentsOf: commandSuggestions(q, currentTabID: currentTabID, spaceShown: spaceShown))
 
@@ -228,6 +235,7 @@ final class SuggestionEngine {
         }
         // Rows are scored without their subtitles; only the ones listed get them (#617). The bar holds
         // Arc's MaxSuggestions and shows five, the rest a scroll away (#805).
+        if semanticAnswer != nil { items = SemanticHistory.limit(items, semanticOnly: \.semanticOnly) }
         result.items = items.prefix(CommandBarRowWindow.rows(store.settings)).map(finished)
         result.inlineCompletion = completion?.text
         result.completionRowID = completion?.candidateID
@@ -457,6 +465,7 @@ final class SuggestionEngine {
     /// The window's space changed under the open bar (#721): the index holds the old space's tabs when the
     /// bar searches only the window's space, so the next listing reads them again.
     func spaceChanged() {
+        cancelSemanticSearch()
         folderRows = nil
         index = nil
         indexGeneration &+= 1
@@ -470,6 +479,7 @@ final class SuggestionEngine {
         enginesRead = nil
         remote.reset()
         chromium.reset()
+        cancelSemanticSearch()
     }
 
     // MARK: Search engines
@@ -527,13 +537,74 @@ final class SuggestionEngine {
     /// Asks the bar's profile's Chromium history about `rawQuery` (#730); `done` runs when its answer is in,
     /// to list again. Not in an incognito window, which suggests nothing from the normal profile.
     func fetchHistory(for rawQuery: String, spaceShown: UUID? = nil, done: @escaping @MainActor () -> Void) {
+        cancelSemanticSearch()
         guard !incognito else { return }
         let profile = profile(spaceShown: spaceShown)
+        if store.settings.semanticHistory, let q = SemanticHistory.query(rawQuery) {
+            let service = SemanticHistoryService.shared, generation = service.generation
+            let request = semanticQueryID
+            semanticTask = Task { [weak self] in
+                do { try await Task.sleep(for: .milliseconds(150)) } catch { return }
+                guard let self, !self.incognito, self.barProfile == profile, service.generation == generation else { return }
+                service.search(q, profile: profile) { [weak self] hits in
+                    guard let self, self.barProfile == profile, !self.incognito,
+                          self.semanticQueryID == request, !hits.isEmpty else { return }
+                    self.semanticAnswer = (q, profile, generation, hits)
+                    done()
+                }
+            }
+        }
         chromium.fetch(rawQuery, profile: profile, profilePath: store.profilePath(profile: profile),
                        known: { [weak self] in
                            guard let self, self.barProfile == profile else { return [] }
                            return Set(self.searchIndex.history.map { $0.0.url })
                        }, done: done)
+    }
+
+    private var semanticQueryID = 0
+
+    private func cancelSemanticSearch() {
+        semanticQueryID &+= 1
+        semanticTask?.cancel()
+        semanticTask = nil
+        semanticAnswer = nil
+    }
+
+    /// Join before learned picks, dedupe and stable sort. A semantic hit can
+    /// surface a page even when its title failed the ordinary text threshold.
+    private func mergeSemantic(_ hits: [SemanticHistoryIndex.Hit], query: String, into items: inout [Suggestion], current: UUID?) {
+        let index = searchIndex
+        var existing: [String: Int] = [:]
+        for i in items.indices where items[i].kind == .history || items[i].tabID != nil {
+            if let url = items[i].url { existing[url] = i }
+        }
+        for hit in hits {
+            let page = store.history[hit.entry.url].flatMap { $0.profiles == [CommandBarProfileScope.key(barProfile)] ? $0 : nil } ?? hit.entry
+            if let i = existing[page.url], let tab = items[i].tabID {
+                guard store.profileID(item: tab) == barProfile else { continue }
+                items[i].score += 10
+                items[i].loose = false
+                continue
+            }
+            let keyword = textScore(query, title: page.title, url: page.url) * 0.8
+            guard let match = SemanticHistory.match(keyword: keyword, semantic: hit.relevance, behavior: historyBoost(page)) else { continue }
+            if let i = existing[page.url] {
+                items[i].score = match.score
+                items[i].loose = false
+                continue
+            }
+            if index.openURLs.contains(page.url) {
+                guard let tab = index.tabs.first(where: { $0.0.id != current && $0.0.tab?.url == page.url &&
+                    store.profileID(item: $0.0.id) == barProfile })?.0 else { continue }
+                items.append(Suggestion(id: "tab:\(tab.id)", kind: .switchToTab(tab.id), title: tab.displayTitle, subtitle: "",
+                                        url: page.url, faviconKey: tab.tab?.faviconKey, symbol: nil, trailing: "Switch to Tab",
+                                        score: match.score, spaceID: store.spaceID(ofItem: tab.id), semanticOnly: match.semanticOnly))
+            } else {
+                items.append(Suggestion(id: "hist:\(page.url)", kind: .history, title: page.title.isEmpty ? Self.humanURL(page.url) : page.title,
+                                        subtitle: "", url: page.url, faviconKey: nil, symbol: "clock", trailing: match.semanticOnly ? "Related" : nil,
+                                        score: match.score, semanticOnly: match.semanticOnly))
+            }
+        }
     }
 
     /// The engine's suggestions not already listed, as search rows (or site rows).
@@ -624,6 +695,10 @@ final class SuggestionEngine {
         return out
     }
 
+    private func historyBoost(_ page: HistoryEntry) -> Double {
+        min(Double(page.visitCount), 20) * 1.5 + recencyBoost(page.lastVisit) * 0.6
+    }
+
     private func historySuggestions(_ q: String, openURLs: Set<String>) -> [Suggestion] {
         var out: [Suggestion] = []
         let index = searchIndex, query = CommandBarScore.Query(q)
@@ -631,7 +706,7 @@ final class SuggestionEngine {
             let text = Self.score(query, key)
             var score = text * 0.8
             if score < 30 { continue }
-            score += min(Double(h.visitCount), 20) * 1.5 + recencyBoost(h.lastVisit) * 0.6
+            score += historyBoost(h)
             // Its favicon key (an address parse) comes in `finished`, for the rows shown (#617).
             out.append(Suggestion(id: index.historyIDs[n], kind: .history, title: h.title.isEmpty ? Self.humanURL(h.url) : h.title,
                                   subtitle: "", url: h.url, faviconKey: nil,
@@ -642,7 +717,7 @@ final class SuggestionEngine {
             let text = Self.score(query, key)
             var score = text * 0.8
             if score < 30 { continue }
-            score += min(Double(h.visitCount), 20) * 1.5 + recencyBoost(h.lastVisit) * 0.6
+            score += historyBoost(h)
             out.append(Suggestion(id: "hist:\(h.url)", kind: .history, title: h.title.isEmpty ? Self.humanURL(h.url) : h.title,
                                   subtitle: "", url: h.url, faviconKey: nil,
                                   symbol: "clock", trailing: nil, score: score, loose: text < Self.looseBelow))

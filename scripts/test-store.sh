@@ -8,6 +8,7 @@ source scripts/harness-openbrowsercore.sh
 xcrun swiftc -swift-version 5 -parse-as-library ${OPENBROWSER_TEST_SWIFTC_FLAGS:-} \
   "${OPENBROWSERCORE[@]}" Sources/OpenBrowser/Perf/Perf.swift \
   Sources/OpenBrowser/Services/Import/*.swift \
+  Sources/OpenBrowser/Services/SemanticHistoryIndex.swift Sources/OpenBrowser/Services/SemanticHistoryService.swift \
   Sources/OpenBrowser/Services/SidebarStore.swift Sources/OpenBrowser/Services/SidebarIntegrity.swift Sources/OpenBrowser/Services/Persistence.swift \
   Sources/OpenBrowser/Services/SettingsSyncService.swift Sources/OpenBrowser/Services/CloudSyncMirror.swift Sources/OpenBrowser/Services/CloudSyncTransport.swift Sources/OpenBrowser/Services/EaselFolder.swift Sources/OpenBrowser/Services/BundleDirectory.swift \
   Tests/Support/LegacyLiveFolderResults.swift Sources/OpenBrowser/Services/FaviconCache.swift Sources/OpenBrowser/Services/SafeStorage.swift Sources/OpenBrowser/App/EngineFramework.swift \

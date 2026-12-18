@@ -371,6 +371,8 @@ public extension AppSettings {
         s.perfRecording = AppSettings.perfRecordingDefault
         s.perfHidesSiteNames = false
         s.groupNamePageText = false
+        s.semanticHistory = false
+        s.semanticHistoryExcludedSites = []
         s.toolbarDefaultMigrated = true
         s.newTabButtonDefaultMigrated = true
         s.commandBarScopeMigrated = true
@@ -389,6 +391,8 @@ public extension AppSettings {
         s.perfRecording = perfRecording
         s.perfHidesSiteNames = perfHidesSiteNames
         s.groupNamePageText = groupNamePageText
+        s.semanticHistory = semanticHistory
+        s.semanticHistoryExcludedSites = semanticHistoryExcludedSites
         // The home page's Default Browser bar is about this Mac (its week's try names an app here), and so is the version
         // it updated to; the cards and switches sync.
         s.homePage.defaultBrowserTrial = homePage.defaultBrowserTrial

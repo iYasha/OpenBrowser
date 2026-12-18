@@ -75,10 +75,14 @@ final class SidebarStore {
             if settings.tidyTabTitles != oldValue.tidyTabTitles { tidyTabTitlesChanged(settings.tidyTabTitles) }
             if (oldValue.tidyGroupNames && !settings.tidyGroupNames) || (oldValue.groupNamePageText && !settings.groupNamePageText) { tidyGroupNamesDisabled() }
             if settings.notifyMe != oldValue.notifyMe { notifyMeChanged(settings.notifyMe) }
+            if settings.semanticHistory != oldValue.semanticHistory || settings.semanticHistoryExcludedSites != oldValue.semanticHistoryExcludedSites {
+                semanticHistoryChanged(.settings)
+            }
         }
     }
 
     @ObservationIgnored var fiveSecondPreviewsChanged: (Bool) -> Void = { _ in }
+    @ObservationIgnored var semanticHistoryChanged: (SemanticHistory.Change) -> Void = { _ in }
 
     private(set) var history: [String: HistoryEntry] = [:]
 
@@ -163,15 +167,10 @@ final class SidebarStore {
     // MARK: Persistence
 
     private let sidebarFile = JSONStore<SidebarDocument>("sidebar.json")
-
     private let archiveFile = JSONStore<[ArchivedItem]>("archive.json")
-
     private let prefsStore = JSONStore<WindowPrefs>("windows.json")
-
     private let settingsStore = JSONStore<AppSettings>("settings.json")
-
     private let historyFile = JSONStore<[HistoryEntry]>("history.json")
-
     private let rankingFile = JSONStore<RankingData>("commandbar.json")
 
     /// Every date the store stamps or compares (AppComposition passes the app's clock).
@@ -4320,6 +4319,7 @@ extension SidebarStore {
             .flatMap { tabs(under: $0.containerID).map(\.id) })
         defer { notifyAskProfileChanges(previousAskProfiles) }
         profiles.removeAll { $0.id == id }
+        semanticHistoryChanged(.removeProfile(id))
         // Its favorites go with it.
         for l in profileFavorites where l.profileID == id {
             func drop(_ id: UUID) {
@@ -4388,6 +4388,7 @@ extension SidebarStore {
         for e in entries { history[e.url] = e }
         trimHistory()
         historyFile.saveNow(Array(history.values))
+        semanticHistoryChanged(.imported)
     }
 
     /// The page set a title history takes (HistoryTitle): its visit's entry gets it, if it has one.
@@ -4412,6 +4413,7 @@ extension SidebarStore {
                     for e in changed { self.history[e.url] = e }
                     if !changed.isEmpty {
                         self.historyFile.save(Array(self.history.values), delay: 5)
+                        self.semanticHistoryChanged(.imported)
                         OpenBrowserLog.note("history: \(changed.count) entries from before profiles took theirs from Chromium")
                     }
                 }
@@ -4472,6 +4474,7 @@ extension SidebarStore {
     /// archive (OpenBrowser's History) drops the tabs closed in that time.
     func clearHistory(_ range: BrowsingDataClear.Range) {
         (history, ranking) = BrowsingDataClear.clearing(range, history: history, ranking: ranking)
+        semanticHistoryChanged(.clear(range))
         archive = BrowsingDataClear.keptArchive(archive, clearing: range)
         historyFile.saveNow(Array(history.values))
         rankingFile.saveNow(ranking)
@@ -4484,6 +4487,7 @@ extension SidebarStore {
     /// picks learned for it (OpenBrowserCore SuggestionDeletion). The bar deletes it from the profile's Chromium history too.
     func deleteHistoryPage(_ url: String, profile: UUID?) {
         (history, ranking) = SuggestionDeletion.deleting(url, profile: profile, history: history, ranking: ranking)
+        semanticHistoryChanged(.delete(url, profile))
         historyFile.saveNow(Array(history.values))
         rankingFile.saveNow(ranking)
         touch()

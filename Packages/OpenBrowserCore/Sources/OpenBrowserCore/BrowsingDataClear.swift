@@ -13,7 +13,7 @@ public enum BrowsingDataClear {
     /// browsing_data::prefs::kDeleteBrowsingHistory.
     public static let historyDataType = "browser.clear_data.browsing_history"
 
-    public enum Range: Equatable {
+    public enum Range: Equatable, Sendable {
         case allTime
         /// Visited at or after the date.
         case since(Date)

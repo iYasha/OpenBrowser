@@ -4,6 +4,22 @@ import Foundation
 /// of the features are on ("Turn Off Max" with all of them, "Turn On All" with some, "Turn On Max" with none) and a
 /// press sets every feature the same way.
 public enum MaxMasterSwitch {
+    /// Use the same list for the button's label and its action. Site exclusions
+    /// and other per-feature preferences survive turning Max off and on again.
+    private static var switches: [WritableKeyPath<AppSettings, Bool>] {
+        [\.tidyTabs, \.tidyTabTitles, \.tidyDownloads, \.tidyGroupNames, \.groupNamePageText,
+         \.groupEmoji, \.groupAutoColor, \.fiveSecondPreviews, \.askOnPage, \.instantLinks,
+         \.chatGPTInCommandBar, \.notifyMe, \.semanticHistory]
+    }
+
+    public static func features(in settings: AppSettings) -> [Bool] {
+        switches.map { settings[keyPath: $0] }
+    }
+
+    public static func setAll(_ enabled: Bool, in settings: inout AppSettings) {
+        for key in switches { settings[keyPath: key] = enabled }
+    }
+
     public static func title(_ features: [Bool]) -> String {
         if !features.isEmpty, features.allSatisfy({ $0 }) { return "Turn Off Max" }
         return features.contains(true) ? "Turn On All" : "Turn On Max"
