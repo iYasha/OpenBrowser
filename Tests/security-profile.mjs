@@ -1,7 +1,7 @@
 // macOS integration harness. Node 22+, no dependencies. Only use a fresh
 // test profile, including when the regular browser is open.
 import assert from 'node:assert/strict'
-import {spawn} from 'node:child_process'
+import {spawn, spawnSync} from 'node:child_process'
 import {once} from 'node:events'
 import fs from 'node:fs'
 import {createServer} from 'node:http'
@@ -42,6 +42,14 @@ async function connect(url, sockets) {
 }
 
 export async function profile(test, app = 'OpenBrowser') {
+    // The parent owns the clone and removes its Keychain item even on failure.
+    if (!process.env.OPENBROWSER_ISOLATED_APP) {
+        const child = spawnSync('python3', ['Tests/isolated-app.py', resolve('build', app + '.app'),
+            process.execPath, ...process.argv.slice(1)], {stdio: 'inherit'})
+        if (child.error) throw child.error
+        assert.equal(child.status, 0, 'Isolated browser test failed')
+        return
+    }
     const root = fs.mkdtempSync(join(tmpdir(), 'openbrowser-security-'))
     const data = join(root, 'data')
     const chromium = join(data, 'Chromium')
@@ -57,7 +65,7 @@ export async function profile(test, app = 'OpenBrowser') {
     server.listen(0, '127.0.0.1')
     await once(server, 'listening')
     const url = 'http://127.0.0.1:' + server.address().port + '/'
-    const binary = resolve('build', app + '.app', 'Contents/MacOS', app)
+    let binary = join(process.env.OPENBROWSER_ISOLATED_APP, 'Contents/MacOS', app)
     async function run(check, {netLog = false, reject = false, startupTimeout = 60000} = {}) {
         const commands = join(root, 'commands')
         const portFile = join(chromium, 'DevToolsActivePort')
@@ -112,7 +120,13 @@ export async function profile(test, app = 'OpenBrowser') {
         }
     }
     try {
-        await test({run, root, chromium, url, binary})
+        const useRebuiltDevApp = () => {
+            assert.equal(app, 'OpenBrowserDev')
+            const result = spawnSync('python3', ['Tests/isolated-app.py', '--rebuilt'], {stdio: 'inherit'})
+            assert.equal(result.status, 0, 'Rebuilt test copy failed')
+            binary = resolve(process.env.OPENBROWSER_ISOLATED_APP, '..', 'rebuilt', app + '.app', 'Contents/MacOS', app)
+        }
+        await test({run, root, chromium, url, binary, useRebuiltDevApp})
     } finally {
         server.close()
         fs.rmSync(root, {force: true, recursive: true})

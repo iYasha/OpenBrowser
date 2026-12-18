@@ -170,6 +170,10 @@ source "$ROOT/scripts/scenario-files.sh"
 # shellcheck source=scenario-helper.sh
 source "$ROOT/scripts/scenario-helper.sh"
 APP="${OPENBROWSER_APP:-$ROOT/build/OpenBrowser.app}"
+# A saved scenario profile must keep its original storage binding.
+if [ -z "${OPENBROWSER_ISOLATED_APP:-}" ] && [ -z "${OPENBROWSER_SCENARIO_DATA:-}" ] && [ -d "$APP" ]; then
+  exec python3 Tests/isolated-app.py "$APP" bash scripts/scenario.sh "$@"
+fi
 FIXTURES="$ROOT/Tests/Fixtures"
 EXTENSION_ID="$(cat "$FIXTURES/Extension/ID")"
 SIDE_PANEL_EXTENSION_ID="$(cat "$FIXTURES/SidePanelExtension/ID")"
@@ -734,8 +738,6 @@ source "$ROOT/scripts/scenario-stalls.sh"
 echo "$NAME (pid $PID, logs in ${OUT#"$ROOT"/})"
 while IFS= read -r raw || [ -n "$raw" ]; do
   line="$(scenario_line "$raw")" || continue
-  # Keep upstream scenarios usable without registering OpenBrowser's URL schemes.
-  line="${line//openbrowser:\/\//openbrowser:\/\/}"
   line="$(expand "$line")"
   [ -z "$line" ] && continue
   alive || { problem "OpenBrowser exited during: $line"; break; }

@@ -74,7 +74,9 @@ Tests/smoke-launch.sh
 python3 Tests/check-openbrowser.py build/OpenBrowser.app
 ```
 
-The macOS security checks use Node 22 or later and disposable profiles. They may prompt for Keychain access. The storage check rebuilds the development bundle. The other two checks launch the personal bundle. Only the Safe Browsing check visits an external test page.
+The macOS security checks require Node 22 or later. Run `scripts/dev.sh --bundle` before the storage check. It verifies an encrypted password and cookie across a rebuild. The Safe Browsing check contacts Google’s harmless test page.
+
+Security checks, smoke tests and disposable scenarios use temporary app copies with a unique Keychain service per run. Both the Swift app and Chromium use the same real encryption path. The harness removes its item on exit. Tests that deliberately reuse a saved profile keep the original Keychain binding. macOS may still prompt if the login Keychain is locked.
 
 ```sh
 node Tests/check-storage.mjs

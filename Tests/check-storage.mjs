@@ -1,5 +1,5 @@
 // From the repo root, run scripts/dev.sh --bundle, then node Tests/check-storage.mjs.
-// Uses the development Keychain service, never the personal profile or service.
+// Both copies use the same disposable Keychain item.
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {createCipheriv, createHash, pbkdf2Sync} from 'node:crypto'
@@ -30,7 +30,7 @@ with sqlite3.connect(pathlib.Path(path).as_uri() + "?mode=ro", uri=True) as db:
     return createHash('sha256').update(row).digest('hex')
 }
 
-await profile(async ({run, chromium, url}) => {
+await profile(async ({run, chromium, url, useRebuiltDevApp}) => {
     const marker = join(chromium, 'OpenBrowser Storage')
     const folder = join(chromium, 'Default')
     const snapshot = () => [
@@ -58,6 +58,7 @@ await profile(async ({run, chromium, url}) => {
     const before = snapshot()
     console.log('Synthetic password and cookie encrypted. Rebuilding OpenBrowserDev…')
     execFileSync('scripts/dev.sh', ['--bundle'], {stdio: 'inherit'})
+    useRebuiltDevApp()
     await run(session => check(session, false))
     assert.deepEqual(snapshot(), before)
     fs.writeFileSync(marker, Buffer.alloc(32))

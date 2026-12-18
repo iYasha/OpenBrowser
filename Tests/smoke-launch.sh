@@ -9,6 +9,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 APP="${1:-build/OpenBrowser.app}"
+if [ -z "${OPENBROWSER_ISOLATED_APP:-}" ]; then
+  exec python3 Tests/isolated-app.py "$APP" bash Tests/smoke-launch.sh "$@"
+fi
+APP="$OPENBROWSER_ISOLATED_APP"
 EXE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Contents/Info.plist")"
 TEST_DIR="$(mktemp -d /tmp/openbrowser-smoke.XXXXXX)"
 DATA="$TEST_DIR/data"
