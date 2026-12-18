@@ -112,6 +112,8 @@ a finding fails, and when one loses a finding the baseline comes down
   ([CLAUDE.md](../CLAUDE.md) has the layers).
 - `perf-no-network`: networking under either Perf folder. The performance recorder never sends
   anything ([performance.md](performance.md)).
+- `settings-card-without-header`: a Settings card of more than six rows with no `SettingsHeader` before it
+  (UI/UX audit S3: Tabs & Links ▸ Behavior opened on twelve switches in one card). Split it under headers by task.
 - `perf-boundary`: the recorder reached from a file outside its list, or `OpenBrowserCEF` imported in
   `Sources/OpenBrowser/Perf` anywhere but `PerfCEF.swift`, so it stays removable and testable.
 

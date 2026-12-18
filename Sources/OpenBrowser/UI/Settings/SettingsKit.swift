@@ -163,15 +163,17 @@ struct SettingsPictureFrame<Content: View>: View {
 /// line saying what changes, the control on the right. Only settings that change how OpenBrowser looks
 /// get a picture; the rest are SettingsPlainRow and SettingsToggleRow. `below` holds what belongs to the setting
 /// under its description: a duration menu, a button, a narrower option.
+/// The description says only what the name can't: a shortcut, a consequence, an exception (UI/UX audit S3). One that
+/// restates the name is left out (an empty string), and the row is its name alone.
 struct SettingsFeatureRow<Picture: View, Trailing: View, Below: View>: View {
     let title: String
-    let detail: Text
+    let detail: Text?
     private var isExpanded: Binding<Bool>?
     @ViewBuilder let picture: Picture
     @ViewBuilder let trailing: Trailing
     @ViewBuilder let below: Below
 
-    init(_ title: String, detail: Text, @ViewBuilder picture: () -> Picture,
+    init(_ title: String, detail: Text?, @ViewBuilder picture: () -> Picture,
          @ViewBuilder trailing: () -> Trailing, @ViewBuilder below: () -> Below = { EmptyView() }) {
         self.title = title
         self.detail = detail
@@ -182,7 +184,7 @@ struct SettingsFeatureRow<Picture: View, Trailing: View, Below: View>: View {
 
     init(_ title: String, detail: String, isExpanded: Binding<Bool>? = nil, @ViewBuilder picture: () -> Picture,
          @ViewBuilder trailing: () -> Trailing, @ViewBuilder below: () -> Below = { EmptyView() }) {
-        self.init(title, detail: Text(detail), picture: picture, trailing: trailing, below: below)
+        self.init(title, detail: detail.isEmpty ? nil : Text(detail), picture: picture, trailing: trailing, below: below)
         self.isExpanded = isExpanded
     }
 
@@ -214,10 +216,12 @@ struct SettingsFeatureRow<Picture: View, Trailing: View, Below: View>: View {
                     } else {
                         Text(title).font(.system(size: 13))
                     }
-                    detail
-                        .font(.system(size: 11)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .settingsRowHeight(size, \.detail)
+                    if let detail {
+                        detail
+                            .font(.system(size: 11)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .settingsRowHeight(size, \.detail)
+                    }
                 }
                 .settingsRowHeight(size, \.text)
                 below
@@ -345,13 +349,13 @@ struct SettingsToggleRow<Below: View>: View {
 /// A picture row whose control is a switch. Off and greyed while `enabled` is false.
 struct SettingsSwitchRow<Picture: View, Below: View>: View {
     let title: String
-    let detail: Text
+    let detail: Text?
     @Binding var isOn: Bool
     var enabled = true
     @ViewBuilder let picture: Picture
     @ViewBuilder let below: Below
 
-    init(_ title: String, detail: Text, isOn: Binding<Bool>, enabled: Bool = true,
+    init(_ title: String, detail: Text?, isOn: Binding<Bool>, enabled: Bool = true,
          @ViewBuilder picture: () -> Picture, @ViewBuilder below: () -> Below = { EmptyView() }) {
         self.title = title
         self.detail = detail
@@ -363,7 +367,7 @@ struct SettingsSwitchRow<Picture: View, Below: View>: View {
 
     init(_ title: String, detail: String, isOn: Binding<Bool>, enabled: Bool = true,
          @ViewBuilder picture: () -> Picture, @ViewBuilder below: () -> Below = { EmptyView() }) {
-        self.init(title, detail: Text(detail), isOn: isOn, enabled: enabled, picture: picture, below: below)
+        self.init(title, detail: detail.isEmpty ? nil : Text(detail), isOn: isOn, enabled: enabled, picture: picture, below: below)
     }
 
     var body: some View {

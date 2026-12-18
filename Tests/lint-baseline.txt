@@ -14,4 +14,5 @@ raw-observation-tracking	UI/Windows/LittleToolbarView.swift	1
 raw-observation-tracking	UI/Windows/LittleWindowController+Toolbar.swift	1
 raw-observation-tracking	UI/Windows/MainWindowController+CommandBar.swift	1
 raw-observation-tracking	UI/Windows/MainWindowController+Observation.swift	1
+settings-card-without-header	UI/Settings/AgentsPane.swift	1
 sidebar-responsive-scrolling	UI/Sidebar/FolderPreview.swift	1
