@@ -113,6 +113,36 @@ import Testing
         #expect(edit?.detail == "Click the address to edit it in place. ⌘L still opens the command bar.")
     }
 
+    /// UI/UX audit S3: a row's detail says what its title can't (a shortcut, a consequence, an exception). Seven of
+    /// Tabs & Links ▸ Behavior's twelve details restated their switch and made the card twice as tall. No detail's words
+    /// are all in its title.
+    @Test func noDetailOnlyRestatesItsTitle() {
+        func words(_ text: String) -> Set<String> {
+            let skip: Set<String> = ["a", "an", "the", "and", "or", "of", "to", "in", "on", "it", "its", "is", "are", "you",
+                                     "your", "when", "with", "for", "from", "as", "by", "at", "that", "this", "they", "them"]
+            let parts = text.lowercased().replacingOccurrences(of: "’", with: "'")
+                .split { !($0.isLetter || $0.isNumber || "⌘⇧⌥⌃".contains($0)) }.map(String.init)
+            return Set(parts.filter { !skip.contains($0) }.map { $0.count > 3 && $0.hasSuffix("s") ? String($0.dropLast()) : $0 })
+        }
+        for entry in SettingsIndex.entries where !entry.detail.isEmpty {
+            #expect(!words(entry.detail).isSubset(of: words(entry.title)), "\(entry.title): “\(entry.detail)” only restates it")
+        }
+    }
+
+    /// UI/UX audit S3: Behavior's switches sit under headers by task, so a search's trail names the task.
+    @Test func behaviorsRowsSitUnderTheirTask() {
+        let behavior = SettingsIndex.entries.filter { $0.page == .behavior && $0.marked }
+        func section(_ title: String) -> String? { behavior.first { $0.title == title }?.section }
+        #expect(section("Follow sidebar order when closing tabs") == "Closing & reopening")
+        #expect(section("Reopen tabs without switching to them") == "Closing & reopening")
+        #expect(section("⌃Tab stays in the current Space") == "Switching")
+        #expect(section("Load pinned tabs when OpenBrowser opens") == "Pinned tabs")
+        #expect(section("Share Favorites across Spaces") == "Spaces & archive")
+        let headers = Set(behavior.map(\.section))
+        #expect(behavior.filter { $0.section.isEmpty && !headers.contains($0.title) }.map(\.title) == [],
+                "every Behavior row has a header above it")
+    }
+
     /// Top-of-pane card entries and the bottom guide link sit outside any SettingsHeader section,
     /// card subview buttons carry their section header, and the JavaScript switch indexes its gated capabilities.
     @Test func agentsEntriesKeepAccurateSectionsAndKeywords() {

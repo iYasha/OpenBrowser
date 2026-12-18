@@ -99,6 +99,11 @@ gains a finding fails, one that loses one is reported so the baseline can come d
       A string literal in the Mac app, OpenBrowserCore or the iPhone app with three periods after a word ("Search
       Spaces...") instead of the ellipsis character: the placeholders, menus and labels use "…" (the Command Bar's
       "Search or Enter URL…"). Arc's own three-period strings stay, in ARC_ELLIPSES with where each was measured.
+  settings-card-without-header
+      A Settings card (SettingsCard, SettingsFeatureCard) of more than SETTINGS_CARD_MOST_ROWS rows whose line before
+      isn't a SettingsHeader. Tabs & Links ▸ Behavior opened on twelve unrelated switches in one card, Design ▸ Sidebar
+      on up to eleven and Max on twelve (UI/UX audit S3, Dec 2026): people scan settings by heading. Split the card
+      under headers by task. Rows shown only behind a gate count.
   perf-boundary
       The performance recorder stays removable (#91, docs/performance.md): outside its two folders
       only the files in PERF_CALLERS reach it, and inside Sources/OpenBrowser/Perf only PerfCEF.swift sees
@@ -295,6 +300,36 @@ def ascii_ellipses(lines):
             if ASCII_ELLIPSIS.search(literal) and literal not in ARC_ELLIPSES:
                 out.append((i, literal))
     return out
+SETTINGS_CARD = re.compile(r"\bSettings(?:Feature)?Card\s*\{")
+SETTINGS_CARD_MOST_ROWS = 6
+
+
+def settings_cards_without_header(lines, most=SETTINGS_CARD_MOST_ROWS):
+    """(line, rows) of each Settings card of more than `most` rows (its SettingsCardDivider()s and one) whose line of code
+    before it isn't a SettingsHeader. Blank lines and // comments between them don't count."""
+    found = []
+    for i, raw in enumerate(lines):
+        line = code(raw)
+        m = SETTINGS_CARD.search(line)
+        if not m:
+            continue
+        state = {"multi": False}
+        depth = brace_delta(line[m.end() - 1:], state)
+        rows, j = 1, i + 1
+        while depth > 0 and j < len(lines):
+            text = code(lines[j])
+            rows += text.count("SettingsCardDivider()")
+            depth += brace_delta(text, state)
+            j += 1
+        if rows <= most:
+            continue
+        k = i - 1
+        while k >= 0 and (not lines[k].strip() or lines[k].strip().startswith("//")):
+            k -= 1
+        if k >= 0 and "SettingsHeader(" in code(lines[k]):
+            continue
+        found.append((i + 1, rows))
+    return found
 
 
 def swift_files():
@@ -346,6 +381,9 @@ def findings():
             hit("observable-long-body", rel, start)
         for start, _ in ascii_ellipses(lines):
             hit("ui-ascii-ellipsis", rel, start)
+        if rel.startswith("UI/Settings/") or rel == "Perf/PerformancePane.swift":
+            for start, _ in settings_cards_without_header(lines):
+                hit("settings-card-without-header", rel, start)
         for i, raw in enumerate(lines, 1):
             line = code(raw)
             m = FUNC_START.match(line)

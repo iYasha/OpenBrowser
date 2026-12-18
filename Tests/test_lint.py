@@ -204,6 +204,47 @@ class UIAsciiEllipsisTests(unittest.TestCase):
         found, where = findings()
         hits = {k: where[k] for k in found if k[0] == "ui-ascii-ellipsis"}
         self.assertEqual(hits, {}, 'a string says "..." where it means "…" (scripts/lint.py ui-ascii-ellipsis)')
+def settings_card(rows, header=None, kind="SettingsFeatureCard", between=()):
+    lines = ["        SettingsCardPane {"]
+    if header:
+        lines.append(f'            SettingsHeader("{header}").padding(.top, 20)')
+    lines += list(between)
+    lines.append(f"            {kind} {{")
+    for i in range(rows):
+        if i:
+            lines.append("                SettingsCardDivider()")
+        lines.append(f'                SettingsToggleRow("Row {i} {{not a brace}}", detail: "", isOn: $on)')
+    return lines + ["            }", "        }"]
+
+
+class SettingsCardWithoutHeaderTests(unittest.TestCase):
+    """UI/UX audit S3: Tabs & Links ▸ Behavior opened on one card of twelve switches with no header."""
+
+    def test_a_long_card_without_a_header_is_found(self):
+        self.assertEqual(lint.settings_cards_without_header(settings_card(7)), [(2, 7)])
+        self.assertEqual(lint.settings_cards_without_header(settings_card(12, kind="SettingsCard")), [(2, 12)])
+
+    def test_a_header_or_six_rows_is_fine(self):
+        self.assertEqual(lint.settings_cards_without_header(settings_card(12, header="Pinned tabs")), [])
+        self.assertEqual(lint.settings_cards_without_header(settings_card(6)), [])
+
+    def test_comments_between_the_header_and_its_card_are_fine(self):
+        lines = settings_card(8, header="Switching", between=["            // Not in Arc (#1526).", ""])
+        self.assertEqual(lint.settings_cards_without_header(lines), [])
+
+    def test_rows_behind_a_gate_count_and_the_card_ends_at_its_brace(self):
+        gated = ["            SettingsCard {", '                SettingsToggleRow("A", detail: "", isOn: $a)']
+        gated += ["                if gate {", "                    SettingsCardDivider()",
+                  '                    SettingsToggleRow("B", detail: "", isOn: $b)', "                }"] * 6
+        gated += ["            }", "            SettingsCardDivider()", "            SettingsCardDivider()"]
+        self.assertEqual(lint.settings_cards_without_header(gated), [(1, 7)])
+
+    def test_the_app_has_none_past_the_baseline(self):
+        found, where = findings()
+        base = lint.load_baseline()
+        hits = {k: where[k] for k in found if k[0] == "settings-card-without-header" and found[k] > base.get(k, 0)}
+        self.assertEqual(hits, {}, "a Settings card has more than 6 rows and no header (scripts/lint.py settings-card-without-header)")
+
 
 if __name__ == "__main__":
     unittest.main()

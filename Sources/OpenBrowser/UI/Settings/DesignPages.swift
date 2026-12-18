@@ -59,6 +59,8 @@ struct DesignSidebarPage: View {
         let gate = SettingsGate.State(settings: store.settings)
         let glassEnabled = store.settings.liquidGlassSidebarControls && SidebarControlGlass.isSupported
         SettingsCardPane {
+            // One card of up to eleven rows, split by task (UI/UX audit S3): the window's layout and the hidden sidebar
+            // first, then the glass under its header. One header, not three: the page stays under 30 lines (noPageIsAWall).
             SettingsFeatureCard {
                 // Arc's single-space mode ("Hide Space Header" on the space's menu) and SherpaScott's "never" (Discord,
                 // 30 Nov 2026), one menu since 10 Dec 2026 (SpaceHeaderChoice).
@@ -73,6 +75,25 @@ struct DesignSidebarPage: View {
                                        .labelsHidden().fixedSize()
                                    })
                 SettingsCardDivider()
+                // GitHub #464, not in Arc: the window's layout in a mirror (SidebarSide).
+                SettingsSwitchRow("Sidebar on the right",
+                                  detail: "The sidebar and window buttons sit on the right.",
+                                  isOn: Binding(get: { store.settings.sidebarSide == .right },
+                                                set: { store.settings.sidebarSide = $0 ? .right : .left })) { SettingsArt.sidebarOnRight }
+                SettingsCardDivider()
+                // GitHub #1229, not in Arc (Zen's): Arc's hidden sidebar waits 0.1 s at the edge (FloatingSidebarGeometry.revealWait).
+                SettingsSwitchRow("Show the hidden sidebar without waiting",
+                                  detail: "The hidden sidebar slides out as soon as the pointer reaches the edge.",
+                                  isOn: $store.settings.revealHiddenSidebarAtOnce) { SettingsArt.revealHiddenSidebarAtOnce }
+                SettingsCardDivider()
+                // Not in Arc: Arc 1.176.0 ignores a click on the page beside the open Library (LibraryClickBeside).
+                SettingsSwitchRow("Click beside the Library closes it",
+                                  detail: "",
+                                  isOn: $store.settings.libraryClickBesideCloses) { SettingsArt.libraryClickBeside }
+            }
+
+            SettingsHeader("Glass & color").padding(.top, 20)
+            SettingsFeatureCard {
                 // Ideas #366, not in Arc: the space's colours thin over a glass (SidebarGlass).
                 SettingsSwitchRow("Translucent sidebar",
                                   detail: "The sidebar and window turn to glass.",
@@ -113,29 +134,13 @@ struct DesignSidebarPage: View {
                 SettingsCardDivider()
                 // Not in Arc (Safari's bar): the sidebar takes the colour the toolbar takes from the page (PageTint).
                 SettingsSwitchRow("Sidebar follows the page",
-                                  detail: "The sidebar takes the color of the page you’re on.",
+                                  detail: "",
                                   isOn: $store.settings.sidebarFollowsPage) { SettingsArt.sidebarFollowsPage }
-                SettingsCardDivider()
-                // GitHub #464, not in Arc: the window's layout in a mirror (SidebarSide).
-                SettingsSwitchRow("Sidebar on the right",
-                                  detail: "The sidebar and window buttons sit on the right.",
-                                  isOn: Binding(get: { store.settings.sidebarSide == .right },
-                                                set: { store.settings.sidebarSide = $0 ? .right : .left })) { SettingsArt.sidebarOnRight }
                 SettingsCardDivider()
                 // GitHub #1277, not in Arc: opt out of the line drawn by default for #1219.
                 SettingsSwitchRow("Floating sidebar outline",
                                   detail: "A thin white edge on the floating sidebar in dark mode.",
                                   isOn: $store.settings.floatingSidebarOutline) { SettingsArt.floatingSidebarOutline }
-                SettingsCardDivider()
-                // GitHub #1229, not in Arc (Zen's): Arc's hidden sidebar waits 0.1 s at the edge (FloatingSidebarGeometry.revealWait).
-                SettingsSwitchRow("Show the hidden sidebar without waiting",
-                                  detail: "The hidden sidebar slides out as soon as the pointer reaches the edge.",
-                                  isOn: $store.settings.revealHiddenSidebarAtOnce) { SettingsArt.revealHiddenSidebarAtOnce }
-                SettingsCardDivider()
-                // Not in Arc: Arc 1.176.0 ignores a click on the page beside the open Library (LibraryClickBeside).
-                SettingsSwitchRow("Click beside the Library closes it",
-                                  detail: "Clicking the page beside the open Library closes it.",
-                                  isOn: $store.settings.libraryClickBesideCloses) { SettingsArt.libraryClickBeside }
             }
 
             SettingsHeader("Tabs").padding(.top, 20)
