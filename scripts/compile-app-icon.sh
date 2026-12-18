@@ -1,16 +1,6 @@
 #!/bin/bash
-# Builds OpenBrowser's icon from resources/AppIcon.icon (Gilad's Icon Composer icon, PR #690) into <out>:
-#   Assets.car + partial.plist  the catalog macOS 26 and later draw in the Dark, Clear and Tinted icon styles
-#                               (CFBundleIconName AppIcon; a plain .icns stays as drawn, GitHub #739)
-#   AppIcon.icns                the icon on macOS 14 and 15, the Alerts helper's and the DMG's: the icon as macOS 26
-#                               draws it in the Dock (scripts/render-icon-as-macos.sh), 1024 px on Apple's grid
-#                               (actool's own .icns stops at 256 px)
-#   segments-glass.png          Settings ▸ Icon's Segments tile on macOS 26, the same picture at 512 px (GitHub #865)
-#   scripts/compile-app-icon.sh <out dir>
-# The icon uses macOS 27 features (refraction, the specular highlight inside each segment) that only Xcode 27's
-# actool and ictool read; Xcode 26's can't open the file. On an older Xcode this builds from a copy without them and
-# says so, for day-to-day builds. A release (OPENBROWSER_RELEASE=1) refuses: it ships the icon as designed, as
-# .github/workflows/release.yml does on Xcode 27.
+# Compile the Beyond catalog for macOS and render system-style previews.
+# scripts/build.sh installs the supplied dark ICNS for older macOS versions.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="${1:?usage: scripts/compile-app-icon.sh <out dir>}"
@@ -35,17 +25,6 @@ ICTOOL="$(xcode-select -p)/../Applications/Icon Composer.app/Contents/Executable
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/openbrowser-app-icon.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 
-XCODE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$(xcode-select -p)/../version.plist" 2>/dev/null || true)"
-if [ "${XCODE%%.*}" -lt 27 ] 2>/dev/null; then
-  if [ "${OPENBROWSER_RELEASE:-}" = 1 ]; then
-    echo "compile-app-icon.sh: a release needs Xcode 27 (this is Xcode $XCODE): it renders the icon's macOS 27 features" >&2
-    exit 1
-  fi
-  echo "compile-app-icon.sh: Xcode $XCODE can't read the icon's macOS 27 features; this build's icon goes without them" >&2
-  cp -R "$ICON" "$TMP/AppIcon.icon"
-  scripts/icon-without-macos27-features.py "$TMP/AppIcon.icon/icon.json"
-  ICON="$TMP/AppIcon.icon"
-fi
 
 # The macOS drawing of the icon (below) runs while actool compiles the catalog.
 scripts/render-icon-as-macos.sh "$ICON" "$TMP/grid.png" 1024 2> "$TMP/render.log" &

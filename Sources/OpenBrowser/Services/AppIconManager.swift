@@ -90,10 +90,7 @@ extension AppIconManager {
 
     static let customID = "custom"
 
-    /// The pictures that aren't a mark on a background: Arc's own icon set in Arc's order (its AppIcon cases candy,
-    /// hologram, neon, flutedGlass, schoolbook, colorful, and the canary and Early Birds channel icons), redrawn around
-    /// OpenBrowser's C by Provok (github.com/mat-up/openbrowser-icons, MIT; sources in brand/arc-icons). Arc's Original is a composed
-    /// icon now, Gilad's C on Silver (resources/AppIcon-Original.icon, PR #935), as Midnight, Mono and Violet are.
+    /// Additional Beyond themes with stable IDs for existing preferences.
     static let readyMade = [
         Option(id: "candy", name: "Candy"),
         Option(id: "hologram", name: "Hologram"),

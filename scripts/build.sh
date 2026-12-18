@@ -105,9 +105,9 @@ if [ "${OPENBROWSER_ENGINE_TEST:-}" = 1 ]; then
 fi
 BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")"
 echo -n "APPL????" > "$APP/Contents/PkgInfo"
-# OpenBrowser's icon is Gilad's Icon Composer icon (resources/AppIcon.icon, PR #690). macOS 26 and later draw it in the Dark,
+# OpenBrowser uses the Beyond catalog (resources/AppIcon.icon). macOS 26 and later draw it in the Dark,
 # Clear and Tinted icon styles only from the bundle's catalog (Assets.car, named by CFBundleIconName, GitHub #739); the
-# .icns actool renders from it is the icon on macOS 14 and 15, the Alerts helper's and the DMG's.
+# supplied dark .icns is the icon on macOS 14 and 15, the Alerts helper's and the DMG's.
 # The stamp reads Xcode's version.plist: `xcodebuild -version` took about 12 s on a fresh CI runner, then aborted.
 ICON_OUT="build/app-icon"
 ICON_STAMP="$({ cat "$(xcode-select -p)/../version.plist" 2>/dev/null; sw_vers -productVersion; printf '%s\n' "${OPENBROWSER_RELEASE:-}"; \
@@ -119,7 +119,7 @@ if [ "$(cat "$ICON_OUT/.stamp" 2>/dev/null)" != "$ICON_STAMP" ] || \
   scripts/compile-app-icon.sh "$ICON_OUT" > /dev/null
   printf '%s\n' "$ICON_STAMP" > "$ICON_OUT/.stamp"
 fi
-cp "$ICON_OUT/Assets.car" "$ICON_OUT/AppIcon.icns" "$APP/Contents/Resources/"
+cp "$ICON_OUT/Assets.car" resources/AppIcon.icns "$APP/Contents/Resources/"
 /usr/libexec/PlistBuddy -c "Delete :CFBundleIconName" "$APP/Contents/Info.plist" 2>/dev/null || true
 /usr/libexec/PlistBuddy -c "Add :CFBundleIconName string AppIcon" "$APP/Contents/Info.plist"
 # The AppleScript dictionary (Arc's, same terms and codes: Info.plist OSAScriptingDefinition).
@@ -151,6 +151,7 @@ REUSE_SPARKLE=0
 ENGINE_STAMP_SRC="$OPENBROWSER_ENGINE_FRAMEWORKS/.cra-source"
 if [ "$IDENTITY" = "-" ] && [ -f "$ENGINE_STAMP_SRC" ] && \
    [ -d "$FINAL_APP/Contents/Frameworks/$FW_NAME.framework" ] && \
+   [ "$(cat "$FINAL_APP/Contents/Resources/.branding" 2>/dev/null)" = "$(brand_stamp)" ] && \
    [ "$(cat "$FINAL_APP/Contents/Resources/.storage-service" 2>/dev/null)" = "$STORAGE_SERVICE" ] && \
    [ "$(cat "$FINAL_APP/Contents/Resources/.helper-id" 2>/dev/null)" = "$BUNDLE_ID" ] && \
    cmp -s "$ENGINE_STAMP_SRC" "$FINAL_APP/Contents/Resources/.engine-source" 2>/dev/null; then
@@ -159,6 +160,7 @@ if [ "$IDENTITY" = "-" ] && [ -f "$ENGINE_STAMP_SRC" ] && \
   REUSE_FW=1
 else
   clone_tree "$OPENBROWSER_ENGINE_FRAMEWORKS/$FW_NAME.framework" "$APP/Contents/Frameworks/$FW_NAME.framework"
+  brand_engine "$APP/Contents/Frameworks/$FW_NAME.framework" || exit 1
   configure_storage "$APP/Contents/Frameworks/$FW_NAME.framework/$FW_NAME" "$STORAGE_SERVICE" || exit 1
   # Chrome's helpers name Chromium's icon in an asset catalog, which macOS prefers to their app.icns (OpenBrowser's, from
   # engine/chromium/apply.sh): without the catalog they show OpenBrowser's icon in notifications and their prompt.
@@ -170,6 +172,7 @@ else
   # What the next ad-hoc build compares to reuse this signed copy; never in a Developer ID build.
   if [ "$IDENTITY" = "-" ] && [ -f "$ENGINE_STAMP_SRC" ]; then cp "$ENGINE_STAMP_SRC" "$APP/Contents/Resources/.engine-source"; fi
 fi
+brand_stamp > "$APP/Contents/Resources/.branding"
 echo "$STORAGE_SERVICE" > "$APP/Contents/Resources/.storage-service"
 echo "$BUNDLE_ID" > "$APP/Contents/Resources/.helper-id"
 # Sparkle's XPC services are only for sandboxed apps; OpenBrowser uses Autoupdate and Updater.app.

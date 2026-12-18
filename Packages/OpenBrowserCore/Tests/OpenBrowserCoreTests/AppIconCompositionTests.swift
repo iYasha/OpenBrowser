@@ -29,8 +29,8 @@ struct AppIconCompositionTests {
 
     /// The names Settings ▸ Icon shows for the marks and the backgrounds.
     @Test(Upstream.issue(1399)) func partsHaveDisplayNames() {
-        #expect(AppIconComposition.marks.map(\.name) == ["Segments", "Original", "Mono", "Violet"])
-        #expect(AppIconComposition.backgrounds.map(\.name) == ["Auto", "Sand", "Silver", "Midnight", "Blue", "Violet", "Forest", "Amber", "Coral"])
+        #expect(AppIconComposition.marks.map(\.name) == ["Beyond", "Classic", "Mono", "Violet"])
+        #expect(AppIconComposition.backgrounds.map(\.name) == ["Auto", "Graphite", "Lime", "Midnight", "Light", "Violet", "Forest", "Amber", "Coral"])
     }
 
     /// The saved id finds its mark and background again, so Settings shows what was picked, for every pair.
@@ -97,14 +97,14 @@ struct AppIconCompositionTests {
 
     /// The icons that shipped keep their names; the rest are named by their mark and background.
     @Test(Upstream.issue(1399)) func composedIconsHaveNames() {
-        #expect(AppIconComposition.name(of: "segments") == "Segments")
-        #expect(AppIconComposition.name(of: "original") == "Original")
+        #expect(AppIconComposition.name(of: "segments") == "Beyond")
+        #expect(AppIconComposition.name(of: "original") == "Classic")
         #expect(AppIconComposition.name(of: "midnight") == "Midnight")
         #expect(AppIconComposition.name(of: "mono") == "Mono")
         #expect(AppIconComposition.name(of: "violet") == "Violet")
-        #expect(AppIconComposition.name(of: "original-sand") == "Original on Sand")
+        #expect(AppIconComposition.name(of: "original-sand") == "Classic on Graphite")
         #expect(AppIconComposition.name(of: "mono-midnight") == "Mono on Midnight")
-        #expect(AppIconComposition.name(of: "segments-blue") == "Segments on Blue")
+        #expect(AppIconComposition.name(of: "segments-blue") == "Beyond on Light")
         for id in AppIconComposition.ids {
             #expect(AppIconComposition.name(of: id) != nil, "\(id)")
         }

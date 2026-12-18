@@ -1,14 +1,15 @@
 import SwiftUI
 
-/// The OpenBrowser "segments" mark from brand/openbrowser-segments.svg, rendered at build time
-/// into resources/brand (WebKit, so the multiply blends survive).
+/// Beyond in graphite on light surfaces and lime on dark ones.
 struct BrandMark: View {
+    @Environment(\.colorScheme) private var scheme
     var size: CGFloat = 48
     var mono = false
 
     private static let colour: NSImage? = load("openbrowser-mark@2x")
     /// The colour mark for AppKit views (the home page).
     static var image: NSImage? { colour }
+    private static let dark = load("openbrowser-mark-dark")
     private static let monoImage: NSImage? = load("openbrowser-mark-mono")
 
     private static func load(_ name: String) -> NSImage? {
@@ -17,7 +18,7 @@ struct BrandMark: View {
     }
 
     var body: some View {
-        if let img = mono ? BrandMark.monoImage : BrandMark.colour {
+        if let img = mono ? BrandMark.monoImage : (scheme == .dark ? BrandMark.dark : BrandMark.colour) {
             Image(nsImage: img)
                 .resizable()
                 .interpolation(.high)

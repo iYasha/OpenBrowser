@@ -2,13 +2,13 @@ import AppKit
 import ImageIO
 import UniformTypeIdentifiers
 
-/// OpenBrowser's own pictures for the home page (OpenBrowserCore HomeBackground, #1684), drawn in code from the mark's four ribbons and the
-/// app icon's sand tile (brand/README.md), so they add no image files and are sharp at any size.
+/// OpenBrowser's own pictures for the home page (OpenBrowserCore HomeBackground, #1684), drawn in code from four decorative ribbons and the
+/// sand palette (brand/README.md), so they add no image files and are sharp at any size.
 enum HomeBackgroundArt {
     /// The icon's sand tile, its light corner to its deep one.
     static let sandLight = NSColor(srgbRed: 0xf2 / 255, green: 0xe3 / 255, blue: 0xc4 / 255, alpha: 1)
     static let sandDeep = NSColor(srgbRed: 0xe8 / 255, green: 0xd3 / 255, blue: 0xaa / 255, alpha: 1)
-    /// The mark's ribbons in the order brand/openbrowser-segments.svg draws them, each from and to its angle on the circle (degrees,
+    /// The background ribbons, each from and to its angle on the circle (degrees,
     /// clockwise from the opening's side, y down as in the SVG): yellow, green, coral, blue last and on top.
     static let ribbons: [(color: NSColor, from: Double, to: Double)] = [
         (NSColor(srgbRed: 0xf6 / 255, green: 0xc3 / 255, blue: 0x4a / 255, alpha: 1), 52, 120),

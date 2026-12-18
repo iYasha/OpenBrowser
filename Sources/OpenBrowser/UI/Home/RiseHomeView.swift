@@ -1025,9 +1025,7 @@ final class HomeMarkClip: NSView {
     }
 }
 
-/// The OpenBrowser mark (brand/openbrowser-segments.svg) as four layers, one per segment, in tones of the space's colour. It rests on
-/// the bar, its foot clipped by the bar's top, and spins in: its segments swing round the circle's centre into place,
-/// one after another (Victor's pick, 10 Dec 2026). A click plays it again.
+/// Beyond animates in the space's colours. Click to replay the spin.
 final class HomeSegmentsMark: NSView {
     /// The space's colour, which the segments are drawn in tones of (HomeMark.tones).
     var tint: NSColor = .systemBlue { didSet { paint() } }
@@ -1046,7 +1044,7 @@ final class HomeSegmentsMark: NSView {
         super.init(frame: frame)
         wantsLayer = true
         layer?.addSublayer(body)
-        for _ in HomeMark.segments {
+        for _ in 0...HomeMark.ring.count {
             let s = CAShapeLayer()
             s.fillColor = nil
             s.lineWidth = 12
@@ -1075,12 +1073,9 @@ final class HomeSegmentsMark: NSView {
         super.layout()
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        // The mark at 64 pt drawn `width` wide, the foot of its stroke (the circle's bottom, 32 + 18 + 6 on the canvas)
-        // 8 pt above the clip's bottom, the bar's top.
-        let scale = width / 64
-        let side = 64 * scale
-        let ox = (bounds.width - side) / 2 + 4 * scale
-        let oy: CGFloat = bounds.height - HomeMark.gapToBar - 56 * scale
+        let scale = width / 120
+        let ox = (bounds.width - width) / 2
+        let oy = bounds.height - HomeMark.gapToBar - 106 * scale
         let foot = CGPoint(x: bounds.midX, y: bounds.height)
         // The segments are sublayers of this flipped view's layer, which AppKit keeps counting y down like the view.
         let down = isFlipped
@@ -1091,21 +1086,29 @@ final class HomeSegmentsMark: NSView {
             let y = oy + p.y * scale
             return CGPoint(x: ox + p.x * scale, y: down ? y : bounds.height - y)
         }
-        let centre = CGPoint(x: ox + 32 * scale, y: oy + 32 * scale)
-        for (i, (s, seg)) in zip(layersBySegment, HomeMark.segments).enumerated() {
-            // Each turns about the circle's centre as it spins in.
-            s.anchorPoint = unit(centre)
-            s.frame = bounds
-            let p = CGMutablePath()
-            let c = pt(HomeMark.center(from: seg.from, to: seg.to))
-            let a0 = atan2(pt(seg.from).y - c.y, pt(seg.from).x - c.x)
-            let a1 = atan2(pt(seg.to).y - c.y, pt(seg.to).x - c.x)
-            // The SVG's sweep 0 turns anticlockwise on screen: in a y-down layer that is the angle growing less.
-            p.addArc(center: c, radius: HomeMark.radius * scale, startAngle: a0, endAngle: a1, clockwise: down)
-            s.path = p
-            s.lineWidth = HomeMark.stroke * scale
+        let centre = CGPoint(x: ox + HomeMark.center.x * scale, y: oy + 60 * scale)
+        for (index, layer) in layersBySegment.enumerated() {
+            layer.anchorPoint = unit(centre)
+            layer.frame = bounds
+            let path = CGMutablePath()
+            if index < HomeMark.ring.count {
+                let (from, to) = HomeMark.ring[index]
+                path.addArc(center: pt(HomeMark.center), radius: HomeMark.radius * scale,
+                            startAngle: down ? from : -from, endAngle: down ? to : -to, clockwise: !down)
+                layer.lineWidth = 12 * scale
+            } else {
+                let arrow = HomeMark.arrow.map(pt)
+                path.move(to: arrow[0])
+                path.addLine(to: arrow[1])
+                path.move(to: arrow[2])
+                path.addLine(to: arrow[1])
+                path.addLine(to: arrow[3])
+                layer.lineJoin = .round
+                layer.lineWidth = 9 * scale
+            }
+            layer.path = path
         }
-        restRect = CGRect(x: ox + 8 * scale, y: oy + 8 * scale, width: 48 * scale, height: 48 * scale)
+        restRect = CGRect(x: ox, y: oy, width: width, height: width)
         CATransaction.commit()
     }
 
@@ -1367,7 +1370,7 @@ extension RiseHomeView {
     fileprivate func layoutExtras(bar f: NSRect, sitesAt: [NSRect]) {
         let w = bounds.width, h = bounds.height
         // Over the mark: the space's name, the greeting over it.
-        let markTop = f.minY - HomeMark.gapToBar - 56 * mark.width / 64
+        let markTop = f.minY - HomeMark.gapToBar - 106 * mark.width / 120
         let sh = spaceLabel.isHidden ? 0 : ceil(spaceLabel.intrinsicContentSize.height)
         let gh = ceil(greetingLabel.intrinsicContentSize.height)
         let spaceY = markTop - 16 - sh

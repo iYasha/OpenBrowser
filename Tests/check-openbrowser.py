@@ -43,6 +43,16 @@ def check(app):
         helper = info(folder)
         assert helper["CFBundleIdentifier"].startswith(identifier + "."), folder
         assert helper["CFBundleDisplayName"].startswith("OpenBrowser"), folder
+    primary = (ROOT / "brand/beyond/macOS/OpenBrowser-dark.icns").read_bytes()
+    assert (contents / "Resources/AppIcon.icns").read_bytes() == primary
+    for icon in helpers.glob("*.app/Contents/Resources/app.icns"):
+        assert icon.read_bytes() == primary, icon
+    for percent in [100, 200]:
+        pack = (helpers.parent / "Resources" / f"chrome_{percent}_percent.pak").read_bytes()
+        for size in [16, 32]:
+            pixels = size * percent // 100
+            logo = ROOT / f"brand/beyond/png/app-icon-dark/openbrowser-{pixels}.png"
+            assert logo.read_bytes() in pack, (percent, pixels)
     notices = contents / "Resources/licenses"
     assert (notices / "Cra.txt").read_bytes() == (ROOT / "LICENSE").read_bytes()
     print(f"{name} verified with {len(bundles)} helpers")

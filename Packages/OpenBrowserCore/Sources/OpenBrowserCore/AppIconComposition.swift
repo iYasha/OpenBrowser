@@ -12,18 +12,18 @@ public enum AppIconComposition {
     }
 
     public static let marks: [Part] = [
-        Part(id: "segments", name: "Segments"),
-        Part(id: "original", name: "Original"),
+        Part(id: "segments", name: "Beyond"),
+        Part(id: "original", name: "Classic"),
         Part(id: "mono", name: "Mono"),
         Part(id: "violet", name: "Violet"),
     ]
 
     public static let backgrounds: [Part] = [
         Part(id: autoBackground, name: "Auto"),
-        Part(id: "sand", name: "Sand"),
-        Part(id: "silver", name: "Silver"),
+        Part(id: "sand", name: "Graphite"),
+        Part(id: "silver", name: "Lime"),
         Part(id: "midnight", name: "Midnight"),
-        Part(id: "blue", name: "Blue"),
+        Part(id: "blue", name: "Light"),
         Part(id: "violet", name: "Violet"),
         Part(id: "forest", name: "Forest"),
         Part(id: "amber", name: "Amber"),

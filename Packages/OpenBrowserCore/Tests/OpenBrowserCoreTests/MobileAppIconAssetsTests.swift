@@ -4,11 +4,8 @@ import Foundation
 import Testing
 
 struct MobileAppIconAssetsTests {
-    /// Every icon the iPhone offers is in its asset catalog, as an icon set iOS can switch to and the picture the
-    /// pickers show: 1024 px and without an alpha channel, which App Store Connect refuses. Without its set,
-    /// `setAlternateIconName` fails and the home screen keeps the old icon (scripts/make-arc-icons.swift --ios and
-    /// scripts/make-app-icons.swift --ios write them). Original, Midnight, Mono and Violet are Icon
-    /// Composer icons instead (the two tests below).
+    /// Flat alternate icons must be opaque and 1024 pixels square. The
+    /// remaining themes ship as Icon Composer catalogs with matching previews.
     @Test func everyIconHasItsSetAndPicture() throws {
         let catalog = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
@@ -74,26 +71,9 @@ struct MobileAppIconAssetsTests {
             let phoneFile = try? Data(contentsOf: phone.appendingPathComponent(file))
             #expect(phoneFile == (try Data(contentsOf: mac.appendingPathComponent(file))), "the iPhone's \(name).icon differs from the Mac's at \(file): run scripts/render-app-icon-preview.sh")
         }
-        var icon = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: mac.appendingPathComponent("icon.json"))) as? [String: Any])
-        let platforms = icon["supported-platforms"] as? [String: Any]
-        #expect(platforms?["squares"] as? String == "shared", "Original is drawn for the iPhone's square icons too")
-        // The Mac's file with the border's dark fill taken out is the iPhone's.
-        var greyed = 0
-        icon["groups"] = (icon["groups"] as? [[String: Any]] ?? []).map { group in
-            var group = group
-            group["layers"] = (group["layers"] as? [[String: Any]] ?? []).map { layer in
-                guard layer["name"] as? String == "bubble" else { return layer }
-                var layer = layer
-                let fills = layer["fill-specializations"] as? [[String: Any]] ?? []
-                layer["fill-specializations"] = fills.filter { $0["appearance"] as? String != "dark" }
-                greyed += fills.count { $0["appearance"] as? String == "dark" }
-                return layer
-            }
-            return group
-        }
-        #expect(greyed == 1, "the Mac's Original has no dark border to leave out")
-        let phoneIcon = try? JSONSerialization.jsonObject(with: Data(contentsOf: phone.appendingPathComponent("icon.json"))) as? NSDictionary
-        #expect(phoneIcon == icon as NSDictionary, "the iPhone's \(name).icon isn't the Mac's with a white border in Dark: run scripts/render-app-icon-preview.sh")
+        let macJSON = try Data(contentsOf: mac.appendingPathComponent("icon.json"))
+        let phoneJSON = try Data(contentsOf: phone.appendingPathComponent("icon.json"))
+        #expect(macJSON == phoneJSON)
         let flat = root.appendingPathComponent("iOS/OpenBrowser/Resources/Assets.xcassets/\(name).appiconset")
         #expect(!FileManager.default.fileExists(atPath: flat.path), "a flat \(name).appiconset shadows the adaptive icon")
     }

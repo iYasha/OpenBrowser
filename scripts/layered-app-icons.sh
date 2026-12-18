@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.."
 ROOT="build/layered-app-icons"
 STAMP="$({ cat "$(xcode-select -p)/../version.plist" 2>/dev/null; sw_vers -productVersion; printf '%s\n' "${OPENBROWSER_RELEASE:-}"; \
   find resources/AppIcon.icon resources/AppIcon-Original.icon -type f | sort | while IFS= read -r f; do printf '%s\n' "$f"; cat "$f"; done; \
-  ls resources/app-icons; \
+  cat brand/beyond/png/mark-*/openbrowser-1024.png; ls resources/app-icons; \
   cat scripts/make-layered-app-icons.py scripts/compile-layered-app-icons.sh scripts/render-icon-as-macos.sh \
     scripts/icon-without-macos27-features.py; } | shasum | cut -c1-16)"
 # --stamp: only the stamp, for CI to key its cache of build/layered-app-icons on (.github/workflows/ci.yml).

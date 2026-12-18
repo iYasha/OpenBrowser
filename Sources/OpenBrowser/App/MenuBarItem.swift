@@ -1,7 +1,7 @@
 import AppKit
 
 /// The menu bar item of Settings ▸ Advanced ▸ "Keep OpenBrowser in the menu bar" (GitHub #231). Arc has
-/// none, so it is a plain macOS status item: OpenBrowser's C mark as a template image, and a menu that
+/// none, so it is a plain macOS status item: the Beyond mark as a template image, and a menu that
 /// AppDelegate builds each time it opens (the shortcuts follow Settings ▸ Shortcuts).
 @MainActor
 final class MenuBarItem: NSObject, NSMenuDelegate {
@@ -27,21 +27,10 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
         build(menu)
     }
 
-    /// resources/brand/openbrowser-mark-mono: one arc of radius 18 and width 19 on a 64-point square,
-    /// open to the right between ±52°, with round ends. 16 pt, like the system's own items.
     static let icon: NSImage = {
-        let side: CGFloat = 16
-        let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
-            let scale = rect.height / 55  // the ink is 55 tall and 48 wide, its middle 3.5 left of the arc's centre
-            let path = NSBezierPath()
-            path.appendArc(withCenter: NSPoint(x: rect.midX + 3.5 * scale, y: rect.midY), radius: 18 * scale,
-                           startAngle: 52, endAngle: 308)
-            path.lineWidth = 19 * scale
-            path.lineCapStyle = .round
-            NSColor.black.setStroke()
-            path.stroke()
-            return true
-        }
+        let image = Bundle.main.url(forResource: "openbrowser-mark-mono", withExtension: "png", subdirectory: "brand")
+            .flatMap { NSImage(contentsOf: $0) } ?? NSImage()
+        image.size = NSSize(width: 18, height: 18)
         image.isTemplate = true
         return image
     }()

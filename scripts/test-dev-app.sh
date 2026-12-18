@@ -20,7 +20,10 @@ for notice in LICENSE brand/arc-icons/LICENSE engine/chromium/patches/ungoogled/
   mkdir -p "$T/$(dirname "$notice")"
   cp "$notice" "$T/$notice"
 done
-cp scripts/dev.sh scripts/app-identity.sh scripts/helper-entitlements.sh "$T/scripts/"
+cp scripts/brand-engine.py scripts/dev.sh scripts/app-identity.sh scripts/helper-entitlements.sh "$T/scripts/"
+mkdir -p "$T/engine/chromium/branding/theme/chromium"
+cp engine/chromium/branding/theme/chromium/*.png "$T/engine/chromium/branding/theme/chromium/"
+cp resources/AppIcon.icns "$T/resources/"
 for f in Info.plist DockTile-Info.plist OpenBrowser.entitlements OpenBrowserHelperJIT.entitlements OpenBrowserHelperPlugin.entitlements; do
   cp "resources/$f" "$T/resources/$f"
 done

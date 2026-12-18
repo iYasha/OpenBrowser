@@ -1,28 +1,13 @@
-# OpenBrowser brand marks
+# OpenBrowser artwork
 
-Chosen 2026-10-24 from the layered explorations. The mark is built from translucent
-ribbons that multiply where they overlap, wrapped in a white sticker edge.
+The supplied [Beyond kit](beyond/README.md) is the source for the default graphite and lime icon, the standalone marks, favicons and wordmarks. The source files are unchanged. The older theme IDs remain stable for existing preferences.
 
-| File | Use |
-|---|---|
-| `openbrowser-segments.svg` | **Primary mark.** A C cut into four coloured segments. Transparent background: nav, documents, hero. |
-| `openbrowser-segments-mono.svg` | Single colour, inherits `currentColor`: footer, sidebar, favicons on busy backgrounds. |
-| `openbrowser-segments-icon.svg` | App icon: the mark on the sand tile with a soft shadow. Source for `website/src/app/icon.svg` and the macOS `.icns`. |
+After changing a mark, run the following from the repository root to regenerate the OS catalogs and previews.
 
-## Colours
+```sh
+scripts/render-app-icon-preview.sh
+```
 
-| Layer | Hex | Where it lands in Segments |
-|---|---|---|
-| 1 | `#3f6df5` blue | top right, the opening of the C |
-| 2 | `#4fbe7e` green | bottom left |
-| 3 | `#f0574f` coral | top left |
-| 4 | `#f6c34a` yellow | bottom right |
-| Tile | `#f2e3c4` to `#e8d3aa` | the sand gradient behind the icon |
+The app and browser UI use the marks in `resources/brand`. The menu bar and new tab row use the monochrome PNG as a system template. The animated home mark follows the arcs and arrow in the Beyond SVG. The iOS launch screen and widget use light and dark image sets.
 
-Ribbons are drawn at 92% opacity with `mix-blend-mode: multiply`, so overlaps go darker.
-On dark backgrounds use normal blending (the site's `LogoMark` does this when `onDark` is set).
-
-## Regenerating
-
-The geometry lives in `website/src/components/site/brand-marks.ts`, written by the same
-script that produced these files. Change the colours there and in this file together.
+The build stages the matching product logos from `engine/chromium/branding/theme` in the bundled framework before signing it. Only product PNGs with known digests are replaced. A new upstream engine may require refreshing these digests.

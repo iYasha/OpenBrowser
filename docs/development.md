@@ -576,8 +576,8 @@ raw `NSVisualEffectView.Material` value, `alpha` scales the gradient opacity.
 
 Logo sources are in `brand/` (see `brand/README.md`). `resources/brand/*.png` are WebKit
 renders of them (so the multiply blends survive) used by `BrandMark`, and
-`resources/AppIcon.icns` is built from `brand/openbrowser-segments-icon.svg` (render at 1024 px,
-`iconutil`). The marketing site lives in a separate private repository.
+The [Beyond kit](../brand/README.md) supplies the application icons and standalone marks.
+Run scripts/render-app-icon-preview.sh to rebuild the catalogs and previews.
 
 ## Releasing
 

@@ -31,7 +31,7 @@ struct HomePageTests {
         // With Command Bar there is no home page: an empty tab's row is Arc's (Victor, 12 Dec 2026).
         #expect(!HomePage.rowShowsMark(opens: .commandBar, emptyTab: true, customIcon: false))
         // One shade a segment, lighter from the foot to the top, the top the row's icon colour itself.
-        #expect(HomePage.rowMarkShades.count == HomeMark.segments.count)
+        #expect(HomePage.rowMarkShades.count == HomeMark.ring.count + 1)
         #expect(zip(HomePage.rowMarkShades, HomePage.rowMarkShades.dropFirst()).allSatisfy { $0 < $1 })
         #expect(HomePage.rowMarkShades.last == 1)
     }
@@ -255,35 +255,20 @@ struct FrequentSitesTests {
         #expect(RiseLayout.siteFrames(cardWidth: 1000, cardHeight: 800, count: 0).isEmpty)
     }
 
-    @Test func theMarksArcsEndOnTheirOwnCircles() {
-        // Each segment's circle passes through both its ends, and the arc runs anticlockwise on screen (y down: the
-        // cross product of the radii is negative) the short way.
-        for seg in HomeMark.segments {
-            let c = HomeMark.center(from: seg.from, to: seg.to)
-            for p in [seg.from, seg.to] { #expect(abs(hypot(p.x - c.x, p.y - c.y) - 18) < 0.001) }
-            let cross = (seg.from.x - c.x) * (seg.to.y - c.y) - (seg.from.y - c.y) * (seg.to.x - c.x)
-            #expect(cross < 0)
+    @Test func beyondRingMatchesTheSuppliedMark() {
+        let ring = HomeMark.ring
+        #expect(ring.count == 3)
+        #expect(abs(ring[0].1 - ring[1].0) < 0.00001)
+        #expect(abs(ring[1].1 - ring[2].0) < 0.00001)
+        for (angle, y) in [(ring[0].0, 90.0), (ring[2].1, 30.0)] {
+            #expect(abs(HomeMark.center.x + HomeMark.radius * cos(angle) - 88) < 0.001)
+            #expect(abs(HomeMark.center.y + HomeMark.radius * sin(angle) - y) < 0.001)
         }
-        // The blue segment's top right end is 20.3 from the C's middle: one shared centre would not reach it.
-        let blue = HomeMark.segments[3]
-        #expect(abs(hypot(blue.from.x - 28.5, blue.from.y - 32) - 18) > 2)
     }
 
-    @Test func eachSegmentRisesFromJustUnderTheBar() {
-        // The top of each stroke: blue highest, yellow lowest, all inside the 64 pt canvas.
-        let tops = (0..<4).map(HomeMark.top(of:))
-        #expect(tops[3] < tops[2] && tops[2] < tops[1] && tops[1] < tops[0])
-        #expect(tops.allSatisfy { $0 > 0 && $0 < 64 })
-        // Blue's arc passes over the circle's top (its centre's y less 18, less half the stroke).
-        let blue = HomeMark.segments[3]
-        let c = HomeMark.center(from: blue.from, to: blue.to)
-        #expect(abs(tops[3] - (c.y - 18 - 6)) < 0.05)
-        // Hidden just past its own height: it shows as soon as it sets off.
-        #expect(HomeMark.hidden(topAboveBar: 46) == 48)
-        #expect(HomeMark.hidden(topAboveBar: -3) == 2)
-        // The bottom two first, the top one last and the only one that drifts.
-        #expect(HomeMark.delays == [0.08, 0.08, 0.17, 0.25])
-        #expect(HomeMark.drifts.firstIndex(of: true) == 3)
+    @Test func beyondArrowPointsOutOfTheRing() {
+        #expect(HomeMark.arrow == [CGPoint(x: 63, y: 60), CGPoint(x: 99, y: 60),
+                                    CGPoint(x: 83, y: 44), CGPoint(x: 83, y: 76)])
     }
 }
 
@@ -292,7 +277,7 @@ struct HomeMarkChoiceTests {
     /// The mark in the space's colour, as one lit shape: the foot of the C deepest, its top lightest, the hue kept.
     @Test func theThemedMarkRunsFromDeepAtTheFootToLightAtTheTop() {
         let tones = HomeMark.tones(hue: 0.6, saturation: 0.6, brightness: 0.8)
-        #expect(tones.count == HomeMark.segments.count)
+        #expect(tones.count == HomeMark.ring.count + 1)
         #expect(tones.allSatisfy { $0.hue == 0.6 })
         #expect(zip(tones, tones.dropFirst()).allSatisfy { $0.brightness < $1.brightness && $0.saturation > $1.saturation })
         #expect(tones.allSatisfy { (0...1).contains($0.brightness) && (0...1).contains($0.saturation) })

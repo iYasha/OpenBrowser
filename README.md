@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/beyond/wordmark/lockup-dark.svg">
+  <img alt="OpenBrowser" src="brand/beyond/wordmark/lockup-light.svg" width="340">
+</picture>
+
 # OpenBrowser
 
 OpenBrowser is a macOS browser with vertical tabs, spaces, pinned tabs, split view, and an Arc-style command bar. The interface uses Swift, AppKit, and SwiftUI. Chromium renders web pages.
@@ -72,6 +77,6 @@ node Tests/check-isolation.mjs
 node Tests/check-safe-browsing.mjs
 ```
 
-The Swift modules, test targets, CLI environment variables and iOS scheme use OpenBrowser names. The [engine notes](docs/chromium-engine.md) describe the bridge. The original iOS icon catalogs need Xcode 27 for a direct build.
+The Swift modules, test targets, CLI environment variables and iOS scheme use OpenBrowser names. The [engine notes](docs/chromium-engine.md) describe the bridge. The iOS and macOS icon catalogs use the [Beyond artwork](brand/README.md).
 
 The initial OpenBrowser commit is a snapshot. To review later upstream changes, compare the upstream revision linked above with the desired revision in [Cra](https://github.com/VictorKildahl/cra). Apply selected changes locally and rerun the build and tests before publishing.

@@ -54,6 +54,8 @@ bootstrap() {
   echo -n "APPL????" > "$APP/Contents/PkgInfo"
   [ -f resources/AppIcon.icns ] && cp resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
   cp -cRp "$FW_SRC" "$FW" 2>/dev/null || ditto "$FW_SRC" "$FW" || return 1
+  brand_engine "$FW" || return 1
+  brand_stamp > "$APP/Contents/Resources/.branding" || return 1
   configure_storage "$FW/$FW_NAME" "$STORAGE_SERVICE" || return 1
   echo "$STORAGE_SERVICE" > "$APP/Contents/Resources/.storage-service" || return 1
   # As scripts/build.sh: Chrome's helpers take OpenBrowser's .icns, not Chromium's icon from their asset catalog, and are
@@ -91,6 +93,7 @@ dev_app_running() {
 
 # The engine and the bundle need rebuilding: a missing piece, or another engine or Sparkle than the bundle has.
 needs_bootstrap() {
+  [ "$(cat "$APP/Contents/Resources/.branding" 2>/dev/null)" = "$(brand_stamp)" ] || return 0
   [ "$(cat "$APP/Contents/Resources/.storage-service" 2>/dev/null)" = "$STORAGE_SERVICE" ] || return 0
   [ -f "$FW/$FW_NAME" ] && [ -d "$APP/Contents/Frameworks/Sparkle.framework" ] || return 0
   cmp -s "$ENGINE_SOURCE" "$APP/Contents/Resources/engine-source" || return 0

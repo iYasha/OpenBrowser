@@ -15,6 +15,8 @@ repo() {
   mkdir -p "$r/scripts" "$r/resources/app-icons"
   cp scripts/layered-app-icons.sh scripts/compile-layered-app-icons.sh scripts/make-layered-app-icons.py \
     scripts/render-icon-as-macos.sh scripts/icon-without-macos27-features.py "$r/scripts/"
+  mkdir -p "$r/brand"
+  cp -R brand/beyond "$r/brand/"
   cp -R resources/AppIcon.icon resources/AppIcon-Original.icon "$r/resources/"
   # Only their names count: which picks have a committed picture.
   for f in resources/app-icons/*.png; do : > "$r/resources/app-icons/$(basename "$f")"; done

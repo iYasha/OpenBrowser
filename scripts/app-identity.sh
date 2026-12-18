@@ -62,3 +62,16 @@ with open(sys.argv[1], "r+b") as binary, mmap.mmap(binary.fileno(), 0) as data:
     data[offset:offset + 16] = target
 PY
 }
+
+# Replace helper and Chromium UI icons only on the unsigned staged copy.
+brand_engine() {
+  local fw="$1" icon
+  python3 scripts/brand-engine.py "$fw/Versions/Current/Resources" || return 1
+  for icon in "$fw/Versions/Current/Helpers/"*.app/Contents/Resources/app.icns; do
+    [ ! -f "$icon" ] || cp resources/AppIcon.icns "$icon" || return 1
+  done
+}
+
+brand_stamp() {
+  cat resources/AppIcon.icns scripts/brand-engine.py engine/chromium/branding/theme/chromium/*.png | shasum | cut -c1-16
+}

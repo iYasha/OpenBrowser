@@ -25,22 +25,9 @@ OUT="$(cd "$OUT" && pwd)"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/openbrowser-layered-icons.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 
-XCODE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$(xcode-select -p)/../version.plist" 2>/dev/null || true)"
-STRIP=0
-if [ "${XCODE%%.*}" -lt 27 ] 2>/dev/null; then
-  if [ "${OPENBROWSER_RELEASE:-}" = 1 ]; then
-    echo "compile-layered-app-icons.sh: a release needs Xcode 27 (this is Xcode $XCODE): it renders the icons' macOS 27 features" >&2
-    exit 1
-  fi
-  echo "compile-layered-app-icons.sh: Xcode $XCODE can't read the icons' macOS 27 features; this build's icons go without them" >&2
-  STRIP=1
-fi
 ICTOOL="$(xcode-select -p)/../Applications/Icon Composer.app/Contents/Executables/ictool"
 
 python3 scripts/make-layered-app-icons.py "$TMP/icons" > /dev/null
-if [ "$STRIP" = 1 ]; then
-  for icon in "$TMP/icons"/*.icon; do scripts/icon-without-macos27-features.py "$icon/icon.json"; done
-fi
 
 # Each returns 1 when its tool failed, with the tool's output in $TMP/<id>.<step>.log for the message that names the
 # icon (below). Called in an `||`, where `set -e` doesn't hold, so every step is checked here.
