@@ -9,3 +9,7 @@ xcuserdata/
 .DS_Store
 .swiftpm/
 __pycache__/
+
+# Local API keys for personal builds and tests
+/.env
+/.env.local

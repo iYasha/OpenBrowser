@@ -324,9 +324,17 @@ portal steps.
 
 The pinned Chromium build needs authorized access to Google's Safe Browsing API to
 download threat lists. A fresh profile without a working key may load dangerous pages
-without a warning. Set `GOOGLE_API_KEY` in the launching environment for personal
-testing. The optional `OPENBROWSER_GOOGLE_API_KEY` build setting puts the key in the
-app's readable Info.plist. Do not publish a personal key in a bundle or commit one.
+without a warning.
+
+For local use, copy [the example](../.env.example) to `.env.local` in the repository
+root if you don't already have one. Set `GOOGLE_API_KEY` to your own unquoted key.
+Restrict it to the [Safe Browsing API](https://developers.google.com/safe-browsing/v4/get-started).
+Git ignores the local file. An exported `GOOGLE_API_KEY` takes precedence.
+
+Quit OpenBrowser, then launch with `scripts/run.sh` or `scripts/dev.sh`. The scripts
+pass the key to the browser at launch. Finder launches do not read this file.
+The separate `OPENBROWSER_GOOGLE_API_KEY` build setting puts a key in the app's
+readable Info.plist. Keep personal keys out of public builds and source control.
 
 Run `node Tests/check-safe-browsing.mjs` on macOS with Node 22 or later. This starts
 the built personal app with an empty temporary profile, waits up to five and a half

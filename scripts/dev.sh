@@ -179,7 +179,7 @@ stop() {
 }
 
 launch() {
-  "$APP/Contents/MacOS/$NAME" &
+  (source scripts/local-env.sh && exec "$APP/Contents/MacOS/$NAME") &
   PID=$!
   echo "▶ $NAME running (pid $PID, profile $OPENBROWSER_DATA_DIR)"
 }

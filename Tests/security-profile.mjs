@@ -58,7 +58,7 @@ export async function profile(test, app = 'OpenBrowser') {
     await once(server, 'listening')
     const url = 'http://127.0.0.1:' + server.address().port + '/'
     const binary = resolve('build', app + '.app', 'Contents/MacOS', app)
-    async function run(check, {netLog = false, reject = false} = {}) {
+    async function run(check, {netLog = false, reject = false, startupTimeout = 60000} = {}) {
         const commands = join(root, 'commands')
         const portFile = join(chromium, 'DevToolsActivePort')
         for (const file of [commands, portFile]) fs.rmSync(file, {force: true})
@@ -73,6 +73,7 @@ export async function profile(test, app = 'OpenBrowser') {
         const exited = once(child, 'exit')
         const command = text => fs.appendFileSync(commands, 'openbrowser://' + text + '\n')
         const sockets = []
+        let completed = false
         try {
             if (reject) {
                 await until(function refused() { return child.exitCode !== null || fs.existsSync(commands) }, 60000)
@@ -80,10 +81,10 @@ export async function profile(test, app = 'OpenBrowser') {
                 assert.match(output, /different Keychain item/)
                 return
             }
-            await until(function startup() {
+            await until(function startupAndKeychainAccess() {
                 assert.equal(child.exitCode, null, 'Startup failed. Check access to the OpenBrowser Keychain item.')
                 return fs.existsSync(commands) && fs.existsSync(portFile)
-            }, 60000)
+            }, startupTimeout)
             const [port, endpoint] = fs.readFileSync(portFile, 'utf8').trim().split('\n')
             const origin = 'ws://127.0.0.1:' + port
             const browser = await connect(origin + endpoint, sockets)
@@ -99,13 +100,15 @@ export async function profile(test, app = 'OpenBrowser') {
                 return reply.result.value
             }
             await check({browser, tab, targets, evaluate, page})
+            completed = true
         } finally {
             sockets.forEach(s => s.close())
             if (fs.existsSync(commands) && child.exitCode === null) command('debug?quit=1')
             const timer = setTimeout(() => child.kill('SIGKILL'), 15000)
             const [status] = await exited
             clearTimeout(timer)
-            if (!reject) assert.equal(status, 0, 'Test browser did not quit normally')
+            // Preserve a startup or test error if cleanup had to stop a hung browser.
+            if (completed) assert.equal(status, 0, 'Test browser did not quit normally')
         }
     }
     try {

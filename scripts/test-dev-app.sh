@@ -9,7 +9,7 @@ ROOT="$PWD"
 export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
 fail() { echo "dev app: $*" >&2; exit 1; }
 if ps -axo comm= | awk -F/ '$NF == "OpenBrowserDev" { found = 1 } END { exit !found }'; then
-  echo "Dev app: skipped (a OpenBrowserDev is running, and dev.sh won't build while one is)"; exit 0
+  echo "Dev app: skipped (an OpenBrowserDev is running, and dev.sh won't build while one is)"; exit 0
 fi
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
@@ -20,7 +20,22 @@ for notice in LICENSE brand/arc-icons/LICENSE engine/chromium/patches/ungoogled/
   mkdir -p "$T/$(dirname "$notice")"
   cp "$notice" "$T/$notice"
 done
-cp scripts/brand-engine.py scripts/dev.sh scripts/app-identity.sh scripts/helper-entitlements.sh "$T/scripts/"
+cp scripts/brand-engine.py scripts/local-env.sh scripts/dev.sh scripts/app-identity.sh scripts/helper-entitlements.sh "$T/scripts/"
+# This fixture must never read the developer's own key.
+(
+  cd "$T"
+  unset GOOGLE_API_KEY UNRELATED_SETTING
+  source scripts/local-env.sh
+  [ -z "${GOOGLE_API_KEY+x}" ] || fail "a missing file added a key"
+  printf '%s\n' 'UNRELATED_SETTING=test' 'touch env-executed' > .env.local
+  printf '%s' 'GOOGLE_API_KEY=local_test-key' >> .env.local
+  source scripts/local-env.sh
+  [ ! -e env-executed ] && [ -z "${UNRELATED_SETTING+x}" ] || fail "local settings ran as shell code"
+  [ "${GOOGLE_API_KEY:-}" = local_test-key ] || fail "missing local key at launch"
+  export GOOGLE_API_KEY=override
+  source scripts/local-env.sh
+  [ "$GOOGLE_API_KEY" = override ] || fail "local file replaced an explicit key"
+)
 mkdir -p "$T/engine/chromium/branding/theme/chromium"
 cp engine/chromium/branding/theme/chromium/*.png "$T/engine/chromium/branding/theme/chromium/"
 cp resources/AppIcon.icns "$T/resources/"
@@ -82,6 +97,7 @@ out="$(dev)" || fail "the engine build failed: $out"
 [ "$($PB -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")" = io.github.iyasha.openbrowser.dev ] || fail "the bundle id isn't OpenBrowserDev's"
 $PB -c 'Print :CFBundleURLTypes' "$APP/Contents/Info.plist" >/dev/null 2>&1 && fail "OpenBrowserDev claims openbrowser:// or http links"
 $PB -c 'Print :SUFeedURL' "$APP/Contents/Info.plist" >/dev/null 2>&1 && fail "OpenBrowserDev has an update feed"
+if grep -qF local_test-key "$APP/Contents/Info.plist"; then fail "local key embedded in the dev app"; fi
 cmp LICENSE "$APP/Contents/Resources/licenses/Upstream-MIT.txt" || fail "upstream license missing"
 carries "$APP/Contents/MacOS/OpenBrowserDev" built-openbrowser-main || fail "MacOS/OpenBrowserDev isn't the built OpenBrowser"
 [ -f "$APP/Contents/MacOS/OpenBrowserPluginHost" ] || fail "no OpenBrowserPluginHost"
