@@ -325,36 +325,21 @@ portal steps.
 
 ## Safe Browsing
 
-Chromium's phishing and malware lists come from Google's Safe Browsing API, which
-needs an API key. Without one the lists never download and dangerous pages load
-without a warning.
+The pinned Chromium build needs authorized access to Google's Safe Browsing API to
+download threat lists. A fresh profile without a working key may load dangerous pages
+without a warning. Set `GOOGLE_API_KEY` in the launching environment for personal
+testing. The optional `OPENBROWSER_GOOGLE_API_KEY` build setting puts the key in the
+app's readable Info.plist. Do not publish a personal key in a bundle or commit one.
 
-1. In the Google Cloud console, create a project, enable the **Safe Browsing API** and
-   create an API key. Restrict it to that API: it ships inside the app, so anyone can
-   read it.
-2. Locally: `OPENBROWSER_GOOGLE_API_KEY=<key>` next to `OPENBROWSER_SIGN_IDENTITY`. In CI: the
-   `OPENBROWSER_GOOGLE_API_KEY` secret. Never commit it.
+Run `node Tests/check-safe-browsing.mjs` on macOS with Node 22 or later. This starts
+the built personal app with an empty temporary profile, waits up to five and a half
+minutes for a list refresh and visits [Google’s benign phishing example](https://testsafebrowsing.appspot.com/).
+Success requires HTTP 200 for the list request, a fresh engine update marker and a
+phishing warning. The test removes its temporary network log and never prints the key.
+The separate `scripts/test-safe-browsing-update.sh` checks scheduling only.
 
-`build.sh` writes it to Info.plist as `CraGoogleAPIKey`, and the engine's bridge sets
-`GOOGLE_API_KEY` from it before Chrome starts.
-
-The key lives in the Google Cloud project `openbrowser-browser`, restricted to the Safe Browsing
-API. Every install shares its quota: 10,000 list updates and 10,000 lookups a day. A
-running OpenBrowser fetches list updates once a day
-(`engine/chromium/patches/safe-browsing-update-interval.patch`; Chrome uses Google's ~30
-minutes), plus a full-hash lookup when a URL matches a list. A launch fetches 1–5 minutes
-in only when the lists are a day old; otherwise its first update waits until a day after
-the last one (`safe-browsing-launch-update.patch`, #1444: the time is kept as the
-modification time of `CraListsUpdated` in the Chromium folder's `Safe Browsing`), so an
-install costs about one update a day however often OpenBrowser restarts. An alert policy in the
-project emails at 7,000 a day; ask for more on the API's Quotas page in the Cloud console
-(the Cloud Quotas API can't). Once the quota allows it, shorten the interval in the
-patches. A client over quota backs off (up to 24 hours) and its lists go stale until an
-update succeeds.
-
-The Safe Browsing API is for non-commercial use. Google's commercial service, Web Risk,
-is not a drop-in: it has its own endpoints and request format, so Chromium would need
-a patch to its update and full-hash protocol.
+See [Chromium API keys](https://www.chromium.org/developers/how-tos/api-keys/) for
+runtime settings and distribution restrictions.
 
 ## Updates
 

@@ -21,7 +21,7 @@ For a separate development profile, use `scripts/dev.sh --bundle` to create `bui
 
 Both macOS builds use a random secret in the login Keychain. The personal build uses **OpenBrowser Safe** and the development build uses **OpenBrowser Test**. Both use the account **Chromium**. An ad hoc rebuild can prompt for access again. Keep the original Keychain item and use the same build type for a given data directory. If the item is missing, denied or different, startup stops.
 
-On first launch, older OpenBrowser test profiles are migrated in place. Close other copies first. The installer does not migrate a separate upstream browser’s Keychain. Signed local builds still require manual engine updates. Verify Safe Browsing before trusting a new build for daily use.
+On first launch, older OpenBrowser test profiles are migrated in place. Close other copies first. The installer does not migrate a separate upstream browser’s Keychain. Signed local builds still require manual engine updates. **Safe Browsing requires configuration.** On a fresh profile without a working Google API key, list updates failed and Google's harmless phishing example loaded without a warning. [Configure and verify Safe Browsing](docs/release.md#safe-browsing) before using this build for everyday browsing.
 
 OpenBrowser keeps its profile in `~/Library/Application Support/OpenBrowser`. The dev script uses `build/dev-data` and a Finder launch of the development bundle uses `~/Library/Application Support/OpenBrowserDev`. Neither imports Cra's profile automatically.
 
@@ -62,6 +62,14 @@ swift test --package-path Packages/OpenBrowserCore
 scripts/test-dev-app.sh
 Tests/smoke-launch.sh
 python3 Tests/check-openbrowser.py build/OpenBrowser.app
+```
+
+The macOS security checks use Node 22 or later and disposable profiles. They may prompt for Keychain access. The storage check rebuilds the development bundle. The other two checks launch the personal bundle. Only the Safe Browsing check visits an external test page.
+
+```sh
+node Tests/check-storage.mjs
+node Tests/check-isolation.mjs
+node Tests/check-safe-browsing.mjs
 ```
 
 The Swift modules, test targets, CLI environment variables and iOS scheme use OpenBrowser names. The [engine notes](docs/chromium-engine.md) describe the bridge. The original iOS icon catalogs need Xcode 27 for a direct build.
