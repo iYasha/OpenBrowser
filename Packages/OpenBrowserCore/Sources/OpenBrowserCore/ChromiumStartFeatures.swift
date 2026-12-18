@@ -44,8 +44,11 @@ public enum ChromiumStartFeatures {
     /// (`notificationCenterUsable(bundleIdentifier:bundlePath:)`): without it, page banners stay on Chromium's older
     /// center, which does nothing there. The engine asked for UNUserNotificationCenter as OpenBrowser started, and macOS
     /// raised an exception that ended OpenBrowser, at every launch (crash-notifications-no-bundle-id).
-    public static func atStart(macOSMajor: Int, notificationCenterUsable: Bool) -> [String] {
-        notificationCenterUsable ? atStart(macOSMajor: macOSMajor) : all(macOSMajor: macOSMajor)
+    public static func atStart(macOSMajor: Int, notificationCenterUsable: Bool, upstreamEngine: Bool = false) -> [String] {
+        guard notificationCenterUsable else { return all(macOSMajor: macOSMajor) }
+        // The downloaded framework still registers Chromium's feature under its upstream name.
+        if upstreamEngine { return all(macOSMajor: macOSMajor) + ["CraModernNotifications"] }
+        return atStart(macOSMajor: macOSMajor)
     }
 
     /// Whether this process can ask for UNUserNotificationCenter. macOS raises an NSInternalInconsistencyException,

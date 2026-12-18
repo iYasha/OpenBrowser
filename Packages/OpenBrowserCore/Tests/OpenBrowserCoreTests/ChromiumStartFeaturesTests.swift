@@ -41,6 +41,10 @@ import Testing
                 == ChromiumStartFeatures.all(macOSMajor: major))
             #expect(ChromiumStartFeatures.atStart(macOSMajor: major, notificationCenterUsable: true)
                 == ChromiumStartFeatures.atStart(macOSMajor: major))
+            #expect(ChromiumStartFeatures.atStart(macOSMajor: major, notificationCenterUsable: true, upstreamEngine: true)
+                == ChromiumStartFeatures.all(macOSMajor: major) + ["CraModernNotifications"])
+            #expect(ChromiumStartFeatures.atStart(macOSMajor: major, notificationCenterUsable: false, upstreamEngine: true)
+                == ChromiumStartFeatures.all(macOSMajor: major))
         }
         #expect(ChromiumStartFeatures.notificationCenterUsable(bundleIdentifier: "io.github.iyasha.openbrowser",
                                                                bundlePath: "/Applications/OpenBrowser.app"))

@@ -220,7 +220,9 @@ MainActor.assumeIsolated {
     let notificationsUsable = ChromiumStartFeatures.notificationCenterUsable(bundleIdentifier: Bundle.main.bundleIdentifier,
                                                                              bundlePath: Bundle.main.bundlePath)
     if !notificationsUsable { OpenBrowserLog.note("Notifications: macOS can't read OpenBrowser's bundle identifier; page banners are off") }
-    OpenBrowserCEFRuntime.setEnabledFeatures(ChromiumStartFeatures.atStart(macOSMajor: macOS, notificationCenterUsable: notificationsUsable))
+    OpenBrowserCEFRuntime.setEnabledFeatures(ChromiumStartFeatures.atStart(
+        macOSMajor: macOS, notificationCenterUsable: notificationsUsable, upstreamEngine: EngineFramework.name == "Cra Framework"
+    ))
     OpenBrowserCEFRuntime.runMessageLoop()
     if !ready { didNotStart() }
     PerfRecorder.quit()
