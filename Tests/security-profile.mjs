@@ -41,7 +41,7 @@ async function connect(url, sockets) {
     })
 }
 
-export async function profile(test) {
+export async function profile(test, app = 'OpenBrowser') {
     const root = fs.mkdtempSync(join(tmpdir(), 'openbrowser-security-'))
     const data = join(root, 'data')
     const chromium = join(data, 'Chromium')
@@ -57,7 +57,7 @@ export async function profile(test) {
     server.listen(0, '127.0.0.1')
     await once(server, 'listening')
     const url = 'http://127.0.0.1:' + server.address().port + '/'
-    const binary = resolve('build/OpenBrowser.app/Contents/MacOS/OpenBrowser')
+    const binary = resolve('build', app + '.app', 'Contents/MacOS', app)
     async function run(check, {netLog = false, reject = false} = {}) {
         const commands = join(root, 'commands')
         const portFile = join(chromium, 'DevToolsActivePort')
