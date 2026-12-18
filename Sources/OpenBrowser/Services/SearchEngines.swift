@@ -23,7 +23,8 @@ final class SearchEngines {
     /// it has no default of its own, and it stands in until the profile has loaded. A Kagi engine searches with the
     /// profile's saved session link though its row has none (#1297).
     func defaultEngine(profilePath: String?, legacy: SearchEngine) -> ChromiumSearchEngine {
-        withKagiSession(profileDefault(profilePath: profilePath, legacy: legacy), profilePath: profilePath)
+        let current = profileDefault(profilePath: profilePath, legacy: legacy)
+        return withKagiSession(current.isYandexSearch ? ChromiumSearchEngine(legacy) : current, profilePath: profilePath)
     }
 
     /// `engine` as the profile searches with it: a Kagi engine without a token takes the profile's saved one, so the
@@ -152,7 +153,7 @@ final class SearchEngines {
     /// Makes `engine` the profile's default, as picking it on the settings page does.
     @discardableResult
     func setDefault(_ engine: ChromiumSearchEngine, profilePath: String?) -> Bool {
-        guard let data = try? JSONSerialization.data(withJSONObject: engine.templateURLData),
+        guard !engine.isYandexSearch, let data = try? JSONSerialization.data(withJSONObject: engine.templateURLData),
               let json = String(data: data, encoding: .utf8) else { return false }
         return OpenBrowserCEFRuntime.setPreference(Self.chosenPref, json: json, forProfile: profilePath)
     }
@@ -260,6 +261,6 @@ final class SearchEngines {
             status = sqlite3_step(stmt)
         }
         guard status == SQLITE_DONE else { return nil }
-        return out.filter { !$0.keyword.isEmpty && !$0.url.isEmpty }
+        return out.filter { !$0.keyword.isEmpty && !$0.url.isEmpty && !$0.isYandexSearch }
     }
 }

@@ -1,4 +1,5 @@
 """Keep Chromium translations, credits and resource aliases intact when renaming."""
+import gzip
 import importlib.util
 from pathlib import Path
 import struct
@@ -54,6 +55,15 @@ class BrandingTests(unittest.TestCase):
         self.path.write_bytes(original)
         self.assertEqual(brand.update(self.path, {1}), 0)
         self.assertEqual(self.path.read_bytes(), original)
+
+    def test_chromium_search_lists_keep_provider_ids_and_filter_once(self):
+        source = b'// search-engines-changed\\n' + b';'.join(brand.SEARCH_LISTS)
+        edited, count = brand.settings_search(gzip.compress(source))
+        self.assertEqual(count, 4)
+        self.assertEqual(gzip.decompress(edited).count(brand.SEARCH_FILTER), 4)
+        self.assertEqual(brand.settings_search(edited), (edited, 0))
+        other = gzip.compress(b"unrelated settings")
+        self.assertEqual(brand.settings_search(other), (other, 0))
 
     def test_corrupt_pack_rejected_without_writing(self):
         for original in [pack([b"text"])[:-1], pack([b"text"], [(2, 1)])]:

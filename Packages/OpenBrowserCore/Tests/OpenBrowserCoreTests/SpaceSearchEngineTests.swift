@@ -6,6 +6,24 @@ import Testing
 /// without one searches the profile's default.
 struct SpaceSearchEngineTests {
     typealias E = SiteSearchTests
+
+    @Test func regionalSearchChoicesExcludeYandexAndIgnoreOldPicks() {
+        let engines = [
+            ChromiumSearchEngine(name: "Яндекс", keyword: "yandex.ru", url: "https://yandex.ru/search/?text={searchTerms}", prepopulateID: 15),
+            ChromiumSearchEngine(name: "Custom", keyword: "example", url: "https://www.yandex.com.tr/search/?text={searchTerms}"),
+            ChromiumSearchEngine(name: "Alias", keyword: "ya.ru", url: "https://ya.ru/search/?text={searchTerms}"),
+        ]
+        let custom = ChromiumSearchEngine(name: "Docs", keyword: "docs", url: "https://notyandex.com/?q={searchTerms}")
+        let all = engines + [E.google, custom]
+        for engine in engines {
+            #expect(engine.isYandexSearch)
+            #expect(ChromiumSearchEngine.settingsChoices(builtIn: all, current: engine).map(\.keyword) == ["google.com", "docs", "startpage.com"])
+            #expect(ChromiumSearchEngine.forSpace(keyword: engine.keyword, default: E.google, among: all) == E.google)
+        }
+        #expect(!custom.isYandexSearch)
+        #expect(ChromiumSearchEngine.spaceChoices(among: all).map(\.keyword) == ["google.com", "docs", "startpage.com"])
+        #expect(!ChromiumSearchEngine(name: "Yandex", keyword: "link", url: "https://yandex.ru").isYandexSearch)
+    }
     static let bing = ChromiumSearchEngine(id: 7, name: "Microsoft Bing", keyword: "bing.com", url: "https://www.bing.com/search?q={searchTerms}",
                                            prepopulateID: 3, safeForAutoreplace: true, isActive: 0)
     /// The profile's keywords table, as SiteSearchTests has it.

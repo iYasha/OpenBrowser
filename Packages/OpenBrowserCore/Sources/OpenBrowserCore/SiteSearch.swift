@@ -55,6 +55,19 @@ public struct ChromiumSearchEngine: Equatable, Sendable {
     /// whichever is the default.
     public var isBuiltIn: Bool { prepopulateID > 0 }
 
+    /// Chromium supplies regional defaults through Web Data. Keep these out of
+    /// OpenBrowser's search menus without deleting rows or blocking navigation.
+    public var isYandexSearch: Bool {
+        guard supportsReplacement else { return false }
+        if ["yandex", "яндекс"].contains(name.lowercased()) { return true }
+        func matches(_ host: String) -> Bool {
+            let parts = host.lowercased().split(separator: ".")
+            return parts.suffix(2) == ["ya", "ru"] || parts.dropLast().last == "yandex"
+                || parts.suffix(3) == ["yandex", "com", "tr"]
+        }
+        return matches(keyword) || matches(searchHost ?? "")
+    }
+
     /// Tab on its keyword scopes the bar to it, as Chromium's keyword mode does, for a keyword Chromium uses
     /// (`isUsableKeyword`). One whose address takes no search terms is a shortcut to that address instead
     /// (`shortcut`) and takes no Tab, as in Chromium (KeywordProvider::GetSubstitutingTemplateURLForInput, #1785).
@@ -216,14 +229,15 @@ extension ChromiumSearchEngine {
     /// added on the settings page, not the sites Chromium picks up while browsing or the starter
     /// pack. Before the profile's Web Data can be read, OpenBrowser's own list stands in.
     public static func spaceChoices(among engines: [ChromiumSearchEngine]) -> [ChromiumSearchEngine] {
-        let picked = engines.filter { $0.starterPackID == 0 && $0.isActive != 2 && ($0.isBuiltIn || !$0.safeForAutoreplace) }
+        let picked = engines.filter { !$0.isYandexSearch && $0.starterPackID == 0 && $0.isActive != 2 && ($0.isBuiltIn || !$0.safeForAutoreplace) }
         return picked.isEmpty ? SearchEngine.allCases.map { ChromiumSearchEngine($0) } : withOpenBrowsersOwn(picked)
     }
 
     /// Settings ▸ Profiles' Search engine menu: the profile's built-in engines, then the ones OpenBrowser adds that Chromium's
     /// list lacks (Startpage), and the current engine first when it is none of those.
     public static func settingsChoices(builtIn: [ChromiumSearchEngine], current: ChromiumSearchEngine) -> [ChromiumSearchEngine] {
-        var list = withOpenBrowsersOwn(builtIn)
+        var list = withOpenBrowsersOwn(builtIn.filter { !$0.isYandexSearch })
+        let current = current.isYandexSearch ? ChromiumSearchEngine(.google) : current
         if !list.contains(where: { $0.keyword == current.keyword }) { list.insert(current, at: 0) }
         return list
     }
@@ -249,9 +263,10 @@ extension ChromiumSearchEngine {
     /// which a space without one, or with an engine since removed, falls back to.
     public static func forSpace(keyword: String?, default fallback: ChromiumSearchEngine,
                                 among engines: [ChromiumSearchEngine]) -> ChromiumSearchEngine {
+        let fallback = fallback.isYandexSearch ? ChromiumSearchEngine(.google) : fallback
         guard let wanted = keyword?.lowercased(), !wanted.isEmpty else { return fallback }
         if fallback.keyword.lowercased() == wanted { return fallback }
-        return engines.first { $0.keyword.lowercased() == wanted && $0.starterPackID == 0 }
+        return engines.first { $0.keyword.lowercased() == wanted && $0.starterPackID == 0 && !$0.isYandexSearch }
             ?? SearchEngine.allCases.map({ ChromiumSearchEngine($0) }).first { $0.keyword == wanted }
             ?? fallback
     }

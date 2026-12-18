@@ -2,6 +2,7 @@
 """Replace product strings and known product PNGs in the staged Chromium v5 packs.
 Keep resource IDs and alias indices intact. Never modify the vendor cache.
 """
+import gzip
 import hashlib
 import re
 from pathlib import Path
@@ -54,6 +55,34 @@ def product_strings(english):
     return branded
 
 
+# Chromium also offers regional engines in its own Settings. Filter only
+# the arrays used by those pickers. Preserve each row's ID and the profile DB.
+SEARCH_LISTS = (
+    b"this.defaultEngines=searchEnginesInfo.defaults",
+    b"this.searchEngines_=pickerData.primary",
+    b"this.searchEngines_=searchEngines.defaults",
+    b"this.engines_=await this.browserProxy_.getMoreSearchEngines()",
+)
+SEARCH_FILTER = (r".filter(e=>!/^(yandex|яндекс)$/i.test(e.name)"
+                 r"&&!/(^|\.)(yandex\.(com\.tr|[a-z]+)|ya\.ru)$/i.test(e.keyword))").encode()
+
+
+def settings_search(payload):
+    if not payload.startswith(b"\x1f\x8b"):
+        return payload, 0
+    script = gzip.decompress(payload)
+    if b"search-engines-changed" not in script or SEARCH_FILTER in script:
+        return payload, 0
+    count = 0
+    for assignment in SEARCH_LISTS:
+        if assignment not in script:
+            continue
+        field, value = assignment.split(b"=", 1)
+        count += script.count(assignment)
+        script = script.replace(assignment, field + b"=(" + value + b")" + SEARCH_FILTER)
+    return (gzip.compress(script, mtime=0), count) if count else (payload, 0)
+
+
 def update(pack, branded=None):
     data = pack.read_bytes()
     offsets, names = index(data)
@@ -67,6 +96,7 @@ def update(pack, branded=None):
             return 0
     result = bytearray(data[:offsets[0]])
     changed = 0
+    pickers = 0
     for i, (a, b) in enumerate(zip(offsets, offsets[1:])):
         payload = data[a:b]
         if branded is not None:
@@ -79,10 +109,17 @@ def update(pack, branded=None):
             if width:
                 payload = (THEME / f"product_logo_{width}.png").read_bytes()
                 changed += 1
+        elif pack.name == "resources.pak":
+            payload, n = settings_search(payload)
+            pickers += n
         struct.pack_into("<I", result, 14 + 6 * i, len(result))
         result.extend(payload)
     struct.pack_into("<I", result, 14 + 6 * (len(offsets) - 1), len(result))
-    if changed:
+    if pickers:
+        if pickers != len(SEARCH_LISTS):
+            raise ValueError("Chromium search settings changed, check all picker assignments")
+        print("Chromium search lists filtered:", pickers)
+    if changed or pickers:
         if index(result)[1] != names:
             raise ValueError("Resource IDs changed")
         pack.write_bytes(result)
