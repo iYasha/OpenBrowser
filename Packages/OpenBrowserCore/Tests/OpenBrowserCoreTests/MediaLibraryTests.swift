@@ -116,13 +116,14 @@ struct MediaLibraryTests {
         #expect(MediaLibrary.isVideo("/x/clip.MOV"))
     }
 
-    /// The scan applies the search (PR #1030), so a search that finds nothing scans nothing: that's "No matches", not
-    /// the empty folders' "Nothing here yet!".
+    /// The scan applies the search (PR #1030), so a search that finds nothing scans nothing: that's the search's own
+    /// "No results" with Clear Search (UI audit A4; "No matches" before), not the empty folders' "Nothing here yet!".
     @Test func aSearchThatFindsNothingSaysNoMatches() {
         #expect(MediaLibrary.emptyState(scanned: [], query: "").title == "Nothing here yet!")
-        #expect(MediaLibrary.emptyState(scanned: [], query: "").explains)
-        #expect(MediaLibrary.emptyState(scanned: [], query: "holiday").title == "No matches")
-        #expect(!MediaLibrary.emptyState(scanned: [], query: "holiday").explains)
+        #expect(MediaLibrary.emptyState(scanned: [], query: "").detail != nil && MediaLibrary.emptyState(scanned: [], query: "").clear == nil)
+        #expect(MediaLibrary.emptyState(scanned: [], query: "holiday").title == "No results for “holiday”")
+        #expect(MediaLibrary.emptyState(scanned: [], query: "holiday").detail == nil)
+        #expect(MediaLibrary.emptyState(scanned: [], query: "holiday").clear == .search)
         #expect(MediaLibrary.emptyState(scanned: [], query: "  ").title == "Nothing here yet!")
     }
 }
