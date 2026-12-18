@@ -64,6 +64,7 @@ enum LayerCorners {
 final class WindowCornerProbe: NSView {
     var onChange: (() -> Void)?
 
+    #if compiler(>=6.4)
     override var cornerConfiguration: NSViewCornerConfiguration? { .corners(radius: .containerConcentric) }
 
     override func viewDidChangeEffectiveCornerRadii() {
@@ -77,6 +78,11 @@ final class WindowCornerProbe: NSView {
                           bottomRight: Double($0.bottomRight))
         }
     }
+
+    #else
+    // SDKs before macOS 27 use the shell's uniform radius for all four corners.
+    var corners: WindowCorners? { nil }
+    #endif
 
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
     override func isAccessibilityElement() -> Bool { false }
