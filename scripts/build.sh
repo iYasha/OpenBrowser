@@ -98,6 +98,15 @@ sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD_NUMBER/" resources/Info.
 # a provisioning profile for it (docs/release.md, "iCloud sync"). The data folder stays OpenBrowser's,
 # so run such a build with OPENBROWSER_DATA_DIR.
 [ -n "${OPENBROWSER_BUNDLE_ID:-}" ] && /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $OPENBROWSER_BUNDLE_ID" "$APP/Contents/Info.plist"
+# Only published builds check GitHub. Embed the public verification key,
+# never a signing credential. Keep local builds off the release channel.
+if [ "${OPENBROWSER_RELEASE:-}" = 1 ]; then
+  FEED=appcast.xml
+  if [ "$ARCH" = x86_64 ]; then FEED=appcast-intel.xml; fi
+  /usr/libexec/PlistBuddy -c "Merge resources/Sparkle.plist" \
+    -c "Add :SUFeedURL string https://github.com/iYasha/openbrowser/releases/latest/download/$FEED" \
+    "$APP/Contents/Info.plist"
+fi
 # Google API key for Safe Browsing (docs/release.md); the engine hands it to Chromium.
 [ -n "${OPENBROWSER_GOOGLE_API_KEY:-}" ] && /usr/libexec/PlistBuddy -c "Add :CraGoogleAPIKey string $OPENBROWSER_GOOGLE_API_KEY" "$APP/Contents/Info.plist"
 if [ "${OPENBROWSER_ENGINE_TEST:-}" = 1 ]; then

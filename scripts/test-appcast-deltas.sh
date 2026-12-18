@@ -11,6 +11,7 @@ DIR="$(mktemp -d /tmp/openbrowser-appcast-deltas.XXXXXX)"
 trap 'rm -rf "$DIR"' EXIT
 
 # Throwaway Ed25519 key (32-byte seed) so nothing touches the user's login keychain.
+unset OPENBROWSER_RELEASE
 export SPARKLE_PRIVATE_KEY="$(openssl rand -base64 32)"
 export OPENBROWSER_UPDATE_URL="https://example.test/releases/v0.2.0/OpenBrowser.zip"
 
@@ -49,6 +50,15 @@ OPENBROWSER_STABLE_VERSION=0.2.0 scripts/appcast.sh "$OUT_FULL/OpenBrowser.zip" 
 ! grep -q "<sparkle:deltas>" "$OUT_FULL/appcast.xml" || { echo "FAIL: unexpected <sparkle:deltas> when disabled" >&2; exit 1; }
 grep -q 'url="https://example.test/releases/v0.2.0/OpenBrowser.zip"' "$OUT_FULL/appcast.xml" || { echo "FAIL: missing full enclosure" >&2; exit 1; }
 echo "ok: full-update feed without OPENBROWSER_DELTA_PREV_APPS"
+for feed in "$OUT_FULL"/appcast*.xml; do
+  scripts/sparkle-sign.sh --verify "$feed"
+  sed 's/0\.2\.0/9.9.9/g' "$feed" > "$DIR/edited.xml"
+  if scripts/sparkle-sign.sh --verify "$DIR/edited.xml" >/dev/null 2>&1; then
+    echo "FAIL: modified appcast validated" >&2
+    exit 1
+  fi
+done
+echo "ok: signed feeds reject edits"
 
 # 2. Deltas enabled with spaces in previous app path (plus a duplicate build that should be skipped).
 OUT_DELTA="$DIR/out-delta"
@@ -69,3 +79,12 @@ APPLIED="$DIR/Applied.app"
 vendor/sparkle/bin/BinaryDelta apply "$OLD_APP" "$APPLIED" "$DELTA_FILE"
 cmp -s "$NEW_APP/Contents/Resources/payload.txt" "$APPLIED/Contents/Resources/payload.txt" || { echo "FAIL: applied delta payload mismatch" >&2; exit 1; }
 echo "ok: delta generated, signed, listed in appcast.xml, and applied cleanly (with spaces in path)"
+
+# A different, valid signing key must never produce a release that cannot update.
+/usr/libexec/PlistBuddy -c "Add :SUPublicEDKey string $(/usr/libexec/PlistBuddy -c 'Print SUPublicEDKey' resources/Sparkle.plist)" "$NEW_APP/Contents/Info.plist"
+if OPENBROWSER_STABLE_VERSION=0.2.0 scripts/appcast.sh "$OUT_FULL/OpenBrowser.zip" "$NEW_APP" >"$DIR/mismatch" 2>&1; then
+  echo "FAIL: accepted a different project signing key" >&2
+  exit 1
+fi
+grep -q "does not match" "$DIR/mismatch"
+echo "ok: rejected a signing key different from the app's"

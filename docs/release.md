@@ -1,12 +1,37 @@
 # Releasing OpenBrowser
 
-Goal: a build that installs like any other Mac app. Download the DMG, drag OpenBrowser to
-Applications, open it. No right-click, no warnings. That needs three things on top of
-the plain build: a Developer ID signature with the hardened runtime, Apple's
-notarization ticket stapled to the app and the DMG, and a packaged download.
-Everything is scripted; the only manual part is obtaining the certificate once.
+## Public preview without an Apple certificate
 
-## One-time setup
+On the maintainer Mac, the Sparkle signing key lives in the login Keychain under
+the account `openbrowser`. Its public half is in `resources/Sparkle.plist`. Keep
+the same signing identity across releases. Protect the private key. Anyone with
+that key could sign an update. Never put the private key or `.env.local` in Git,
+a release attachment or a test fixture.
+
+To build with the shared Google project key from `.env.local`, run from a clean
+checkout with Xcode selected. The release script replaces `build/dist`.
+
+```sh
+OPENBROWSER_VERSION=0.1.0 OPENBROWSER_BUNDLE_PROJECT_KEY=1 scripts/release.sh
+(cd build/dist && shasum -a 256 -c SHA256SUMS.txt)
+```
+
+Use the new version number for each subsequent release. To publish a local build,
+create a draft GitHub Release with the matching tag (for example `v0.1.0`). Attach
+both DMGs, both ZIPs, `SHA256SUMS.txt` and the four signed XML files from
+`build/dist`. Use [the installation notes](../.github/release-notes-unsigned.md)
+for the release text. Publish as the **latest** regular release. Drafts and
+prereleases do not serve these feeds via `releases/latest`. A tag or DMG alone
+cannot notify existing copies. Keep the original ZIP filenames and signed XML
+bytes unchanged. Preserve older releases that the Stable channel still uses.
+
+For the first release, `scripts/stable-version` matches the release version. On
+later releases, the default New channel offers the new build and Stable remains
+on the promoted build. Each CPU has its own pair of feeds. A local build has
+no dependency on GitHub Actions secrets. Configure the workflow separately
+before using tag pushes to publish from CI.
+
+## Optional Developer ID and CI setup
 
 1. **Apple Developer Program** membership for the account that will sign.
    The release runners use Xcode 27. Local builds also work with Xcode 26.
@@ -31,29 +56,13 @@ Everything is scripted; the only manual part is obtaining the certificate once.
    | `APPLE_APP_PASSWORD` | the app-specific password |
    | `MACOS_PROVISIONING_PROFILE` | optional, for passkeys (see [Passkeys](#passkeys)) |
    | `OPENBROWSER_GOOGLE_API_KEY` | optional, for Safe Browsing (see [Safe Browsing](#safe-browsing)) |
+   | `SPARKLE_PRIVATE_KEY` | required for CI releases, must match the public key in `resources/Sparkle.plist` |
 
-Until these exist the Release workflow still runs: it publishes an ad-hoc build as a
-regular release (pre-releases are invisible to `releases/latest`) with the install
-steps in `.github/release-notes-unsigned.md`.
+Without the Apple signing identity the app is ad hoc signed and has no notarization ticket.
+Follow [Apple’s guidance](https://support.apple.com/en-us/102445) for downloaded apps.
+The local project key and Sparkle signing identity are not automatically available to CI.
 
-## Installing unsigned builds
-
-Gatekeeper only checks files carrying the quarantine flag, which browsers set and curl
-does not. So the friction-free path for an ad-hoc build is `scripts/install.sh`, run as
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/iYasha/openbrowser/main/scripts/install.sh | bash
-```
-
-It downloads `releases/latest/download/OpenBrowser.zip`, replaces the app in `/Applications`
-(or `~/Applications`), quitting a running OpenBrowser first, and opens it. Rerunning it updates.
-
-The DMG path needs one manual approval: open OpenBrowser, click Done on the "could not verify"
-dialog, then System Settings → Privacy & Security → Open Anyway. Right-click → Open no
-longer bypasses Gatekeeper since macOS 15. The README, release notes and the website's
-download page all carry both paths; keep them in step.
-
-## Cutting a release
+## Cutting a release with configured CI
 
 Run the manual checks in [release-checklist.md](release-checklist.md) for every area the
 release touched first.
@@ -350,31 +359,28 @@ runtime settings and distribution restrictions.
 
 ## Updates
 
-OpenBrowser updates itself the way Arc does, with [Sparkle 2](https://sparkle-project.org)
-(`scripts/fetch-sparkle.sh` puts a pinned, checksummed release in `vendor/sparkle`). Every
-8 hours it reads `releases/latest/download/appcast.xml`, downloads a newer `OpenBrowser.zip` in
-the background, installs it when OpenBrowser quits, or restarts into it by itself once the user
-is away. OpenBrowser menu ▸ Check for Updates… and Settings ▸ Advanced ▸ "Automatically update OpenBrowser"
-are the controls. Details and Arc's original are in `docs/arc-reverse-engineering.md`
-("Software updates").
+The public build uses [Sparkle 2](https://sparkle-project.org/documentation/customization/).
+It checks the GitHub feed about every eight hours when running. A background
+check displays a sidebar banner or a toast when the sidebar is hidden. The
+user chooses when to install by default. **OpenBrowser → Check for Updates…**
+starts a manual check. Users can opt into automatic updates in Settings.
 
-- **Signing key.** Updates are accepted only when `OpenBrowser.zip` carries an EdDSA signature
-  matching `SUPublicEDKey` in `resources/Info.plist`. The private key is in the login
-  keychain of the Mac that made it (`vendor/sparkle/bin/generate_keys --account openbrowser`,
-  made 26 Oct 2026) and in the `SPARKLE_PRIVATE_KEY` secret. Back it up
-  (`generate_keys --account openbrowser -x <file>`): without it, installed copies can never be
-  updated again.
-- **Appcast.** `scripts/release.sh` ends with `scripts/appcast.sh`, which signs the final
-  `OpenBrowser.zip` and writes `build/dist/appcast.xml`; the workflow uploads it with the other
-  assets. Each archive holds one CPU's app, so Intel copies have their own feed:
-  `build.sh` points their `SUFeedURL` at `appcast-intel.xml`, which signs `OpenBrowser-Intel.zip`. `OPENBROWSER_RELEASE_NOTES=<file.html>` adds release notes to the update window.
+- **Signatures.** `scripts/appcast.sh` signs each final ZIP and both channel feeds
+  with Ed25519. `scripts/promote.sh` verifies source feeds before promoting and
+  signs the rewritten XML before upload. Sparkle rejects modified feeds and
+  verifies each archive before extraction. The app contains only the public
+  update key. A Sparkle signature does not provide Apple notarization.
+- **URLs.** The default feed is `releases/latest/download/appcast.xml` for Apple
+  silicon and `appcast-intel.xml` for Intel. Their enclosures point to the exact
+  version's `OpenBrowser.zip` and `OpenBrowser-Intel.zip` assets. Set
+  `OPENBROWSER_RELEASE_NOTES=<file.html>` to include notes in the updater.
 - **Version numbers.** Sparkle compares `CFBundleVersion`, the build number `build.sh`
   takes from the clock, so every release is newer than the last.
 - **Dev builds** have no feed (`build.sh` drops `SUFeedURL` unless `OPENBROWSER_RELEASE=1`), so they
   never replace themselves with a release. To test, run a copy with
   `OPENBROWSER_UPDATE_FEED=http://127.0.0.1:8889/appcast.xml` (and `OPENBROWSER_UPDATE_IDLE_SECONDS=0` for
   the automatic restart) against a local appcast made with `OPENBROWSER_UPDATE_URL=… scripts/appcast.sh`.
-- Copies from before the updater (0.1.0, 0.1.1) update once by hand: rerun the install line.
+- Local and earlier builds without a feed require one manual install of a release.
 - **Deltas (opt-in, off).** With `OPENBROWSER_DELTA_PREV_APPS` (earlier `OpenBrowser.app` copies, one path a line) `appcast.sh`
   writes a signed Sparkle binary delta from each to this build beside the zip and lists them in the item's
   `<sparkle:deltas>`. No release sets it yet: the `.delta` files would have to be uploaded with the release too

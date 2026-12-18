@@ -18,6 +18,7 @@ SUFFIX="$(scripts/asset-suffix.sh "$APP")"
 SUFFIX_LOWER="$(echo "$SUFFIX" | tr '[:upper:]' '[:lower:]')"
 OUT_DIR="$(dirname "$ZIP")"
 OUT="$(mktemp -d /tmp/openbrowser-appcast.XXXXXX)/appcast.xml"
+trap 'rm -rf "$(dirname "$OUT")"' EXIT
 
 plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$APP/Contents/Info.plist"; }
 VERSION="$(plist CFBundleShortVersionString)"
@@ -25,15 +26,12 @@ BUILD="$(plist CFBundleVersion)"
 MIN_OS="$(plist LSMinimumSystemVersion)"
 URL="${OPENBROWSER_UPDATE_URL:-https://github.com/iYasha/openbrowser/releases/download/v$VERSION/$(basename "$ZIP")}"
 
-SIGN=vendor/sparkle/bin/sign_update
-sign_file() {
-  if [ -n "${SPARKLE_PRIVATE_KEY:-}" ]; then
-    printf '%s' "$SPARKLE_PRIVATE_KEY" | "$SIGN" --ed-key-file - "$1"
-  else
-    "$SIGN" --account openbrowser "$1"
-  fi
-}
-ENCLOSURE="$(sign_file "$ZIP")"
+ENCLOSURE="$(scripts/sparkle-sign.sh "$ZIP")"
+if [ "${OPENBROWSER_RELEASE:-}" = 1 ] || plist SUPublicEDKey >/dev/null 2>&1; then
+  PUBLIC_KEY="$(plist SUPublicEDKey)"
+  SIGNATURE="$(sed -n 's/.*sparkle:edSignature="\([^"]*\)".*/\1/p' <<< "$ENCLOSURE")"
+  xcrun swift scripts/verify-update.swift "$PUBLIC_KEY" "$SIGNATURE" "$ZIP"
+fi
 
 # Optional Sparkle binary deltas (OPENBROWSER_DELTA_PREV_APPS: newline-separated paths to old .app bundles):
 # cuts update downloads ~85-95% when OpenBrowser Framework.framework is unchanged.
@@ -48,7 +46,7 @@ if [ -n "${OPENBROWSER_DELTA_PREV_APPS:-}" ] && [ -x vendor/sparkle/bin/BinaryDe
     DELTA_NAME="OpenBrowser$SUFFIX-from-$PREV_BUILD.delta"
     DELTA_PATH="$OUT_DIR/$DELTA_NAME"
     vendor/sparkle/bin/BinaryDelta create "$PREV_APP" "$APP" "$DELTA_PATH" >/dev/null
-    DELTA_SIG="$(sign_file "$DELTA_PATH")"
+    DELTA_SIG="$(scripts/sparkle-sign.sh "$DELTA_PATH")"
     DELTA_ENTRIES="$DELTA_ENTRIES
         <enclosure url=\"$BASE_URL/$DELTA_NAME\" sparkle:deltaFrom=\"$PREV_BUILD\" type=\"application/octet-stream\" $DELTA_SIG/>"
   done <<< "$OPENBROWSER_DELTA_PREV_APPS"
@@ -86,6 +84,13 @@ XML
 STABLE_FEED="${OPENBROWSER_STABLE_FEED:-$OUT}"
 STABLE_VERSION="${OPENBROWSER_STABLE_VERSION:-$VERSION}"
 [ -n "${OPENBROWSER_STABLE_FEED:-}" ] && [ -z "${OPENBROWSER_STABLE_VERSION:-}" ] && { echo "OPENBROWSER_STABLE_FEED needs OPENBROWSER_STABLE_VERSION" >&2; exit 1; }
+if [ -n "${OPENBROWSER_STABLE_FEED:-}" ]; then
+  scripts/sparkle-sign.sh --verify "$STABLE_FEED"
+fi
 python3 scripts/appcast-feeds.py "$OUT_DIR" "$SUFFIX_LOWER" "$OUT" "$VERSION" "$STABLE_FEED" "$STABLE_VERSION"
-rm -rf "$(dirname "$OUT")"
+# Sparkle verifies the XML itself before accepting any of its contents.
+for feed in "$OUT_DIR/appcast$SUFFIX_LOWER.xml" "$OUT_DIR/appcast-stable$SUFFIX_LOWER.xml"; do
+  scripts/sparkle-sign.sh "$feed"
+  scripts/sparkle-sign.sh --verify "$feed"
+done
 echo "Feeds for OpenBrowser $VERSION (build $BUILD), Stable OpenBrowser $STABLE_VERSION"

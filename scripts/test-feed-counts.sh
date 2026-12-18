@@ -12,6 +12,17 @@ trap 'rm -rf "$DIR"' EXIT
 REPO_COPY="$DIR/repo"
 mkdir -p "$REPO_COPY/scripts" "$DIR/bin"
 cp scripts/promote.sh scripts/feed-counts.sh scripts/appcast-feeds.py "$REPO_COPY/scripts/"
+# Fixture appcasts use a mock signer. Never access a real Keychain in this test.
+cat > "$REPO_COPY/scripts/sparkle-sign.sh" <<'SIGN'
+#!/bin/bash
+set -eu
+if [ "$1" = --verify ]; then
+  case "$2" in build/promote/*) grep -q "fixture signature" "$2" ;; esac
+else
+  echo '<!-- fixture signature -->' >> "$1"
+fi
+SIGN
+chmod +x "$REPO_COPY/scripts/sparkle-sign.sh"
 echo 0.1.40 > "$REPO_COPY/scripts/stable-version"
 grep '^#' scripts/feed-counts.tsv > "$REPO_COPY/scripts/feed-counts.tsv"
 export GIT_AUTHOR_NAME=Test GIT_AUTHOR_EMAIL=test@example.com GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.com
@@ -82,6 +93,7 @@ check "a dry run uploads nothing" "$(grep -c '^release upload' "$LOG" || true)" 
 
 : > "$LOG"
 "$REPO_COPY/scripts/promote.sh" 0.1.43 > /dev/null
+check "all four feeds signed for upload" "$(grep -l 'fixture signature' "$REPO_COPY"/build/promote/appcast*.xml | wc -l | tr -d ' ')" 4
 check "promoting keeps the counts" "$(counts)" "$EXPECTED"
 check "the counts are kept before the upload starts them over" "$(grep '^kept before upload' "$LOG")" \
   "kept before upload: 4"

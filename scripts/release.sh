@@ -154,6 +154,7 @@ for ARCH in $ARCHS; do
   else
     unset OPENBROWSER_STABLE_FEED  # this release is Stable itself
   fi
+  python3 Tests/check-openbrowser.py --release "$APP"
   # Installed copies update from the zip; the appcast must sign the final one.
   scripts/appcast.sh "build/dist/OpenBrowser$SUFFIX.zip" "$APP" "${OPENBROWSER_RELEASE_NOTES:-}"
 done

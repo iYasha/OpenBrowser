@@ -12,7 +12,7 @@ def info(contents):
         return plistlib.load(source)
 
 
-def check(app):
+def check(app, release=False):
     contents = app / "Contents"
     metadata = info(contents)
     dev = app.name == "OpenBrowserDev.app"
@@ -22,7 +22,19 @@ def check(app):
     for key in ("CFBundleName", "CFBundleDisplayName", "CFBundleExecutable"):
         assert metadata[key] == name, (key, metadata[key])
     assert (contents / "MacOS" / name).is_file()
-    assert "SUFeedURL" not in metadata and "SUPublicEDKey" not in metadata
+    if release:
+        assert not dev
+        with (ROOT / "resources/Sparkle.plist").open("rb") as source:
+            sparkle = plistlib.load(source)
+        assert all(metadata[k] == v for k, v in sparkle.items())
+        import subprocess
+        arch = subprocess.check_output(["lipo", "-archs", contents / "MacOS" / name], text=True).strip()
+        suffix = {"arm64": "", "x86_64": "-intel"}[arch]
+        assert metadata["SUFeedURL"] == f"https://github.com/iYasha/openbrowser/releases/latest/download/appcast{suffix}.xml"
+        assert metadata["SUEnableAutomaticChecks"] and not metadata["SUAutomaticallyUpdate"]
+        assert metadata["SURequireSignedFeed"] and metadata["SUVerifyUpdateBeforeExtraction"]
+    else:
+        assert "SUFeedURL" not in metadata and "SUPublicEDKey" not in metadata
     schemes = {s for entry in metadata.get("CFBundleURLTypes", []) for s in entry["CFBundleURLSchemes"]}
     if dev:
         assert not schemes and "CFBundleDocumentTypes" not in metadata
@@ -56,11 +68,24 @@ def check(app):
     for locale, title in [("en", b"About OpenBrowser"), ("da", b"Om OpenBrowser")]:
         data = (helpers.parent / "Resources" / (locale + ".lproj") / "locale.pak").read_bytes()
         assert title in data, locale
+    import runpy
+    import gzip
+    branding = runpy.run_path(str(ROOT / "scripts/brand-engine.py"))
+    data = (helpers.parent / "Resources/resources.pak").read_bytes()
+    offsets, _ = branding["index"](data)
+    filtered = sum(gzip.decompress(data[a:b]).count(branding["SEARCH_FILTER"])
+                   for a, b in zip(offsets, offsets[1:]) if data[a:a + 2] == b"\x1f\x8b")
+    assert filtered == len(branding["SEARCH_LISTS"]), "Chromium search settings changed"
     notices = contents / "Resources/licenses"
     assert (notices / "Upstream-MIT.txt").read_bytes() == (ROOT / "LICENSE").read_bytes()
     print(f"{name} verified with {len(bundles)} helpers")
 
 
 if __name__ == "__main__":
-    for path in sys.argv[1:] or ["build/OpenBrowser.app"]:
-        check(Path(path))
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--release", action="store_true")
+    parser.add_argument("paths", nargs="*", type=Path, default=[Path("build/OpenBrowser.app")])
+    args = parser.parse_args()
+    for path in args.paths:
+        check(path, args.release)

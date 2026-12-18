@@ -9,6 +9,10 @@ OpenBrowser is a macOS browser with vertical tabs, spaces, pinned tabs, split vi
 
 This independent project starts from [Cra by Victor Kildahl and contributors](https://github.com/VictorKildahl/cra/tree/62eaa5cef33e05d54dc879594e18a7babba8da25). The original [MIT license](LICENSE) and third-party notices are preserved.
 
+## Release builds
+
+For Apple silicon and Intel Macs running macOS 14 or later, see the [installation guide](.github/release-notes-unsigned.md). The ad hoc preview has no Apple notarization. Release builds check GitHub about every eight hours and display available updates in the sidebar. Installation is user-initiated by default. Source builds made with `scripts/build.sh` or `scripts/dev.sh` stay on your local code.
+
 ## Build on macOS
 
 Install Xcode and select its command line tools. Run these commands from the repository root. The first build downloads the pinned Chromium framework from Cra and the Sparkle dependency.
@@ -26,7 +30,7 @@ For a separate development profile, use `scripts/dev.sh --bundle` to create `bui
 
 Both macOS builds use a random secret in the login Keychain. The personal build uses **OpenBrowser Safe** and the development build uses **OpenBrowser Test**. Both use the account **Chromium**. An ad hoc rebuild can prompt for access again. Keep the original Keychain item and use the same build type for a given data directory. If the item is missing, denied or different, startup stops.
 
-On first launch, older OpenBrowser test profiles are migrated in place. Close other copies first. The installer does not migrate a separate upstream browser’s Keychain. Signed local builds still require manual engine updates. **Safe Browsing requires configuration.** On a fresh profile without a working Google API key, list updates failed and Google's harmless phishing example loaded without a warning. [Configure and verify Safe Browsing](docs/release.md#safe-browsing) before using this build for everyday browsing.
+On first launch, older OpenBrowser test profiles are migrated in place. Close other copies first. The installer does not migrate a separate upstream browser’s Keychain. Local builds require manual engine updates. **Safe Browsing requires a working API key.** The project’s public packages include one. Local builds require configuration. On a fresh profile without a working Google API key, list updates failed and Google's harmless phishing example loaded without a warning. [Configure and verify Safe Browsing](docs/release.md#safe-browsing) before using this build for everyday browsing.
 
 OpenBrowser keeps its profile in `~/Library/Application Support/OpenBrowser`. The dev script uses `build/dev-data` and a Finder launch of the development bundle uses `~/Library/Application Support/OpenBrowserDev`. Neither imports an upstream profile automatically.
 

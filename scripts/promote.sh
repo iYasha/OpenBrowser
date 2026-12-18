@@ -48,6 +48,10 @@ for SUFFIX in "" "-intel"; do
   mkdir -p "$WORK/newest" "$WORK/stable"
   gh release download -R "$REPO" "$LATEST" -p "appcast$SUFFIX.xml" -D "$WORK/newest" --clobber
   gh release download -R "$REPO" "v$VERSION" -p "appcast$SUFFIX.xml" -D "$WORK/stable" --clobber
+  if [ "$DRY" != "--dry-run" ]; then
+    scripts/sparkle-sign.sh --verify "$WORK/newest/appcast$SUFFIX.xml"
+    scripts/sparkle-sign.sh --verify "$WORK/stable/appcast$SUFFIX.xml"
+  fi
   python3 scripts/appcast-feeds.py "$OUT" "$SUFFIX" "$WORK/newest/appcast$SUFFIX.xml" "$NEWEST" \
     "$WORK/stable/appcast$SUFFIX.xml" "$VERSION"
 done
@@ -60,6 +64,11 @@ if [ "$DRY" = "--dry-run" ]; then
   echo "Dry run: feeds in $OUT, nothing uploaded, counts above not kept."
   exit 0
 fi
+# Rewriting an appcast invalidates its feed signature. Keep the ZIP signatures intact.
+for feed in "$OUT"/appcast*.xml; do
+  scripts/sparkle-sign.sh "$feed"
+  scripts/sparkle-sign.sh --verify "$feed"
+done
 printf '%s\n' "$COUNTS" >> scripts/feed-counts.tsv
 gh release upload -R "$REPO" "$LATEST" --clobber "$OUT"/appcast*.xml
 printf '%s\n' "$VERSION" > scripts/stable-version
