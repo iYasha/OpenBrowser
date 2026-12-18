@@ -109,6 +109,28 @@ class ObservableBodyTests(unittest.TestCase):
         hits = {k: where[k] for k in found if k[0] == "observable-long-body"}
         self.assertEqual(hits, {}, "an @Observable class has a long body (scripts/lint.py observable-long-body)")
 
+class UIColourSpellingTests(unittest.TestCase):
+    def test_words_the_app_shows_are_found(self):
+        self.assertEqual(lint.colour_spellings('                .help("Colour")\n'), ["Colour"])
+        self.assertEqual(lint.colour_spellings('        SettingsSwitchRow("Player in the space’s colour",\n'), ["Player in the space’s colour"])
+        self.assertEqual(lint.colour_spellings('        Text("Shown in full colour when the space is open.")\n'), ["Shown in full colour when the space is open."])
+
+    def test_readouts_keys_comments_and_us_spelling_are_not(self):
+        for line in ('        .help("Color")\n',
+                     '        OpenBrowserLog.note("OpenBrowser page colours \\(label): \\($0)")\n',
+                     '        "toolbar colour \\(label): bar=\\(bar)"\n',
+                     '        if let label = dict["floatingSidebarColour"] {\n',
+                     '        // the swatch said "Colour" here\n',
+                     '        .help("Color") // not "Colour"\n'):
+            self.assertEqual(lint.colour_spellings(line), [], line)
+
+    def test_new_ones_fail_the_lint(self):
+        found, where = findings()
+        base = lint.load_baseline()
+        new = {k: where[k] for k, n in found.items() if k[0] == "ui-colour-spelling" and n > base.get(k, 0)}
+        self.assertEqual(new, {}, 'the app spells "colour" where it writes "color" (scripts/lint.py ui-colour-spelling)')
+
+
 class WaitUntilExitTests(unittest.TestCase):
     def test_the_app_and_openbrowsercore_have_none(self):
         found, where = findings()
