@@ -14,7 +14,7 @@ film, put `// no clip: <reason>` in the entry instead.
 ## Rules
 
 - Record the real app, never the website's mockups or the launch reels.
-- Use the demo profile (`scripts/clips/seed-demo.py`), never Victor's own tabs.
+- Use the demo profile (`scripts/clips/seed-demo.py`), never Ivan's own tabs.
 - Record the whole clip window (1100 x 700 pt), never a crop of the sidebar or a strip. The
   release page shows every clip on an 11:7 stage, the window's shape, so a full-window clip
   fills it and anything else shrinks to a sliver. `release-clip.sh` refuses other shapes
@@ -22,10 +22,10 @@ film, put `// no clip: <reason>` in the entry instead.
   for releases after 0.1.37, and the website-push hook blocks them. Frame a small change by where the
   pointer goes and what moves, not by cropping.
 - Record at 120 fps and encode with `FPS=120`. Move the pointer with `glide` (eased, 240 Hz),
-  never `cliclick m:`/`dm:`, which jump and look laggy. Victor wants clips as smooth as possible.
-- Recording takes over the real pointer and keyboard. Ask Victor before taking the screen, and
+  never `cliclick m:`/`dm:`, which jump and look laggy. Ivan wants clips as smooth as possible.
+- Recording takes over the real pointer and keyboard. Ask Ivan before taking the screen, and
   ask peer sessions (ListAgents + SendMessage) to pause their input; tell them when you're done.
-- Show Victor one clip before making a batch, and preview the page before pushing the website.
+- Show Ivan one clip before making a batch, and preview the page before pushing the website.
 
 ## Steps
 
