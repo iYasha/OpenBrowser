@@ -1,6 +1,6 @@
 # Max ▸ Tidy Group Names (OpenBrowser's own, Victor 3 Dec 2026): with "Group links you ⌘-click" on, the folder a ⌘-click makes gets
 # a name from its tabs once their titles are in (LinkGroupNames, TidyGroupNamesService). The fake model (OPENBROWSER_TIDY_FAKE_MODEL=1)
-# names it after its first tab, "Fixture page". It stays a link group: a further ⌘-click joins it and keeps the name, and
+# names it after its first tab, "Fixture page". A further ⌘-click joins it and the model names all three tabs again.
 # the folder still goes when its links close. The model's prompt and the rename rules are OpenBrowserCore's (LinkGroupNamesTests).
 budget rss=1200 stalls50=40
 pace 0.5
@@ -26,7 +26,7 @@ openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(a=>(a.href='${PA
 expect-log OpenBrowser cdp Runtime.evaluate .*"value":"placed l2"
 openbrowser://debug?clickAt=760,400&mods=1048576
 expect-log n=l2 HTTP
-wait 3
+expect-log Tidy Group Names: named a link group \(3 tabs
 openbrowser://debug?todayOrder=joined
 expect-log today order joined: \S+n=other \| Fixture page\{\S+n=page , \S+n=l1 , \S+n=l2\}$
 

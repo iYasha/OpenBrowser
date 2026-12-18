@@ -10,7 +10,8 @@ from pathlib import Path
 import sys
 source = Path("Sources/OpenBrowser/UI/Settings/MaxPane.swift").read_text()
 assignments = [line.strip() for line in source.splitlines() if line.strip().startswith("store.settings.") and line.strip().endswith(" = on")]
-assert len(assignments) == 11  # the nine on-device features, ChatGPT in the Command Bar (#828) and Notify Me
+assert len(assignments) == 12  # includes Tidy Group Names and its page text option
+assert "store.settings.groupNamePageText = on" in assignments
 Path(sys.argv[1]).write_text("@MainActor func applyProductionMaxSwitch(_ store: SidebarStore, _ on: Bool) {\n" + "\n".join(assignments) + "\n}\n")
 PYMAX
 xcrun swiftc -swift-version 5 -parse-as-library ${OPENBROWSER_TEST_SWIFTC_FLAGS:-} \

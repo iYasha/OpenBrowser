@@ -7,6 +7,26 @@ import Testing
 struct ItemTableTests {
     final class Fired: @unchecked Sendable { var value = false }
 
+    @Test func changesReportCommittedValuesOnly() {
+        let table = ItemTable()
+        let tab = SidebarItem.tab("https://a.test", parent: nil)
+        var titled = tab
+        titled.title = "A"
+        var previous: [SidebarItem?] = [], current: [SidebarItem?] = []
+        table.didChange = { before, after in
+            previous.append(before)
+            current.append(after)
+            #expect(table[tab.id] == after)
+        }
+        table[tab.id] = tab
+        table.notify(tab.id)
+        table[tab.id] = tab
+        table[tab.id] = titled
+        table[tab.id] = nil
+        #expect(previous == [nil, tab, titled])
+        #expect(current == [tab, titled, nil])
+    }
+
     /// Why ItemTable exists: a row that read one item doesn't redraw when another changes.
     @Test func readersOfOneItemIgnoreOthers() {
         let table = ItemTable()

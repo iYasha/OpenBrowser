@@ -23,6 +23,10 @@ enum SettingsMetrics {
     static let paneBottom: CGFloat = 20
     static let cardCorner: CGFloat = 5.5
     static let cardRowInset: CGFloat = 10
+    static let pictureWidth: CGFloat = 88
+    static let pictureBorder: CGFloat = 3
+    static let pictureSpacing: CGFloat = 14
+    static let pictureTextInset = pictureWidth + 2 * pictureBorder + pictureSpacing
     static let cardRowHeight: CGFloat = 36
     static let controlHeight: CGFloat = 24
 }
@@ -145,9 +149,9 @@ struct SettingsPictureFrame<Content: View>: View {
     @ViewBuilder let content: Content
     var body: some View {
         content
-            .frame(width: 88, height: 56)
+            .frame(width: SettingsMetrics.pictureWidth, height: 56)
             .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-            .padding(3)
+            .padding(SettingsMetrics.pictureBorder)
             .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.white))
             .accessibilityHidden(true)
     }
@@ -160,6 +164,7 @@ struct SettingsPictureFrame<Content: View>: View {
 struct SettingsFeatureRow<Picture: View, Trailing: View, Below: View>: View {
     let title: String
     let detail: Text
+    private var isExpanded: Binding<Bool>?
     @ViewBuilder let picture: Picture
     @ViewBuilder let trailing: Trailing
     @ViewBuilder let below: Below
@@ -173,22 +178,38 @@ struct SettingsFeatureRow<Picture: View, Trailing: View, Below: View>: View {
         self.below = below()
     }
 
-    init(_ title: String, detail: String, @ViewBuilder picture: () -> Picture,
+    init(_ title: String, detail: String, isExpanded: Binding<Bool>? = nil, @ViewBuilder picture: () -> Picture,
          @ViewBuilder trailing: () -> Trailing, @ViewBuilder below: () -> Below = { EmptyView() }) {
         self.init(title, detail: Text(detail), picture: picture, trailing: trailing, below: below)
+        self.isExpanded = isExpanded
     }
 
     private var hasPicture: Bool { Picture.self != EmptyView.self }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 14) {
+        HStack(alignment: .center, spacing: SettingsMetrics.pictureSpacing) {
             if hasPicture {
                 SettingsPictureFrame { picture }
                     .onAppear { SettingsShownRows.pictureAppeared(title) }
                     .onDisappear { SettingsShownRows.pictureDisappeared(title) }
             }
             VStack(alignment: .leading, spacing: hasPicture ? 4 : 2) {
-                Text(title).font(.system(size: 13))
+                if let isExpanded {
+                    Button { isExpanded.wrappedValue.toggle() } label: {
+                        HStack(spacing: 6) {
+                            Text(title).font(.system(size: 13))
+                            Image(systemName: isExpanded.wrappedValue ? "chevron.down" : "chevron.forward")
+                                .font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityValue(isExpanded.wrappedValue ? "Expanded" : "Collapsed")
+                } else {
+                    Text(title).font(.system(size: 13))
+                }
                 detail
                     .font(.system(size: 11)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

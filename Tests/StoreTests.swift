@@ -3428,6 +3428,7 @@ enum StoreTests {
         let space = store.focusedSpace
         let a = store.createTab(url: "https://a.example/", select: false)
         let source = store.createTab(url: "https://source.example/", select: false)
+        store.settings.groupCommandClickedLinks = false
         expect(store.linkGroupSlot(for: source.id) == nil, "off, a ⌘-clicked link isn't grouped")
         store.settings.groupCommandClickedLinks = true
         let before = store.children(of: space.todayContainerID).map(\.id)
@@ -3477,6 +3478,7 @@ enum StoreTests {
         let store = AppComposition(clock: ManualScheduler()).store
         let space = store.focusedSpace
         store.settings.newTabsAtTop = true
+        store.settings.groupCommandClickedLinks = false
         let loose = store.createTab(url: "https://loose.example/", select: false)
         let youtube = store.createTab(url: "https://youtube.example/", pinned: true, select: false)
         let mail = store.createTab(url: "https://mail.example/", select: false, parent: space.favoritesContainerID)

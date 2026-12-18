@@ -1,13 +1,16 @@
 import Foundation
 
-/// Settings ▸ Max ▸ "Add emoji to new tab groups", OpenBrowser's own (Dia's cloud AI picks a group's emoji; OpenBrowser asks only the Mac's
-/// Apple Intelligence), off by default. While Open folders on cards is on, a group in Today gets one emoji, once: when it
-/// first holds tabs from two or more sites. The model picks it from the group's tab titles and nothing else, and the app
-/// saves it as the group's `groupIconKey`, so it shows by `GroupIcon`'s first rule and an icon the person picks replaces
-/// it. Tabs that join or leave the group later do not change it. Asking the model and drawing the picture are the app's
-/// (GroupEmojiService).
+/// Settings ▸ Max ▸ Add emoji to new tab groups. A group in Today can get an emoji from its tab titles.
+/// Automatic link groups return to a site logo when their tabs share one site again.
 public enum GroupEmoji {
     public static let responseTokenLimit = 32
+    /// Distinguish generated link icons from an emoji picked in Change Icon…, even after a restart.
+    public static let linkEmojiPrefix = TabCustomIcon.emojiPrefix + "link-"
+
+    public static func restoreLogo(_ group: SidebarItem, item: (UUID) -> SidebarItem?, enabled: Bool) -> Bool {
+        group.isLinkGroup && group.groupIconKey?.hasPrefix(linkEmojiPrefix) == true
+            && (!enabled || GroupAutoColor.sites(of: group, item: item).count < 2)
+    }
 
     /// The model's instructions. The titles come in the prompt, one line each, so a title cannot add an instruction.
     public static let instructions = """
@@ -32,13 +35,12 @@ public enum GroupEmoji {
         (["Tab titles:"] + titles.map { "- " + $0 }).joined(separator: "\n")
     }
 
-    /// Whether `group` can take an emoji at all: a group in Today that shows an icon of its own on cards (`GroupIcon`), and
-    /// not a ⌘-click group, which shows the tab clicked from. A live folder and a Tidy Tabs group keep their glyph, and a
+    /// A group in Today that shows an icon of its own on cards. A live folder and a Tidy Tabs group keep their glyph, and a
     /// Tidy Tabs group's menu has no Change Icon… for a person to replace it. A folder in Pinned shows its first tab's logo
     /// on cards but is no new tab group, so it takes one only once it is let go in Today. Site icons on folders doesn't
     /// count: this switch is a pick of its own, and its emoji shows with that one off, as a picked icon does.
     public static func takes(_ group: SidebarItem, item: (UUID) -> SidebarItem?, cards: Bool) -> Bool {
-        guard !group.isLinkGroup, GroupIcon.shown(group, item: item, cards: cards) != .folder,
+        guard GroupIcon.shown(group, item: item, cards: cards) != .folder,
               case .today? = GroupIcon.section(of: group, item: item) else { return false }
         return true
     }
@@ -62,11 +64,8 @@ public enum GroupEmoji {
         return first.properties.isEmojiPresentation || (first.properties.isEmoji && c.unicodeScalars.count > 1)
     }
 
-    /// What OpenBrowser keeps in memory between looks at the sidebar: the groups that take an emoji (`takes`) seen holding tabs
-    /// from two or more sites, asked about or not, so each is asked about at most once, and only when it first holds
-    /// them. The first look, after a launch or once cards, the switch and Apple Intelligence are all on again, only
-    /// takes note: a group that already holds several sites then is not new. A group that does not take one is not
-    /// noted, so a pinned folder let go in Today, or a ⌘-click group that becomes the person's, is new there.
+    /// Regular groups get one chance when they first become mixed after launch. Link groups follow their
+    /// current sites, including when restored from disk or when a second site joins again.
     public struct Watch: Sendable {
         /// nil while the rule cannot act.
         private var seen: Set<UUID>?
@@ -80,11 +79,14 @@ public enum GroupEmoji {
             let first = seen == nil
             var seen = self.seen ?? []
             var ask: [UUID] = []
-            for group in groups where !seen.contains(group.id) && GroupEmoji.takes(group, item: item, cards: cards) {
+            for group in groups where (group.isLinkGroup || !seen.contains(group.id)) && GroupEmoji.takes(group, item: item, cards: cards) {
                 let count = GroupAutoColor.sites(of: group, item: item).count
-                guard count >= 2 else { continue }
-                if !first, GroupEmoji.asks(group, item: item, sites: count, cards: cards, enabled: enabled, available: available,
-                                           askedBefore: false) {
+                guard count >= 2 else {
+                    if group.isLinkGroup { seen.remove(group.id) }
+                    continue
+                }
+                if (!first || group.isLinkGroup), GroupEmoji.asks(group, item: item, sites: count, cards: cards,
+                                                                 enabled: enabled, available: available, askedBefore: seen.contains(group.id)) {
                     ask.append(group.id)
                 }
                 seen.insert(group.id)

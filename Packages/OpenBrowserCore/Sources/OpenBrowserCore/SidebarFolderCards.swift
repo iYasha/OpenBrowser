@@ -1,6 +1,6 @@
 import CoreGraphics
 
-/// Folder cards (GitHub #971, after Dia), OpenBrowser's own and off by default (Settings ▸ Tabs ▸ Sidebar ▸ "Open folders on
+/// Folder cards (GitHub #971, after Dia), on for new users (Settings ▸ Design ▸ Sidebar ▸ "Open folders on
 /// cards"): an open folder and everything listed under it sit on a rounded card (Dia's tab group card: a faint fill and
 /// a hairline edge), and a folder open inside it on a card of its own. Arc draws open folders flat.
 ///

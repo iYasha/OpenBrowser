@@ -1,5 +1,5 @@
 # promise: #999
-# Settings ▸ Links ▸ "Group links you ⌘-click" (after Dia 1.58.1, OpenBrowser's own, off by default), with real ⌘-clicks on the
+# Settings ▸ Tabs & Links ▸ New tabs ▸ "Group links you ⌘-click" (after Dia 1.58.1), with real ⌘-clicks on the
 # engine: the first link from a loose Today tab makes "Group 1" in that tab's place, the tab and then the link's in it,
 # and the page stays in front; the second goes to the group's end. Closing the two link tabs leaves the page alone in
 # it, so the group goes and the page is back in Today. The decision is OpenBrowserCore's (LinkGroupFolderTests).

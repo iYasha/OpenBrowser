@@ -4,6 +4,8 @@ OpenBrowser groups tabs so you can view several pages in one browser window.
 
 ## Language
 
+**Link group** is a temporary sidebar group of related tabs opened from one another. The group has its own header, and each tab keeps its title and icon.
+
 **Split view** is a group of tabs displayed together in one window. Each tab occupies one **pane**.
 
 **Pane** is one member of a **split view**, with its own toolbar and page or empty search field.

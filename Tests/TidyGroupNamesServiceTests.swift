@@ -15,11 +15,18 @@ enum TidyGroupNamesServiceTests {
         await namesTheGroupOnceItsTabsHaveTitles()
         await offOrUnavailableNamesNothing()
         await aRenameWhileTheModelThinksWins()
-        await aNameMaxGaveStays()
-        await noUsableAnswerWaitsForNewTabs()
+        await refreshesAutomaticNamesOnly()
+        await movingAndClosingTabsRefreshesTheName()
+        await noUsableAnswerWaitsForNewInput()
         await aGroupIsNamedAfterItsSiteWithoutMax()
         await aSplitsPanesCountForTheName()
         await aPanesLateTitleNamesTheGroup()
+        await pageTextRequiresOptIn()
+        await incognitoTabsStayPrivate()
+        await excerptsShareOneDeadline()
+        await disablingPageTextDropsPendingReads()
+        await renamingWhileReadingDropsTheExcerpts()
+        await addingATabReplacesAnUnfinishedRequest()
         print("Tidy group names: \(checks) checks passed")
     }
 
@@ -41,8 +48,9 @@ enum TidyGroupNamesServiceTests {
         private var waiting: [CheckedContinuation<Void, Never>] = []
         func generate(_ tabs: [LinkGroupNames.Tab], _ language: String) async -> String? {
             asked.append(tabs)
+            let response = answer
             if hold { await withCheckedContinuation { waiting.append($0) } }
-            return answer
+            return response
         }
         func release() { waiting.forEach { $0.resume() }; waiting.removeAll() }
     }
@@ -60,6 +68,7 @@ enum TidyGroupNamesServiceTests {
             let model = self.model
             service = TidyGroupNamesService(generate: { await model.generate($0, $1) }, modelAvailable: { model.available })
             store.linkGroupChanged = { [unowned self] in self.service.groupChanged($0, store: self.store) }
+            store.tidyGroupNamesDisabled = { [unowned self] in self.service.cancelAll() }
         }
         /// A link ⌘-clicked in `source`: its tab goes where the group says, titled once its page loads.
         @discardableResult
@@ -75,6 +84,110 @@ enum TidyGroupNamesServiceTests {
             clock.advance(by: TidyGroupNamesService.settle + 0.1)
             for _ in 0..<50 { await Task.yield() }
         }
+    }
+
+    @MainActor
+    private static func pageTextRequiresOptIn() async {
+        let f = Fixture()
+        f.store.settings.groupNamePageText = false
+        var reads = 0
+        f.service.readPage = { _, _, finish in reads += 1; finish("Private tab text") }
+        let a = f.store.createTab(url: "https://a.example/x", select: false)
+        f.store.updateTab(a.id, title: "First")
+        f.click(from: a.id, "https://b.example/y", title: "Second")
+        await f.settle()
+        expect(reads == 0 && f.model.asked.first?.count == 2, "title-only mode reads no pages")
+    }
+
+    @MainActor
+    private static func incognitoTabsStayPrivate() async {
+        let f = Fixture()
+        f.store.settings.groupNamePageText = true
+        let window = f.store.addIncognitoWindow(frame: nil)
+        let a = f.store.createTab(url: "https://a.example/x", in: window.focusedSpaceID, select: false)
+        f.store.updateTab(a.id, title: "First")
+        var reads = 0
+        f.service.readPage = { _, _, done in reads += 1; done("Private") }
+        expect(f.store.isIncognito(item: a.id), "the source is in an incognito space")
+        expect(f.click(from: a.id, "https://b.example/y", title: "Second") == nil, "incognito clicks never create a link group")
+        await f.settle()
+        expect(reads == 0 && f.model.asked.isEmpty, "incognito tabs supply neither titles nor page text")
+    }
+
+    @MainActor
+    private static func excerptsShareOneDeadline() async {
+        let f = Fixture()
+        f.store.settings.groupNamePageText = true
+        let a = f.store.createTab(url: "https://a.example/x", select: false)
+        f.store.updateTab(a.id, title: "First")
+        var late: (@MainActor (String?) -> Void)?
+        f.service.readPage = { tab, _, done in
+            if tab == a.id { late = done } else { done("## Tab groups") }
+        }
+        f.click(from: a.id, "https://b.example/y", title: "Second")
+        await f.settle()
+        expect(f.model.asked.isEmpty && late != nil, "a live page is still pending")
+        f.clock.advance(by: TidyGroupNamesService.pageTimeout)
+        for _ in 0..<50 { await Task.yield() }
+        expect(f.model.asked.first?.map(\.markdown) == [nil, "## Tab groups"], "the slow page keeps its title in sidebar order")
+        late?("Arrived late")
+        await f.settle()
+        expect(f.model.asked.count == 1, "a late callback never starts another generation")
+    }
+
+    @MainActor
+    private static func disablingPageTextDropsPendingReads() async {
+        let f = Fixture()
+        f.store.settings.groupNamePageText = true
+        var callbacks: [@MainActor (String?) -> Void] = []
+        f.service.readPage = { _, _, done in callbacks.append(done) }
+        let a = f.store.createTab(url: "https://a.example/x", select: false)
+        f.store.updateTab(a.id, title: "First")
+        f.click(from: a.id, "https://b.example/y", title: "Second")
+        await f.settle()
+        expect(callbacks.count == 2, "each grouped page is read once")
+        f.store.settings.groupNamePageText = false
+        callbacks.forEach { $0("Withdrawn") }
+        await f.settle()
+        expect(f.model.asked.isEmpty, "withdrawn excerpts never reach the model")
+    }
+
+    @MainActor
+    private static func renamingWhileReadingDropsTheExcerpts() async {
+        let f = Fixture()
+        f.store.settings.groupNamePageText = true
+        var callbacks: [@MainActor (String?) -> Void] = []
+        f.service.readPage = { _, _, done in callbacks.append(done) }
+        let a = f.store.createTab(url: "https://a.example/x", select: false)
+        f.store.updateTab(a.id, title: "First")
+        guard let b = f.click(from: a.id, "https://b.example/y", title: "Second"), let group = f.group(of: b.id) else {
+            return expect(false, "grouped")
+        }
+        await f.settle()
+        expect(callbacks.count == 2, "the name is waiting for excerpts")
+        f.store.rename(group.id, to: "My group")
+        callbacks.forEach { $0("Late excerpt") }
+        await f.settle()
+        expect(f.model.asked.isEmpty && f.store.item(group.id)?.title == "My group", "no generation after a manual rename")
+    }
+
+    @MainActor
+    private static func addingATabReplacesAnUnfinishedRequest() async {
+        let f = Fixture()
+        f.model.hold = true
+        let a = f.store.createTab(url: "https://a.example/x", select: false)
+        f.store.updateTab(a.id, title: "One")
+        f.click(from: a.id, "https://b.example/y", title: "Two")
+        await f.settle()
+        f.model.hold = false
+        f.model.answer = "Three Pages"
+        f.click(from: a.id, "https://c.example/z", title: "Three")
+        await f.settle()
+        expect(f.model.asked.map(\.count) == [2, 3], "a new tab before the first answer starts a fresh request for the whole group")
+        expect(f.group(of: a.id)?.title == "Three Pages", "the replacement request can name the group")
+        f.model.release()
+        await f.settle()
+        expect(f.group(of: a.id)?.title == "Three Pages", "the older two-page answer cannot replace the new name")
     }
 
     @MainActor
@@ -138,8 +251,12 @@ enum TidyGroupNamesServiceTests {
         expect(f.model.asked.isEmpty, "only the link's page has its title: not asked")
         f.store.updateTab(b.id, title: "The best toasters, tested")
         await f.settle()
-        expect(f.model.asked.count == 1 && f.model.asked.first?.count == 3, "asked once the pane's title came, with both panes and the link")
+        expect(f.model.asked.map { $0.map(\.title) } == [["The best toasters, tested", "Breville Die-Cast 4-Slice Toaster"]],
+               "the titled pane and link are enough to start naming")
         expect(f.store.item(group.id)?.title == "Toaster Shopping", "named by the model")
+        f.store.updateTab(a.id, title: "Wirecutter picks")
+        await f.settle()
+        expect(f.model.asked.map(\.count) == [2, 3], "the other pane's late title refreshes the name with all three tabs")
     }
 
     @MainActor
@@ -180,7 +297,7 @@ enum TidyGroupNamesServiceTests {
     }
 
     @MainActor
-    private static func aNameMaxGaveStays() async {
+    private static func refreshesAutomaticNamesOnly() async {
         let f = Fixture()
         let a = f.store.createTab(url: "https://a.example/x", select: false)
         f.store.updateTab(a.id, title: "Alpha article")
@@ -190,15 +307,45 @@ enum TidyGroupNamesServiceTests {
         f.model.answer = "Something Else"
         f.click(from: a.id, "https://c.example/z", title: "Gamma article")
         await f.settle()
-        expect(f.model.asked.count == 1 && f.group(of: l.id)?.title == "Toaster Shopping", "a tab joining doesn't rename it")
-        f.store.rename(f.group(of: l.id)!.id, to: "Ours")
-        f.click(from: a.id, "https://d.example/w", title: "Delta article")
+        expect(f.model.asked.map(\.count) == [2, 3] && f.group(of: l.id)?.title == "Something Else", "a tab joining refreshes the name")
+        f.model.answer = "New Topic"
+        f.store.updateTab(l.id, url: "https://b.example/next", title: "New topic")
+        f.store.updateTab(l.id, title: "New topic, updated")
         await f.settle()
-        expect(f.model.asked.count == 1, "a folder the user renamed is never asked about")
+        expect(f.model.asked.count == 3 && f.model.asked.last?[1].title == "New topic, updated", "navigation and titles settle together")
+        expect(f.group(of: l.id)?.title == "New Topic", "a navigation refreshes the name")
+        f.store.updateTab(l.id, title: "New topic, updated")
+        await f.settle()
+        expect(f.model.asked.count == 3, "neither applying the name nor reporting the same title starts a request")
+        f.store.rename(f.group(of: l.id)!.id, to: "Ours")
+        f.store.updateTab(l.id, title: "Another article")
+        await f.settle()
+        expect(f.model.asked.count == 3 && f.group(of: l.id)?.title == "Ours", "a folder the user renamed is never asked about")
     }
 
     @MainActor
-    private static func noUsableAnswerWaitsForNewTabs() async {
+    private static func movingAndClosingTabsRefreshesTheName() async {
+        let f = Fixture()
+        let a = f.store.createTab(url: "https://a.example/x", select: false)
+        f.store.updateTab(a.id, title: "One")
+        f.click(from: a.id, "https://b.example/y", title: "Two")
+        guard let group = f.group(of: a.id) else { return expect(false, "grouped") }
+        await f.settle()
+        let c = f.store.createTab(url: "https://c.example/z", select: false)
+        f.store.updateTab(c.id, title: "Three")
+        f.store.moveItem(c.id, to: group.id, index: nil)
+        await f.settle()
+        f.store.moveItem(c.id, to: f.store.focusedSpace.todayContainerID, index: nil)
+        await f.settle()
+        f.store.moveItem(c.id, to: group.id, index: nil)
+        await f.settle()
+        f.store.archiveTab(c.id, reason: .manual)
+        await f.settle()
+        expect(f.model.asked.map(\.count) == [2, 3, 2, 3, 2], "moving a tab in and out and closing it update the whole group")
+    }
+
+    @MainActor
+    private static func noUsableAnswerWaitsForNewInput() async {
         let f = Fixture()
         f.model.answer = "  ...  "
         let a = f.store.createTab(url: "https://a.example/x", select: false)
@@ -208,11 +355,11 @@ enum TidyGroupNamesServiceTests {
         expect(f.model.asked.count == 1 && f.group(of: l.id)?.title == "Group 1", "nothing usable: Group 1 stays")
         f.store.updateTab(l.id, title: "Beta article, part 2")
         await f.settle()
-        expect(f.model.asked.count == 1, "the same tabs aren't asked about again")
+        expect(f.model.asked.count == 2, "a new page title gives the model another chance")
         f.model.answer = "Alphabet"
         f.click(from: a.id, "https://c.example/z", title: "Gamma article")
         await f.settle()
-        expect(f.model.asked.count == 2 && f.group(of: l.id)?.title == "Alphabet", "a new tab: asked again, and named")
+        expect(f.model.asked.count == 3 && f.group(of: l.id)?.title == "Alphabet", "a new tab: asked again, and named")
     }
 
     // promise: #999

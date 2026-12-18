@@ -34,6 +34,7 @@ enum AskOnPageLifecycleTests {
         await realStoreOffOn()
         await streamsAndStoreIdentity()
         await completedAndMasterReplacement()
+        masterSwitchIncludesGroupPageText()
         await realProfileOffOn()
         await actualAvailabilityEdges()
         await freshAvailabilityAtDelivery()
@@ -230,6 +231,16 @@ enum AskOnPageLifecycleTests {
             "the actual six-feature master switch write sequence cannot revive an old request")
         expect(store.settings.tidyTabs && store.settings.tidyTabTitles && store.settings.askOnPage && store.settings.instantLinks,
             "Ask invalidation preserves the master switch's other feature values")
+    }
+
+    private static func masterSwitchIncludesGroupPageText() {
+        let store = store()
+        store.settings = AppSettings()
+        expect(store.settings.tidyGroupNames && !store.settings.groupNamePageText, "fresh settings use titles only")
+        applyProductionMaxSwitch(store, true)
+        expect(store.settings.tidyGroupNames && store.settings.groupNamePageText, "Turn On All enables page text")
+        applyProductionMaxSwitch(store, false)
+        expect(!store.settings.tidyGroupNames && !store.settings.groupNamePageText, "Turn Off Max disables both")
     }
 
     // promise: #393

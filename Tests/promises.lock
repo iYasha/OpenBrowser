@@ -2274,12 +2274,12 @@
 #999   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkGroupFolderTests.swift::aPinnedTabsNextLinksJoinItsGroup  31db1c54eb14
 #999   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkGroupNamesTests.swift::aNewGroupIsNamedAfterItsSite  628cc580452f
 #999   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkGroupNamesTests.swift::aPageWithoutASiteKeepsGroupN  53d2d4f799b3
-#999   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkGroupNamesTests.swift::maxStillNamesAGroupCalledAfterItsSite  a58b0c728192
+#999   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkGroupNamesTests.swift::maxStillNamesAGroupCalledAfterItsSite  5a793b53a44a
 #999   Tests/Scenarios/link-group-command-click.scenario  d79a1e4a9bea
 #999   Tests/Scenarios/link-group-pinned-command-click.scenario  7a551903a192
 #999   Tests/Scenarios/link-group-site-name.scenario  50eccd6c6b56
-#999   Tests/StoreTests.swift::linkGroupsFormAndGo  d05bc8405934
-#999   Tests/StoreTests.swift::pinnedLinkGroupsGather  9ce95963d140
+#999   Tests/StoreTests.swift::linkGroupsFormAndGo  593cb5b8cf42
+#999   Tests/StoreTests.swift::pinnedLinkGroupsGather  373db995424e
 #999   Tests/TidyGroupNamesServiceTests.swift::aGroupIsNamedAfterItsSiteWithoutMax  a26bc0b52e35
 #1002  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobilePageZoomTests.swift::pageZoomLaysThePageOutAgain  c15e882900a9
 #1002  iOS/OpenBrowserUITests/PageZoomTests.swift::testAZoomedPageIsLaidOutAgainWhenTurned  9a539a81ba03
@@ -2932,7 +2932,7 @@
 #1339  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkGroupFolderTests.swift::aPanesTitleTellsItsSplitsGroup  2fa55ecebbc7
 #1339  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkGroupFolderTests.swift::aSplitsPaneGroupsTheWholeSplit  a2ea50570098
 #1339  Tests/Scenarios/link-group-split-command-click.scenario  5484dad19e6c
-#1339  Tests/TidyGroupNamesServiceTests.swift::aPanesLateTitleNamesTheGroup  5e12a15c80db
+#1339  Tests/TidyGroupNamesServiceTests.swift::aPanesLateTitleNamesTheGroup  ed25b576fcb3
 #1339  Tests/TidyGroupNamesServiceTests.swift::aSplitsPanesCountForTheName  bfd14fc5c89f
 #1340  iOS/OpenBrowserUITests/ClearDataTests.swift::testTheClearDataSheetIsReadableInDarkMode  f665ebfe5e14
 #1341  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ImportedTypedHistoryTests.swift::zenAndFirefoxBringWhatWasTypedInTheirAddressBar  1b202c4b9434
