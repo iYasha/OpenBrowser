@@ -40,6 +40,7 @@ copy_app_notices() {
 # The pinned engine embeds the service name in a fixed-width C string. Update
 # only the staged binary, before signing. A source rebuild already uses the
 # personal service. Fail packaging on layout changes or an ambiguous match.
+# Print the byte offset so SafeStorage can verify the string without a full scan.
 configure_storage() {
   python3 - "$1" "$2" <<'PY'
 import mmap
@@ -61,6 +62,7 @@ with open(sys.argv[1], "r+b") as binary, mmap.mmap(binary.fileno(), 0) as data:
         sys.exit("Unknown engine Keychain service layout")
     offset = matches[0]
     data[offset:offset + 16] = target
+    print(offset)
 PY
 }
 

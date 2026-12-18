@@ -144,17 +144,23 @@ enum PageScript {
         return frames.size !== before;
       };
       const roots = new WeakSet(), captured = new WeakSet();
+      // Visit descendants without allocating a page-sized NodeList at DOMContentLoaded.
+      // Shadow roots are separate trees, visited explicitly when we reach their hosts.
+      const forEachDescendant = (root, visit) => {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+        for (let element = walker.nextNode(); element; element = walker.nextNode()) visit(element);
+      };
       // Open shadow roots holding a frame, or a shadow host on the way down to one, looked for as the frames change:
       // a frame or host removed from one changes only it.
       let framed = [];
       const framedRoots = (root, out) => {
-        for (const element of root.querySelectorAll('*')) {
+        forEachDescendant(root, element => {
           const shadow = element.shadowRoot;
-          if (!shadow) continue;
+          if (!shadow) return;
           const before = out.length;
           framedRoots(shadow, out);
           if (out.length > before || shadow.querySelector('iframe, frame')) out.push(shadow);
-        }
+        });
         return out;
       };
       const findFramed = () => { framed = frames.size ? framedRoots(document, []) : []; };
@@ -238,14 +244,17 @@ enum PageScript {
         for (const name of ['playing', 'pause', 'ended', 'emptied', 'resize']) root.addEventListener(name, update, true);
         mutations.observe(root, {childList: true, subtree: true});
       };
-      const visit = element => {
-        if (element instanceof HTMLVideoElement) read(element);
+      const visitShadow = element => {
         const shadow = element.shadowRoot;
         if (shadow && !roots.has(shadow)) inspectRoot(shadow);
       };
+      const visit = element => {
+        if (element instanceof HTMLVideoElement) read(element);
+        visitShadow(element);
+      };
       const scan = node => {
         if (node instanceof Element) visit(node);
-        if (node.childElementCount) for (const element of node.querySelectorAll('*')) visit(element);
+        if (node.childElementCount) forEachDescendant(node, visit);
       };
       const inspectRoot = root => {
         const hasVideo = root instanceof Document
@@ -256,11 +265,7 @@ enum PageScript {
           scan(root);
         } else {
           capture(root);
-          if (root.childElementCount) {
-            for (const element of root.querySelectorAll('*')) {
-              if (element.shadowRoot && !roots.has(element.shadowRoot)) inspectRoot(element.shadowRoot);
-            }
-          }
+          if (root.childElementCount) forEachDescendant(root, visitShadow);
         }
       };
       const mutations = new MutationObserver(records => {

@@ -12,6 +12,11 @@ wait 1
 openbrowser://debug?isolatedJS=['start',__openbrowserVideo.debug()].join(' ')
 expect-log OpenBrowser isolatedJS → .*"value":"start waiting idle"
 
+# Restoring a page uses the same video discovery as DOMContentLoaded. It should not
+# allocate a list of every element just to find open shadow roots.
+openbrowser://debug?isolatedJS=(()=>{const query=document.querySelectorAll;let lists=0;document.querySelectorAll=function(s){if(s==='*')lists++;return query.call(this,s)};try{dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))}finally{delete document.querySelectorAll}return ['full lists',lists,__openbrowserVideo.debug()].join(' ')})()
+expect-log OpenBrowser isolatedJS → .*"value":"full lists 0 waiting idle"
+
 # A shadow root attached to a host already in the page: the light DOM never changes.
 openbrowser://debug?cdp=Runtime.evaluate&params={"userGesture":true,"awaitPromise":true,"expression":"const host = document.createElement('div'); document.body.append(host); const shadowed = document.createElement('video'); shadowed.src = 'clip.mp4'; shadowed.muted = true; shadowed.loop = true; host.attachShadow({mode:'open'}).append(shadowed); shadowed.play().then(() => 'shadow playing=' + !shadowed.paused)"}
 expect-log "value":"shadow playing=true"

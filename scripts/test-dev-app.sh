@@ -128,10 +128,22 @@ alert="$APP/Contents/Frameworks/Cra Framework.framework/Versions/Current/Helpers
   fail "modified the vendor notification helper"
 codesign --verify --deep --strict "$APP" 2>&1 || fail "the bundle's signature doesn't verify"
 cmp -s "$ENG/.cra-source" "$APP/Contents/Resources/engine-source" || fail "the bundle doesn't record its engine"
+offset="$APP/Contents/Resources/StorageServiceOffset.txt"
+[ -s "$offset" ] || fail "missing engine Keychain service offset"
+python3 - "$APP/Contents/Frameworks/Cra Framework.framework/Cra Framework" "$offset" <<'PY'
+from pathlib import Path
+import sys
+
+binary, offset = map(Path, sys.argv[1:])
+assert offset.read_text().strip() == str(binary.read_bytes().index(b"OpenBrowser Test\0"))
+PY
 
 # Again with nothing changed: the bundle stays; with another engine it is made again.
 out="$(dev)" || fail "the second build failed: $out"
 grep -q '^Creating ' <<<"$out" && fail "an unchanged engine was copied again"
+mv "$offset" "$T/old-offset"
+out="$(dev)" || fail "the build without an offset failed: $out"
+cmp -s "$T/old-offset" "$offset" || fail "a legacy bundle didn't get its offset"
 # A Dock tile Info.plist edit reaches the bundle though the plug-in's binary didn't change, and it stays signed.
 DOCK="$APP/Contents/PlugIns/OpenBrowserDockTile.docktileplugin"
 $PB -c "Add :OpenBrowserTestEdit string dock-edit" "$T/resources/DockTile-Info.plist"

@@ -41,6 +41,7 @@ enum StoreTests {
         // Every n-th test from the k-th with --rest k/n: scripts/test-store.sh runs the rest as n processes at once,
         // beside the parts in `apart` (each test sets up its own store and clock; one process ran them all in ~10 s).
         let rest: [@MainActor () throws -> Void] = [
+            { try frameworkStorageService() },
             { try arcImport() },
             { try arcImportBringsArcsSwitches() },
             { try arcSwitchesNeedTheSettingsTick() },
@@ -281,6 +282,30 @@ enum StoreTests {
             }
         }
         print("Store: \(checks) checks passed")
+    }
+
+    private static func frameworkStorageService() throws {
+        let binary = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let offset = binary.appendingPathExtension("txt")
+        defer {
+            try? FileManager.default.removeItem(at: binary)
+            try? FileManager.default.removeItem(at: offset)
+        }
+        let name = SafeStorage.service
+        try Data("abc\(name)\0".utf8).write(to: binary)
+        expect(SafeStorage.frameworkMatches(binary, offsetFile: nil), "legacy bundles scan for the service")
+        try Data("3\n".utf8).write(to: offset)
+        expect(SafeStorage.frameworkMatches(binary, offsetFile: offset), "the last complete service matches")
+        for bad in ["0", "4", "-1", String(Int.max), "", "invalid"] {
+            try Data(bad.utf8).write(to: offset)
+            expect(!SafeStorage.frameworkMatches(binary, offsetFile: offset), "no scan on bad offset '\(bad)'")
+        }
+        try Data("0".utf8).write(to: offset)
+        for wrong in ["\(name)", "\(name)!", "Cra Safe Storage\0"] {
+            try Data(wrong.utf8).write(to: binary)
+            expect(!SafeStorage.frameworkMatches(binary, offsetFile: offset), "the exact C string is required")
+            expect(!SafeStorage.frameworkMatches(binary, offsetFile: nil), "legacy check requires the exact C string")
+        }
     }
 
     @MainActor
