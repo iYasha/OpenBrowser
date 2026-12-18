@@ -84,12 +84,31 @@ extension AppDelegate {
         }
         // Opens what normally needs a pointer or a held key, for screenshots.
         if let v = dict["downloads"] { main.sidebarUI.downloadsListOpen = v == "1"; return true }
+        // downloadsHover=1|0: the pointer on the Library button or off it, as its tracking area tells the downloads list (#1747).
+        if let v = dict["downloadsHover"] {
+            main.sidebarUI.libraryHovered = v == "1"
+            main.sidebarUI.downloadsHoverChanged()
+            return true
+        }
+        // downloadsFolderFile=<name>: a file (a folder for a name ending in "/") in a test run's Downloads folder, as another
+        // app leaves one; =-<name> deletes it (#1747). downloadsHide=<name>: Hide from OpenBrowser on the hover list's row of that name.
+        if let name = dict["downloadsFolderFile"] { DownloadsFolderWatcher.writeTestFile(named: name); return true }
+        if let name = dict["downloadsHide"] {
+            guard let row = DownloadHistory.shared.recent().first(where: { $0.name == name }) else {
+                OpenBrowserLog.note("downloads hide \(name): no such row"); return true
+            }
+            DownloadHistory.shared.hide(row)
+            OpenBrowserLog.note("downloads hide \(name): hidden")
+            return true
+        }
         // downloadDestination=cancel: the downloads OPENBROWSER_TEST_HOLD_DOWNLOAD_DESTINATION held answered as
         // a save panel's Cancel is (#491); =save&path=<file>: as a panel that saved there (#1091).
         if dict["downloadDestination"] == "cancel" { DownloadDestinations.debugAnswerHeld(nil); return true }
         if dict["downloadDestination"] == "save", let path = dict["path"] {
             DownloadDestinations.debugAnswerHeld(URL(fileURLWithPath: path)); return true
         }
+        // downloadFinishLate=<seconds>: Chromium's "finished" reports reach the windows that much later (#1948).
+        if let v = dict["downloadFinishLate"].flatMap(TimeInterval.init) { MainWindowController.debugFinishLate = v; return true }
         // What a running download's menu does (pause, resume, cancel), to the newest one in
         // progress; `downloadState` logs how the rows read (#272).
         if let v = dict["download"] {
@@ -177,10 +196,12 @@ extension AppDelegate {
             OpenBrowserLog.note("library downloads \(label): \(rows.joined(separator: " | "))")
             return true
         }
-        // downloadsList=<label>: the hover list's rows, oldest first, screenshots marked (Arc's Library button).
+        // downloadsList=<label>: the hover list's rows, oldest first, screenshots and the Downloads folder's files marked
+        // (Arc's Library button); &incognito=1: an incognito window's.
         if let label = dict["downloadsList"] {
-            let rows = DownloadHistory.shared.recent().map { row -> String in
+            let rows = DownloadHistory.shared.recent(incognito: dict["incognito"] == "1").map { row -> String in
                 if case .finished(let e) = row, DownloadHistory.shared.isScreenshot(e) { return "screenshot:" + row.name }
+                if case .finished(let e) = row, DownloadHistory.shared.isFolderFile(e) { return "folder:" + row.name }
                 return row.name
             }
             OpenBrowserLog.note("downloads list \(label): \(rows.joined(separator: " | "))")
@@ -665,9 +686,12 @@ extension AppDelegate {
             }
             return true
         }
-        // picks=<label>: "picks <label>: <n>[ <url>, …]", the tabs picked with ⌘/⇧-click now, by address (PicksAfterDrop).
+        // picks=<label>: "picks <label>: <n>[ <url>, …]", the tabs picked with ⌘/⇧-click now, by address (PicksAfterDrop),
+        // and a picked folder as "folder:<name>" (#1972).
         if let label = dict["picks"] {
-            let urls = main.sidebarUI.multiSelection.compactMap { store.item($0)?.tab?.url }.sorted()
+            let urls = main.sidebarUI.multiSelection.compactMap { id in
+                store.item(id).flatMap { $0.isFolder ? "folder:\($0.title ?? "")" : $0.tab?.url }
+            }.sorted()
             OpenBrowserLog.note("picks \(label): \(urls.count)" + (urls.isEmpty ? "" : " " + urls.joined(separator: ", ")))
             return true
         }
@@ -932,10 +956,8 @@ extension AppDelegate {
             return true
         }
         if let f = dict["folderPreview"] {
-            if let id = UUID(uuidString: f) { SpaceListView.debugFolderPreview(id, ui: main.sidebarUI) } else {
-                FolderPreviewController.shared.preview?.debugPointer(onRow: -1)
-                FolderPreviewController.shared.close()
-            }
+            if let id = UUID(uuidString: f) { SpaceListView.debugFolderPreview(id, ui: main.sidebarUI) }
+            else { FolderPreviewController.shared.debugClose() }
             return true
         }
         if let t = dict["expandFolder"] {
@@ -1242,6 +1264,12 @@ extension AppDelegate {
         // trackpad ticks so far.
         if let r = dict["libraryReveal"] {
             main.debugLibraryReveal(CGFloat(Double(r) ?? 0), lift: r == "lift")
+            return true
+        }
+        // libraryRevealPixels=<label>: the shrink the space's content shows under the Library swipe held there, and how
+        // many of its drawn layers are off the window's contents scale (each one redrawn at every step of a swipe).
+        if let label = dict["libraryRevealPixels"] {
+            OpenBrowserLog.note("library reveal pixels \(label): " + ((main.shell.sidebarHost as? SidebarView)?.debugRecedePixels() ?? "no sidebar"))
             return true
         }
         // swipePages=<label>: "swipe pages <label>: spacesAndLibrary|libraryOnly|none", what a sideways swipe over the

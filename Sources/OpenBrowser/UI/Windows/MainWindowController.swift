@@ -1566,7 +1566,22 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
         }
     }
 
+    /// `openbrowser://debug?downloadFinishLate=<seconds>`: Chromium's report that a download finished reaches the window that much
+    /// later, as under an engine build's load, so the watchdog ends the download from its file first (#1948).
+    static var debugFinishLate: TimeInterval = 0
+    /// A report OpenBrowser makes (the watchdog's) or hands on late itself, not one straight from Chromium.
+    private var reportFromOpenBrowser = false
+
     func browserManager(download: OpenBrowserDownloadInfo) {
+        if Self.debugFinishLate > 0, download.state == .complete, !reportFromOpenBrowser {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.debugFinishLate) { [weak self] in
+                guard let self else { return }
+                self.reportFromOpenBrowser = true
+                self.browserManager(download: download)
+                self.reportFromOpenBrowser = false
+            }
+            return
+        }
         let sourceTab = browsers.downloadSourceTab
         let sourceBrowser = sourceTab.flatMap { browsers.runtime(for: $0)?.browser }
         if download.state == .removed {
@@ -1687,13 +1702,17 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
             let state: OpenBrowserDownloadState = ending == .complete ? .complete : .cancelled
             let info = OpenBrowserDownloadInfo()
             info.identifier = t.id
+            // Its address too: under load Chromium's own "finished" came after this one, which had none (#1948).
+            info.url = t.url
             info.fullPath = t.path
             info.suggestedName = t.name
             info.totalBytes = t.total
             info.receivedBytes = size ?? 0
             info.percent = state == .complete ? 100 : t.percent
             info.state = state
+            reportFromOpenBrowser = true
             browserManager(download: info)
+            reportFromOpenBrowser = false
         }
     }
 
@@ -2143,6 +2162,10 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
     /// For scenarios (#1917): the import window, and its browser step's cards in order.
     var debugImportWindow: NSWindow? { importWindow?.window }
     func debugImportList() -> String { importWindow?.debugShowSources() ?? "no import window" }
+    func debugImportDefaultBrowserStep(_ action: String) -> String { importWindow?.debugDefaultBrowserStep(action) ?? "no import window" }
+
+    /// The first launch's intro over the onboarding cover, while it plays (#1877).
+    var importIntro: FirstLaunchIntroPlayer? { importWindow?.intro }
 
     /// Close whatever transient UI is up (used by openbrowser://dismiss for scripting).
     func dismissTransientUI() {

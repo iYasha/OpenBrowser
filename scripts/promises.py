@@ -185,7 +185,7 @@ def promises(rev=None):
             attr_end = balanced(s, m.end() - 1, "(", ")")
             attr = s[m.start():attr_end]
             issues = sorted({f"#{n}" for n in ISSUE.findall(attr)} | set(CRASH_BUG.findall(attr)), key=order)
-            if ".bug(" not in s[m.start():attr_end] or not issues:
+            if not issues or (".bug(" not in attr and "Upstream.issue(" not in attr):
                 continue
             if re.search(r"\.disabled\b", s[m.start():attr_end]):
                 sys.exit(f"promises: {rel}: a .bug test is .disabled; a shipped promise runs or is changed on purpose")

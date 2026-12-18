@@ -53,7 +53,8 @@ enum MCPCommandLineSetup {
     }
 
     /// Writes what is missing or outdated, leaving files that aren't OpenBrowser's alone, and says what it did.
-    static func install() -> Report {
+    /// Pass `agentsEnabled: false` from `openbrowser install` to remind the user to turn on local agents without changing the setting.
+    static func install(agentsEnabled: Bool? = nil) -> Report {
         var done: [String] = [], left: [String] = []
         let shown = { (url: URL) in url.path.replacingOccurrences(of: home.path, with: "~") }
         switch MCPCommandLineInstall.scriptState(contents(scriptURL), executable: executable) {
@@ -92,7 +93,12 @@ enum MCPCommandLineSetup {
         if !done.isEmpty, !path.split(separator: ":").contains(Substring(bin)) {
             message += " If your shell can’t find \(command), add ~/\(MCPCommandLineInstall.binFolder) to your PATH."
         }
-        return Report(ok: left.isEmpty, message: message)
+        let ok = left.isEmpty
+        if ok, agentsEnabled == false {
+            message += (message.isEmpty ? "" : "\n")
+                + "Local agents are off in OpenBrowser. Turn on Settings ▸ AI ▸ Agents ▸ Allow local agents to control OpenBrowser before using \(command)."
+        }
+        return Report(ok: ok, message: message)
     }
 
     /// A file's bytes, nil when it doesn't exist. A link counts as someone else's file: it is read as itself.

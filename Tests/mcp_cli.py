@@ -61,7 +61,7 @@ url = f"http://127.0.0.1:{server.server_port}/"
 # A home whose openbrowser is installed from an older place: OpenBrowser brings its own files up to date at launch and leaves the rest.
 home = folder / "home"
 (home / ".local/bin").mkdir(parents=True)
-# Matches MCPCommandLineInstall.scriptMarker (Settings ▸ Agents); e9577faf mismatched this fixture with "Settings ▸ AI ▸ Agents".
+# Legacy scriptMarker (MCPCommandLineInstall.legacyScriptMarkers): OpenBrowser upgrades it to the current marker and executable at launch.
 (home / ".local/bin/openbrowser").write_text("#!/bin/sh\n# Written by OpenBrowser (Settings ▸ Agents ▸ Command line). OpenBrowser rewrites this file.\nexec '/Volumes/Old/OpenBrowser.app/Contents/MacOS/OpenBrowser' --cli \"$@\"\n")
 (home / ".claude/skills/openbrowser").mkdir(parents=True)
 (home / ".claude/skills/openbrowser/SKILL.md").write_text("---\nname: openbrowser\n---\n<!-- Written by OpenBrowser. old version -->\n")
@@ -118,7 +118,9 @@ try:
             return True
     check("OpenBrowser listens", eventually(listening, 90))
     check("an installed openbrowser from an older place runs this OpenBrowser after launch",
-          eventually(lambda: f"exec '{exe}' --cli" in (home / ".local/bin/openbrowser").read_text(), 10), (home / ".local/bin/openbrowser").read_text())
+          eventually(lambda: f"exec '{exe}' --cli" in (home / ".local/bin/openbrowser").read_text()
+                     and "# Written by OpenBrowser (Settings ▸ AI ▸ Agents ▸ Command line). OpenBrowser rewrites this file." in (home / ".local/bin/openbrowser").read_text(), 10),
+          (home / ".local/bin/openbrowser").read_text())
     skill = subprocess.run([exe, "--cli", "skill"], env=env, capture_output=True, text=True).stdout
     check("OpenBrowser's older skill is this version's", eventually(lambda: (home / ".claude/skills/openbrowser/SKILL.md").read_text() + "\n" == skill, 10))
     check("someone else's skill and missing folders are left alone",

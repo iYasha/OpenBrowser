@@ -11,14 +11,14 @@ struct PrivacyPane: View {
             SettingsHeader("Content blocking")
             SettingsFeatureCard {
                 SettingsToggleRow("Block ads and trackers",
-                                  detail: "Requests to known ad and tracker domains are cancelled, unless the domain belongs to the site you’re on. To let one site load everything, turn it off in that site’s menu in the address bar.",
+                                  detail: "Blocks known ad and tracker domains. Turn it off per site.",
                                   isOn: $store.settings.blocksAdsAndTrackers)
                 if store.settings.blocksAdsAndTrackers {
                     SettingsCardDivider()
                     SettingsPlainRow("Blocking",
                                        detail: store.settings.adBlockingLevel == .strict
-                                           ? "Strict also blocks the ads and trackers EasyList and EasyPrivacy know about. It catches more, and now and then a page needs ads turned off for it."
-                                           : "Standard blocks well-known ad and tracker servers and YouTube’s ads, and rarely gets in a page’s way.",
+                                           ? "Adds EasyList and EasyPrivacy. Catches more, breaks a page now and then."
+                                           : "Well-known ad servers and YouTube ads. Rarely breaks a page.",
                                        trailing: {
                         Picker("Blocking", selection: $store.settings.adBlockingLevel) {
                             Text("Standard").tag(AdBlockingLevel.standard)
@@ -30,12 +30,12 @@ struct PrivacyPane: View {
                 SettingsCardDivider()
                 // Arc: Settings ▸ General "Block Cookie Banners", off by default.
                 SettingsToggleRow("Block cookie banners",
-                                  detail: "Cookie banners from the common consent tools are hidden. Pages load again with the change.",
+                                  detail: "Hides cookie banners from common consent tools.",
                                   isOn: $store.settings.blockCookieBanners)
                 SettingsCardDivider()
                 // Not in Arc: OpenBrowser's Chromium (fingerprinting-protection.patch).
                 SettingsToggleRow("Fingerprinting protection",
-                                  detail: "Sites that tell browsers apart by reading back drawings, 3D graphics or sound get faint noise in what they read, different for each site and each time OpenBrowser opens. Sites also see 8 processor cores.",
+                                  detail: "Adds faint noise to what fingerprinting sites read.",
                                   isOn: $store.settings.fingerprintingProtection)
                 SettingsCardDivider()
                 SettingsPlainRow("Block lists",
@@ -47,7 +47,7 @@ struct PrivacyPane: View {
             SettingsHeader("Connection security").padding(.top, 20)
             SettingsFeatureCard {
                 SettingsToggleRow("Always use secure connections",
-                                  detail: "Pages load over HTTPS. Before opening a public site that doesn’t support it, OpenBrowser warns you first. Addresses on your own network, such as 192.168… or a .local name, load as they are.",
+                                  detail: "Load pages over HTTPS, with a warning when a site can’t.",
                                   isOn: $store.settings.httpsOnly)
                 SettingsCardDivider()
                 SecureDNSRows(error: $dnsError, footnote: dnsFootnote)
@@ -78,14 +78,14 @@ struct PrivacyPane: View {
             SettingsHeader("Translation").padding(.top, 20)
             SettingsFeatureCard {
                 SettingsToggleRow("Translate with Google",
-                                  detail: "Translate pages with Google Translate, which is faster on long pages but sends the page’s text to Google. Off, pages are translated on this Mac by Apple, and Google is used only for a language Apple can’t translate.",
+                                  detail: "Faster, but sends the page’s text to Google.",
                                   isOn: $store.settings.translateWithGoogle)
             }
 
             SettingsHeader("Data").padding(.top, 20)
             SettingsFeatureCard {
                 SettingsPlainRow("Clear browsing data",
-                                   detail: "Delete history, cookies and cached files for the current space’s profile. History you delete also leaves the command bar.",
+                                   detail: "Delete history, cookies and cache for this space’s profile.",
                                    trailing: { Button("Clear…") { actions.openURL(BrowsingDataClear.pageURL) } })
             }
         }
@@ -99,7 +99,7 @@ struct PrivacyPane: View {
     private var dnsFootnote: String? {
         let dns = SecureDNSSetting.shared
         guard let summary = dns.inEffect?.summary, !summary.isEmpty else { return nil }
-        return dns.isManaged ? "Your organization sets secure DNS. " + summary : summary
+        return dns.isManaged ? "Set by your organization. " + summary : summary
     }
 }
 
@@ -140,11 +140,11 @@ private struct BlockListRows: View {
         VStack(alignment: .leading, spacing: 0) {
             SettingsHeader("Built-in lists")
             SettingsFeatureCard {
-                SettingsToggleRow("AdAway", detail: "Built in. Blocks third-party ad and tracker domains, including in-app advertising networks.", isOn: $store.settings.adAwayEnabled) {
+                SettingsToggleRow("AdAway", detail: "Built in. Ad and tracker domains, in-app ads included.", isOn: $store.settings.adAwayEnabled) {
                     RuleCountLine(count: lists.builtInCounts["adaway"])
                 }
                 SettingsCardDivider()
-                SettingsToggleRow("Anudeep’s Blacklist", detail: "Built in. Blocks third-party connections to known advertising and tracking servers.", isOn: $store.settings.anudeepEnabled) {
+                SettingsToggleRow("Anudeep’s Blacklist", detail: "Built in. Known advertising and tracking servers.", isOn: $store.settings.anudeepEnabled) {
                     RuleCountLine(count: lists.builtInCounts["anudeep"])
                 }
             }
@@ -158,7 +158,7 @@ private struct BlockListRows: View {
                     }
                 }.padding(.bottom, 6)
             }
-            SettingsFootnote("These lists block connections to third-party domains on pages you visit. Opening a listed address directly does not show a warning.")
+            SettingsFootnote("Lists block third-party domains on the pages you visit.")
             HStack {
                 SettingsHeader("Manage lists")
                 Spacer()
@@ -178,7 +178,7 @@ private struct BlockListRows: View {
             }
             if let failure = lists.networkFailure { SettingsFootnote(failure).foregroundStyle(.red) }
             if let error { SettingsFootnote(error).foregroundStyle(.red) }
-            SettingsFootnote("Enabled lists update automatically. Downloads contact each list’s host, which can see your IP address. Filtering happens on this Mac.")
+            SettingsFootnote("Lists update by themselves from their hosts. Filtering stays on this Mac.")
             SettingsHeader("Custom filters").padding(.top, 14)
             SettingsFeatureCard {
                 SettingsToggleRow("Use my filters", detail: "Apply your saved rules.", isOn: $store.settings.personalFiltersEnabled)
@@ -294,7 +294,7 @@ private struct SecureDNSRows: View {
 
     var body: some View {
         SettingsPlainRow("DNS over HTTPS",
-                         detail: "Before a page loads, the site’s address is looked up over an encrypted connection, so the network you’re on can’t see or change it." + (footnote.map { " " + $0 } ?? ""),
+                         detail: footnote ?? "Encrypted lookups of site addresses.",
                          trailing: { EmptyView() }) {
             DNSProviderMenu(choice: choice)
             .fixedSize()

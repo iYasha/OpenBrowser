@@ -146,6 +146,8 @@ struct SettingsFeatureCard<Content: View>: View {
 
 /// Arc frames each Max picture in white: 3 pt round an 88×56 tile with 5 pt corners.
 struct SettingsPictureFrame<Content: View>: View {
+    /// The framed picture's height: the tile and 3 pt above and below.
+    static var height: CGFloat { 62 }
     @ViewBuilder let content: Content
     var body: some View {
         content
@@ -185,6 +187,7 @@ struct SettingsFeatureRow<Picture: View, Trailing: View, Below: View>: View {
     }
 
     private var hasPicture: Bool { Picture.self != EmptyView.self }
+    @State private var size = SettingsRowSizeProbe()
 
     var body: some View {
         HStack(alignment: .center, spacing: SettingsMetrics.pictureSpacing) {
@@ -194,25 +197,29 @@ struct SettingsFeatureRow<Picture: View, Trailing: View, Below: View>: View {
                     .onDisappear { SettingsShownRows.pictureDisappeared(title) }
             }
             VStack(alignment: .leading, spacing: hasPicture ? 4 : 2) {
-                if let isExpanded {
-                    Button { isExpanded.wrappedValue.toggle() } label: {
-                        HStack(spacing: 6) {
-                            Text(title).font(.system(size: 13))
-                            Image(systemName: isExpanded.wrappedValue ? "chevron.down" : "chevron.forward")
-                                .font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
-                                .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: hasPicture ? 4 : 2) {
+                    if let isExpanded {
+                        Button { isExpanded.wrappedValue.toggle() } label: {
+                            HStack(spacing: 6) {
+                                Text(title).font(.system(size: 13))
+                                Image(systemName: isExpanded.wrappedValue ? "chevron.down" : "chevron.forward")
+                                    .font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
+                                    .accessibilityHidden(true)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+                        .buttonStyle(.plain)
+                        .accessibilityValue(isExpanded.wrappedValue ? "Expanded" : "Collapsed")
+                    } else {
+                        Text(title).font(.system(size: 13))
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityValue(isExpanded.wrappedValue ? "Expanded" : "Collapsed")
-                } else {
-                    Text(title).font(.system(size: 13))
+                    detail
+                        .font(.system(size: 11)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .settingsRowHeight(size, \.detail)
                 }
-                detail
-                    .font(.system(size: 11)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                .settingsRowHeight(size, \.text)
                 below
                     .font(.system(size: 11))
                     .controlSize(.small)
@@ -220,11 +227,75 @@ struct SettingsFeatureRow<Picture: View, Trailing: View, Below: View>: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             trailing
+                .settingsRowHeight(size, \.control)
         }
         .padding(.horizontal, SettingsMetrics.cardRowInset)
         .padding(.vertical, hasPicture ? 10 : 9)
         .settingsRowLayout(title, pictured: hasPicture)
         .settingsSearchTarget(title)
+        .onAppear { if SettingsRowSizes.measuring { size.show(title, pictured: hasPicture) } }
+        .onDisappear { if SettingsRowSizes.measuring { size.hide() } }
+    }
+}
+
+/// A row's measured heights, kept in `SettingsRowSizes` while it shows, for `openbrowser://debug?settingsLayout`
+/// (SettingsRowFit says what doesn't fit). Only a scripted OpenBrowser measures.
+@MainActor
+final class SettingsRowSizeProbe {
+    private let id = UUID()
+    private var title: String?
+    private var pictured = false
+    var text: CGFloat = 0 { didSet { publish() } }
+    var detail: CGFloat = 0 { didSet { publish() } }
+    var control: CGFloat = 0 { didSet { publish() } }
+
+    func show(_ title: String, pictured: Bool) {
+        self.title = title
+        self.pictured = pictured
+        publish()
+    }
+
+    func hide() {
+        title = nil
+        SettingsRowSizes.rows[id] = nil
+    }
+
+    private func publish() {
+        guard let title else { return }
+        SettingsRowSizes.rows[id] = SettingsRowSize(title: title, picture: pictured ? Double(SettingsPictureFrame<EmptyView>.height) : nil,
+                                                    text: Double(text),
+                                                    detailLines: detail > 0 ? max(1, Int((detail / SettingsRowSizes.line).rounded())) : 0,
+                                                    control: Double(control))
+    }
+}
+
+/// Every shown Settings row's heights (SettingsRowSizeProbe).
+@MainActor
+enum SettingsRowSizes {
+    static var rows: [UUID: SettingsRowSize] = [:]
+    /// Only a scripted OpenBrowser (scenarios, OPENBROWSER_COMMAND_FILE) measures its rows: nobody else reads them.
+    nonisolated static let measuring = ProcessInfo.processInfo.environment["OPENBROWSER_COMMAND_FILE"] != nil
+    /// A description's line: 11 pt system type.
+    static let line = NSLayoutManager().defaultLineHeight(for: .systemFont(ofSize: 11))
+}
+
+private struct SettingsRowHeight: ViewModifier {
+    let probe: SettingsRowSizeProbe
+    let part: ReferenceWritableKeyPath<SettingsRowSizeProbe, CGFloat>
+
+    func body(content: Content) -> some View {
+        if SettingsRowSizes.measuring {
+            content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { probe[keyPath: part] = $0 }
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// Records this part's height in the row's probe, in a scripted OpenBrowser only.
+    func settingsRowHeight(_ probe: SettingsRowSizeProbe, _ part: ReferenceWritableKeyPath<SettingsRowSizeProbe, CGFloat>) -> some View {
+        modifier(SettingsRowHeight(probe: probe, part: part))
     }
 }
 
@@ -587,7 +658,10 @@ enum SettingsRowLayout {
     private(set) static var rows: [UUID: SettingsLaidOutRow] = [:]
     static func set(_ id: UUID, _ row: SettingsLaidOutRow) { rows[id] = row }
     static func remove(_ id: UUID) { rows[id] = nil }
-    static func problems() -> [String] { SettingsRowAlignment.problems(in: Array(rows.values)) }
+    /// Rows out of line (SettingsRowAlignment), then rows that don't fit (SettingsRowFit).
+    static func problems() -> [String] {
+        SettingsRowAlignment.problems(in: Array(rows.values)) + SettingsRowFit.problems(in: Array(SettingsRowSizes.rows.values))
+    }
 }
 
 private struct SettingsRowLayoutProbe: ViewModifier {

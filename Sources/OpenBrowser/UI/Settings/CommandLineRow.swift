@@ -10,7 +10,7 @@ struct CommandLineRow: View {
 
     var body: some View {
         SettingsPlainRow("The openbrowser command",
-                         detail: "For agents that run commands but not MCP servers: openbrowser tab_open url=… opens a tab. OpenBrowser puts openbrowser in ~/.local/bin and a skill where Claude Code, Codex and Cursor find it.") {
+                         detail: "Lets agents without MCP drive OpenBrowser from the shell.") {
             Button(word) { install() }
                 .disabled(state == .current)
         } below: {

@@ -103,7 +103,7 @@ struct MaxPane: View {
                 // OpenBrowser's own, after Dia, beside Tidy Group Names: a group in Today on Open folders on cards gets an emoji
                 // (GroupEmoji).
                 SettingsSwitchRow("Add emoji to new tab groups",
-                                  detail: "For ⌘-clicked links, Apple Intelligence uses titles and site names to choose between the site icon and an emoji. Other groups in Today get an emoji when they span multiple sites. Requires Open folders on cards.",
+                                  detail: "Apple Intelligence chooses a site icon or emoji for group cards.",
                                   isOn: $store.settings.groupEmoji, enabled: available) {
                     GroupEmojiPicture()
                 }
@@ -111,14 +111,14 @@ struct MaxPane: View {
                 // OpenBrowser's own, beside Tidy Group Names: a new group on Open folders on cards gets one of Dia's colors from its
                 // pages (GroupAutoColor).
                 SettingsSwitchRow("Add color to new tab groups",
-                                  detail: "When a tab group first holds tabs from two or more sites, it gets the group color that best fits its pages’ own colors and titles. Works with Open folders on cards.",
+                                  detail: "New tab groups get a color that fits their pages.",
                                   isOn: $store.settings.groupAutoColor, enabled: available) {
                     GroupAutoColorPicture()
                 }
                 SettingsCardDivider()
                 // OpenBrowser's own, after Safari's: pages checked in the background for what you described.
                 SettingsSwitchRow("Notify Me",
-                                  detail: "Tell OpenBrowser what to look for on a page and it checks in the background and notifies you. Pages load unseen, with your sign-ins. Checks run while OpenBrowser is open.",
+                                  detail: "OpenBrowser watches a page for you and tells you when it changes.",
                                   isOn: $store.settings.notifyMe, enabled: available) {
                     NotifyMePicture()
                 } below: {
@@ -130,17 +130,20 @@ struct MaxPane: View {
                 }
                 SettingsCardDivider()
                 SettingsSwitchRow("5-Second Previews",
-                                  detail: "Instant summaries appear when you hover over links on certain websites (Google results, X and Hacker News). Or hold Shift while hovering to preview any link.",
+                                  detail: "Hover links on Google, X and Hacker News for a summary, or any link with Shift held.",
                                   isOn: $store.settings.fiveSecondPreviews, enabled: available) {
                     FiveSecondPreviewsPicture()
                 }
                 SettingsCardDivider()
                 // Apple Natural Language also works when Apple Intelligence is unavailable.
                 SettingsSwitchRow("Semantic History Search",
-                                  detail: "Find pages by meaning in ⌘T. Your Mac uses titles, addresses and short page excerpts that may contain personal information. Turning this off deletes the local index.",
+                                  detail: "Find pages by meaning in ⌘T using a local index.",
                                   isOn: $store.settings.semanticHistory) {
                     SemanticHistoryPicture()
                 } below: {
+                    Text("The index includes titles, addresses and short page excerpts that may contain personal information. Turning this off deletes the index.")
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                     if store.settings.semanticHistory {
                         SemanticHistorySites(sites: $store.settings.semanticHistoryExcludedSites)
                     }
@@ -257,7 +260,7 @@ struct TidyGroupNamesSettings: View {
             if expanded {
                 SettingsCardDivider().padding(.leading, SettingsMetrics.pictureTextInset)
                 SettingsSwitchRow("Use page text",
-                                  detail: "Include short excerpts from loaded tabs. They may contain personal information and stay on this Mac.",
+                                  detail: "Use short, potentially personal excerpts on this Mac.",
                                   isOn: $settings.groupNamePageText, enabled: available && settings.tidyGroupNames) {
                     GroupPageTextPicture()
                 }

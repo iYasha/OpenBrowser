@@ -13,7 +13,7 @@ final class PaneToolbarView: NSView {
     /// Between Arc's 32 pt right-hand boxes: a 36 pt pitch.
     static let rightGap: CGFloat = 4
     /// Split view: the pane's tab (nil = the window's selected tab).
-    var paneTabID: UUID? { didSet { if paneTabID != oldValue { sync() } } }
+    var paneTabID: UUID? { didSet { if paneTabID != oldValue { sync(rearm: true) } } }
     private let store: SidebarStore
     private let ui: SidebarUIState
     private let actions: SidebarActions
@@ -30,6 +30,7 @@ final class PaneToolbarView: NSView {
         var canGoForward = false
         var isLoading = false
         var url = ""
+        var lead = ""
         var host = ""
         var path = ""
         var titleSuffix = ""
@@ -96,7 +97,7 @@ final class PaneToolbarView: NSView {
     /// Where the address starts when it takes the room between the button groups (edited in place): the panel over a
     /// normal bar types from there, not from the centred host (ToolbarAddressPanel).
     private var wideAddressStart: CGFloat = 0
-    private var syncQueued = false
+    private let observation = ObservationGate()
     private var buttons: [String: ToolbarGlyphButton] = [:]
     private let grip = SplitPaneGrip()
     /// Left group, then trailing items, as laid out.
@@ -200,17 +201,8 @@ final class PaneToolbarView: NSView {
 
     // MARK: Model
 
-    private func scheduleSync() {
-        guard !syncQueued else { return }
-        syncQueued = true
-        DispatchQueue.main.async { [weak self] in self?.sync() }
-    }
-
-    private func sync() {
-        syncQueued = false
-        var m = withObservationTracking { build() } onChange: { [weak self] in
-            Task { @MainActor in self?.scheduleSync() }
-        }
+    private func sync(rearm: Bool = false) {
+        var m = observation.track({ build() }, rearm: rearm) { [weak self] in self?.sync() }
         let refresh = refreshTracker.update(key: m.tabID?.uuidString ?? "", isLoading: m.isLoading,
                                             ignoresCache: m.reloadIgnoresCache, developerMode: m.developerMode, now: Date())
         m.refreshGlyph = refresh.glyph
@@ -266,7 +258,8 @@ final class PaneToolbarView: NSView {
             if Easel.id(fromURL: t.url) != nil {
                 m.host = item.displayTitle
             } else if store.settings.toolbarShowsFullURL {
-                if human.hasPrefix(m.host) { m.path = String(human.dropFirst(m.host.count)) }
+                let address = ToolbarAddressText.make(url: t.url, host: m.host, showsFullURL: true)
+                (m.lead, m.host, m.path) = (address.lead, address.host, address.path)
             } else if m.inSplit {
                 m.titleSuffix = AddressPageTitle.suffix(for: item, host: m.host, settings: store.settings)
             }
@@ -703,7 +696,7 @@ final class PaneToolbarView: NSView {
             placeholderLabel.isHidden = true
             // Arc's developer URL has no hover fill (it edits in place on a click).
             let urlHover = m.kind == .developer ? NSColor.clear : m.urlHover
-            urlButton.show(host: m.host, path: m.path, titleSuffix: m.titleSuffix, url: m.url, developer: m.kind == .developer,
+            urlButton.show(lead: m.lead, host: m.host, path: m.path, titleSuffix: m.titleSuffix, url: m.url, developer: m.kind == .developer,
                            fg: m.fg, fgDim: m.fgDim, hover: urlHover, copyHover: m.hover, tabID: m.tabID)
             urlButton.selection = m.selection
         case .noTab, .emptyPane:
@@ -1058,6 +1051,8 @@ final class ToolbarGlyphButton: NSView {
     private var hover = NSColor.white.withAlphaComponent(0.1)
     private var iconBox: NSSize?
     var cornerRadius: CGFloat = 7 { didSet { layer?.cornerRadius = cornerRadius } }
+    /// Pinned extensions use the address field's press when they appear in the sidebar.
+    var scalesOnPress = false
     /// The fill while not hovered (the sidebar's pinned extension grid draws its cells like tiles).
     var restFill: NSColor = .clear { didSet { refreshFill() } }
     /// The height an extension icon is centred in, from the bottom (the toolbar sets its button height;
@@ -1182,6 +1177,11 @@ final class ToolbarGlyphButton: NSView {
 
     override func mouseEntered(with event: NSEvent) { hovering = true }
     override func mouseExited(with event: NSEvent) { hovering = false }
+    private func scaleForPress(_ on: Bool) {
+        guard scalesOnPress, let layer else { return }
+        SidebarPressFill.scaleButton(layer, pressed: on, animated: window != nil)
+    }
+
     override func mouseDown(with event: NSEvent) {
         receivedMouseDown = true
         if hold.down(event, enabled: enabled, secondary: secondaryAction.map { f in { [weak self] in if let self { f(self) } } }) {
@@ -1190,12 +1190,19 @@ final class ToolbarGlyphButton: NSView {
         }
         contextClick = event.modifierFlags.contains(.control) && menuProvider != nil
         if contextClick, let menu = menuProvider?() { NSMenu.popUpContextMenu(menu, with: event, for: self) }
-        if !contextClick, turnsOnPress, enabled { imageView.pressTurn(true) }
+        if !contextClick, enabled {
+            scaleForPress(true)
+            if turnsOnPress { imageView.pressTurn(true) }
+        }
     }
     override func mouseDragged(with event: NSEvent) {
-        if !contextClick, turnsOnPress, enabled { imageView.pressTurn(bounds.contains(convert(event.locationInWindow, from: nil))) }
+        guard !contextClick, enabled else { return }
+        let inside = bounds.contains(convert(event.locationInWindow, from: nil))
+        scaleForPress(inside)
+        if turnsOnPress { imageView.pressTurn(inside) }
     }
     override func mouseUp(with event: NSEvent) {
+        scaleForPress(false)
         if turnsOnPress { imageView.pressTurn(false) }
         let pressedHere = receivedMouseDown
         receivedMouseDown = false
@@ -1409,7 +1416,7 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
         return label.stringValue + titleLabel.shownText
     }
 
-    func show(host: String, path: String, titleSuffix: String = "", url: String, developer: Bool, fg: NSColor, fgDim: NSColor, hover: NSColor,
+    func show(lead: String = "", host: String, path: String, titleSuffix: String = "", url: String, developer: Bool, fg: NSColor, fgDim: NSColor, hover: NSColor,
               copyHover: NSColor, tabID: UUID? = nil) {
         self.developer = developer
         self.tabID = tabID
@@ -1439,7 +1446,8 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
         } else {
             icon.image = SidebarSymbols.image("link", size: 12, weight: .medium)
             icon.contentTintColor = fgDim
-            let s = NSMutableAttributedString(string: host, attributes: [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: fg])
+            let s = NSMutableAttributedString(string: lead, attributes: [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: fgDim])
+            s.append(NSAttributedString(string: host, attributes: [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: fg]))
             s.append(NSAttributedString(string: path, attributes: [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: fgDim]))
             label.attributedStringValue = s
         }

@@ -601,13 +601,27 @@ extension AppDelegate {
         }
         // favoritesGrids=<label> (#1077): how many Favorites grids live and how often they have synced.
         if let label = dict["favoritesGrids"] { OpenBrowserLog.note("favorites grids \(label): \(FavoritesGridView.debugCounts)"); return true }
+        // littleWindows=<label>: the Little Windows and Peeks OpenBrowser lists, and closed ones still alive: "listed=<n> closed=<m>
+        // closedOnScreen=<k>". A closed one kept the engine's page window as a child, and AppKit put it back on screen,
+        // blank, for as long as OpenBrowser ran: one more for each closed that way (Discord, 18 Dec 2026: typing and clicking
+        // laggier the longer OpenBrowser is open).
+        if let label = dict["littleWindows"] {
+            let closed = NSApp.windows.filter { w in w is LittleWindow && !littleWindows.contains { $0.window === w } }
+            OpenBrowserLog.note("little windows \(label): listed=\(littleWindows.count) closed=\(closed.count) closedOnScreen=\(closed.filter(\.isVisible).count)")
+            return true
+        }
         // Settings ▸ Profiles' search engine picker, by keyword; profile=<id> is that profile's card, else Default's (#1057).
         if let keyword = dict["searchEngine"] {
             let profile = dict["profile"].flatMap(UUID.init(uuidString:))
             // OpenBrowser's own additions (Startpage) are in the picker though Chromium's table lacks them.
             if let e = SearchEngines.shared.keywords(profilePath: nil).first(where: { $0.keyword == keyword })
                 ?? SearchEngine.beyondChromium.map({ ChromiumSearchEngine($0) }).first(where: { $0.keyword == keyword }) {
-                SearchEngines.shared.setDefault(e, profileID: profile, store: store)
+                // As the picker does: an extension that sets the engine waits for its sheet, which turnOff=1 answers (#1987).
+                let current = SearchEngines.shared.defaultEngine(profilePath: store.profilePath(profile: profile), legacy: store.settings.searchEngine)
+                if let blocker = SearchEngines.shared.pick(e, current: current.keyword, profileID: profile, store: store),
+                   dict["turnOff"] == "1" {
+                    SearchEngines.shared.turnOff(blocker, andPick: e, profileID: profile, store: store)
+                }
             }
             return true
         }
@@ -831,9 +845,11 @@ extension AppDelegate {
             target.testSpaceMenu(label: label)
             return true
         }
-        // tabMenu=<n>[&label=][&run=<row>]: the n-th listed tab's menu, see testTabMenu (#600).
+        // tabMenu=<n>[&label=][&run=<row>][&keep=1]: the n-th listed tab's menu, see testTabMenu (#600); keep=1 with the
+        // picks kept (#1972).
         if let n = dict["tabMenu"].flatMap(Int.init) {
-            main.testTabMenu(n, label: dict["label"] ?? "\(n)", run: dict["run"], icons: dict["icons"] == "1", show: dict["show"].flatMap(Double.init))
+            main.testTabMenu(n, label: dict["label"] ?? "\(n)", run: dict["run"], icons: dict["icons"] == "1", show: dict["show"].flatMap(Double.init),
+                             keepPicks: dict["keep"] == "1")
             return true
         }
         // splitMenu=<n>[&label=][&run=<row>]: the n-th split row's menu, from the top (#600).
@@ -841,9 +857,9 @@ extension AppDelegate {
             main.testTabMenu(n, label: dict["label"] ?? "\(n)", run: dict["run"], split: true)
             return true
         }
-        // folderMenu=<n>[&label=][&run=<row>]: the n-th visible folder's menu (#662).
+        // folderMenu=<n>[&label=][&run=<row>][&keep=1]: the n-th visible folder's menu (#662); keep=1 with the picks kept (#1972).
         if let n = dict["folderMenu"].flatMap(Int.init) {
-            main.testTabMenu(n, label: dict["label"] ?? "\(n)", run: dict["run"], folder: true)
+            main.testTabMenu(n, label: dict["label"] ?? "\(n)", run: dict["run"], folder: true, keepPicks: dict["keep"] == "1")
             return true
         }
         // groupMenu=<n>[&label=][&run=<row>]: the n-th visible Tidy Tabs header's menu.

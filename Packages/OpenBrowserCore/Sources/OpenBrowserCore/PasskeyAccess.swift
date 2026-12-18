@@ -42,15 +42,15 @@ public enum PasskeyAccess: Equatable, Sendable {
     public var explanation: String {
         switch self {
         case .needsEntitlement:
-            return "This copy of OpenBrowser can’t use the passkeys saved on this Mac. Security keys, phones and passkeys in OpenBrowser’s profile still work."
+            return "This copy can’t use the Mac’s passkeys."
         case .notSetUp:
-            return "No passkey app is set up on this Mac. Turn on Passwords in iCloud, or another passkey app such as 1Password, in System Settings ▸ General ▸ AutoFill & Passwords, then come back here."
+            return "Set up a passkey app in System Settings ▸ AutoFill & Passwords."
         case .notAsked:
-            return "Let websites use the passkeys saved on this Mac, in the Passwords app and other passkey apps. macOS asks once."
+            return "Let websites use the passkeys saved on this Mac."
         case .allowed:
-            return "Websites can use the passkeys saved on this Mac, in the Passwords app and other passkey apps."
+            return "Websites can use the passkeys saved on this Mac."
         case .denied:
-            return "OpenBrowser isn’t allowed to use the passkeys saved on this Mac. Turn on OpenBrowser in System Settings ▸ Privacy & Security ▸ Passkeys Access for Web Browsers."
+            return "Allow OpenBrowser in Privacy & Security ▸ Passkeys Access for Web Browsers."
         }
     }
 

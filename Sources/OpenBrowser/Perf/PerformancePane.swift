@@ -44,7 +44,7 @@ struct PerformancePane: View {
     @ViewBuilder private func overview(_ recording: Binding<Bool>) -> some View {
         SettingsFeatureCard {
             SettingsToggleRow("Record performance",
-                              detail: "OpenBrowser measures itself on this Mac: freezes, CPU and memory per process, tab timings.",
+                              detail: "Measure freezes, CPU, memory and tab timings on this Mac.",
                               isOn: recording)
         }
         SettingsFootnote("Nothing leaves the Mac unless you export it with Help ▸ Export Diagnostics.")

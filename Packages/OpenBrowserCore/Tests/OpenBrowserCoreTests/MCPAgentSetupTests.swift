@@ -184,6 +184,62 @@ struct MCPAgentSetupTests {
         #expect(MCPAgentSetup.state(of: entry, in: file, format: .codexTOML) == .current)
     }
 
+    @Test func codexUpdateSkipsClosingBracketsInsideStringLiteralsAndComments() throws {
+        let old = Data(#"""
+        [mcp_servers.openbrowser]
+        command = "/tmp/openbrowser/[wip/OpenBrowser"
+        args = [
+          "--mcp", # ignore ] in comment
+          '/tmp/openbrowser/[literal]/mcp.sock',
+          "/tmp/openbrowser/\"[escaped]\"\\]/mcp.sock",
+        ]
+        startup_timeout_sec = 20
+
+        [profiles.fast]
+        model = "x"
+        """#.utf8)
+        #expect(MCPAgentSetup.state(of: openbrowser, in: old, format: .codexTOML) == .outdated)
+        let data = try MCPAgentSetup.adding(openbrowser, to: old, format: .codexTOML)
+        #expect(String(decoding: data, as: UTF8.self) == """
+        [mcp_servers.openbrowser]
+        command = "/Applications/OpenBrowser.app/Contents/MacOS/OpenBrowser"
+        args = ["--mcp", "\(openbrowser.args[1])"]
+        startup_timeout_sec = 20
+
+        [profiles.fast]
+        model = "x"
+
+        """)
+        #expect(MCPAgentSetup.state(of: openbrowser, in: data, format: .codexTOML) == .current)
+
+        // First line of a multi-line array containing `]` inside a string literal (and nested brackets) still skips to its real `]`.
+        let inlineStart = Data(#"""
+        [mcp_servers.openbrowser]
+        command = "/Old/OpenBrowser"
+        args = ["/tmp/openbrowser/[first]/mcp.sock",
+          ["nested"],
+          '--second',
+        ]
+        enabled = true
+
+        [mcp_servers.other]
+        command = "npx"
+        """#.utf8)
+        #expect(MCPAgentSetup.state(of: openbrowser, in: inlineStart, format: .codexTOML) == .outdated)
+        let updated = try MCPAgentSetup.adding(openbrowser, to: inlineStart, format: .codexTOML)
+        #expect(String(decoding: updated, as: UTF8.self) == """
+        [mcp_servers.openbrowser]
+        command = "/Applications/OpenBrowser.app/Contents/MacOS/OpenBrowser"
+        args = ["--mcp", "\(openbrowser.args[1])"]
+        enabled = true
+
+        [mcp_servers.other]
+        command = "npx"
+
+        """)
+        #expect(MCPAgentSetup.state(of: openbrowser, in: updated, format: .codexTOML) == .current)
+    }
+
     @Test func codexRemovesTheTableAndItsSubtables() throws {
         let file = Data("""
         model = "x"
@@ -248,5 +304,28 @@ struct MCPAgentSetupTests {
         #expect(MCPAgentSetup.combined([.absent, .absent]) == .absent)
         #expect(MCPAgentSetup.combined([.current, .unreadable]) == .unreadable)
         #expect(MCPAgentSetup.combined([]) == .absent)
+    }
+
+    @Test func copiedConfigurationUsesEntryNameAndUnescapedSlashes() throws {
+        let releaseText = MCPAgentSetup.configurationJSON(for: openbrowser)
+        #expect(!releaseText.contains("\\/"))
+        #expect(releaseText.contains("/Applications/OpenBrowser.app/Contents/MacOS/OpenBrowser"))
+        #expect(releaseText.contains(openbrowser.args[1]))
+        let releaseServers = try #require(try json(Data(releaseText.utf8))["mcpServers"] as? [String: Any])
+        let releaseEntry = try #require(releaseServers["openbrowser"] as? [String: Any])
+        #expect(releaseEntry["command"] as? String == openbrowser.command)
+        #expect(releaseEntry["args"] as? [String] == openbrowser.args)
+
+        let dev = MCPServerEntry(name: "openbrowser-dev",
+                                 command: "/Applications/OpenBrowser Dev.app/Contents/MacOS/OpenBrowser",
+                                 args: ["--mcp", "/tmp/openbrowser-dev/mcp.sock"])
+        let devText = MCPAgentSetup.configurationJSON(for: dev)
+        #expect(!devText.contains("\\/"))
+        #expect(devText.contains("/Applications/OpenBrowser Dev.app/Contents/MacOS/OpenBrowser"))
+        let devServers = try #require(try json(Data(devText.utf8))["mcpServers"] as? [String: Any])
+        #expect(devServers["openbrowser"] == nil)
+        let devEntry = try #require(devServers["openbrowser-dev"] as? [String: Any])
+        #expect(devEntry["command"] as? String == dev.command)
+        #expect(devEntry["args"] as? [String] == dev.args)
     }
 }
