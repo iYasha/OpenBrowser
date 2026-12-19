@@ -256,6 +256,9 @@ final class SpacePagerView: NSView {
     /// Dia settles pages with a zero-bounce spring that picks up the release speed.
     private func settle(index: Int, from x: CGFloat) {
         stopSettle()
+        if let fade = ReduceMotion.calm(.slide).fadeDuration {
+            return crossFade(to: index, over: fade)
+        }
         let spring = Self.settleSpring(from: x, velocity: pendingVelocity)
         pendingVelocity = 0
         place(index: index, offset: 0)
@@ -278,6 +281,25 @@ final class SpacePagerView: NSView {
             l.add(to: .main, forMode: .common)
             link = l
         }
+    }
+
+    /// Reduce motion (OpenBrowserCore Motion, UI audit F2): no slide across the sidebar on every ⌃1–9. The strip stands on
+    /// the page at once and the column cross-fades from the space it left, the whole column in one layer transition.
+    /// The fingers on a trackpad still move it 1:1: that is the person's own motion.
+    private func crossFade(to index: Int, over duration: TimeInterval) {
+        pendingVelocity = 0
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        if window != nil, let layer {
+            let fade = CATransition()
+            fade.type = .fade
+            fade.duration = duration
+            layer.add(fade, forKey: kCATransition)
+        }
+        place(index: index, offset: 0)
+        CATransaction.commit()
+        OpenBrowserLog.note(String(format: "space settle: Reduce motion, at the page at once, cross-faded %.2f s", duration))
+        finishSettle()
     }
 
     /// The first frame OpenBrowser draws after the settle began: how far it had gone, for the readout.

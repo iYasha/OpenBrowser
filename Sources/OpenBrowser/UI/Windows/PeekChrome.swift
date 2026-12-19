@@ -630,7 +630,8 @@ final class PeekTransition {
 
     /// Expand's bounce (#1827): the card swells around `center` and settles, sampled from PeekLayout.expandPop.
     static func pop(_ view: NSView, around center: CGPoint) {
-        guard let layer = view.layer else { return }
+        // Reduce motion (OpenBrowserCore Motion, UI audit F2): the page is the tab's at its size, without the bounce.
+        guard ReduceMotion.calm(.overshoot).moves, let layer = view.layer else { return }
         let anchor = CGPoint(x: layer.bounds.minX + layer.bounds.width * layer.anchorPoint.x,
                              y: layer.bounds.minY + layer.bounds.height * layer.anchorPoint.y)
         let d = PeekLayout.expandPopDuration
@@ -646,8 +647,9 @@ final class PeekTransition {
     }
 
     /// The page behind a Peek drawn back to `scale` (across and down) around `center` (the view's coordinates), on
-    /// `spring` from wherever it is now; at once without one.
+    /// `spring` from wherever it is now; at once without one, or with Reduce motion on (UI audit F2: its fade still runs).
     static func scaleBackdrop(_ view: NSView, around center: CGPoint, to scale: CGSize, spring: PeekControlLook.Spring?) {
+        let spring = ReduceMotion.calm(.scale).moves ? spring : nil
         guard let layer = view.layer else { return }
         let anchor = CGPoint(x: layer.bounds.minX + layer.bounds.width * layer.anchorPoint.x,
                              y: layer.bounds.minY + layer.bounds.height * layer.anchorPoint.y)
@@ -708,6 +710,11 @@ final class PeekTransition {
 
     /// Out of the link (or the area) to the card's frame; `done` once it has landed.
     func open(done: @escaping () -> Void) {
+        // Reduce motion (OpenBrowserCore Motion, UI audit F2): no zoom out of the link, a fade where the card stands.
+        if let fade = ReduceMotion.calm(.scale).fadeDuration {
+            return run(Self.samples(fade) { PeekLayout.fading(self.cardFrame, appearing: true, at: $0, duration: fade) },
+                       duration: fade, keepEnd: false, done: done)
+        }
         let d = PeekLayout.openDuration
         run(Self.samples(d) { PeekLayout.opening(from: self.source, to: self.cardFrame, at: $0) }, duration: d, keepEnd: false, done: done)
     }
@@ -718,6 +725,12 @@ final class PeekTransition {
     func close(to target: PeekLayout.CloseTarget, done: @escaping () -> Void) -> Double {
         let start = swipeMoment ?? .init(frame: cardFrame, sourceOpacity: 0, buttonsOpacity: 1)
         let lead = swipeMoment == nil ? Self.lead : 1.0 / 60
+        // Reduce motion: no shrink back into the link, a fade where the card stands (or where a swipe left it).
+        if let fade = ReduceMotion.calm(.scale).fadeDuration {
+            run(Self.samples(fade) { PeekLayout.fading(start.frame, appearing: false, at: $0, duration: fade) },
+                duration: fade, keepEnd: true, lead: lead, done: done)
+            return fade
+        }
         // Arc's 0.16 s into the link or the area; from a swipe, eased from where it left the card (#1757).
         let swiped = swipeMoment != nil
         let duration = PeekLayout.closeDuration(to: target, swiped: swiped)

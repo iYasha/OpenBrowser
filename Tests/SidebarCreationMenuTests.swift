@@ -8,6 +8,8 @@ enum SidebarCreationMenuTests {
     static func main() throws {
         _ = NSApplication.shared
         NSApp.setActivationPolicy(.prohibited)
+        // The motions as designed, whatever the Mac's Reduce motion (GitHub's runner has it on); calmMotions() turns it on.
+        ReduceMotion.force(false)
         let mark = CAShapeLayer()
         mark.bounds = CGRect(origin: .zero, size: SidebarPlusMark.size)
         mark.path = SidebarPlusMark.path
@@ -152,6 +154,27 @@ enum SidebarCreationMenuTests {
         NotificationCenter.default.post(name: NSWindow.willMoveNotification, object: parent)
         expect(parent.childWindows?.isEmpty != false && openStates.last == false, "moving the parent dismisses its menu")
         controller.close()
+        // UI audit F2: with Reduce motion on, the menu fades in at its size (no grow from 95 %), and the + cross-fades into
+        // the × where it stands instead of turning.
+        ReduceMotion.force(true)
+        let earlier = parent.childWindows ?? []
+        controller.toggle(from: anchor, items: items) { openStates.append($0) }
+        if let calm = parent.childWindows?.first(where: { w in !earlier.contains { $0 === w } })?.contentView?.layer {
+            let fade = calm.animation(forKey: "creationMenuOpacity") as? CABasicAnimation
+            expect(calm.animation(forKey: "creationMenuTransform") == nil && CATransform3DIsIdentity(calm.transform)
+                   && fade?.duration == 0.12 && (fade?.fromValue as? NSNumber)?.doubleValue == 0,
+                   "with Reduce motion on the menu fades in at its size over 0.12 s")
+        } else {
+            expect(false, "the menu opens with Reduce motion on")
+        }
+        controller.close(animated: false)
+        SidebarPlusMark.turn(mark, open: true, animated: true)
+        // A CATransition is kept under kCATransition whatever key it is added with.
+        expect((mark.animation(forKey: kCATransition) as? CATransition)?.type == .fade && mark.animation(forKey: "turn") == nil
+               && abs(mark.transform.m12 - sin(-.pi / 4)) < 0.0001,
+               "and the plus cross-fades into the × in place, landing turned all the same")
+        SidebarPlusMark.turn(mark, open: false, animated: false)
+        ReduceMotion.force(false)
 
         if let path = ProcessInfo.processInfo.environment["OPENBROWSER_CREATION_MENU_SNAPSHOT"] {
             let preview = SidebarCreationMenuView(items: items) { _ in }

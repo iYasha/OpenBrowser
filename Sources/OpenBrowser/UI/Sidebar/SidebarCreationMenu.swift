@@ -28,14 +28,26 @@ enum SidebarPlusMark {
         return a
     }
 
-    /// Sets the layer's resting angle, then springs to it from where it is on screen.
+    /// Sets the layer's resting angle, then springs to it from where it is on screen. With Reduce motion on (OpenBrowserCore
+    /// Motion, UI audit F2) the + doesn't turn: it cross-fades into the × in place.
     static func turn(_ layer: CALayer, open: Bool, animated: Bool) {
         let angle: CGFloat = open ? -.pi / 4 : 0
         let from = (layer.presentation()?.value(forKeyPath: "transform.rotation.z") as? CGFloat) ?? (open ? 0 : -.pi / 4)
+        let calm = animated ? ReduceMotion.calm(.turn).fadeDuration : nil
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         layer.transform = CATransform3DMakeRotation(angle, 0, 0, 1)
-        if animated { layer.add(spring(from: from, to: angle), forKey: "turn") } else { layer.removeAnimation(forKey: "turn") }
+        if let calm {
+            layer.removeAnimation(forKey: "turn")
+            let fade = CATransition()
+            fade.type = .fade
+            fade.duration = calm
+            layer.add(fade, forKey: kCATransition)
+        } else if animated {
+            layer.add(spring(from: from, to: angle), forKey: "turn")
+        } else {
+            layer.removeAnimation(forKey: "turn")
+        }
         CATransaction.commit()
     }
 }
@@ -90,6 +102,23 @@ enum ArcMenuMotion {
         let targetTransform = opening ? CATransform3DIdentity : small
         let targetOpacity: Float = opening ? 1 : 0
         let timing = CAMediaTimingFunction(controlPoints: 0.215, 0.61, 0.355, 1)
+        if let calm = ReduceMotion.calm(.scale).fadeDuration {
+            // Reduce motion (OpenBrowserCore Motion, UI audit F2): at its size from the start, a fade in and out.
+            let fade = CABasicAnimation(keyPath: "opacity")
+            fade.fromValue = opening ? 0 : fromOpacity
+            fade.toValue = targetOpacity
+            fade.duration = calm
+            fade.timingFunction = timing
+            fade.delegate = delegate
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            layer.removeAnimation(forKey: "creationMenuTransform")
+            layer.transform = CATransform3DIdentity
+            layer.opacity = targetOpacity
+            layer.add(fade, forKey: "creationMenuOpacity")
+            CATransaction.commit()
+            return
+        }
         let scale = CABasicAnimation(keyPath: "transform")
         scale.fromValue = NSValue(caTransform3D: opening ? small : fromTransform)
         scale.toValue = NSValue(caTransform3D: targetTransform)

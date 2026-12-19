@@ -542,6 +542,21 @@ final class ShinyToast {
 
     private func springIn() {
         guard isShown else { return }
+        if let fade = ReduceMotion.calm(.overshoot).fadeDuration {
+            // Reduce motion (OpenBrowserCore Motion, UI audit F2): no pop from 40 % and no overshoot, a fade where it stands.
+            let appear = CABasicAnimation(keyPath: "opacity")
+            appear.fromValue = 0
+            appear.toValue = 1
+            appear.duration = fade
+            appear.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            appear.beginTime = CACurrentMediaTime() + 0.03
+            appear.fillMode = .backwards
+            pill.add(appear, forKey: "appear")
+            setOpacity(1)
+            entrance = String(format: "fade %.2f", fade)
+            return
+        }
+        entrance = "spring"
         let spring = CASpringAnimation(keyPath: "transform.scale")
         spring.fromValue = 0.4
         spring.toValue = 1
@@ -559,12 +574,23 @@ final class ShinyToast {
     }
 
     private func pulse() {
+        // Reduce motion: the new words take the old ones' place without the bump.
+        guard ReduceMotion.calm(.scale).moves else { return }
         let bump = CAKeyframeAnimation(keyPath: "transform.scale")
         bump.values = [1, 1.044, 1]
         bump.keyTimes = [0, 0.2, 1]
         bump.duration = 0.21
         bump.timingFunctions = [CAMediaTimingFunction(name: .easeOut), CAMediaTimingFunction(name: .easeInEaseOut)]
         pill.add(bump, forKey: "appear")
+    }
+
+    /// How the toast up now came in, for its readout.
+    private var entrance = ""
+
+    /// openbrowser://debug?toastMotion: how the toast came in and how it will go, "spring/shrink" or, with Reduce
+    /// motion on, "fade 0.12/fade 0.12".
+    var debugMotion: String {
+        "\(entrance)/\(ReduceMotion.calm(.scale).fadeDuration.map { String(format: "fade %.2f", $0) } ?? "shrink")"
     }
 
     /// The model value only; the explicit animations above are the ones that show.
@@ -598,8 +624,10 @@ final class ShinyToast {
         fade.fromValue = 1
         fade.toValue = 0
         let group = CAAnimationGroup()
-        group.animations = [shrink, fade]
-        group.duration = 0.08
+        // Reduce motion: the fade alone, where it stands.
+        let calm = ReduceMotion.calm(.scale).fadeDuration
+        group.animations = calm == nil ? [shrink, fade] : [fade]
+        group.duration = calm ?? 0.08
         pill.add(group, forKey: "fade")
         setOpacity(0)
         CATransaction.commit()
