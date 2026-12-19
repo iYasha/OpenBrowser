@@ -317,8 +317,9 @@ public enum AskOnPagePolicy {
         supportsURL(page) && !incognito && ![.pdf, .image, .movie].contains(documentKind)
     }
 
+    /// A page that can't be asked shows the find bar's own words (Arc's "Find in page...", #1812).
     public static func placeholder(canAsk: Bool, inConversation: Bool) -> String {
-        if !canAsk { return "Find in page…" }
+        if !canAsk { return FindBarLayout.placeholder }
         return inConversation ? "Ask a question…" : "Find or ask…"
     }
 
@@ -330,10 +331,6 @@ public enum AskOnPagePolicy {
         return inConversation || finalZero ? .ask : .nextMatch
     }
 
-    public static func showsAskButton(query: String, canAsk: Bool) -> Bool {
-        canAsk && !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
-
     /// The windows whose ⌘F can be the card: a browser window's (#393) and a Peek's (#1097). A Little
     /// Window keeps the plain find bar.
     public enum Window: Equatable, Sendable { case browser, peek, littleWindow }
@@ -342,6 +339,85 @@ public enum AskOnPagePolicy {
     /// the on-device model ready, and a window that asks. Whether this page can be asked about is `canAsk`.
     public static func offered(in window: Window, setting: Bool, modelAvailable: Bool) -> Bool {
         setting && modelAvailable && window != .littleWindow
+    }
+}
+
+/// ⌘F where Ask on Page is offered (AskOnPagePolicy.offered): the find bar itself (FindBarLayout: 300 × 32, magnifier,
+/// 13 pt field, "1/27", 26 pt buttons), grown into Ask only when Return would ask. Before, the setting and a ready model
+/// put a different card in its place: 400 × 48, 16 pt text, no magnifier, "No matches", 18 pt buttons, swapped in
+/// without a word when the model finished downloading (UI audit C1). Words the page doesn't have (a question,
+/// "summarize", "tl;dr") widen the bar to 400 over 0.2 s and put "Ask ↩" where NOT FOUND would be; Return asks as
+/// AskOnPagePolicy.returnKey decides; the answer opens under the bar. Esc folds it back one step at a time.
+public enum AskOnPageBar {
+    /// Finding: the find bar's width.
+    public static let findWidth: CGFloat = FindBarLayout.size.width
+    /// Asking, or in a conversation: Ask's card's.
+    public static let askWidth: CGFloat = AskOnPageLayout.maximumWidth
+    /// The bar grows and shrinks between the two over this long, easing out: the prototype's cubic-bezier(.2, .8, .2, 1).
+    public static let growDuration: Double = 0.2
+    public static let growCurve: (Double, Double, Double, Double) = (0.2, 0.8, 0.2, 1)
+    /// The pill that says Return asks: a 22 pt capsule, its title 8 pt in from either end, 6 pt after a count.
+    public static let pillTitle = "Ask ↩"
+    public static let pillHeight: CGFloat = 22
+    public static let pillPadding: CGFloat = 8
+    public static let pillGap: CGFloat = 6
+
+    /// Whether Return asks with the field as it is, so the bar is grown and shows the pill: exactly when
+    /// AskOnPagePolicy.returnKey answers `.ask` going forward (a final zero for these words, or a conversation).
+    public static func asks(query: String, finalZero: Bool, inConversation: Bool, canAsk: Bool) -> Bool {
+        AskOnPagePolicy.returnKey(query: query, finalZero: finalZero, inConversation: inConversation,
+                                  canAsk: canAsk, forward: true) == .ask
+    }
+
+    /// What the bar shows while the page searches: with the words just typed not yet answered (`pending`) it keeps
+    /// what it showed (`showing`), so a question typed letter by letter doesn't fall back to the find bar between two
+    /// letters. Once the page answers, it is `asks`. Return itself still waits for the page's answer (#393).
+    public static func shows(query: String, finalZero: Bool, pending: Bool, showing: Bool, inConversation: Bool,
+                             canAsk: Bool) -> Bool {
+        let now = asks(query: query, finalZero: finalZero, inConversation: inConversation, canAsk: canAsk)
+        guard !now, pending, canAsk, !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return now }
+        return showing
+    }
+
+    public static func width(asks: Bool, inConversation: Bool) -> CGFloat {
+        asks || inConversation ? askWidth : findWidth
+    }
+
+    /// The bar's frame `t` seconds into growing from `from` to `to` (or shrinking), its top trailing corner moving
+    /// only as far as the two frames' corners differ. Whole points, so the row lays out on pixels at every step.
+    public static func frame(from: CGRect, to: CGRect, at t: Double) -> CGRect {
+        let p = CGFloat(SidebarMotion.progress(at: t, curve: growCurve, duration: growDuration))
+        func mix(_ a: CGFloat, _ b: CGFloat) -> CGFloat { (a + (b - a) * p).rounded() }
+        let maxX = mix(from.maxX, to.maxX), maxY = mix(from.maxY, to.maxY)
+        let width = mix(from.width, to.width), height = mix(from.height, to.height)
+        return CGRect(x: maxX - width, y: maxY - height, width: width, height: height)
+    }
+
+    /// What the bar shows after its field: the find bar's (FindBarLayout.trailing), and the pill when Return asks.
+    public struct Trailing: Equatable, Sendable {
+        public let find: FindBarLayout.Trailing
+        public let pill: Bool
+        public init(find: FindBarLayout.Trailing, pill: Bool) { self.find = find; self.pill = pill }
+    }
+
+    /// The pill takes NOT FOUND's place: both say the page hasn't the words, and the pill says what Return does next.
+    public static func trailing(query: String, matches: Int?, active: Int, asks: Bool) -> Trailing {
+        let find = FindBarLayout.trailing(query: query, matches: matches, active: active)
+        return Trailing(find: asks && find == .notFound ? .nothing : find, pill: asks)
+    }
+
+    public enum Escape: Equatable, Sendable {
+        /// The answer goes and the bar finds again.
+        case endConversation
+        /// The words the page hasn't go: the bar is the find bar again.
+        case clear
+        /// The find bar closes, as Arc's.
+        case close
+    }
+
+    public static func escape(asks: Bool, inConversation: Bool) -> Escape {
+        if inConversation { return .endConversation }
+        return asks ? .clear : .close
     }
 }
 

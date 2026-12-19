@@ -1546,6 +1546,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
         guard overlay.findVisible else { return }
         overlay.findMatchCount = state.count
         overlay.findActiveMatch = state.activeMatch
+        overlay.findFinal = state.finalUpdate
     }
 
     /// A link loaded another page under the open find bar: the bar searches it for its words, as typing them would.
@@ -1938,6 +1939,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
         findParked = false
         overlay.findVisible = false
         overlay.findMatchCount = nil
+        overlay.findFinal = false
         askOnPage.reset()
         shell.findVisible = false
         browsers.stopFinding(true)
@@ -2039,8 +2041,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
         browsers.find(q, forward: forward)
     }
 
-    /// Ask on Page or the plain find bar, by the setting and the model; the card follows the page in
-    /// front and the space's colour.
+    /// Ask on Page or the plain find bar, by the setting and the model: one bar either way, which grows into Ask
+    /// where it may (AskOnPageBar). Ask follows the page in front and the space's colour.
     func syncAskOnPage() {
         let enabled = AskOnPagePolicy.offered(in: .browser, setting: store.settings.askOnPage,
                                               modelAvailable: AskOnPageLocalModel.isAvailable && TidyTabsService.shared.currentModelAvailable)
@@ -2049,8 +2051,6 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
             state.enabled = enabled
             if !enabled { askOnPage.reset() }
         }
-        shell.findHost.isHidden = enabled
-        askOnPage.view.isHidden = !enabled
         let theme = focusedSpace.theme.shown
         // Not theme.isDark: the card follows macOS, so it makes a question for each appearance (#408).
         askOnPage.setTone(themeHex: theme.accent ?? theme.colors.first ?? "#DDDDDD")
@@ -2065,7 +2065,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
         guard let window, let find = findPanel, overlay.findVisible, let page = lastFindPage else { return }
         let frame = findPanelFrame(page: page)
         guard find.parent === window, find.frame != frame else { return }
-        guard followingToolbar else { find.setFrame(frame, display: true); return }
+        // The bar growing into Ask and back (AskOnPageBar) animates its width; anything else is set at once.
+        guard followingToolbar else { find.place(frame); return }
         let out = shell.floatingToolbarCover > 0
         NSAnimationContext.runAnimationGroup { ctx in
             ctx.duration = out ? ToolbarAutoHide.revealDuration : ToolbarAutoHide.hideDuration

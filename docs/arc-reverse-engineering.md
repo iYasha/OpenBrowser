@@ -5210,6 +5210,11 @@ instead of the AppKit `FindInPageView`. Tags as above; [B?] read off disassembly
   of 12 ran past its room. As a list of points: 11 lists of up to eight short points, no quotes, the same one
   refused. The card sits
   where the find bar does, 10 pt in, with a 10 pt corner. Settings ▸ Max ▸ Ask on Page, off by default.
+  OpenBrowser's card is the find bar itself (`AskOnPageBar`): the same 300 × 32 row, 13 pt field, magnifier and
+  close button, "Find or ask…" in it. Words the page doesn't have, once their search says none, grow it to 400 over
+  0.2 s with an "Ask ↩" pill where NOT FOUND would be; the answer opens under the row; Escape ends the
+  conversation, then clears the words, then closes. Arc's card swapped in a 400 wide, 16 pt control with "No
+  matches" and its own Ask button, and swapped again when the model finished downloading.
 
 ## Little Arc over a full-screen app (Arc 1.171, 5 Nov 2026, issue #186, Victor's Arc + a test full-screen app)
 

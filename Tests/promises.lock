@@ -758,15 +758,15 @@
 #393   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AskOnPageTests.swift::historyEvictsWholePairsAndRemembersTheOmission  577ed834af7b
 #393   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AskOnPageTests.swift::pageFractionDisclosureKeepsItsVisibleWording  a13a488223ac
 #393   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AskOnPageTests.swift::partialFieldsNeverEnableEvidence  c35331979ea0
-#393   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AskOnPageTests.swift::placeholdersAreArcs  bd66b23c595c
+#393   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AskOnPageTests.swift::placeholdersAreArcs  778d1e6ce7d2
 #393   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AskOnPageTests.swift::quotesRequireTheExactTransmittedSource  434aa85918b2
-#393   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AskOnPageTests.swift::returnRequiresAnOwnedFinalZeroAndNeverAsksBackward  0f6a20126e6d
+#393   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AskOnPageTests.swift::returnRequiresAnOwnedFinalZeroAndNeverAsksBackward  d82e6b5061ab
 #393   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AskOnPageTests.swift::typographicVariantsOfTheSamePunctuationMatch  8f36cc8e52bc
 #393   Tests/AskOnPageContentTests.swift::liveQuoteEdgeMatrix  5ad5d62f9672
 #393   Tests/AskOnPageContentTests.swift::liveQuoteRanges  aa4331ebb552
-#393   Tests/AskOnPageControllerTests.swift::hostedCardReleasesItsOwner  919f26c7bce2
+#393   Tests/AskOnPageControllerTests.swift::hostedCardReleasesItsOwner  61b749e869d7
 #393   Tests/AskOnPageControllerTests.swift::nativeCardOwnsOneService  24fbeac223ff
-#393   Tests/AskOnPageControllerTests.swift::nativeInputFocusAndCommands  ed8fa64ddd92
+#393   Tests/AskOnPageControllerTests.swift::nativeInputFocusAndCommands  70bb84967105
 #393   Tests/AskOnPageLifecycleTests.swift::actualAvailabilityEdges  1bf426d5cd47
 #393   Tests/AskOnPageLifecycleTests.swift::completedAndMasterReplacement  4845256882a5
 #393   Tests/AskOnPageLifecycleTests.swift::freshAvailabilityAtDelivery  a7cbc9ae567c
@@ -779,7 +779,7 @@
 #393   Tests/AskOnPageSelectionTests.swift::selectionFindsOnceThroughEveryPanelPath  1cab26ba4550
 #393   Tests/AskOnPageSelectionTests.swift::staleSelectionCannotChangeTheNewOwner  2b4dbec3c27c
 #393   Tests/BrowserManagerLifecycleTests.swift::askOnPageQuoteCase  89183fa8a8fa
-#393   Tests/Scenarios/ask-on-page.scenario  8a9e52841bc8
+#393   Tests/Scenarios/ask-on-page.scenario  7beb98b4c6e5
 #399   Tests/EmojiLabelTests.swift::wholeEmojiWhenCellCutsAtBaseline  5dcb32192d00
 #399   Tests/EmojiLabelTests.swift::wholeEmojiWhenClipped  bec18dc87181
 #400   Tests/ChromiumWindowCornersTests.swift::squareWhenAppKitRoundsTheWindow  a137d1f29319
@@ -2506,7 +2506,7 @@
 #1095  Tests/Scenarios/favorites-drop-empty-dismissed.scenario  cb6674332d51
 #1095  Tests/Scenarios/favorites-name-drag-card.scenario  7f93f334ef89
 #1097  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AskOnPageTests.swift::aPeekAsksAsABrowserWindowDoes  b9aa40215d3e
-#1097  Tests/Scenarios/ask-on-page-peek.scenario  1262a3888217
+#1097  Tests/Scenarios/ask-on-page-peek.scenario  995d9ec20589
 #1100  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ThemeTonesTests.swift::tipsFollowTheBrowsersAppearance  1a7df8b67142
 #1100  Tests/Scenarios/tip-follows-appearance.scenario  81e90fc8faab
 #1102  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CommandBarSelectionKeysTests.swift::controlJMovesDownAndControlKMovesUp  02df47533b68

@@ -3,7 +3,7 @@
 # ⌘F typed into the Peek's page opens the card over the Peek's page instead of the plain find bar, its field
 # taking the keys. Typing still finds on the Peek's page; Return after a search that found nothing asks about
 # that page; the answer's quote is found on it; a new document in the Peek ends the conversation; Escape in
-# the card closes it and ⌘F again starts empty. The browser window's find bar stays shut throughout. Before
+# the card ends a conversation, Escape again closes it, and ⌘F again starts empty. The browser window's find bar stays shut throughout. Before
 # #1097 a Peek's ⌘F was always the plain find bar ("Ask on Page stays with browser windows").
 budget rss=900 stalls50=40
 pace 0.5
@@ -45,7 +45,7 @@ openbrowser://debug?key=%0D,36,0&target=littleFind
 wait 2.5
 openbrowser://debug?littleAskOnPage=asked
 expect-log ask asked: panel=card enabled=true canAsk=true messages=1 finished=true quotes=1 read=- search=\[\] height=[0-9]+$
-reject-log ask asked: .*height=48$
+reject-log ask asked: .*height=32$
 
 # The answer's quote, found on the Peek's page, the conversation kept.
 openbrowser://debug?littleAskFindQuote=1
@@ -62,11 +62,18 @@ wait 2
 openbrowser://debug?littleAskOnPage=navigated
 expect-log ask navigated: panel=card enabled=true canAsk=true messages=0$
 
-# Escape in the card's field closes it; ⌘F again opens an empty card.
+# Escape in the card's field ends the conversation and leaves the bar open (AskOnPageBar.escape); Escape again
+# closes it; ⌘F again opens an empty card.
 openbrowser://debug?littleAsk=What%20is%20StandBy%3F
 wait 2.5
 openbrowser://debug?littleAskOnPage=before-close
 expect-log ask before-close: panel=card enabled=true canAsk=true messages=1 finished=true quotes=1
+openbrowser://debug?key=%1B,53,0&target=littleFind
+wait 1
+openbrowser://debug?littleAskOnPage=ended
+expect-log ask ended: panel=card enabled=true canAsk=true messages=0$
+openbrowser://debug?littleFind=ended
+expect-log little find ended: visible=1
 openbrowser://debug?key=%1B,53,0&target=littleFind
 wait 1
 openbrowser://debug?littleFind=escaped

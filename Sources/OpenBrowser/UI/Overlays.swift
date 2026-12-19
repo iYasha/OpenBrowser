@@ -12,6 +12,7 @@ final class OverlayState {
             guard findQuery != oldValue else { return }
             findMatchCount = nil
             findActiveMatch = 0
+            findFinal = false
             onFindQueryChange?(findQuery)
         }
     }
@@ -21,6 +22,8 @@ final class OverlayState {
     /// Find in page results ("2/7" in the bar); nil until the page answers.
     var findMatchCount: Int?
     var findActiveMatch = 0
+    /// The page's last answer for these words is in: a count of none is then proof Return may ask (AskOnPageBar).
+    var findFinal = false
 }
 
 /// The link under the pointer, bottom left over the page, as Arc's link preview (#689): a dark
@@ -213,20 +216,35 @@ final class StatusBubbleView: NSView {
 
 /// Find in page, top trailing over the page, as Arc's (FindBarLayout, #1812): glyph, field, then "2/7" with ↑ ↓ while
 /// the page has matches or red "NOT FOUND" while it has none, and the ✕. No border; a shadow under the card.
+/// Where Ask on Page is offered (#393, a Peek's #1097) it is still this bar (AskOnPageBar): words the page doesn't have
+/// widen it and put "Ask ↩" where NOT FOUND would be, Return asks, and the answer opens under the row.
 final class FindBarView: NSView, NSTextFieldDelegate {
     private let overlay: OverlayState
     private let onFind: (String, Bool) -> Void   // query, forward
     private let onClose: () -> Void
+    /// Ask on Page, in a window whose ⌘F can ask: its conversation hangs under the row while the setting and the model
+    /// let it ask.
+    weak var ask: AskOnPageController? {
+        didSet {
+            guard ask !== oldValue else { return }
+            oldValue?.view.removeFromSuperview()
+            if let ask { addSubview(ask.view, positioned: .above, relativeTo: card) }
+            observe()
+        }
+    }
     private let card = MaterialCardView(radius: 10, border: false)
     private let glyph = NSImageView()
     private let field = NSTextField()
     private let count = NSTextField.sidebarLabel(size: 12)
     private let notFound = NSTextField.sidebarLabel(size: 10)
+    private let pill = AskPillButton()
     private var trailing = FindBarLayout.Trailing.nothing
     /// ↑, ↓, ✕.
     private var buttons: [FindBarButton] = []
     private var lastFocusToken = 0
     private var wasVisible = false
+    /// The observation now armed: one set before `ask` stops when `ask` re-arms it.
+    private var observation = 0
 
     init(overlay: OverlayState, onFind: @escaping (String, Bool) -> Void, onClose: @escaping () -> Void) {
         self.overlay = overlay
@@ -260,9 +278,11 @@ final class FindBarView: NSView, NSTextFieldDelegate {
         notFound.attributedStringValue = NSAttributedString(string: FindBarLayout.notFound, attributes: [
             .font: NSFont.systemFont(ofSize: 10, weight: .medium), .kern: 0.6, .foregroundColor: Self.notFoundColor])
         addSubview(notFound)
+        pill.onPress = { [weak self] in self?.askingController?.submit(shift: false) }
+        addSubview(pill)
         // Arc's ✕ is a 10 pt cross with a semibold stroke (Arc 1.176.1); its ↑ ↓ arrows are 12 pt tall, medium.
-        for (symbol, label, weight, run) in [("arrow.up", "Previous", NSFont.Weight.medium, { [weak self] in self.map { $0.onFind($0.overlay.findQuery, false) } }),
-                                             ("arrow.down", "Next", .medium, { [weak self] in self.map { $0.onFind($0.overlay.findQuery, true) } }),
+        for (symbol, label, weight, run) in [("arrow.up", "Previous", NSFont.Weight.medium, { [weak self] in self?.step(forward: false) }),
+                                             ("arrow.down", "Next", .medium, { [weak self] in self?.step(forward: true) }),
                                              ("xmark", "Close", .semibold, { [weak self] in self?.onClose() })] as [(String, String, NSFont.Weight, () -> Void)] {
             let b = FindBarButton(symbol: symbol, label: label, weight: weight, onPress: run)
             buttons.append(b)
@@ -273,20 +293,37 @@ final class FindBarView: NSView, NSTextFieldDelegate {
 
     required init?(coder: NSCoder) { fatalError() }
 
+    /// The controller while it can ask from this bar: the setting on and the model ready.
+    private var askingController: AskOnPageController? { ask?.state.enabled == true ? ask : nil }
+
     private func observe() {
-        let (visible, query, matches, active, token) = withObservationTracking {
-            (overlay.findVisible, overlay.findQuery, overlay.findMatchCount, overlay.findActiveMatch, overlay.findFocusToken)
+        observation += 1
+        let generation = observation
+        let (visible, query, matches, active, token, _, bar, tone) = withObservationTracking {
+            (overlay.findVisible, overlay.findQuery, overlay.findMatchCount, overlay.findActiveMatch, overlay.findFocusToken,
+             overlay.findFinal, ask?.bar, ask?.state.tone.button)
         } onChange: { [weak self] in
-            Task { @MainActor in self?.observe() }
+            Task { @MainActor in
+                guard let self, self.observation == generation else { return }
+                self.observe()
+            }
         }
-        for v in subviews { v.isHidden = !visible }
+        let offered = bar?.offered == true
+        for v in subviews where v !== ask?.view { v.isHidden = !visible }
+        ask?.view.isHidden = !visible || !offered
         if field.stringValue != query { field.stringValue = query }
-        trailing = FindBarLayout.trailing(query: query, matches: matches, active: active)
+        field.placeholderString = bar.map { AskOnPagePolicy.placeholder(canAsk: $0.canAsk, inConversation: $0.inConversation) }
+            ?? FindBarLayout.placeholder
+        let shown = AskOnPageBar.trailing(query: query, matches: matches, active: active, asks: bar?.asks == true)
+        trailing = shown.find
         if case .matches(let text) = trailing { count.stringValue = text } else { count.stringValue = "" }
         count.isHidden = !visible || count.stringValue.isEmpty
         notFound.isHidden = !visible || trailing != .notFound
+        pill.isHidden = !visible || !shown.pill
+        if let tone { pill.fill = NSColor(srgbRed: tone.r, green: tone.g, blue: tone.b, alpha: 1) }
         for b in buttons.dropLast() { b.isHidden = !visible || !trailing.showsArrows }
-        // Ask on Page's card stands in for the bar while its setting is on: its field takes the keys.
+        // The bar takes its width from whether Return asks; the window grows its panel there.
+        if let bar, let ask { ask.barChanged(asks: bar.asks) }
         if visible, !isHidden, !wasVisible || token != lastFocusToken { window?.makeFirstResponder(field) }
         wasVisible = visible
         lastFocusToken = token
@@ -303,46 +340,77 @@ final class FindBarView: NSView, NSTextFieldDelegate {
     }
 
     func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+        performCommand(selector, modifiers: NSApp.currentEvent?.modifierFlags ?? [])
+    }
+
+    /// The field editor's commands, with the event's modifiers; the ones the bar doesn't take stay the field's own.
+    func performCommand(_ selector: Selector, modifiers: NSEvent.ModifierFlags) -> Bool {
+        guard overlay.findVisible else { return false }
+        let modifiers = modifiers.intersection([.shift, .control, .option, .command])
         switch selector {
         case #selector(NSResponder.insertNewline(_:)):
-            onFind(overlay.findQuery, !(NSApp.currentEvent?.modifierFlags.contains(.shift) ?? false))
-            return true
+            guard let asking = askingController else {
+                onFind(overlay.findQuery, !modifiers.contains(.shift))
+                return true
+            }
+            // Return asks as AskOnPagePolicy.returnKey decides (the pill shows when it will); Shift-Return goes back a match.
+            if modifiers.isEmpty { asking.submit(shift: false) } else if modifiers == .shift { step(forward: false) } else { return false }
+        case #selector(NSResponder.insertLineBreak(_:)) where modifiers == .shift,
+             #selector(NSResponder.insertNewlineIgnoringFieldEditor(_:)) where modifiers == .shift:
+            step(forward: false)
         case #selector(NSResponder.cancelOperation(_:)):
-            onClose()
-            return true
+            // Esc folds a grown bar back (AskOnPageBar.escape) before it closes it.
+            if let asking = askingController { asking.escape() } else { onClose() }
         // ↑ and ↓ step through the matches as the arrows do; the caret stays where it is (Arc, #1812).
         case #selector(NSResponder.moveUp(_:)), #selector(NSResponder.moveDown(_:)):
             guard let forward = FindBarLayout.step(for: selector == #selector(NSResponder.moveUp(_:)) ? .up : .down) else { return false }
-            if trailing.showsArrows { onFind(overlay.findQuery, forward) }
-            return true
+            if askingController != nil || trailing.showsArrows { step(forward: forward) }
         default:
             return false
         }
+        return true
+    }
+
+    /// ↑ ↓, the arrows and Shift-Return: a search the user asked for, which finds even in a conversation, where typing
+    /// only asks.
+    private func step(forward: Bool) {
+        if let asking = askingController { asking.onFind(overlay.findQuery, forward) } else { onFind(overlay.findQuery, forward) }
     }
 
     override func layout() {
         super.layout()
         card.frame = bounds
+        ask?.view.frame = bounds
         layer?.shadowPath = CGPath(roundedRect: bounds, cornerWidth: 10, cornerHeight: 10, transform: nil)
         if window is FindBarPanel { window?.invalidateShadow() }
-        let h = bounds.height
-        // padding 10, glyph, 6, field (flexible), then "1/27" ↑ ↓ or "NOT FOUND", then the ✕ in Arc's 26 pt squares
-        // (FindBarLayout).
-        let squares = FindBarLayout.buttonFrames(in: bounds.size, arrows: trailing.showsArrows)
-        buttons[2].frame = squares.close
-        if let down = squares.down, let up = squares.up { buttons[1].frame = down; buttons[0].frame = up }
+        // The row is the find bar's 32 pt along the top; an answer opens under it.
+        let h = FindBarLayout.size.height, row = NSSize(width: bounds.width, height: h), top = bounds.height - h
+        // padding 10, glyph, 6, field (flexible), then "1/27" ↑ ↓ or "NOT FOUND", the pill, then the ✕ in Arc's 26 pt
+        // squares (FindBarLayout).
+        let squares = FindBarLayout.buttonFrames(in: row, arrows: trailing.showsArrows)
+        buttons[2].frame = squares.close.offsetBy(dx: 0, dy: top)
+        if let down = squares.down, let up = squares.up {
+            buttons[1].frame = down.offsetBy(dx: 0, dy: top)
+            buttons[0].frame = up.offsetBy(dx: 0, dy: top)
+        }
         var x = (squares.up ?? squares.close).minX
-        let textEnd = FindBarLayout.textTrailingEdge(in: bounds.size, arrows: trailing.showsArrows)
+        var textEnd = FindBarLayout.textTrailingEdge(in: row, arrows: trailing.showsArrows)
+        if !pill.isHidden {
+            let w = pill.fittingWidth
+            pill.frame = NSRect(x: textEnd - w, y: top + ((h - AskOnPageBar.pillHeight) / 2).rounded(), width: w, height: AskOnPageBar.pillHeight)
+            x = pill.frame.minX - 8
+            textEnd = pill.frame.minX - AskOnPageBar.pillGap
+        }
         for label in [count, notFound] where !label.isHidden {
             let w = ceil(label.attributedStringValue.size().width), lh = ceil(label.intrinsicContentSize.height)
-            label.frame = NSRect(x: textEnd - w - SidebarText.inset, y: ((h - lh) / 2).rounded(), width: w + 2 * SidebarText.inset, height: lh)
+            label.frame = NSRect(x: textEnd - w - SidebarText.inset, y: top + ((h - lh) / 2).rounded(), width: w + 2 * SidebarText.inset, height: lh)
             x = textEnd - w - 8
         }
         let gw = glyph.image?.size.width ?? 14
-        glyph.frame = NSRect(x: 10, y: 0, width: gw, height: h)
+        glyph.frame = NSRect(x: 10, y: top, width: gw, height: h)
         let fx = 10 + gw + 6
         let fh = ceil(field.intrinsicContentSize.height)
-        field.frame = NSRect(x: fx - SidebarText.inset, y: (h - fh) / 2, width: max(0, x - fx + 2 * SidebarText.inset), height: fh)
+        field.frame = NSRect(x: fx - SidebarText.inset, y: top + (h - fh) / 2, width: max(0, x - fx + 2 * SidebarText.inset), height: fh)
     }
 }
 
@@ -358,12 +426,14 @@ extension FindBarView {
     /// For `openbrowser://debug?findBarParts=`: what the bar shows after its field, its arrows' squares, the empty field's
     /// text, the card's border and shadow, and where the field's caret is.
     var partsReadout: String {
-        let shown: String
+        var shown: String
         switch trailing {
         case .nothing: shown = "nothing"
         case .notFound: shown = notFound.isHidden ? "hidden" : "notFound"
         case .matches(let text): shown = count.isHidden ? "hidden" : "count=\(text)"
         }
+        // Ask on Page's pill, where Return asks (AskOnPageBar): in NOT FOUND's place, or after the count.
+        if !pill.isHidden { shown = trailing == .nothing ? "ask" : shown + "+ask" }
         let arrows = buttons.dropLast().allSatisfy { !$0.isHidden }
             ? "arrows=" + buttons.dropLast().map { "\(Int($0.frame.midX))" }.joined(separator: ",") : "arrows=none"
         let editor = window?.firstResponder as? NSTextView
@@ -386,6 +456,7 @@ extension FindBarView {
         guard let superview, let view = hitTest(convert(at, to: superview)) else { return "none" }
         let names = ["previous", "next", "close"]
         guard let i = buttons.firstIndex(where: { view === $0 || view.isDescendant(of: $0) }) else {
+            if view === pill { if press { pill.performClick(nil) }; return "ask" }
             return view === field || view.isDescendant(of: field) ? "field" : "bar"
         }
         if press { buttons[i].performClick(nil) }
@@ -466,6 +537,45 @@ final class FindBarButton: NSButton {
     }
 }
 
+/// Ask on Page's "Ask ↩" in the find bar (AskOnPageBar): Return's answer while it asks, in the space's colour as the card's
+/// Ask button was (#490), white 11 pt semibold on a 22 pt capsule. A click asks, as Return does.
+final class AskPillButton: NSButton {
+    var onPress: () -> Void = {}
+    var fill: NSColor = .controlAccentColor {
+        didSet {
+            guard fill != oldValue else { return }
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            layer?.backgroundColor = fill.cgColor
+            CATransaction.commit()
+        }
+    }
+
+    init() {
+        super.init(frame: .zero)
+        isBordered = false
+        wantsLayer = true
+        layer?.cornerRadius = AskOnPageBar.pillHeight / 2
+        layer?.cornerCurve = .continuous
+        layer?.backgroundColor = fill.cgColor
+        attributedTitle = NSAttributedString(string: AskOnPageBar.pillTitle, attributes: [
+            .font: NSFont.systemFont(ofSize: 11, weight: .semibold), .foregroundColor: NSColor.white])
+        target = self
+        action = #selector(fire)
+        setAccessibilityLabel("Ask")
+        setAccessibilityIdentifier("askOnPageAsk")
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    /// The title and its padding either side.
+    var fittingWidth: CGFloat { ceil(attributedTitle.size().width) + 2 * AskOnPageBar.pillPadding }
+
+    @objc private func fire() { onPress() }
+    // The bar's panel may not be key: the first click still asks.
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
 /// The find bar's own window, just the bar's size, over the page windows. The
 /// page-sized overlay panel can't take key and would swallow every click on the page.
 final class FindBarPanel: NSPanel {
@@ -481,5 +591,48 @@ final class FindBarPanel: NSPanel {
         hasShadow = true
         isMovable = false
         hidesOnDeactivate = false
+    }
+
+    /// Takes `frame`; a change of width while the bar is up grows it there over AskOnPageBar.growDuration (Ask on Page,
+    /// AskOnPageBar), unless Reduce motion is on. A real frame each display frame, so the row lays out at every width:
+    /// the window server's own resize animation stretched the bar's last drawing across the new width.
+    func place(_ frame: NSRect) {
+        // Mid-grow, a new height or position joins it; a new width grows from where the bar is now.
+        if let g = growth, g.to.width == frame.width { growth = (g.from, frame, g.start); return }
+        guard isVisible, self.frame.width != frame.width, self.frame.width > 0, !ReduceMotion.isOn else {
+            growth = nil
+            finishGrowth()
+            if self.frame != frame { setFrame(frame, display: true) }
+            return
+        }
+        let start = CACurrentMediaTime()
+        growth = (self.frame, frame, start)
+        if growLink == nil, let view = contentView {
+            let link = view.displayLink(target: self, selector: #selector(stepGrowth))
+            link.add(to: .main, forMode: .common)
+            growLink = link
+        }
+        // A display link stops when the window leaves the screen; the bar still ends at its size.
+        DispatchQueue.main.asyncAfter(deadline: .now() + AskOnPageBar.growDuration + 0.25) { [weak self] in
+            if self?.growth?.start == start { self?.finishGrowth() }
+        }
+    }
+
+    private var growth: (from: NSRect, to: NSRect, start: CFTimeInterval)?
+    private var growLink: CADisplayLink?
+
+    @objc private func stepGrowth(_ link: CADisplayLink) {
+        guard let g = growth else { return finishGrowth() }
+        let t = link.targetTimestamp - g.start
+        guard t < AskOnPageBar.growDuration else { return finishGrowth() }
+        setFrame(AskOnPageBar.frame(from: g.from, to: g.to, at: t), display: true)
+    }
+
+    private func finishGrowth() {
+        growLink?.invalidate()
+        growLink = nil
+        guard let g = growth else { return }
+        growth = nil
+        setFrame(g.to, display: true)
     }
 }

@@ -1,0 +1,59 @@
+# ⌘F with Ask on Page on is the find bar, not a second control (AskOnPageBar): the same 300 × 32 row, magnifier
+# and close button as the plain bar, "Find or ask…" in it. Words on the page find as the plain bar does. Words
+# the page doesn't have, once their search says none, grow the bar to Ask's 400 with an "Ask ↩" pill where NOT
+# FOUND would be; Return asks, and the answer opens under the row. Escape ends the conversation and the bar is
+# the find bar again; Escape again closes it. The model and its answers are the test model's.
+pace 0.5
+env OPENBROWSER_TIDY_FAKE_MODEL=1
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "askOnPage": true}
+
+openbrowser://open?url=${ORIGIN}/ask.html
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+wait 1
+openbrowser://action/find
+wait 1
+openbrowser://debug?askOnPage=open
+expect-log ask open: enabled=true canAsk=true messages=0$
+openbrowser://debug?findBar=idle
+expect-log findBar idle: visible=1 .*size=300x32 close=26x26
+openbrowser://debug?findBarParts=idle
+expect-log findBarParts idle: nothing arrows=none close=284 placeholder=Find or ask…
+
+# A word on the page: the find bar's count and arrows, still 300 wide.
+openbrowser://debug?findQuery=StandBy
+expect-log find generation=[0-9A-F-]+ identifier=[0-9]+ count=1 ordinal=1 final=true purpose=ordinary
+wait 1
+openbrowser://debug?findBar=word
+expect-log findBar word: visible=1 .*size=300x32
+openbrowser://debug?findBarParts=word
+expect-log findBarParts word: count=1/1 arrows=226,252 close=284
+
+# Words the page doesn't have: grown to 400 with the pill instead of NOT FOUND.
+openbrowser://debug?findQuery=How%20do%20reactions%20work%3F
+expect-log find generation=[0-9A-F-]+ identifier=[0-9]+ count=0 ordinal=0 final=true purpose=ordinary
+wait 1
+openbrowser://debug?findBar=question
+expect-log findBar question: visible=1 .*size=400x32
+openbrowser://debug?findBarParts=question
+expect-log findBarParts question: ask arrows=none close=384
+
+# Return asks; the answer opens under the row.
+openbrowser://debug?key=%0D,36,0&target=find
+until-log openbrowser://debug?askOnPage=asked ask asked: enabled=true canAsk=true messages=1 finished=true quotes=1 read=- search=\[\] height=[0-9]+$
+reject-log ask asked: .*height=32$
+openbrowser://debug?findBar=asked
+expect-log findBar asked: visible=1 .*size=400x[0-9]+
+
+# Escape ends the conversation: the find bar again, open, 300 wide.
+openbrowser://debug?key=%1B,53,0&target=find
+wait 1
+openbrowser://debug?askOnPage=ended
+expect-log ask ended: enabled=true canAsk=true messages=0$
+openbrowser://debug?findBar=ended
+expect-log findBar ended: visible=1 .*size=300x32
+
+# Escape again closes it.
+openbrowser://debug?key=%1B,53,0&target=find
+wait 1
+openbrowser://debug?findBar=closed
+expect-log findBar closed: visible=0

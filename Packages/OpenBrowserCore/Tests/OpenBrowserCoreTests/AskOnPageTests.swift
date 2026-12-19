@@ -244,7 +244,9 @@ struct AskOnPagePolicyTests {
         #expect(AskOnPagePolicy.canAsk(page: URL(string: "https://sub.search.arc.net/article"), incognito: false, documentKind: .html))
     }
     @Test(Upstream.issue(393)) func placeholdersAreArcs() {
-        #expect(AskOnPagePolicy.placeholder(canAsk: false, inConversation: false) == "Find in page…")
+        // A page that can't be asked keeps the find bar's own words, Arc's ASCII dots (#1812), not a second spelling.
+        #expect(AskOnPagePolicy.placeholder(canAsk: false, inConversation: false) == FindBarLayout.placeholder)
+        #expect(AskOnPagePolicy.placeholder(canAsk: false, inConversation: false) == "Find in page...")
         #expect(AskOnPagePolicy.placeholder(canAsk: true, inConversation: false) == "Find or ask…")
         #expect(AskOnPagePolicy.placeholder(canAsk: true, inConversation: true) == "Ask a question…")
     }
@@ -282,9 +284,118 @@ struct AskOnPagePolicyTests {
         #expect(r("solar", false, true, true, true) == .ask)
         #expect(r("solar", true, true, true, false) == .nextMatch)
         #expect(r("question", true, false, false, true) == .nextMatch)
-        #expect(AskOnPagePolicy.showsAskButton(query: "why", canAsk: true))
-        #expect(!AskOnPagePolicy.showsAskButton(query: " ", canAsk: true))
-        #expect(!AskOnPagePolicy.showsAskButton(query: "why", canAsk: false))
+    }
+}
+
+/// ⌘F with Ask on Page offered is the find bar, grown into Ask only when Return would ask (UI audit C1).
+struct AskOnPageBarTests {
+    /// Before, the setting and a ready model swapped in a 400 × 48 card with 16 pt text; now the bar is the find bar's 300
+    /// until the words aren't on the page.
+    @Test func itFindsAtTheFindBarsWidthUntilReturnWouldAsk() {
+        let asks = AskOnPageBar.asks
+        #expect(AskOnPageBar.findWidth == FindBarLayout.size.width && AskOnPageBar.findWidth == 300)
+        #expect(AskOnPageBar.askWidth == AskOnPageLayout.maximumWidth && AskOnPageBar.askWidth == 400)
+        // Empty, a word on the page, a search the page hasn't finished answering: the find bar.
+        #expect(!asks("", false, false, true))
+        #expect(!asks("   ", true, false, true))
+        #expect(!asks("StandBy", false, false, true))
+        #expect(!asks("how do reactions work?", false, false, true))
+        #expect(AskOnPageBar.width(asks: false, inConversation: false) == 300)
+        // The page's final answer is none: Return asks, so the bar grows and says so.
+        #expect(asks("how do reactions work?", true, false, true))
+        #expect(asks("summarize", true, false, true))
+        #expect(asks("tl;dr", true, false, true))
+        #expect(AskOnPageBar.width(asks: true, inConversation: false) == 400)
+        // A page that can't be asked (a PDF, a private window) stays the find bar, NOT FOUND and all.
+        #expect(!asks("how do reactions work?", true, false, false))
+        // In a conversation Return asks whatever the page has, and the bar stays grown with the field empty.
+        #expect(asks("StandBy", false, true, true))
+        #expect(!asks("", false, true, true))
+        #expect(AskOnPageBar.width(asks: false, inConversation: true) == 400)
+    }
+
+    /// Return asks exactly when AskOnPagePolicy.returnKey says it does: the pill never offers what Return won't do.
+    @Test func thePillShowsExactlyWhenReturnAsks() {
+        for query in ["", " ", "StandBy", "how do reactions work?"] {
+            for finalZero in [false, true] {
+                for inConversation in [false, true] {
+                    for canAsk in [false, true] {
+                        let ret = AskOnPagePolicy.returnKey(query: query, finalZero: finalZero, inConversation: inConversation,
+                                                            canAsk: canAsk, forward: true)
+                        #expect(AskOnPageBar.asks(query: query, finalZero: finalZero, inConversation: inConversation, canAsk: canAsk)
+                                == (ret == .ask))
+                    }
+                }
+            }
+        }
+    }
+
+    /// The pill takes NOT FOUND's place: what Return will do, in the slot that says what it would have found.
+    @Test func thePillStandsWhereNotFoundWould() {
+        #expect(AskOnPageBar.trailing(query: "how do reactions work?", matches: 0, active: 0, asks: true)
+                == .init(find: .nothing, pill: true))
+        #expect(AskOnPageBar.trailing(query: "how do reactions work?", matches: 0, active: 0, asks: false)
+                == .init(find: .notFound, pill: false))
+        // In a conversation the words may be on the page: their count and arrows stay, the pill joins them.
+        #expect(AskOnPageBar.trailing(query: "StandBy", matches: 3, active: 2, asks: true) == .init(find: .matches("2/3"), pill: true))
+        #expect(AskOnPageBar.trailing(query: "StandBy", matches: 3, active: 2, asks: false) == .init(find: .matches("2/3"), pill: false))
+        #expect(AskOnPageBar.trailing(query: "", matches: nil, active: 0, asks: false) == .init(find: .nothing, pill: false))
+        #expect(AskOnPageBar.pillTitle == "Ask ↩")
+    }
+
+    /// Esc folds the bar back one step at a time: the answer, then the question, then the bar, as the prototype Ivan tried.
+    @Test func escapeCollapsesBackToFindBeforeItCloses() {
+        #expect(AskOnPageBar.escape(asks: true, inConversation: true) == .endConversation)
+        #expect(AskOnPageBar.escape(asks: false, inConversation: true) == .endConversation)
+        #expect(AskOnPageBar.escape(asks: true, inConversation: false) == .clear)
+        // The find bar: Esc closes it, as Arc's.
+        #expect(AskOnPageBar.escape(asks: false, inConversation: false) == .close)
+    }
+
+    /// Each letter of a question starts a new search; until the page answers it the bar stays as it was, instead of
+    /// shrinking to the find bar between two letters and growing again.
+    @Test func typingAQuestionKeepsTheBarGrownWhileThePageSearches() {
+        let shows = AskOnPageBar.shows
+        // "How do reactions w" was answered none; "How do reactions wo" is being searched.
+        #expect(shows("How do reactions wo", false, true, true, false, true))
+        // The page answers none again: still grown.
+        #expect(shows("How do reactions wo", true, false, true, false, true))
+        // A word the page has, still being searched, after a question: grown until the page says it has it.
+        #expect(shows("StandBy", false, true, true, false, true))
+        #expect(!shows("StandBy", false, false, true, false, true))
+        // A search being answered never grows a bar that was finding.
+        #expect(!shows("How do", false, true, false, false, true))
+        // An empty field or a page that can't be asked is the find bar whatever it showed.
+        #expect(!shows("", false, true, true, false, true))
+        #expect(!shows("How do", false, true, true, false, false))
+        // Settled, it is exactly `asks`.
+        for finalZero in [false, true] {
+            for inConversation in [false, true] {
+                #expect(shows("How do", finalZero, false, true, inConversation, true)
+                        == AskOnPageBar.asks(query: "How do", finalZero: finalZero, inConversation: inConversation, canAsk: true))
+            }
+        }
+    }
+
+    /// It grows over a fifth of a second, easing out, its trailing edge and top still.
+    @Test func itGrowsOverAFifthOfASecondFromItsTrailingEdge() {
+        #expect(AskOnPageBar.growDuration == 0.2)
+        let find = CGRect(x: 600, y: 500, width: 300, height: 32), ask = CGRect(x: 500, y: 500, width: 400, height: 32)
+        #expect(AskOnPageBar.frame(from: find, to: ask, at: 0) == find)
+        #expect(AskOnPageBar.frame(from: find, to: ask, at: 0.2) == ask)
+        #expect(AskOnPageBar.frame(from: find, to: ask, at: 1) == ask)
+        var last = find.width
+        for step in 1...11 {
+            let f = AskOnPageBar.frame(from: find, to: ask, at: Double(step) / 60)
+            #expect(f.maxX == find.maxX && f.maxY == find.maxY && f.height == 32)
+            #expect(f.width >= last && f.width == f.width.rounded())
+            last = f.width
+        }
+        // Easing out: past half the travel in the first quarter of the time.
+        #expect(AskOnPageBar.frame(from: find, to: ask, at: 0.05).width > 350)
+        // Shrinking back is the same curve the other way.
+        #expect(AskOnPageBar.frame(from: ask, to: find, at: 0.2) == find)
+        #expect(AskOnPageBar.frame(from: ask, to: find, at: 0.05).width < 350)
     }
 }
 

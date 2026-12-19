@@ -26,7 +26,7 @@ source scripts/harness-openbrowsercore.sh
 xcrun swiftc -swift-version 5 -parse-as-library ${OPENBROWSER_TEST_SWIFTC_FLAGS:-} \
   "${OPENBROWSERCORE[@]}" \
   Sources/OpenBrowser/Services/AskOnPageService.swift Sources/OpenBrowser/Services/Scheduler.swift \
-  Sources/OpenBrowser/UI/AskOnPageCard.swift Sources/OpenBrowser/UI/Overlays.swift Sources/OpenBrowser/UI/AppKitControls.swift \
+  Sources/OpenBrowser/UI/AskOnPageCard.swift Sources/OpenBrowser/UI/Overlays.swift Sources/OpenBrowser/UI/ReduceMotion.swift Sources/OpenBrowser/UI/AppKitControls.swift \
   Tests/Support/ManualScheduler.swift Sources/OpenBrowser/Services/AskOnPagePageSource.swift Tests/AskOnPageSupport/BrowserServices.swift Tests/AskOnPageSupport/AppServices.swift Tests/AskOnPageSupport/CardServices.swift \
   "$TEST_DIR/SelectionWindow+Production.swift" Tests/AskOnPageSelectionTests.swift Tests/FindBarButtonHarnessTests.swift Tests/LinkPreviewBubbleHarnessTests.swift \
   Tests/AskOnPageControllerTests.swift Tests/AskOnPageServiceTests.swift -o "$TEST_DIR/ask-service-tests"
