@@ -1,0 +1,25 @@
+# New Space in a Blank Window, which has no sidebar page to hold Create a Space, asks in a sheet drawn as OpenBrowser's
+# dialogs are (AppDialog's card, its Cancel ESC and Create Space ↩): Esc leaves the spaces as they were, ↩ makes the
+# space with the name typed into it.
+budget rss=700 stalls50=10
+openbrowser://debug?windowSize=1000x700
+openbrowser://open?url=${PAGE}?n=main
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+openbrowser://action/newBlankWindow
+wait 2
+openbrowser://action/newSpace
+expect-log space editor opens: a new space
+wait 1
+openbrowser://debug?key=T,17,131072&target=sheet
+openbrowser://debug?key=%1B,53,0&target=sheet
+wait 1
+reject-log space editor creates
+openbrowser://action/newSpace
+wait 1
+reject-log space editor not shown
+openbrowser://debug?key=T,17,131072&target=sheet
+openbrowser://debug?key=r,15,0&target=sheet
+openbrowser://debug?key=i,34,0&target=sheet
+openbrowser://debug?key=p,35,0&target=sheet
+openbrowser://debug?key=%0D,36,0&target=sheet
+expect-log space editor creates "Trip"$

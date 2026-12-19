@@ -20,8 +20,15 @@ enum DialogTests {
         let secondaryHover = NSColor(DialogButton.Style.secondary.hoverTint).usingColorSpace(.sRGB)!
         expect(secondaryHover.redComponent == 1 && secondaryHover.greenComponent == 1 && secondaryHover.blueComponent == 1,
                "secondary buttons brighten on hover")
-        if let directory = ProcessInfo.processInfo.environment["OPENBROWSER_DIALOG_SNAPSHOTS"] { try snapshots(in: directory) }
+        if let directory = ProcessInfo.processInfo.environment["OPENBROWSER_DIALOG_SNAPSHOTS"] {
+            // OPENBROWSER_DIALOG_SNAPSHOTS_LIGHT=1: the sheets as the app draws them in Light mode.
+            if ProcessInfo.processInfo.environment["OPENBROWSER_DIALOG_SNAPSHOTS_LIGHT"] == "1" { NSApp.appearance = NSAppearance(named: .aqua) }
+            try snapshots(in: directory)
+            NSApp.appearance = NSAppearance(named: .darkAqua)
+        }
         checkEaselDeletion()
+        checkDeletionVoice()
+        checkNamingSheets()
         checkKeyBadges()
         checkReturnGlyphAtEveryScale()
         checkLightSheet()
@@ -175,8 +182,8 @@ enum DialogTests {
     @MainActor
     private static func checkEaselDeletion() {
         let dialog = AppDialog.easelDeletion()
-        expect(dialog.title == "Are you sure you want to delete this Easel?", "Easel deletion uses Arc's title")
-        expect(dialog.message == "Doing so will delete the Easel permanently.", "Easel deletion explains permanence")
+        expect(dialog.title == "Delete this Easel?", "Easel deletion asks as Delete this Boost? does")
+        expect(dialog.message == "It goes away for good, with everything on it.", "Easel deletion says in one line what goes")
         expect(dialog.icon == .mark && dialog.width == 450, "Easel deletion uses the branded dialog card")
         expect(dialog.actions.buttons.map(\.title) == ["Delete", "Cancel"], "Easel deletion offers Delete and Cancel")
         expect(dialog.actions.buttons[0].role == .destructive, "Delete uses the destructive button style")
@@ -189,6 +196,55 @@ enum DialogTests {
             expect(window.handleKey?(key(code, window: window)) == true, "Easel deletion handles Return, Escape and keypad Enter")
             expect(window.isDismissing, "a keyboard choice closes the dialog")
         }
+    }
+
+    /// Deleting an Easel and deleting a Boost ask the same way: "Delete this …?", one line on what goes, Cancel and a red
+    /// Delete on Return. Delete this Boost… was a stock NSAlert.
+    @MainActor
+    private static func checkDeletionVoice() {
+        let boost = AppDialog.boostDeletion(host: "github.com")
+        expect(boost.title == "Delete this Boost?" && boost.message == "Its changes to github.com go away.", "Boost deletion asks what its NSAlert asked")
+        for dialog in [boost, AppDialog.easelDeletion()] {
+            expect(dialog.title.hasPrefix("Delete this ") && dialog.title.hasSuffix("?"), "a deletion asks \"Delete this …?\": \(dialog.title)")
+            expect(!dialog.message.isEmpty && !dialog.message.contains("\n"), "a deletion says what goes in one line: \(dialog.title)")
+            expect(dialog.actions.buttons.map(\.title) == ["Delete", "Cancel"] && dialog.actions.buttons[0].role == .destructive,
+                   "a deletion offers a red Delete and Cancel: \(dialog.title)")
+            expect(dialog.actions.key(at: 0) == "↩" && dialog.actions.key(at: 1) == "ESC", "a deletion shows ↩ and ESC: \(dialog.title)")
+            expect(dialog.icon == .mark && dialog.width == 450, "a deletion is on the branded card: \(dialog.title)")
+        }
+    }
+
+    /// Rename this Boost…, an Easel picture's alt text and Install Page as App… ask in AppDialog's field, not an NSAlert's.
+    @MainActor
+    private static func checkNamingSheets() {
+        let rename = AppDialog.boostRename(name: "My Boost")
+        expect(rename.title == "Rename this Boost" && rename.input == "My Boost" && rename.requiresInput,
+               "Rename this Boost asks for a name, the current one in the field")
+        expect(rename.actions.buttons.map(\.title) == ["Rename", "Cancel"] && rename.icon == .none, "Rename this Boost: Rename and Cancel")
+        expect(rename.isEnabled(at: 0), "Rename is on with a name")
+        rename.input = "  "
+        expect(!rename.isEnabled(at: 0), "Rename stays off without a name")
+
+        let alt = AppDialog.altText("A red bicycle")
+        expect(alt.title == "Alt Text" && alt.message == "Describe this image for people who can’t see it." && alt.input == "A red bicycle",
+               "Alt Text asks for the picture's description, the current one in the field")
+        expect(alt.actions.buttons.map(\.title) == ["Save", "Cancel"] && !alt.requiresInput,
+               "Alt Text saves an empty field too (it takes the description off)")
+        expect(AppDialog.altText(nil).input == "", "a picture with no description starts with an empty field")
+
+        let icon = NSImage(size: NSSize(width: 64, height: 64))
+        let install = AppDialog.installApp(name: "GitHub", icon: icon)
+        expect(install.title == "Install Page as App" && install.input == "GitHub" && install.requiresInput,
+               "Install Page as App asks for the app's name, the suggested one in the field")
+        expect(install.actions.buttons.map(\.title) == ["Install", "Cancel"], "Install Page as App: Install and Cancel")
+        expect(install.icon == .site(icon), "Install Page as App shows the site's icon")
+        expect(AppDialog.installApp(name: "GitHub", icon: nil).icon == .mark, "a site with no icon gets OpenBrowser's mark")
+        install.input = ""
+        expect(!install.isEnabled(at: 0), "Install stays off while the name is empty")
+        let window = AppDialog.installApp(name: "GitHub", icon: icon).prepareWindow()
+        window.setFrameOrigin(NSPoint(x: -10000, y: -10000))
+        expect(findInputContainer(in: window.contentView) != nil, "Install Page as App asks in the dialog's own field")
+        window.close()
     }
 
     // promise: #876
@@ -510,7 +566,11 @@ enum DialogTests {
             ("extension-install-permissions", ExtensionInstallPrompts.sheet(for: ExtensionInstallAsk(name: "Claude", permissions: [
                 .init("Access the page debugger backend"), .init("Read and change all your data on all websites"), .init("Display notifications"),
                 .init("Manage your downloads")]), icon: nil)),
-            ("password-save", PasswordSavePrompts.sheet(for: PasswordSavePrompt(host: "the-internet.herokuapp.com")))
+            ("password-save", PasswordSavePrompts.sheet(for: PasswordSavePrompt(host: "the-internet.herokuapp.com"))),
+            ("boost-rename", .boostRename(name: "My Boost")),
+            ("boost-delete", .boostDeletion(host: "github.com")),
+            ("alt-text", .altText("A red bicycle against a wall")),
+            ("install-app", .installApp(name: "Studio", icon: siteIcon()))
         ]
         let folder = URL(fileURLWithPath: directory, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -522,6 +582,19 @@ enum DialogTests {
             guard let png = bitmap.representation(using: .png, properties: [:]) else { fatalError("Dialog PNG missing") }
             try png.write(to: folder.appendingPathComponent(name + ".png"))
             window.close()
+        }
+    }
+
+    /// A made-up site's icon for the Install Page as App snapshot: a violet tile with an "S".
+    @MainActor
+    private static func siteIcon() -> NSImage {
+        NSImage(size: NSSize(width: 128, height: 128), flipped: false) { rect in
+            NSColor(srgbRed: 0.37, green: 0.36, blue: 0.9, alpha: 1).setFill()
+            NSBezierPath(roundedRect: rect, xRadius: 28, yRadius: 28).fill()
+            let text = NSAttributedString(string: "S", attributes: [.font: NSFont.systemFont(ofSize: 76, weight: .bold), .foregroundColor: NSColor.white])
+            let size = text.size()
+            text.draw(at: NSPoint(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2))
+            return true
         }
     }
 

@@ -3,7 +3,7 @@ import OpenBrowserCEF
 
 /// File ▸ Install Page as App… (Discussion #470): the page in front becomes an app of its own, with a window, a Dock
 /// icon and a ⌘-Tab entry, on the page's profile. Any site installs, as with Safari's Add to Dock: the engine reads
-/// the site's manifest when it has one, and otherwise the page's title and icon. The sheet asks for the name.
+/// the site's manifest when it has one, and otherwise the page's title and icon. OpenBrowser's dialog asks for the name.
 @MainActor
 extension PageCommands {
     static func installApp(_ host: PageCommandHost) {
@@ -40,34 +40,12 @@ extension PageCommands {
         }
     }
 
-    /// The sheet: the app's icon, its name to edit, Install and Cancel. `done` gets the cleaned name, or nil.
+    /// The sheet: the app's icon, its name to edit, Install and Cancel (AppDialog.installApp). `done` gets the cleaned
+    /// name, or nil.
     private static func ask(name: String, icon: NSImage?, over window: NSWindow, done: @escaping (String?) -> Void) {
-        let alert = NSAlert()
-        alert.messageText = "Install Page as App"
-        alert.informativeText = "It opens in a window of its own, with its own icon in the Dock and in Applications ▸ OpenBrowser Apps."
-        if let icon { alert.icon = icon }
-        let field = NSTextField(string: name)
-        field.frame = NSRect(x: 0, y: 0, width: 260, height: 22)
-        field.placeholderString = "Name"
-        alert.accessoryView = field
-        let install = alert.addButton(withTitle: "Install")
-        alert.addButton(withTitle: "Cancel")
-        alert.window.initialFirstResponder = field
-        let watcher = NameWatcher(button: install)
-        NotificationCenter.default.addObserver(watcher, selector: #selector(NameWatcher.changed(_:)),
-                                               name: NSControl.textDidChangeNotification, object: field)
-        alert.beginSheetModal(for: window) { response in
-            NotificationCenter.default.removeObserver(watcher)
-            done(response == .alertFirstButtonReturn ? WebAppName.cleaned(field.stringValue) : nil)
-        }
-    }
-
-    /// Install stays off while the name is empty.
-    private final class NameWatcher: NSObject {
-        let button: NSButton
-        init(button: NSButton) { self.button = button }
-        @objc func changed(_ note: Notification) {
-            button.isEnabled = (note.object as? NSTextField).flatMap { WebAppName.cleaned($0.stringValue) } != nil
+        let dialog = AppDialog.installApp(name: name, icon: icon)
+        dialog.present(over: window) { response in
+            done(response == .alertFirstButtonReturn ? dialog.input.flatMap(WebAppName.cleaned) : nil)
         }
     }
 }

@@ -93,6 +93,8 @@ extension AppDialog {
         case extensionInstall(NSImage?)
         /// Arc's save-password sheet (#1513): a white key on a 62 pt tile.
         case passwordKey
+        /// A site's own icon, where the mark goes: Install Page as App….
+        case site(NSImage)
     }
 
     /// Lines in a box under the title, in Dia's style: the install sheet's "It can:" (#998).
@@ -103,10 +105,41 @@ extension AppDialog {
 
     var inset: CGFloat { older ? 48.5 : 38.5 }
 
+    /// Library ▸ Easels ▸ Delete. Asked as Delete this Boost? is, "Delete this …?" and one line on what goes (Arc's own
+    /// is "Are you sure you want to delete this Easel?" / "Doing so will delete the Easel permanently.").
     static func easelDeletion() -> AppDialog {
-        AppDialog(title: "Are you sure you want to delete this Easel?",
-                  message: "Doing so will delete the Easel permanently.",
+        AppDialog(title: "Delete this Easel?",
+                  message: "It goes away for good, with everything on it.",
                   actions: [DialogAction("Delete", role: .destructive), .cancel])
+    }
+
+    /// The Boost editor's Delete this Boost, in the words its NSAlert had: the host whose changes go.
+    static func boostDeletion(host: String) -> AppDialog {
+        AppDialog(title: "Delete this Boost?",
+                  message: "Its changes to \(host) go away.",
+                  actions: [DialogAction("Delete", role: .destructive), .cancel])
+    }
+
+    /// The Boost editor's Rename this Boost…: the name in the field, as Rename your Profile asks (ProfilesPane).
+    static func boostRename(name: String) -> AppDialog {
+        AppDialog(title: "Rename this Boost", actions: [DialogAction("Rename"), .cancel], input: name, placeholder: "Boost name",
+                  requiresInput: true, icon: .none, buttonSpacing: 21.5, top: 54.5, inputSpacing: 24)
+    }
+
+    /// An Easel picture's Add Alt Text… / Edit Alt Text…: its description for VoiceOver. Save with the field empty takes
+    /// the description off.
+    static func altText(_ current: String?) -> AppDialog {
+        AppDialog(title: "Alt Text", message: "Describe this image for people who can’t see it.", actions: [DialogAction("Save"), .cancel],
+                  input: current ?? "", placeholder: "Description", icon: .none, buttonSpacing: 30)
+    }
+
+    /// File ▸ Install Page as App… (Discussion #470): the app's name, the site's icon over it. Install stays off while the
+    /// name is empty.
+    static func installApp(name: String, icon: NSImage?) -> AppDialog {
+        AppDialog(title: "Install Page as App",
+                  message: "It opens in a window of its own, with its own icon in the Dock and in Applications ▸ OpenBrowser Apps.",
+                  actions: [DialogAction("Install"), .cancel], input: name, placeholder: "Name", requiresInput: true,
+                  icon: icon.map { .site($0) } ?? .mark, buttonSpacing: 30)
     }
 
     /// Arc's question before a capture on an easel shows the live website (easel.liveWebCardEduDialogSeen), word for word.
@@ -292,6 +325,11 @@ private struct AppDialogView: View {
             } else if dialog.icon == .passwordKey {
                 PasswordKeyTile()
                     .accessibilityHidden(true)
+            } else if case .site(let image) = dialog.icon {
+                // As large as the app's icon on the Quit sheet.
+                Image(nsImage: image).resizable().interpolation(.high).scaledToFit()
+                    .frame(width: 62, height: 62)
+                    .accessibilityHidden(true)
             } else if dialog.icon != .none {
                 ZStack {
                     if dialog.icon == .application {
@@ -348,7 +386,7 @@ private struct AppDialogView: View {
         // Arc 1.176.0's install sheet (2x capture, 30 Nov 2026): the title's caps 120 pt down, 20 pt under the icons' art.
         case .extensionInstall: return 16.5
         case .passwordKey: return 17.5
-        case .application: return 18
+        case .application, .site: return 18
         case .mark: return 17.5
         }
     }

@@ -161,6 +161,12 @@ final class BoostEditorController {
 
     var isOpen: Bool { panel != nil }
 
+    /// openbrowser://debug?boostAsk=rename|delete: the header menu's Rename this Boost… or Delete this Boost, as picked.
+    func debugAsk(_ what: String) {
+        guard let model else { return OpenBrowserLog.note("boost ask: no editor") }
+        if what == "delete" { model.askDelete() } else { model.askRename() }
+    }
+
     /// openbrowser://debug?boostType=<text>: the Code panel's editor clicked and typed into the way a person
     /// does it: a click, then text sent to whatever has the keyboard (#478: the panel never took it, so
     /// nothing typed reached the CSS). Logs "boost type: key=… css=…".
@@ -280,6 +286,29 @@ final class BoostEditorModel {
     @ObservationIgnored var onWidth: (CGFloat) -> Void = { _ in }
 
     init(boost: Boost) { self.boost = boost }
+
+    /// Rename this Boost…: OpenBrowser's dialog with the name, on the browser window the editor stands in.
+    func askRename() {
+        let dialog = AppDialog.boostRename(name: boost.name)
+        guard let window = AppDialog.parentWindow else { return }
+        dialog.present(over: window) { [weak self] response in
+            guard response == .alertFirstButtonReturn, let self,
+                  let name = dialog.input?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty else { return }
+            self.change { $0.name = name }
+        }
+    }
+
+    /// Delete this Boost: asked first, as deleting an Easel is (AppDialog.boostDeletion); Delete takes the boost away
+    /// and closes the editor.
+    func askDelete() {
+        let dialog = AppDialog.boostDeletion(host: boost.host)
+        guard let window = AppDialog.parentWindow else { return }
+        dialog.present(over: window) { [weak self] response in
+            guard response == .alertFirstButtonReturn, let self else { return }
+            BoostStore.shared.delete(self.boost.id)
+            self.onClose()
+        }
+    }
 
     /// One step of the editor, undoable.
     func change(_ edit: (inout Boost) -> Void) {
@@ -409,10 +438,10 @@ private struct BoostEditorView: View {
             .buttonStyle(.plain).help("Done").clickTarget("Boost Done")
             Spacer(minLength: 0)
             Menu {
-                Button("Rename this Boost…") { rename() }
+                Button("Rename this Boost…") { model.askRename() }
                 Button("Shuffle") { model.shuffle() }
                 Button("Reset all Edits") { model.resetAll() }
-                Button("Delete this Boost") { delete() }
+                Button("Delete this Boost") { model.askDelete() }
                 Divider()
                 Button("Share Boost…") {
                     BoostInstall.share(model.boost) { text in (NSApp.delegate as? AppDelegate)?.main?.showToast(text) }
@@ -572,29 +601,6 @@ private struct BoostEditorView: View {
             .frame(height: 69).background(BoostStyle.panel)
         }
         .frame(width: 480)
-    }
-
-    private func rename() {
-        let alert = NSAlert()
-        alert.messageText = "Rename this Boost"
-        let field = NSTextField(string: model.boost.name)
-        field.frame = NSRect(x: 0, y: 0, width: 220, height: 24)
-        alert.accessoryView = field
-        alert.addButton(withTitle: "Rename")
-        alert.addButton(withTitle: "Cancel")
-        if alert.runModal() == .alertFirstButtonReturn, !field.stringValue.isEmpty { model.change { $0.name = field.stringValue } }
-    }
-
-    private func delete() {
-        let alert = NSAlert()
-        alert.messageText = "Delete this Boost?"
-        alert.informativeText = "Its changes to \(model.boost.host) go away."
-        alert.addButton(withTitle: "Delete")
-        alert.addButton(withTitle: "Cancel")
-        alert.buttons.first?.hasDestructiveAction = true
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
-        BoostStore.shared.delete(model.boost.id)
-        model.onClose()
     }
 }
 
