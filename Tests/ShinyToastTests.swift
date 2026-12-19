@@ -12,11 +12,15 @@ enum ShinyToastTests {
     static func main() {
         _ = NSApplication.shared
         NSApp.setActivationPolicy(.prohibited)
+        // The toast's motion as designed, whatever the Mac's Reduce motion (GitHub's runner has it on).
+        ReduceMotion.force(false)
         aCutToastsTextEndsInAnEllipsisBeforeItsButtons()
         theWordsAfterAKeyCapEndInAnEllipsisFirst()
         aTimedToastGoesAtOnceAsTheWindowLeavesFullScreen()
         theHintsAccessoryHangsUnderItAndRunsItsAction()
         aDarkGreyThemesToastIsArcs()
+        theToastSettlesInAndFadesOut()
+        voiceOverReadsTheToastAndRunsItsButtons()
         print("Shiny toast: \(checks) checks passed")
     }
 
@@ -64,6 +68,75 @@ enum ShinyToastTests {
         words = layer(pill, after)
         expect(words.truncationMode == .none, "in a 1280 pt window, the words after the cap are drawn as before, without \"…\"")
         expect(words.frame.width == width(after), "in a 1280 pt window, the words after the cap have their full width back")
+        window.close()
+    }
+
+    /// UI audit D3: the toast settles 8 pt down into place as it fades in over 0.2 s, eased out, and fades out where it
+    /// stands in 0.15 s; with Reduce motion on it only fades, 0.12 s each way.
+    @MainActor
+    private static func theToastSettlesInAndFadesOut() {
+        let window = offscreenWindow(width: 1280)
+        func toastPill() -> CALayer? {
+            (window.childWindows ?? []).compactMap { $0.contentView?.layer?.sublayers?.first { $0 is CAGradientLayer } }.first
+        }
+        for reduce in [false, true] {
+            ReduceMotion.force(reduce)
+            let toast = ShinyToast()
+            toast.show("Copied Current URL", page: page(window), in: window, colors: colors)
+            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            let appear = toastPill()?.animation(forKey: "appear") as? CAAnimationGroup
+            let parts = (appear?.animations ?? []).compactMap { $0 as? CABasicAnimation }
+            let drop = parts.first { $0.keyPath == "transform.translation.y" }
+            let fadeIn = parts.first { $0.keyPath == "opacity" }
+            expect(!parts.contains { $0.keyPath?.hasPrefix("transform.scale") == true }, "no scale on the way in (reduce \(reduce))")
+            expect((fadeIn?.fromValue as? NSNumber)?.doubleValue == 0 && (fadeIn?.toValue as? NSNumber)?.doubleValue == 1,
+                   "it fades in (reduce \(reduce))")
+            if reduce {
+                expect(drop == nil && appear?.duration == 0.12, "with Reduce motion on it only fades in, 0.12 s")
+                expect(toast.debugMotion == "fade 0.12/fade 0.12", "its readout says so (\(toast.debugMotion))")
+            } else {
+                expect((drop?.fromValue as? NSNumber)?.doubleValue == 8 && (drop?.toValue as? NSNumber)?.doubleValue == 0
+                       && appear?.duration == 0.2, "it drops 8 pt into place over 0.2 s")
+                expect(appear?.timingFunction == CAMediaTimingFunction(name: .easeOut), "eased out")
+                expect(toast.debugMotion == "drop 8 0.20/fade 0.15", "its readout says so (\(toast.debugMotion))")
+            }
+            toast.dismiss()
+            let out = toastPill()?.animation(forKey: "fade") as? CABasicAnimation
+            expect(out?.keyPath == "opacity" && out?.duration == (reduce ? 0.12 : 0.15),
+                   "it fades out where it stands in \(reduce ? 0.12 : 0.15) s, without Arc's shrink")
+            RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+            expect(!toast.isShown, "and goes after the fade")
+        }
+        ReduceMotion.force(false)
+        window.close()
+    }
+
+    /// UI audit D3: VoiceOver finds the toast as a group labelled with its words (a key cap's keys among them), hears them
+    /// with the actions it offers, and runs each button as a custom action; Close is the ✕'s.
+    @MainActor
+    private static func voiceOverReadsTheToastAndRunsItsButtons() {
+        let window = offscreenWindow(width: 1280)
+        let toast = ShinyToast()
+        toast.show("You can use", keyCap: ("⌘S", "to easily show and hide your Sidebar!"), page: page(window), in: window, colors: colors)
+        expect(toast.debugAccessibility == "AXGroup 'You can use ⌘S to easily show and hide your Sidebar!' actions none; "
+               + "announced 'You can use ⌘S to easily show and hide your Sidebar!'", "a tip is read whole (\(toast.debugAccessibility))")
+        toast.dismiss()
+        var ran: [String] = []
+        let asks = ShinyToast()
+        asks.show("Allow this video?", action: .init(title: "Once", run: { ran.append("Once") }),
+                  second: .init(title: "Always", run: { ran.append("Always") }),
+                  page: page(window), in: window, colors: colors, onClose: { ran.append("closed") })
+        expect(asks.debugAccessibility == "AXGroup 'Allow this video?' actions Once, Always, Close; "
+               + "announced 'Allow this video? Actions available: Once, Always, Close.'", "its buttons are its actions (\(asks.debugAccessibility))")
+        expect(asks.debugAccessibilityAction("Always") && ran == ["Always"], "VoiceOver's Always runs the second button (\(ran))")
+        expect(asks.debugAccessibilityAction("Close") && ran == ["Always", "closed"], "and Close is the ✕'s (\(ran))")
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        expect(!asks.isShown, "which closes the toast")
+        var opened = 0
+        let opens = ShinyToast()
+        opens.show("New Tab Created", page: page(window), in: window, colors: colors, onTap: { opened += 1 })
+        expect(opens.debugAccessibilityAction("Open") && opened == 1, "a toast that opens its tab has Open")
+        opens.dismiss()
         window.close()
     }
 
