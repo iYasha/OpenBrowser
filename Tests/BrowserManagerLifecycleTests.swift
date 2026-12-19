@@ -497,6 +497,7 @@ enum BrowserManagerLifecycleTests {
         await findDuringLineDragCase()
         findBeforeFirstReplyCase()
         await findAcrossHistoryChangesCase()
+        await findRemovedMatchesCase()
         await linkAndRedirectSpaceRoutingCase()
         await linkTabLeftBehindCase()
         blockedPopupsFromSharedFavoriteCase()
@@ -782,6 +783,68 @@ enum BrowserManagerLifecycleTests {
         manager.browser(browser, didFindMatches: 0, activeMatch: 0, generation: recheck.id, quote: false, identifier: 2, finalUpdate: true)
         expect(canAsk(), "a final zero from the explicit recheck can authorize Ask")
         manager.closeAll()
+    }
+
+    @MainActor
+    private static func findRemovedMatchesCase() async {
+        let (manager, observer, _, browser) = findPage(at: "https://example.test/view")
+        defer { manager.closeAll() }
+
+        // A page removed every match. Chromium keeps answering one step with the old count and
+        // ordinal, without a final result. The same thing happens without a history change.
+        func stalledStep(_ query: String, changeAddress: Bool = false) -> UUID {
+            manager.find(query, forward: true, matchCase: true)
+            let id = manager.findState.request!.id
+            manager.browser(browser, didFindMatches: 3, activeMatch: 2, generation: id, quote: false, identifier: 1, finalUpdate: true)
+            if changeAddress { browser.navigate(to: "https://example.test/inbox") }
+            manager.find(query, forward: false, matchCase: true)
+            for _ in 0..<128 {
+                manager.browser(browser, didFindMatches: 3, activeMatch: 2, generation: id, quote: false, identifier: 2, finalUpdate: false)
+            }
+            expect(manager.findState.request?.id == id, "never reenter native Find from its result callback")
+            return id
+        }
+
+        let old = stalledStep("Cobalt", changeAddress: true)
+        let beforeRetry = observer.findStates.count
+        await drainMainQueue()
+        let fresh = manager.findState.request!
+        expect(fresh.id != old && fresh.query == "Cobalt" && fresh.matchCase && manager.findState.count == nil,
+               "a stalled step after the last match disappears needs one fresh search")
+        expect(observer.findStates.dropFirst(beforeRetry).map { $0.request?.id } == [fresh.id], "one retry for the entire burst")
+        manager.browser(browser, didFindMatches: 3, activeMatch: 2, generation: old, quote: false, identifier: 2, finalUpdate: true)
+        expect(manager.findState.count == nil, "a late result from the stuck search is ignored")
+        for _ in 0..<128 {
+            manager.browser(browser, didFindMatches: 3, activeMatch: 2, generation: fresh.id, quote: false, identifier: 3, finalUpdate: false)
+        }
+        await drainMainQueue()
+        expect(manager.findState.request == fresh, "the fresh search cannot retry itself")
+        manager.browser(browser, didFindMatches: 0, activeMatch: 0, generation: fresh.id, quote: false, identifier: 3, finalUpdate: true)
+        expect(manager.findState.count == 0 && manager.findState.finalUpdate, "the new search can finish with no matches")
+
+        let unchanged = stalledStep("unchanged URL")
+        await drainMainQueue()
+        expect(manager.findState.request?.id != unchanged, "removing all matches can stall a step even at the same address")
+        let completed = stalledStep("completed")
+        manager.browser(browser, didFindMatches: 1, activeMatch: 1, generation: completed, quote: false, identifier: 2, finalUpdate: true)
+        await drainMainQueue()
+        expect(manager.findState.request?.id == completed && manager.findState.count == 1, "a result before the retry cancels it")
+        let superseded = stalledStep("superseded")
+        manager.find("superseded", forward: true, matchCase: true)
+        await drainMainQueue()
+        expect(manager.findState.request?.id == superseded, "a new step in the same search cancels the pending retry")
+        _ = stalledStep("edited")
+        manager.prepareFind("draft")
+        await drainMainQueue()
+        expect(manager.findState.request?.query == "draft", "a queued retry leaves a new draft alone")
+        _ = stalledStep("closed")
+        manager.stopFinding(true)
+        await drainMainQueue()
+        expect(manager.findState.request == nil, "closing Find cancels the retry")
+        _ = stalledStep("navigation")
+        browser.setLoading(true)
+        await drainMainQueue()
+        expect(manager.findState.request == nil, "a queued retry cannot search a new page")
     }
 
     @MainActor

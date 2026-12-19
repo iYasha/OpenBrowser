@@ -58,6 +58,29 @@ public enum AskOnPage {
         }
     }
 
+    /// When every match disappears, Chromium can repeat the old count and ordinal indefinitely
+    /// on Next or Previous. Track just that step. A fresh search never retries itself.
+    public struct FindStep: Sendable {
+        public let forward: Bool
+        private var repeats = 0
+        // Allow ordinary duplicate notifications from frames. A stuck step sends thousands per second.
+        public var stalled: Bool { repeats >= 32 }
+
+        public init(forward: Bool) { self.forward = forward }
+
+        /// True once per run of identical, unfinished replies for one native request.
+        public mutating func needsRetry(_ current: FindState, after previous: FindState) -> Bool {
+            guard !current.finalUpdate, (current.identifier ?? -1) >= 0, (current.count ?? 0) > 0,
+                  current == previous else {
+                repeats = 0
+                return false
+            }
+            guard !stalled else { return false }
+            repeats += 1
+            return stalled
+        }
+    }
+
     /// The test model's answer (OPENBROWSER_TIDY_FAKE_MODEL=1), returning native fields from the fitted source.
     /// It never certifies model quality. Asked for a summary, it lists the page's sentences, as long as
     /// the real model's summaries run; asked to make something up, it quotes a sentence the page

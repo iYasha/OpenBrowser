@@ -309,6 +309,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
     private var findOwner: AskOnPageContext?
     /// Only an ordinary search sent to the page may run again after navigation.
     private var dispatchedOrdinaryFind: UUID?
+    private var findStep: AskOnPage.FindStep?
     /// Keep the current match, but don't offer Ask from a zero at the previous address.
     private var findAddressChanged = false
     /// The tab whose page load ended the find bar's search, until that load ends.
@@ -2662,6 +2663,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
         guard let owner = findPageContext() else { stopFinding(false); return nil }
         if findOwner != owner { stopFinding(false); findOwner = owner }
         findAfterLoad.searched()
+        findStep = nil
         findNavigation = runtimes[owner.tabID]?.browser.navigationStarts
         let previous = findState.request
         // Keep Chromium's selection for stepping. Only a fresh search can confirm a zero for Ask.
@@ -2678,6 +2680,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
     func find(_ query: String, forward: Bool, matchCase: Bool = false, purpose: AskOnPage.FindPurpose = .ordinary) {
         guard !query.replacingOccurrences(of: "\r", with: "").isEmpty else { stopFinding(true); return }
         guard let request = prepareFind(query, matchCase: matchCase, purpose: purpose), let browser = visibleRuntime?.browser else { return }
+        if request.id == dispatchedOrdinaryFind { findStep = AskOnPage.FindStep(forward: forward) }
         dispatchedOrdinaryFind = purpose == .ordinary ? request.id : nil
         browser.findText(query, forward: forward, matchCase: matchCase, findNext: true,
                          generation: request.id, quote: purpose == .quote)
@@ -2690,6 +2693,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
         }
         findOwner = nil
         dispatchedOrdinaryFind = nil
+        findStep = nil
         findAddressChanged = false
         findState.clear()
         browser?.stopFinding(clearSelection)
@@ -2705,8 +2709,22 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
     func browser(_ browser: OpenBrowserPage, didFindMatches count: Int, activeMatch: Int, generation: UUID, quote: Bool, identifier: Int, finalUpdate: Bool) {
         guard let id = tabID(of: browser), id == visibleTabID, findOwner != nil else { return }
         guard findOwner == findPageContext() else { stopFinding(false); return }
+        let previous = findState
         guard findState.accept(generation, quote: quote, identifier: identifier, count: count, activeMatch: activeMatch, finalUpdate: finalUpdate) else { return }
-        delegate?.browserManager(findState: findState)
+        if findStep?.needsRetry(findState, after: previous) == true {
+            // Leave Chromium's result observer before stopping its search. A new edit, step, page
+            // or a result that made progress in the meantime supersedes this retry.
+            DispatchQueue.main.async { [weak self, weak browser] in
+                guard let self, let browser, let step = self.findStep, step.stalled,
+                      let request = self.findState.request, request.id == generation, self.findState.identifier == identifier,
+                      self.visibleRuntime?.browser === browser, self.findOwner == self.findPageContext(),
+                      self.findNavigation == browser.navigationStarts else { return }
+                // A new generation makes the bridge stop the stuck session and search the current text once.
+                self.findState.clear()
+                self.find(request.query, forward: step.forward, matchCase: request.matchCase)
+            }
+        }
+        if findState != previous { delegate?.browserManager(findState: findState) }
     }
 
     func browser(_ browser: OpenBrowserPage, requestsFindAction action: OpenBrowserFindAction) {
