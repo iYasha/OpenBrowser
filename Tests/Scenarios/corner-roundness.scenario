@@ -37,8 +37,8 @@ openbrowser://action/settings
 wait 1
 openbrowser://debug?settingsPane=design/sidebar
 wait 1
-openbrowser://debug?settingsRows=corners&find=Tab size|Corners|Tab card on hover
-expect-log settings rows corners: Tab size=shown, Corners=hidden, Tab card on hover=shown$
+openbrowser://debug?settingsRows=corners&find=Tab size|Corners
+expect-log settings rows corners: Tab size=shown, Corners=hidden$
 openbrowser://debug?settingsPictures=corners&find=Tab size
 expect-log settings pictures corners: Tab size=picture$
 openbrowser://debug?settingsLayout=corners

@@ -301,6 +301,8 @@ struct SettingsRoot: View {
 
     @ViewBuilder private var pane: some View {
         switch nav.place.page {
+        case .basics: GeneralPage()
+        case .startup: StartupPage()
         case .addressBar: DesignAddressBarPage()
         case .sidebar: DesignSidebarPage()
         case .pages: DesignPagesPage()
@@ -310,6 +312,7 @@ struct SettingsRoot: View {
         case .behavior: BehaviorPage()
         case .newTabs: NewTabsPage()
         case .views: LinksPane()
+        case .splitView: SplitViewPage()
         case .containers: ContainersPage(actions: actions)
         case .max: MaxPane()
         case .agents: AgentsPane(actions: actions)
@@ -320,12 +323,11 @@ struct SettingsRoot: View {
         case nil:
             switch nav.tab {
             case .sync: SyncPane(nav: nav, actions: actions)
-            case .general: GeneralPage()
             case .profiles: ProfilesPane(nav: nav, actions: actions)
             case .shortcuts: ShortcutsPane(nav: nav, actions: actions)
             case .privacy: PrivacyPane(actions: actions)
             case .extensions: ExtensionsPane(actions: actions)
-            case .design, .tabs, .ai, .system: EmptyView()
+            case .general, .design, .tabs, .ai, .system: EmptyView()
             }
         }
     }
@@ -359,14 +361,16 @@ private struct SettingsPageButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Text(page.title).font(.system(size: 13))
+                // A page's name can be longer than the list is wide ("Little Window & Peek"): it takes two lines.
+                Text(page.title).font(.system(size: 13)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(selected ? Color.primary : Color.secondary)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(.tertiary)
             }
             .padding(.horizontal, 10)
-            .frame(height: 30)
+            .padding(.vertical, 6)
+            .frame(minHeight: 30)
             .background(RoundedRectangle(cornerRadius: SettingsMetrics.tabCorner, style: .continuous)
                 .fill(Color.primary.opacity(selected ? 0.08 : hovered ? 0.04 : 0)))
             .contentShape(Rectangle())
