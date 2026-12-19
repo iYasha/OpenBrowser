@@ -137,6 +137,12 @@ enum ShinyToastTests {
         opens.show("New Tab Created", page: page(window), in: window, colors: colors, onTap: { opened += 1 })
         expect(opens.debugAccessibilityAction("Open") && opened == 1, "a toast that opens its tab has Open")
         opens.dismiss()
+        let repeated = ShinyToast()
+        repeated.show("Pick one", action: .init(title: "Go", run: { ran.append("first") }),
+                      second: .init(title: "Go", run: { ran.append("second") }), page: page(window), in: window, colors: colors)
+        let actions = window.childWindows?.last?.contentView?.accessibilityCustomActions()
+        expect(actions?.last?.handler?() == true && ran.last == "second", "equal labels keep distinct actions")
+        repeated.dismiss()
         window.close()
     }
 

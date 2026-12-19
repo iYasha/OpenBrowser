@@ -272,13 +272,13 @@ final class ShinyToast {
             // next turn, invisible: started now, its first frame showed it most of the way in.
             setOpacity(0)
             window.addChildWindow(panel, ordered: .above)
-            DispatchQueue.main.async { [weak self] in self?.springIn() }
+            DispatchQueue.main.async { [weak self] in self?.fadeIn() }
         } else {
             if panel.parent !== window { window.addChildWindow(panel, ordered: .above) }
             setOpacity(1)
             // Another message while it is up: Arc bumps it (1 → 1.044 → 1 in ~0.2 s) and restarts its time; with Reduce
             // motion on the new words just take the old ones' place.
-            if ToastMotion.bumps(reduceMotion: ReduceMotion.isOn) { DispatchQueue.main.async { [weak self] in self?.pulse() } }
+            DispatchQueue.main.async { [weak self] in self?.pulse() }
         }
         scheduleHide()
     }
@@ -533,30 +533,36 @@ final class ShinyToast {
         action.run()
     }
 
-    /// The buttons' titles and whether the ✕ shows, for a scenario: "Once|Always|✕".
-    var debugButtons: String {
-        guard isShown else { return "" }
-        return ([action?.title, second?.title, accessory.map { $0.title + " ↗" }].compactMap { $0 } + (persistent ? ["✕"] : []))
-            .joined(separator: "|")
+    /// Keep each button with its label. Two buttons can have the same title.
+    private var buttons: [(name: String, layer: CALayer)] {
+        var items: [(String, CALayer)] = []
+        if let action { items.append((action.title, button)) }
+        if let second { items.append((second.title, secondButton)) }
+        if let accessory { items.append((accessory.title, accessoryPill)) }
+        return items
     }
 
-    /// A scenario presses the button with that title ("✕" for the close button), as a click would.
-    func debugPress(_ title: String) -> Bool { press(title) }
+    var debugButtons: String {
+        guard isShown else { return "" }
+        let names = buttons.map { $0.layer === accessoryPill ? $0.name + " ↗" : $0.name }
+        return (names + (persistent ? ["✕"] : [])).joined(separator: "|")
+    }
 
-    /// Presses the button with that title ("✕" for the close button) as a click on it would: a scenario's press and
-    /// VoiceOver's actions.
-    private func press(_ title: String) -> Bool {
+    func debugPress(_ title: String) -> Bool {
+        let layer = title == "✕" && persistent ? closeButton : buttons.first { $0.name == title }?.layer
+        return layer.map(press) ?? false
+    }
+
+    private func press(_ layer: CALayer) -> Bool {
         guard isShown else { return false }
-        let frame = title == "✕" && persistent ? closeButton.frame : title == action?.title ? button.frame
-            : title == second?.title ? secondButton.frame : title == accessory?.title ? accessoryPill.frame : nil
-        guard let frame else { return false }
+        let frame = layer.frame
         clicked(at: NSPoint(x: frame.midX + Self.margin, y: frame.midY + Self.margin + below))
         return true
     }
 
     /// The toast settles 8 pt down into place as it fades in, 0.2 s eased out (OpenBrowserCore `ToastMotion`, UI audit D3);
     /// with Reduce motion on it only fades in, 0.12 s.
-    private func springIn() {
+    private func fadeIn() {
         guard isShown else { return }
         let entrance = ToastMotion.entrance(reduceMotion: ReduceMotion.isOn)
         let fade = CABasicAnimation(keyPath: "opacity")
@@ -584,7 +590,7 @@ final class ShinyToast {
 
     private func pulse() {
         // Reduce motion: the new words take the old ones' place without the bump.
-        guard ReduceMotion.calm(.scale).moves else { return }
+        guard ToastMotion.bumps(reduceMotion: ReduceMotion.isOn) else { return }
         let bump = CAKeyframeAnimation(keyPath: "transform.scale")
         bump.values = [1, 1.044, 1]
         bump.keyTimes = [0, 0.2, 1]
@@ -604,35 +610,30 @@ final class ShinyToast {
         return (e.drop > 0 ? String(format: "drop %g %.2f", e.drop, e.duration) : String(format: "fade %.2f", e.duration)) + "/" + exit
     }
 
-    /// VoiceOver's actions on the toast up now, in the order its buttons show.
-    private var accessibilityActions: [(name: String, run: () -> Bool)] {
-        var all: [(String, () -> Bool)] = []
-        for title in [action?.title, second?.title, accessory?.title].compactMap({ $0 }) {
-            all.append((title, { [weak self] in self?.press(title) ?? false }))
-        }
-        if action == nil, onTap != nil {
-            all.append(("Open", { [weak self] in
-                guard let self, self.isShown, let tap = self.onTap else { return false }
-                tap()
-                return true
-            }))
-        }
-        if persistent { all.append(("Close", { [weak self] in self?.press("✕") ?? false })) }
-        // Their names come from OpenBrowserCore, so the announcement and the actions agree.
-        let names = ToastMotion.actions(action: action?.title, second: second?.title, accessory: accessory?.title,
-                                        opens: action == nil && onTap != nil, closes: persistent)
-        return zip(names, all).map { (name: $0, run: $1.1) }
-    }
-
     /// What VoiceOver last heard, for openbrowser://debug?toastAccessibility.
     private(set) var announced = ""
 
     /// The toast as a group labelled with its words, its buttons as actions; announced in `window` at medium priority.
     private func updateAccessibility(announcingIn window: NSWindow) {
         let words = ToastMotion.words(text, keyCap: keyCap)
-        let actions = accessibilityActions
+        var actions = buttons.map { name, layer in
+            NSAccessibilityCustomAction(name: name) { [weak self] in self?.press(layer) ?? false }
+        }
+        if action == nil, onTap != nil {
+            actions.append(NSAccessibilityCustomAction(name: "Open") { [weak self] in
+                guard let self, self.isShown, let tap = self.onTap else { return false }
+                tap()
+                return true
+            })
+        }
+        if persistent {
+            actions.append(NSAccessibilityCustomAction(name: "Close") { [weak self] in
+                guard let self else { return false }
+                return self.press(self.closeButton)
+            })
+        }
         view.setAccessibilityLabel(words)
-        view.setAccessibilityCustomActions(actions.map { a in NSAccessibilityCustomAction(name: a.name) { a.run() } })
+        view.setAccessibilityCustomActions(actions)
         announced = ToastMotion.announcement(words, actions: actions.map(\.name))
         NSAccessibility.post(element: window, notification: .announcementRequested,
                              userInfo: [.announcement: announced, .priority: NSAccessibilityPriorityLevel.medium.rawValue])

@@ -20,17 +20,6 @@ struct ToastMotionTests {
         }
     }
 
-    /// Every button the toast shows is a VoiceOver action, in the order they show.
-    @Test func everyButtonIsAnAction() {
-        #expect(ToastMotion.actions(action: "Share", second: nil, accessory: nil, opens: false, closes: false) == ["Share"])
-        #expect(ToastMotion.actions(action: "Once", second: "Always", accessory: nil, opens: false, closes: true)
-            == ["Once", "Always", "Close"])
-        #expect(ToastMotion.actions(action: nil, second: nil, accessory: "Edit the shortcut", opens: false, closes: false)
-            == ["Edit the shortcut"])
-        #expect(ToastMotion.actions(action: nil, second: nil, accessory: nil, opens: true, closes: false) == ["Open"])
-        #expect(ToastMotion.actions(action: nil, second: nil, accessory: nil, opens: false, closes: false).isEmpty)
-    }
-
     /// VoiceOver hears the toast's words and what it can do, as one sentence each.
     @Test func theAnnouncementSaysTheWordsThenTheActions() {
         #expect(ToastMotion.announcement("Copied Current URL", actions: ["Share"])

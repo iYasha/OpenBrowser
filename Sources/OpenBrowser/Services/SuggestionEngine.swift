@@ -30,6 +30,7 @@ struct Suggestion: Identifiable, Equatable {
     /// search engine's suggestions, which Arc shows instead of such matches.
     var loose = false
     var semanticOnly = false
+    var leavesScope: Bool { id == ScopedSearchFallback.everywhereID }
     /// A search engine's suggestion that is an address (a `.history` row the user may never have visited).
     var fromSearchEngine = false
     /// A space's row: the space's name, drawn in a pill after "Focus on" with its icon, as Arc does.

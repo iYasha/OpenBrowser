@@ -25,12 +25,6 @@ public enum ToastMotion {
     /// Whether another message while the toast is up bumps it (Arc's 1 → 1.044 → 1): not with Reduce motion on.
     public static func bumps(reduceMotion: Bool) -> Bool { !reduceMotion }
 
-    /// The toast's buttons as VoiceOver's actions, in the order they show: its button, the second one, the link under it,
-    /// Open for a toast that is itself a button ("New Tab Created" opens its tab), Close for one with an ✕.
-    public static func actions(action: String?, second: String?, accessory: String?, opens: Bool, closes: Bool) -> [String] {
-        [action, second, accessory, opens ? "Open" : nil, closes ? "Close" : nil].compactMap { $0 }
-    }
-
     /// The toast's words as one line: the text, then a key cap's keys and the words after it ("You can use ⌘S to easily
     /// show and hide your Sidebar!").
     public static func words(_ text: String, keyCap: (keys: String, after: String)?) -> String {

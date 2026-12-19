@@ -20,6 +20,12 @@ openbrowser://debug?commandBarRows=tabs
 expect-log command bar rows tabs: open=1 mode=newTab selected=0 other:Search everywhere for .quarterly okr. \| other:https?://[^ ]*quarterly
 openbrowser://debug?commandBarScope=note
 expect-log command bar note: "No open tab matches\." scope=Tabs field="quarterly okr" height=234
+# Only the engine row actually runs a search with the held key.
+openbrowser://debug?commandBarModifiers=command
+expect-log command bar modifiers command: .* rows=search:- \| search:Search in Background
+openbrowser://debug?commandBarModifiers=option
+expect-log command bar modifiers option: .* rows=search:- \| search:Search in Split View
+openbrowser://debug?commandBarModifiers=none
 # Arrowing to the engine's row keeps the typed text in the field, and Return would search it there.
 openbrowser://debug?commandBarMove=1
 openbrowser://debug?commandBarTarget=engine
