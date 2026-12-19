@@ -23,7 +23,7 @@ final class HeaderOverrideBannerView: PageBannerView {
 
     func configure(with summary: BrowserHeaders.BannerSummary) {
         self.summary = summary
-        toolTip = summary.bannerToolTip
+        toolTip = summary.bannerToolTip  // keeps AppKit's tooltip: a list of the headers, past ArcTooltip's three lines
         updateForCurrentWidth(force: true)
     }
 
@@ -105,7 +105,7 @@ final class HeaderOverrideStripView: NSView {
 
     func configure(with summary: BrowserHeaders.BannerSummary) {
         self.summary = summary
-        toolTip = summary.stripToolTip
+        toolTip = summary.stripToolTip  // keeps AppKit's tooltip: a list of the headers, past ArcTooltip's three lines
         applyColors()
     }
 

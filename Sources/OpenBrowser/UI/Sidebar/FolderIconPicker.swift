@@ -35,7 +35,7 @@ struct FolderIconPicker: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Remove Icon")
-                    .help("Remove Icon")
+                    .arcTooltip("Remove Icon")
                 }
             }
             .frame(height: 18)

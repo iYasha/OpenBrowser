@@ -104,6 +104,12 @@ gains a finding fails, one that loses one is reported so the baseline can come d
       isn't a SettingsHeader. Tabs & Links ▸ Behavior opened on twelve unrelated switches in one card, Design ▸ Sidebar
       on up to eleven and Max on twelve (UI/UX audit S3, Dec 2026): people scan settings by heading. Split the card
       under headers by task. Rows shown only behind a gate count.
+  system-tooltip
+      An AppKit `toolTip` or a SwiftUI `.help(…)` outside Settings. The browser window has one hover tip, ArcTooltip
+      (`NSView.arcHelp` for AppKit, `.arcTooltip(_:)` for SwiftUI): the Reader's ✕ showed "Hide Reader (⌥⌘R)" as
+      macOS' yellow text after its own wait while the toolbar button beside it drew the keys as caps (UI audit C4).
+      A tip is a few words, "Title (⇧⌘X)"; how-to text goes to the accessibility help or a menu. Menus, the menu
+      bar's item and a tip that has to stay AppKit's say so on the line: `// keeps AppKit's tooltip: <why>`.
   perf-boundary
       The performance recorder stays removable (#91, docs/performance.md): outside its two folders
       only the files in PERF_CALLERS reach it, and inside Sources/OpenBrowser/Perf only PerfCEF.swift sees
@@ -142,6 +148,8 @@ ARC_ELLIPSES = {
     "Clear Browsing Data...": "Arc Search's App Settings (docs/ios-parity.md)",
 }
 IOS_APP_DIRS = ("iOS/OpenBrowser", "iOS/OpenBrowserWidgets", "iOS/OpenBrowserShare")
+SYSTEM_TIP = re.compile(r"\btoolTip\s*=(?!=)(?!\s*nil\b)|(?:^\s*|\))\.help\(")
+KEEPS_SYSTEM_TIP = "keeps AppKit's tooltip:"
 CLOCK_FILES = {"Services/SidebarStore.swift", "Services/BrowserManager.swift", "Services/LiveFolderManager.swift",
                "Services/SidebarIntegrity.swift", "App/AppComposition.swift"}
 
@@ -330,6 +338,12 @@ def settings_cards_without_header(lines, most=SETTINGS_CARD_MOST_ROWS):
             continue
         found.append((i + 1, rows))
     return found
+def system_tooltip(rel, raw):
+    """An AppKit tooltip or a SwiftUI .help(…) set in the browser window: not in Settings, not on a line that says why
+    it keeps AppKit's."""
+    if rel.startswith("UI/Settings/") or KEEPS_SYSTEM_TIP in raw:
+        return False
+    return bool(SYSTEM_TIP.search(code(raw)))
 
 
 def swift_files():
@@ -414,6 +428,8 @@ def findings():
                     hit("perf-boundary", rel, i)
             elif rel not in PERF_CALLERS and PERF_NAME.search(line):
                 hit("perf-boundary", rel, i)
+            if system_tooltip(rel, raw):
+                hit("system-tooltip", rel, i)
             if rel.startswith("UI/Sidebar/") and re.search(r"\bNSScrollView\(\)", line):
                 hit("sidebar-responsive-scrolling", rel, i)
             for _ in colour_spellings(raw):

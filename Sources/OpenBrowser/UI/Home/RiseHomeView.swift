@@ -25,7 +25,8 @@ final class RiseHomeView: HomeDesignView {
     private let scopePill = NSView()
     private let scopePillLabel = NSTextField(labelWithString: "")
     private let scopeHint = NSTextField(labelWithString: "")
-    private let scopeKey = HomeKeycap()
+    /// The field hint's key cap, ⌘T's bar's (KeyCapSpec.field).
+    private let scopeKey = KeyCapView(.field)
     private let infoBadge = CommandBarBadge()
     private let mic = RiseCapsule()
     private let go = HomeDialogButton(.go)
@@ -118,7 +119,7 @@ final class RiseHomeView: HomeDesignView {
         scopePillLabel.font = .systemFont(ofSize: DesignScale.Text.body, weight: .semibold)
         scopePill.addSubview(scopePillLabel)
         scopeHint.font = .systemFont(ofSize: DesignScale.Text.body, weight: .semibold)
-        scopeKey.text = "Tab"
+        scopeKey.key = "Tab"
         infoBadge.image = NSImage(systemSymbolName: "info.circle", accessibilityDescription: nil)?.withSymbolConfiguration(.init(pointSize: 15, weight: .medium))
         infoBadge.imageScaling = .scaleNone
         infoBadge.onPress = { [weak self] in self?.search?.controller.showNotice() }
@@ -131,7 +132,7 @@ final class RiseHomeView: HomeDesignView {
         bar.addSubview(chip)
         mic.kind = .mic
         mic.symbol = "mic"
-        mic.toolTip = "Dictate"
+        mic.arcHelp = "Dictate"
         mic.onPress = { [weak self] in self?.dictate() }
         bar.addSubview(mic)
         go.title = "Go"
@@ -191,7 +192,7 @@ final class RiseHomeView: HomeDesignView {
         }
         if !scopeKey.isHidden {
             let kw = scopeKey.fittingWidth
-            scopeKey.frame = NSRect(x: right - kw, y: mid - HomeKeycap.height / 2, width: kw, height: HomeKeycap.height)
+            scopeKey.frame = NSRect(x: right - kw, y: mid - KeyCapSpec.field.height / 2, width: kw, height: KeyCapSpec.field.height)
             let hw = ceil(scopeHint.attributedStringValue.size().width) + 4, hh = ceil(scopeHint.intrinsicContentSize.height)
             scopeHint.frame = NSRect(x: scopeKey.frame.minX - 8 - hw, y: mid - hh / 2, width: hw, height: hh)
             right = scopeHint.frame.minX - 10
@@ -421,7 +422,7 @@ final class RiseHomeView: HomeDesignView {
             scopeHint.stringValue = offered.hint
             scopeHint.textColor = light ? NSColor(white: 0, alpha: 0.35) : NSColor(white: 1, alpha: 0.4)
         }
-        scopeKey.light = light
+        scopeKey.ink = light ? .black : .white
         infoBadge.isHidden = !c.showsNoticeBadge
         infoBadge.contentTintColor = light ? NSColor(white: 0, alpha: 0.45) : NSColor(white: 1, alpha: 0.5)
         needsLayout = true
@@ -860,7 +861,7 @@ final class RiseCapsule: NSView {
         didSet {
             guard compact != oldValue else { return }
             label.isHidden = compact
-            toolTip = compact ? title : nil
+            arcHelp = compact ? title : nil
             needsLayout = true
         }
     }
@@ -1250,7 +1251,7 @@ final class RiseSiteTile: HomeSiteControl, HomeIconRefreshing {
             .withSymbolConfiguration(.init(pointSize: 15, weight: .regular))
         remove.target = self
         remove.action = #selector(removePressed)
-        remove.toolTip = "Hide"
+        remove.arcHelp = "Hide"
         addSubview(remove)
         pin.image = NSImage(systemSymbolName: "pin.fill", accessibilityDescription: "Pinned")?
             .withSymbolConfiguration(.init(pointSize: 8, weight: .semibold))
@@ -1320,7 +1321,7 @@ extension RiseHomeView {
         themeButton.kind = .mic
         themeButton.raised = true
         themeButton.symbol = "slider.vertical.3"
-        themeButton.toolTip = "Customize New Tab"
+        themeButton.arcHelp = "Customize New Tab"
         themeButton.setAccessibilityLabel("Customize New Tab")
         themeButton.onPress = { [weak self] in self?.customizeMenu() }
         themeButton.wantsLayer = true

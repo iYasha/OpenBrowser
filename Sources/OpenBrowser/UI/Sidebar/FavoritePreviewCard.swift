@@ -705,7 +705,7 @@ private struct RecentPagesPreviewView: View {
                     }
                 }
                 RoundButton(symbol: "plus", label: site.newLabel) { _ in new() }
-                    .help(site.newLabel)
+                    .arcTooltip(site.newLabel)
                     .padding(FavoritePreviewMetrics.buttonInset)
             }
             .frame(width: FavoritePreviewMetrics.width, height: height))
@@ -742,7 +742,7 @@ private struct PageRow: View {
         .contentShape(Rectangle())
         .onHover { hovered = $0 }
         .onTapGesture(perform: open)
-        .help(page.url)
+        .arcTooltip(page.url, followsCursor: true)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }

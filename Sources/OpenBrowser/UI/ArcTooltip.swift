@@ -185,6 +185,36 @@ final class ArcTooltipController {
         return panel?.frame.size ?? .zero
     }
 
+    /// Testing: the tip of the AppKit control at `point` of `window` (window coordinates), shown as a resting pointer shows
+    /// it: its words and keys, and any AppKit tooltip still set on the views under the point (UI audit C4).
+    func debugTip(at point: NSPoint, in window: NSWindow) -> String {
+        guard let frame = window.contentView?.superview ?? window.contentView else { return "no window" }
+        func anchors(_ v: NSView) -> [ArcTooltipAnchorView] { (v as? ArcTooltipAnchorView).map { [$0] } ?? v.subviews.flatMap(anchors) }
+        let under = anchors(frame).filter { !$0.isHiddenOrHasHiddenAncestor && $0.convert($0.bounds, to: nil).contains(point) }
+        let anchor = under.min { $0.bounds.width * $0.bounds.height < $1.bounds.width * $1.bounds.height }
+        var appKit: [String] = []
+        var v = frame.hitTest(point)
+        while let view = v {
+            if let t = view.toolTip { appKit.append(t) }
+            v = view.superview
+        }
+        if let anchor { _ = debugShow(for: anchor) }
+        return "\"\(anchor?.text ?? "")\" keys=\(anchor?.keys.joined() ?? "") shown=\(debugShown ? 1 : 0) "
+            + "appkit=\(appKit.isEmpty ? "-" : appKit.joined(separator: "|"))"
+    }
+
+    /// Testing: `debugTip(at:in:)` for the middle of the shown view whose VoiceOver name starts with `name`.
+    func debugTip(named name: String, in window: NSWindow) -> String {
+        guard let frame = window.contentView?.superview ?? window.contentView else { return "no window" }
+        func find(_ v: NSView) -> NSView? {
+            if !v.isHiddenOrHasHiddenAncestor, v.accessibilityLabel()?.hasPrefix(name) == true { return v }
+            return v.subviews.lazy.compactMap(find).first
+        }
+        guard let v = find(frame) else { return "no control" }
+        let r = v.convert(v.bounds, to: nil)
+        return debugTip(at: NSPoint(x: r.midX, y: r.midY), in: window)
+    }
+
     /// Testing: the pointer a tip shown by `debugShow(for:)` hangs from.
     private var debugPointer: NSPoint?
 
@@ -418,6 +448,35 @@ final class ArcTooltipAnchorView: NSView, ArcTooltipTarget {
             MainActor.assumeIsolated { ArcTooltipController.shared.mouseExited(self) }
         }
         super.viewWillMove(toWindow: newWindow)
+    }
+}
+
+extension NSView {
+    /// An AppKit control's hover tip in the browser window, in place of AppKit's `toolTip` (one tooltip style, UI audit
+    /// C4; scripts/lint.py system-tooltip): ArcTooltip's capsule after its wait, a trailing "(⇧⌘X)" drawn as key caps.
+    /// Setting it again changes the words of the tip the control already has; nil or "" leaves it without one.
+    var arcHelp: String? {
+        get {
+            guard let a = tipAnchor, !a.text.isEmpty else { return nil }
+            return a.keys.isEmpty ? a.text : "\(a.text) (\(a.keys.joined()))"
+        }
+        set {
+            let help = newValue ?? ""
+            if let a = tipAnchor {
+                let (text, keys) = ArcTooltipLabel.split(help)
+                guard text != a.text || keys != a.keys else { return }
+                // A tip on screen for the old words goes; the pointer still on the control brings the new ones.
+                a.withdrawTip()
+                (a.text, a.keys) = (text, keys)
+            } else if !help.isEmpty {
+                _ = ArcTooltipAnchorView.attach(to: self, help: help)
+            }
+        }
+    }
+
+    /// The anchor `arcHelp` put on this view.
+    private var tipAnchor: ArcTooltipAnchorView? {
+        subviews.lazy.compactMap { $0 as? ArcTooltipAnchorView }.first
     }
 }
 

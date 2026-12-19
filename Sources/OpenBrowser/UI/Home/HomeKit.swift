@@ -369,7 +369,7 @@ class HomeSiteControl: NSView {
         self.site = site
         super.init(frame: .zero)
         wantsLayer = true
-        toolTip = site.host
+        arcHelp = site.host
         setAccessibilityElement(true)
         setAccessibilityRole(.button)
         setAccessibilityLabel(site.title)
@@ -706,7 +706,7 @@ final class HomeRowView: NSView, HomeRow {
             .withSymbolConfiguration(.init(pointSize: 10, weight: .regular))
         remove.wantsLayer = true
         remove.layer?.cornerRadius = DesignScale.Radius.xs
-        remove.toolTip = "Remove from History"
+        remove.arcHelp = "Remove from History"
         remove.target = self
         remove.action = #selector(removePressed)
         for v in [icon, letter, label, hint, remove] { addSubview(v) }

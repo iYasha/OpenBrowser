@@ -28,8 +28,8 @@ final class CommandBarView: NSView {
     private let pill = NSView()
     private let pillLabel = NSTextField.sidebarLabel(size: 13, weight: .semibold)
     private let hint = NSTextField.sidebarLabel(size: 13, weight: .semibold)
-    private let keycap = NSView()
-    private let keycapLabel = NSTextField.sidebarLabel(size: 13, weight: .semibold)
+    /// "Search YouTube [Tab]": the field hint's key cap, Home's search field's too (KeyCapSpec.field).
+    private let keycap = KeyCapView(.field)
     private let divider = NSView()
     /// Under a Tabs or Actions scope's fallback rows: "No open tab matches." (OpenBrowserCore ScopedSearchFallback).
     private let note = NSTextField.sidebarLabel(size: CGFloat(ScopedSearchFallback.noteSize), weight: .regular)
@@ -165,11 +165,7 @@ final class CommandBarView: NSView {
         pill.layer?.shadowRadius = 8
         pill.layer?.shadowOffset = .zero
         pill.addSubview(pillLabel)
-        keycap.wantsLayer = true
-        keycap.layer?.cornerRadius = 6
-        keycap.layer?.cornerCurve = .continuous
-        keycapLabel.stringValue = "Tab"
-        keycap.addSubview(keycapLabel)
+        keycap.key = "Tab"
         list.wantsLayer = true
         list.layer?.masksToBounds = true
         for v in [material, tint, leadingIcon, text.field, info, closeTile, pill, hint, keycap, divider, list, notice, note] as [NSView] { addSubview(v) }
@@ -396,8 +392,6 @@ final class CommandBarView: NSView {
         if let offered {
             hint.stringValue = offered.hint
             hint.textColor = NSColor.labelColor.withAlphaComponent(0.33)
-            keycapLabel.textColor = NSColor.labelColor.withAlphaComponent(0.67)
-            keycap.layer?.backgroundColor = NSColor.labelColor.withAlphaComponent(0.04).cgColor
         }
 
         // Follows the row the arrows moved to; otherwise the top one.
@@ -535,10 +529,9 @@ final class CommandBarView: NSView {
             right = info.frame.minX - 14
         }
         if !keycap.isHidden {
-            // Key cap 23 tall, 4 pt around "Tab", 10 pt after the hint.
-            let kw = ceil(keycapLabel.attributedStringValue.size().width), kh = keycapLabel.intrinsicContentSize.height
-            keycap.frame = NSRect(x: right - kw - 8, y: (fh - 23) / 2, width: kw + 8, height: 23)
-            keycapLabel.frame = NSRect(x: 4 - SidebarText.inset, y: (23 - kh) / 2, width: kw + 2 * SidebarText.inset, height: kh)
+            // Key cap 23 tall, 4 pt around "Tab", 10 pt after the hint (KeyCapSpec.field).
+            let kw = keycap.fittingWidth, kh = KeyCapSpec.field.height
+            keycap.frame = NSRect(x: right - kw, y: (fh - kh) / 2, width: kw, height: kh)
             right = keycap.frame.minX - 10
             let hw = ceil(hint.attributedStringValue.size().width), hh = hint.intrinsicContentSize.height
             hint.frame = NSRect(x: right - hw - SidebarText.inset, y: (fh - hh) / 2, width: hw + 2 * SidebarText.inset, height: hh)

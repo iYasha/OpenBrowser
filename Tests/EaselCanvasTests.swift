@@ -556,9 +556,12 @@ enum EaselCanvasTests {
         // The pointer over the capture shows its bar; over the link, a tooltip with its title and address.
         sheet.mouseMoved(with: event(.mouseMoved, NSPoint(x: 200, y: 700)))
         sheet.mouseMoved(with: event(.mouseMoved, NSPoint(x: 200, y: 400)))
-        precondition(sheet.toolTip == "A page\nhttps://example.com/a", "a link card's tooltip is its title and address")
+        precondition(sheet.linkTip.text == "A page" && sheet.linkTip.subtitle == "https://example.com/a",
+                     "a link card's tooltip is its title over its address")
+        precondition(sheet.linkTip.followsCursor, "by the pointer, as a card's tip is")
+        precondition(sheet.toolTip == nil, "the browser window's tip, not AppKit's (UI audit C4)")
         sheet.mouseMoved(with: event(.mouseMoved, NSPoint(x: 200, y: 700)))
-        precondition(sheet.toolTip == nil, "only links have it")
+        precondition(sheet.linkTip.text.isEmpty, "only links have it")
         _ = sheet.pick(index: 0)
         precondition(!sheet.colorPicker.isHidden, "the picked rectangle shows the picker")
 

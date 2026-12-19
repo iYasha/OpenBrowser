@@ -146,7 +146,7 @@ final class LittleToolbarView: NSView {
         showsProfile = profile != nil
         // Arc keeps the magnifier while a first response is awaited.
         showSecurity(insecure: !waiting && LittleAddress.isInsecure(url))
-        pill.toolTip = url
+        pill.arcHelp = url
         pill.layer?.backgroundColor = NSColor(hover == .pill ? tones.pillHover : tones.pill).cgColor
         puzzle.hovered = hover == .puzzle || extensionsOpen
         puzzle.isHidden = !LittleExtensionsMenu.showsButton(extensions: extensions)
@@ -160,7 +160,8 @@ final class LittleToolbarView: NSView {
         text.append(NSAttributedString(string: openTitle.displayedName, attributes: [.font: NSFont.systemFont(ofSize: 13, weight: .bold),
                                                                          .foregroundColor: NSColor(tones.spaceName)]))
         openLabel.attributedStringValue = text
-        openButton.toolTip = "Open this page in \(space.title) as a tab (⌘O)"
+        openButton.arcHelp = "Open as Tab (⌘O)"
+        openButton.setAccessibilityHelp("Open this page in \(space.title) as a tab")
         openPart.layer?.backgroundColor = hover == .open ? NSColor(tones.buttonHover).cgColor : nil
         chevronPart.layer?.backgroundColor = hover == .chevron ? NSColor(tones.buttonHover).cgColor : nil
         chevron.image = SidebarSymbols.image(popupOpen ? "chevron.up" : "chevron.down", size: 10, weight: .bold)

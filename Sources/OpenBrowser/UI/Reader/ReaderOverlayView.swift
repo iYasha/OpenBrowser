@@ -197,7 +197,7 @@ final class ReaderChromeButton: NSView {
         super.init(frame: .zero)
         wantsLayer = true
         layer?.cornerRadius = DesignScale.Radius.pill(height: 28)
-        toolTip = help
+        arcHelp = help
         image.image = NSImage(systemSymbolName: symbol, accessibilityDescription: help)?
             .withSymbolConfiguration(.init(pointSize: 13, weight: .medium))
         image.imageScaling = .scaleNone

@@ -254,7 +254,8 @@ struct DialogButton: View {
                 if !key.isEmpty {
                     // Arc's Quit sheet (#876): ESC 35 × 20 pt, ↩ 28 × 20 pt with the return glyph in its middle. The
                     // text arrow sat 1.25 pt high, on its font's line rather than in the badge.
-                    let size = badge ?? (key == "↩" ? CGSize(width: 28, height: 20) : CGSize(width: 35, height: 20))
+                    let h = KeyCapSpec.inline.height
+                    let size = badge ?? (key == "↩" ? CGSize(width: 28, height: h) : CGSize(width: 35, height: h))
                     Group {
                         // The 11 pt symbol is 15 pt wide. Centred in the 28 pt key it starts at 6.5 pt, which a 1x screen
                         // rounds down, and its 1x glyph sits a further half point left: a point left of the middle there.
@@ -265,8 +266,9 @@ struct DialogButton: View {
                         .foregroundStyle(keyColor)
                         .frame(minWidth: bareKey ? nil : size.width, maxWidth: bareKey ? nil : badge?.width,
                                minHeight: bareKey ? nil : size.height, maxHeight: bareKey ? nil : size.height)
-                        .background(RoundedRectangle(cornerRadius: badge == nil ? 5 : 3, style: .continuous).fill(badgeFill))
-                        .overlay(RoundedRectangle(cornerRadius: badge == nil ? 5 : 3, style: .continuous).strokeBorder(badgeEdge, lineWidth: 1))
+                        .background(RoundedRectangle(cornerRadius: badge == nil ? KeyCapSpec.inline.radius : 3, style: .continuous).fill(badgeFill))
+                        .overlay(RoundedRectangle(cornerRadius: badge == nil ? KeyCapSpec.inline.radius : 3, style: .continuous)
+                            .strokeBorder(badgeEdge, lineWidth: 1))
                 }
             }
             .padding(.leading, colors == nil ? 12.5 : 14)
