@@ -3100,7 +3100,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     /// active (as keyLittleWindow reads it). A sheet on Settings (an open panel) counts as Settings.
     var settingsInFront: Bool {
         guard let settings = settingsWindow, settings.isVisible else { return false }
-        let front = NSApp.keyWindow ?? NSApp.orderedWindows.first { $0.isVisible && $0.alphaValue > 0 && !($0 is NSPanel) }
+        // AppKit can list the browser first when a background test runs on another Space.
+        // The window server still knows the order of this app's windows there.
+        let windows = HitchMonitor.background && !settings.isOnActiveSpace
+            ? (NSWindow.windowNumbers(options: .allSpaces) ?? []).compactMap { NSApp.window(withWindowNumber: $0.intValue) }
+            : NSApp.orderedWindows
+        let front = NSApp.keyWindow ?? windows.first { $0.isVisible && $0.alphaValue > 0 && !($0 is NSPanel) }
         return front === settings || front?.sheetParent === settings
     }
 
