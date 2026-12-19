@@ -496,7 +496,7 @@ class HomeSiteControl: NSView {
 final class HomeSiteIcon: NSView {
     var icon: NSImage? { didSet { show() } }
     var letterColor: NSColor = .secondaryLabelColor { didSet { letter.textColor = letterColor } }
-    var letterSize: CGFloat = 18 { didSet { letter.font = .systemFont(ofSize: letterSize, weight: .semibold); needsLayout = true } }
+    var letterSize: CGFloat = DesignScale.Text.title3 { didSet { letter.font = .systemFont(ofSize: letterSize, weight: .semibold); needsLayout = true } }
     /// On a light surface: a light, colourless mark (GitHub's white octocat, fetched for a dark Mac) is drawn by its
     /// shape in this colour, as the bar's rows do (#755); nil leaves it as it is.
     var markInk: NSColor? { didSet { show() } }
@@ -509,7 +509,7 @@ final class HomeSiteIcon: NSView {
         wantsLayer = true
         image.imageScaling = .scaleProportionallyUpOrDown
         image.wantsLayer = true
-        image.layer?.cornerRadius = 4
+        image.layer?.cornerRadius = DesignScale.Radius.xs
         image.layer?.cornerCurve = .continuous
         image.layer?.masksToBounds = true
         addSubview(image)
@@ -689,23 +689,23 @@ final class HomeRowView: NSView, HomeRow {
         layer?.cornerCurve = .continuous
         icon.imageScaling = .scaleProportionallyUpOrDown
         icon.wantsLayer = true
-        icon.layer?.cornerRadius = 2
+        icon.layer?.cornerRadius = DesignScale.Radius.xs
         icon.layer?.masksToBounds = true
         letter.alignment = .center
-        letter.font = .systemFont(ofSize: 9, weight: .semibold)
+        letter.font = .systemFont(ofSize: DesignScale.Text.badge, weight: .semibold)
         letter.wantsLayer = true
-        letter.layer?.cornerRadius = 4.5
+        letter.layer?.cornerRadius = DesignScale.Radius.xs
         letter.layer?.cornerCurve = .continuous
         label.lineBreakMode = .byTruncatingTail
         label.cell?.truncatesLastVisibleLine = true
-        hint.font = .systemFont(ofSize: 12)
+        hint.font = .systemFont(ofSize: DesignScale.Text.footnote)
         hint.alignment = .right
         remove.isBordered = false
         remove.bezelStyle = .regularSquare
         remove.image = NSImage(systemSymbolName: "xmark", accessibilityDescription: "Remove from History")?
             .withSymbolConfiguration(.init(pointSize: 10, weight: .regular))
         remove.wantsLayer = true
-        remove.layer?.cornerRadius = 4
+        remove.layer?.cornerRadius = DesignScale.Radius.xs
         remove.toolTip = "Remove from History"
         remove.target = self
         remove.action = #selector(removePressed)

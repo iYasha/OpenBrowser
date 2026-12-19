@@ -186,7 +186,7 @@ final class ReaderChromeButton: NSView {
     init(symbol: String, help: String) {
         super.init(frame: .zero)
         wantsLayer = true
-        layer?.cornerRadius = 14
+        layer?.cornerRadius = DesignScale.Radius.pill(height: 28)
         toolTip = help
         image.image = NSImage(systemSymbolName: symbol, accessibilityDescription: help)?
             .withSymbolConfiguration(.init(pointSize: 13, weight: .medium))
@@ -254,7 +254,7 @@ final class ReaderSettingsController: NSViewController {
             b.action = action
         }
         sizeLabel.alignment = .center
-        sizeLabel.font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
+        sizeLabel.font = .monospacedDigitSystemFont(ofSize: DesignScale.Text.footnote, weight: .regular)
         sizeLabel.textColor = .secondaryLabelColor
         sizeLabel.widthAnchor.constraint(equalToConstant: 44).isActive = true
         let size = NSStackView(views: [smaller, sizeLabel, larger])
@@ -280,7 +280,7 @@ final class ReaderSettingsController: NSViewController {
 
         func row(_ title: String, _ control: NSView) -> NSView {
             let label = NSTextField(labelWithString: title)
-            label.font = .systemFont(ofSize: 12, weight: .medium)
+            label.font = .systemFont(ofSize: DesignScale.Text.footnote, weight: .medium)
             label.textColor = .secondaryLabelColor
             let stack = NSStackView(views: [label, control])
             stack.orientation = .vertical

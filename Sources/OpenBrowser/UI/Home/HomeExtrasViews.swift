@@ -82,7 +82,7 @@ final class HomeDefaultBar: NSView {
         icon.image = HomeRowMark.image
         icon.imageScaling = .scaleProportionallyUpOrDown
         addSubview(icon)
-        label.font = .systemFont(ofSize: 13)
+        label.font = .systemFont(ofSize: DesignScale.Text.body)
         label.lineBreakMode = .byTruncatingTail
         addSubview(label)
         secondary.kind = .chip
@@ -199,7 +199,7 @@ final class HomeNoteLine: NSView {
         icon.image = NSImage(systemSymbolName: "sparkles", accessibilityDescription: nil)?.withSymbolConfiguration(.init(pointSize: 12, weight: .medium))
         icon.imageScaling = .scaleNone
         addSubview(icon)
-        label.font = .systemFont(ofSize: 13)
+        label.font = .systemFont(ofSize: DesignScale.Text.body)
         addSubview(label)
         link.isBordered = false
         link.target = self
@@ -231,7 +231,7 @@ final class HomeNoteLine: NSView {
         icon.contentTintColor = accent
         label.textColor = ink.withAlphaComponent(0.6)
         link.attributedTitle = NSAttributedString(string: link.title, attributes: [
-            .font: NSFont.systemFont(ofSize: 13, weight: .medium), .foregroundColor: accent,
+            .font: NSFont.systemFont(ofSize: DesignScale.Text.body, weight: .medium), .foregroundColor: accent,
         ])
         close.contentTintColor = ink.withAlphaComponent(0.35)
     }
@@ -269,13 +269,13 @@ final class HomeKeycap: NSView {
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
-        layer?.cornerRadius = 4.5
+        layer?.cornerRadius = DesignScale.Radius.xs
         layer?.cornerCurve = .continuous
         face.wantsLayer = true
-        face.layer?.cornerRadius = 3.5
+        face.layer?.cornerRadius = DesignScale.Radius.xs
         face.layer?.cornerCurve = .continuous
         addSubview(face)
-        glyph.font = .systemFont(ofSize: 10, weight: .bold)
+        glyph.font = .systemFont(ofSize: DesignScale.Text.badge, weight: .bold)
         glyph.alignment = .center
         face.addSubview(glyph)
         restyle()
@@ -312,7 +312,7 @@ final class HomeTipView: NSView {
 
     override init(frame: NSRect) {
         super.init(frame: frame)
-        label.font = .systemFont(ofSize: 12)
+        label.font = .systemFont(ofSize: DesignScale.Text.footnote)
         label.lineBreakMode = .byTruncatingTail
         addSubview(label)
     }

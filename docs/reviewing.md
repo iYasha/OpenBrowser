@@ -72,6 +72,11 @@ spent on six space swipes went from about 1900 ms to 440 ms. Keep it that way.
 - **Pixel-aligned at 1x.** Sizes and positions land on whole pixels (`px()` rounding as in
   `FolderGlyphView`). Fractional SF Symbol sizes and drawing-handler images drawn into an
   `NSImageView` look thin and off-centre at 1x.
+- **Corners, type and timing from `DesignScale`** (OpenBrowserCore) on OpenBrowser's own surfaces:
+  radius 4, 6, 8, 10, 12, 16 or a pill; type 10, 11, 12, 13, 14, 15, 18, 22, 28; 0.12, 0.2 or 0.35 s.
+  A value measured from Arc keeps its number under a name that says so (`SettingsMetrics`). Reader,
+  the home page and Settings' kit are on the scale (`DesignScaleTests`); the sidebar, dialogs, toasts,
+  onboarding and popovers move later.
 - **The main thread never waits** on disk, the network or a Chromium round trip. Timers go
   through the app's `Scheduler` (lint: `timer-outside-scheduler`).
 - **Memory and process counts stay flat.** Closing tabs returns helper processes to baseline;

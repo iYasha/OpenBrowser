@@ -108,16 +108,16 @@ final class RiseHomeView: HomeDesignView {
         glyph.image = SidebarSymbols.addressImage("magnifyingglass", size: 15)
         glyph.imageScaling = .scaleNone
         bar.addSubview(glyph)
-        placeholderLabel.font = .systemFont(ofSize: 17, weight: .medium)
+        placeholderLabel.font = .systemFont(ofSize: DesignScale.Text.title3, weight: .medium)
         placeholderLabel.stringValue = "Search or enter address"
         placeholderLabel.lineBreakMode = .byTruncatingTail
         bar.addSubview(placeholderLabel)
         scopePill.wantsLayer = true
         scopePill.layer?.cornerCurve = .continuous
-        scopePill.layer?.cornerRadius = 11.5
-        scopePillLabel.font = .systemFont(ofSize: 13, weight: .semibold)
+        scopePill.layer?.cornerRadius = DesignScale.Radius.pill(height: 23)
+        scopePillLabel.font = .systemFont(ofSize: DesignScale.Text.body, weight: .semibold)
         scopePill.addSubview(scopePillLabel)
-        scopeHint.font = .systemFont(ofSize: 13, weight: .semibold)
+        scopeHint.font = .systemFont(ofSize: DesignScale.Text.body, weight: .semibold)
         scopeKey.text = "Tab"
         infoBadge.image = NSImage(systemSymbolName: "info.circle", accessibilityDescription: nil)?.withSymbolConfiguration(.init(pointSize: 15, weight: .medium))
         infoBadge.imageScaling = .scaleNone
@@ -312,12 +312,12 @@ final class RiseHomeView: HomeDesignView {
 
     override func searchBegan(_ search: HomeSearch) {
         super.searchBegan(search)
-        search.setFont(size: 17, weight: .medium)
+        search.setFont(size: DesignScale.Text.title3, weight: .medium)
         // Ending in "…" on a narrow bar rather than cut through a letter.
         setPlaceholder("Search or enter address")
         bar.addSubview(search.field)
         let list = search.list
-        list.style = .light(height: 36, pitch: 40, radius: 8, titleSize: 15)
+        list.style = .light(height: 36, pitch: 40, radius: DesignScale.Radius.md, titleSize: DesignScale.Text.headline)
         list.inset = 8
         list.animatesRows = false
         list.selection = rowSelection
@@ -374,7 +374,7 @@ final class RiseHomeView: HomeDesignView {
         let tail = NSMutableParagraphStyle()
         tail.lineBreakMode = .byTruncatingTail
         search.text.placeholderOverride = NSAttributedString(string: text, attributes: [
-            .font: NSFont.systemFont(ofSize: 17, weight: .medium), .foregroundColor: light ? NSColor(white: 0, alpha: 0.4) : NSColor(white: 1, alpha: 0.53),
+            .font: NSFont.systemFont(ofSize: DesignScale.Text.title3, weight: .medium), .foregroundColor: light ? NSColor(white: 0, alpha: 0.4) : NSColor(white: 1, alpha: 0.53),
             .paragraphStyle: tail,
         ])
     }
@@ -731,7 +731,7 @@ final class RiseHomeView: HomeDesignView {
             let from = d.row.firstIndex { $0 === t } ?? 0
             let row = HomeSites.moving(d.row, from: from, to: d.landing)
             NSAnimationContext.runAnimationGroup({ ctx in
-                ctx.duration = 0.32
+                ctx.duration = DesignScale.Motion.slow
                 ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.2, 0.9, 0.25, 1)
                 ctx.allowsImplicitAnimation = true
                 t.animator().setFrameOrigin(d.slots[d.landing].origin)
@@ -750,7 +750,7 @@ final class RiseHomeView: HomeDesignView {
         let from = d.row.firstIndex { $0 === d.tile } ?? 0
         let row = HomeSites.moving(d.row, from: from, to: d.landing)
         NSAnimationContext.runAnimationGroup { ctx in
-            ctx.duration = 0.28
+            ctx.duration = DesignScale.Motion.slow
             ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.2, 0.9, 0.25, 1)
             ctx.allowsImplicitAnimation = true
             for (i, other) in row.enumerated() where other !== d.tile {
@@ -911,7 +911,7 @@ final class RiseCapsule: NSView {
         layer?.borderWidth = 0
         switch kind {
         case .chip:
-            label.font = .systemFont(ofSize: textSize ?? 13)
+            label.font = .systemFont(ofSize: textSize ?? DesignScale.Text.body)
             label.textColor = ink.withAlphaComponent(raised ? 0.78 : 0.6)
             glyph.contentTintColor = ink.withAlphaComponent(raised ? 0.7 : 0.6)
             layer?.borderWidth = 1
@@ -931,13 +931,14 @@ final class RiseCapsule: NSView {
             glyph.contentTintColor = light ? NSColor(white: 0, alpha: 0.48) : NSColor(white: 1, alpha: 0.35)
             let fill: NSColor = pressed ? ink.withAlphaComponent(light ? 0.10 : 0.18) : hovered ? ink.withAlphaComponent(light ? 0.06 : 0.10) : .clear
             NSAnimationContext.runAnimationGroup { ctx in
-                ctx.duration = hovered || pressed ? 0.05 : 0.2
+                // A press lands at once (0.05 s, under the scale's fastest); letting go eases back at `base`.
+                ctx.duration = hovered || pressed ? 0.05 : DesignScale.Motion.base
                 ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.25, 0.46, 0.45, 0.94)
                 ctx.allowsImplicitAnimation = true
                 layer?.backgroundColor = fill.cgColor
             }
         case .go:
-            label.font = .systemFont(ofSize: textSize ?? 15, weight: .semibold)
+            label.font = .systemFont(ofSize: textSize ?? DesignScale.Text.headline, weight: .semibold)
             if enabled {
                 // Dia's grey on both appearances: #4C4C4C on light, #D5D5D5 on dark.
                 let fill = light ? NSColor(srgbRed: 76 / 255, green: 76 / 255, blue: 76 / 255, alpha: 1) : NSColor(srgbRed: 213 / 255, green: 213 / 255, blue: 213 / 255, alpha: 1)
@@ -967,7 +968,7 @@ final class RiseCapsule: NSView {
 
     override func layout() {
         super.layout()
-        layer?.cornerRadius = squared ? RiseLayout.buttonRadius : kind == .mic && !raised ? 7 : bounds.height / 2
+        layer?.cornerRadius = squared ? RiseLayout.buttonRadius : kind == .mic && !raised ? DesignScale.Radius.sm : DesignScale.Radius.pill(height: bounds.height)
         let h = bounds.height
         let lh = ceil(label.intrinsicContentSize.height)
         let lw = ceil(label.attributedStringValue.size().width) + 4
@@ -1228,16 +1229,16 @@ final class RiseSiteTile: HomeSiteControl, HomeIconRefreshing {
         icon = HomeSiteIcon(site: site, icon: image)
         super.init(site: site)
         square.wantsLayer = true
-        square.layer?.cornerRadius = 15
+        square.layer?.cornerRadius = DesignScale.Radius.xxl
         square.layer?.cornerCurve = .continuous
         square.layer?.shadowColor = NSColor.black.cgColor
         square.layer?.shadowOffset = CGSize(width: 0, height: -3)
         square.layer?.shadowRadius = 8
         square.layer?.shadowOpacity = 0
         addSubview(square)
-        icon.letterSize = 20
+        icon.letterSize = DesignScale.Text.title3
         square.addSubview(icon)
-        title.font = .systemFont(ofSize: 11.5, weight: .medium)
+        title.font = .systemFont(ofSize: DesignScale.Text.caption, weight: .medium)
         title.alignment = .center
         title.lineBreakMode = .byTruncatingTail
         title.stringValue = site.title
@@ -1298,9 +1299,9 @@ final class RiseSiteTile: HomeSiteControl, HomeIconRefreshing {
 
 extension RiseHomeView {
     fileprivate func installExtras() {
-        greetingLabel.font = .systemFont(ofSize: 26, weight: .semibold)
+        greetingLabel.font = .systemFont(ofSize: DesignScale.Text.title, weight: .semibold)
         greetingLabel.alignment = .center
-        spaceLabel.font = .systemFont(ofSize: 13, weight: .medium)
+        spaceLabel.font = .systemFont(ofSize: DesignScale.Text.body, weight: .medium)
         spaceLabel.alignment = .center
         whatsNewLine.onOpen = { [weak self] in self?.host?.designExtra(.whatsNew) }
         whatsNewLine.onClose = { [weak self] in self?.dismissWhatsNew() }
