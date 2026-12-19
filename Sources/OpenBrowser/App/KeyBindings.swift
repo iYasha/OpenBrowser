@@ -404,7 +404,7 @@ extension KeyBindingRegistry {
                       triggers: ["share openbrowser", "invite", "invite a friend", "gift", "tell a friend", "refer a friend", "share with a friend"],
                       symbol: "gift"),
             // Arc's app menu shows ⌘♡ beside it, a glyph no key types (see buildMenus).
-            KeyAction(id: "setDefaultBrowser", name: "Set as Default Browser", section: .app, shortcuts: [], triggers: ["default browser"]),
+            KeyAction(id: "setDefaultBrowser", name: DefaultBrowserWording.action, section: .app, shortcuts: [], triggers: ["default browser"]),
             KeyAction(id: "importData", name: "Import from Arc or Dia…", section: .app, shortcuts: [], triggers: ["import", "arc", "dia"]),
             // Not in Arc: Settings ▸ AI ▸ Agents, where Claude, Codex, Cursor and the others get OpenBrowser with one click (1 Dec 2026).
             KeyAction(id: "connectAgent", name: "Connect an Agent…", section: .app, shortcuts: [],

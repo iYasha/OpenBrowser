@@ -29,7 +29,7 @@ public enum HomeDefaultBrowser {
 
     public enum Bar: Equatable, Sendable {
         case none
-        /// Another browser has the links: "OpenBrowser works best as your default browser", Try It for a Week, Set OpenBrowser as Default.
+        /// Another browser has the links: "OpenBrowser works best as your default browser", Try It for a Week, Set as Default Browser.
         case ask
         /// A week's try is up with OpenBrowser still the default: keep it, or switch back to `previous` (its name, if known).
         case trialEnded(previous: String?)
@@ -54,7 +54,8 @@ public enum HomeDefaultBrowser {
 
     public static let askText = "OpenBrowser works best as your default browser"
     public static let tryLabel = "Try It for a Week"
-    public static let setLabel = "Set OpenBrowser as Default"
+    /// Dia's bar said "Set Dia as Default"; every place that asks says the same (DefaultBrowserWording).
+    public static let setLabel = DefaultBrowserWording.action
 
     public static func endedText(previous: String?) -> String { "You've had OpenBrowser as your default browser for a week" }
 

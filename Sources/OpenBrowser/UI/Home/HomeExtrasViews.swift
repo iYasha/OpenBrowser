@@ -24,6 +24,8 @@ struct HomeExtrasData {
     var whatsNewVersion: String?
     /// The Default Browser bar at the page's foot, and the other browser's name for its buttons.
     var defaultBar: HomeDefaultBrowser.Bar = .none
+    /// macOS's "change your default web browser" dialog is up: the bar's buttons wait for it (DefaultBrowserWording).
+    var defaultPrompting = false
     /// How many sites Remove (or Hide) has taken off the row, for Show Removed Sites.
     var removedSites = 0
     /// Sites for This Space Only is ticked: the row is the focused space's own (#1920).
@@ -89,8 +91,8 @@ final class HomeDefaultBar: NSView {
             b.textSize = 13
             addSubview(b)
         }
-        secondary.onPress = { [weak self] in self?.onSecondary?() }
-        primary.onPress = { [weak self] in self?.onPrimary?() }
+        secondary.onPress = { [weak self] in if self?.waiting == false { self?.onSecondary?() } }
+        primary.onPress = { [weak self] in if self?.waiting == false { self?.onPrimary?() } }
         close.isBordered = false
         close.image = NSImage(systemSymbolName: "xmark", accessibilityDescription: "Close")?
             .withSymbolConfiguration(.init(pointSize: 11, weight: .medium))
@@ -104,16 +106,34 @@ final class HomeDefaultBar: NSView {
     required init?(coder: NSCoder) { fatalError() }
     override var isFlipped: Bool { true }
 
-    func show(_ bar: HomeDefaultBrowser.Bar) {
+    /// While macOS asks (`prompting`, its dialog up from this bar or any other place that asks), the main button says so,
+    /// as every place that asks does, and neither button takes a press.
+    func show(_ bar: HomeDefaultBrowser.Bar, prompting: Bool = false) {
         switch bar {
         case .none:
             break
         case .ask:
-            show(icon: HomeRowMark.image, text: HomeDefaultBrowser.askText, secondary: HomeDefaultBrowser.tryLabel, primary: HomeDefaultBrowser.setLabel)
+            show(icon: HomeRowMark.image, text: HomeDefaultBrowser.askText, secondary: HomeDefaultBrowser.tryLabel,
+                 primary: prompting ? DefaultBrowserWording.pending : HomeDefaultBrowser.setLabel)
         case .trialEnded(let previous):
             show(icon: HomeRowMark.image, text: HomeDefaultBrowser.endedText(previous: previous),
                  secondary: HomeDefaultBrowser.switchBackLabel(previous: previous), primary: HomeDefaultBrowser.keepLabel)
         }
+        waiting = prompting && bar == .ask
+    }
+
+    /// macOS's dialog is up: the buttons are dimmed and pressing them does nothing.
+    private(set) var waiting = false {
+        didSet {
+            guard waiting != oldValue else { return }
+            primary.enabled = !waiting
+            needsLayout = true
+        }
+    }
+
+    /// For openbrowser://debug?homePageDefaultButtons: "secondary=<title> primary=<title> enabled=<0|1>".
+    var debugButtons: String {
+        "secondary=\(secondary.isHidden ? "-" : secondary.title) primary=\(primary.title) enabled=\(waiting ? 0 : 1)"
     }
 
     /// Any line of the bar's shape (What's New's Bar at the Bottom): an icon, the line, a button or two, and ×.
@@ -150,7 +170,7 @@ final class HomeDefaultBar: NSView {
         // A bar too narrow for both buttons beside the mark keeps the main one; the other steps out rather than drawing
         // past the bar's left edge, where it couldn't be clicked (review, 11 Dec 2026).
         let secondaryFits = primary.frame.minX - 8 - sw >= 26
-        secondary.alphaValue = secondaryFits ? 1 : 0
+        secondary.alphaValue = secondaryFits ? (waiting ? 0.5 : 1) : 0
         secondary.frame = secondary.isHidden || !secondaryFits ? NSRect(x: primary.frame.minX, y: 0, width: 0, height: 0)
             : NSRect(x: primary.frame.minX - 8 - sw, y: (h - 28) / 2, width: sw, height: 28)
         icon.frame = NSRect(x: 0, y: (h - 16) / 2, width: 16, height: 16)

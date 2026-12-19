@@ -79,7 +79,7 @@ public struct HomePageChoices: Codable, Equatable, Sendable {
         sites = true
     }
 
-    /// Set OpenBrowser as Default (or Keep OpenBrowser): a week's try left from before ends, and the bar's snooze with it, so the page
+    /// Set as Default Browser (or Keep OpenBrowser): a week's try left from before ends, and the bar's snooze with it, so the page
     /// doesn't ask "You've had OpenBrowser … for a week" right after.
     public mutating func choseOpenBrowserAsDefault() {
         defaultBrowserTrial = nil

@@ -834,6 +834,7 @@ final class RiseHomeView: HomeDesignView {
         let offset = row.isNull ? 0 : Int((row.midX - bar.frame.midX).rounded())
         return ["rows": rows, "go": go.title, "goEnabled": go.enabled, "cardsShown": shown.count, "cardsFaded": faded,
                 "cardsOffset": offset, "defaultBar": defaultBar.isHidden ? "none" : { if case .trialEnded = extras.defaultBar { return "trialEnded" }; return "ask" }(),
+                "defaultButtons": defaultBar.isHidden ? "none" : defaultBar.debugButtons,
                 "greeting": greetingLabel.isHidden ? 0 : 1, "tip": tipLabel.isHidden ? 0 : 1, "tipText": extras.tip?.text ?? "-",
                 "whatsNew": whatsNewArea, "markWidth": Int(mark.width),
                 "extrasOn": HomeExtra.allCases.filter(extras.choices.shows).map(\.rawValue).joined(separator: ",")]
@@ -1344,7 +1345,7 @@ extension RiseHomeView {
         spaceLabel.isHidden = !on.greeting || extras.spaceTitle.isEmpty
         whatsNewLine.show(text: HomeWhatsNew.text(version: extras.whatsNewVersion ?? ""), link: HomeWhatsNew.seeLabel)
         whatsNewLine.isHidden = !(on.whatsNew && extras.whatsNew != nil)
-        defaultBar.show(extras.defaultBar)
+        defaultBar.show(extras.defaultBar, prompting: extras.defaultPrompting)
         defaultBar.isHidden = extras.defaultBar == .none
         if let t = extras.tip { tipLabel.show(keys: t.keys, text: t.text) }
         // The bar takes the foot while it asks; the tip comes back after.

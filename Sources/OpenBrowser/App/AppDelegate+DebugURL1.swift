@@ -242,6 +242,11 @@ extension AppDelegate {
             return true
         }
         if dict["homePageDefaultClose"] != nil { main.homeExtra(.dismissDefault); return true }
+        // homePageDefaultButtons=<label>: "home page default buttons <label>: secondary=<title> primary=<title> enabled=<0|1>".
+        if let label = dict["homePageDefaultButtons"] {
+            OpenBrowserLog.note("home page default buttons \(label): \(main.debugHomeDefaultButtons)")
+            return true
+        }
         // homePagePreview=whatsNew,ask|trialEnded: those extras shown made up, to see their look; "" for none.
         if let list = dict["homePagePreview"] {
             main.homeExtrasState.preview = Set(list.split(separator: ",").map(String.init))

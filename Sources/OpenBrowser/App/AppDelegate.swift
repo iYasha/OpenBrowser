@@ -2125,7 +2125,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         case "setDefaultBrowser":
             // Only the default browser: the rest of `refresh` held the OpenBrowser menu up for seconds on some Macs (#1584).
             SystemIntegration.shared.refreshDefaultBrowser()
-            return !SystemIntegration.shared.isDefaultBrowser
+            // While macOS's dialog is up the row says so, as every place that asks does (DefaultBrowserWording).
+            let prompting = SystemIntegration.shared.isPromptingDefault
+            item.title = DefaultBrowserWording.button(prompting: prompting)
+            return !SystemIntegration.shared.isDefaultBrowser && !prompting
         case "pictureInPicture":
             let browser = keyLittleWindow.map { $0.browser } ?? main.currentBrowser
             item.title = browser?.isInPictureInPicture == true ? "Exit Picture in Picture" : "Picture in Picture"

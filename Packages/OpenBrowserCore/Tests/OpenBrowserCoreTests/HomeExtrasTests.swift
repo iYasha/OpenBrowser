@@ -69,7 +69,7 @@ struct HomeExtrasTests {
         #expect(c.pinnedSites.last == s("s0") && c.pinnedSites.count == FrequentSites.limit)
     }
 
-    /// Review, 11 Dec 2026: Set OpenBrowser as Default ends a week's try left from before, so the page never asks "You've had OpenBrowser
+    /// Review, 11 Dec 2026: Set as Default Browser ends a week's try left from before, so the page never asks "You've had OpenBrowser
     /// as your default browser for a week" right after it, and the bar's snooze goes too.
     @Test func settingOpenBrowserAsDefaultEndsAnOldTry() {
         let start = Date(timeIntervalSince1970: 1_800_000_000)

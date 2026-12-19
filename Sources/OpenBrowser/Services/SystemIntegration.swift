@@ -110,6 +110,10 @@ final class SystemIntegration {
         return isDefaultBrowser
     }
 
+    /// openbrowser://debug?defaultBrowserPrompting: the waiting state every place that asks shows while macOS's dialog is up,
+    /// without the dialog.
+    func debugPrompting(_ on: Bool) { isPromptingDefault = on }
+
     /// Gives web links back to `app` (the home page's Switch Back, after a week's try); macOS confirms as for OpenBrowser.
     @discardableResult
     func makeDefaultBrowser(_ app: URL) async -> Bool {

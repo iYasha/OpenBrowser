@@ -47,14 +47,12 @@ struct GeneralPage: View {
             SettingsHeader("Browsing").padding(.top, 20)
             SettingsFeatureCard {
                 SettingsPlainRow("Default browser",
-                                 detail: system.isDefaultBrowser
-                                     ? "Links you click in other apps open in OpenBrowser."
-                                     : "Links you click in other apps open in \(system.defaultBrowserName ?? "another browser"). OpenBrowser works best as your default browser.",
+                                 detail: DefaultBrowserWording.detail(isDefault: system.isDefaultBrowser, current: system.defaultBrowserName),
                                  trailing: {
                     if system.isDefaultBrowser {
                         Label("Default", systemImage: "checkmark.circle.fill").font(.system(size: 13)).foregroundStyle(.secondary)
                     } else {
-                        Button(system.isPromptingDefault ? "Confirm in the Dialog…" : "Make Default") {
+                        Button(DefaultBrowserWording.button(prompting: system.isPromptingDefault)) {
                             Task { await system.makeDefaultBrowser() }
                         }
                         .disabled(system.isPromptingDefault)
