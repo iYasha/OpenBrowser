@@ -21,6 +21,8 @@ struct SettingsActions {
     var essentialShortcuts: () -> Void = {}
     /// Advanced ▸ About: a click on the version copies it for a bug report (GitHub #461).
     var copyVersion: () -> Void = {}
+    /// Extensions ▸ OpenBrowser's copies ▸ Remove: to the Trash at once, with Undo in a toast (SettingsDeletion).
+    var removeExtensionCopy: (ExtensionStore.Entry) -> Void = { _ in }
 }
 
 extension SettingsTab {
@@ -130,12 +132,18 @@ final class SettingsWindowController: NSWindowController {
     private let toast = ShinyToast()
 
     /// OpenBrowser's one toast, over the top right of the pane below the tabs, as a browser window shows it over the page.
-    func showToast(_ text: String, colors: ShinyToast.Colors) {
+    /// `action`: a button after the text, such as a delete's Undo (SettingsDeletion).
+    func showToast(_ text: String, action: ShinyToast.Action? = nil, colors: ShinyToast.Colors) {
         guard let window, let content = window.contentView else { return }
         var pane = content.convert(content.bounds, to: nil)
         pane.size.height -= SettingsMetrics.tabBarTop + SettingsMetrics.tabBarHeight + 1
-        toast.show(text, page: pane, in: window, colors: colors)
+        toast.show(text, action: action, page: pane, in: window, colors: colors)
     }
+
+    /// openbrowser://debug?settingsToast: "'<text>' buttons=<titles>", or "none" without one up.
+    var debugToast: String { toast.isShown ? "'\(toast.text)' buttons=\(toast.debugButtons.isEmpty ? "none" : toast.debugButtons)" : "none" }
+    /// openbrowser://debug?settingsToastPress: presses the toast's button with that title, as a click would.
+    func debugToastPress(_ title: String) -> Bool { toast.debugPress(title) }
 
     func show(_ place: SettingsPlace) {
         nav.endSearch()

@@ -1,12 +1,13 @@
+import AppKit
 import SwiftUI
 
 /// Settings ▸ Tabs & Links ▸ Containers (#1535): each container's colour and name, Remove, and Add Container. Not Arc's:
 /// Firefox's and Ardia's tab containers, on from the start with Firefox's four (Victor, 14 Dec 2026), one list for every
 /// profile, so a page of its own beside the other tab settings, as Firefox keeps them, not inside each profile's card.
 /// A tab goes in one from its menu (Move to Container ▸); Clear Data… opens Chrome's Delete browsing data in a tab in that
-/// container, which deletes its cookies and site data at once and keeps it; removing one puts its tabs back in their
-/// space's profile and deletes its cookies and site data at the next launch. Only spaces on Default have containers, as a
-/// space uses a profile or containers, never both (Discussion #1749).
+/// container, which deletes its cookies and site data at once and keeps it; Remove… asks first (SettingsDeletion), then puts
+/// its tabs back in their space's profile and deletes its cookies and site data at the next launch. Only spaces on Default
+/// have containers, as a space uses a profile or containers, never both (Discussion #1749).
 struct ContainersPage: View {
     @Environment(SidebarStore.self) private var store
     let actions: SettingsActions
@@ -55,9 +56,22 @@ struct ContainersPage: View {
             HStack(spacing: 8) {
                 Button("Clear Data…") { actions.clearContainerData(c.id) }
                     .help("Choose what to delete from this container, such as its cookies and cached files. The container and its tabs stay.")
-                Button("Remove") { store.removeContainer(c.id) }
-                    .help("Its tabs go back to their space’s profile; its cookies and site data are deleted.")
+                Button(SettingsDeletion.container.buttonTitle) {
+                    if let window = AppDialog.parentWindow { Self.confirmRemove(c, store: store, over: window) }
+                }
+                .help("Its tabs go back to their space’s profile; its cookies and site data are deleted.")
             }
         }
+    }
+
+    /// Remove…: its cookies and site data can't come back, so a dialog names the container and what goes first
+    /// (SettingsDeletion.container; it went at one click before).
+    static func confirmRemove(_ c: TabContainer, store: SidebarStore, over window: NSWindow) {
+        let tabs = store.items.values.filter { $0.tab?.containerID == c.id }.count
+        AppDialog(title: SettingsDeletion.containerTitle(c.name), message: SettingsDeletion.containerMessage(tabs: tabs),
+                  actions: [DialogAction(SettingsDeletion.container.confirmTitle ?? "Remove", role: .destructive), .cancel])
+            .present(over: window) { response in
+                if response == .alertFirstButtonReturn { store.removeContainer(c.id) }
+            }
     }
 }

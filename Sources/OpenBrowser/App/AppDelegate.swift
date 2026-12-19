@@ -3035,6 +3035,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         settingsController?.showToast("OpenBrowser version copied to clipboard", colors: ShinyToast.colors(main.focusedSpace.theme))
     }
 
+    /// Settings ▸ Extensions ▸ Remove on OpenBrowser's copy of an unpacked extension (SettingsDeletion.extensionCopy): its
+    /// folder to the Trash at once, and a toast whose Undo puts it back. Without the Trash it is deleted, and the toast
+    /// says so with no Undo.
+    func removeExtensionCopy(_ e: ExtensionStore.Entry) {
+        let colors = ShinyToast.colors(main.focusedSpace.theme)
+        let removal = ExtensionStore.shared.remove(e, toTrash: true)
+        let undo = removal.map { r in
+            ShinyToast.Action(title: SettingsDeletion.undo) { [weak self] in
+                guard ExtensionStore.shared.restore(r) else { return }
+                self?.settingsController?.showToast(SettingsDeletion.extensionCopyRestored(e.name), colors: colors)
+            }
+        }
+        settingsController?.showToast(SettingsDeletion.extensionCopyRemoved(e.name, inTrash: removal != nil), action: undo, colors: colors)
+    }
+
     /// The clipboard, or a test copy's own (OPENBROWSER_TEST_PASTEBOARD), so a scenario's Copy URL never replaces what the
     /// user copied.
     private func copy(_ s: String) {
@@ -3133,7 +3148,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
                     TranslatedSitePrompts.reset(store: self.store)
                 },
                 essentialShortcuts: { [weak self] in self?.perform("essentialShortcuts") },
-                copyVersion: { [weak self] in self?.copyVersion() })
+                copyVersion: { [weak self] in self?.copyVersion() },
+                removeExtensionCopy: { [weak self] e in self?.removeExtensionCopy(e) })
             let c = SettingsWindowController(store: store, bindings: bindings, sync: composition.sync, actions: actions)
             settingsController = c
             settingsWindow = c.window

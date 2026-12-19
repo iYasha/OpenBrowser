@@ -172,14 +172,15 @@ struct ShortcutsPane: View {
                     Button("Reset Shortcut to Default") { bindings.resetShortcuts(for: a.id) }
                         .disabled(!bindings.isOverridden(a.id))
                 } else {
-                    Button("Reset All Shortcuts") { bindings.resetOverrides() }
-                        .disabled(!bindings.actions.contains { bindings.isOverridden($0.id) })
+                    Button("Reset All Shortcuts…") { confirmResetAll() }
+                        .disabled(bindings.customCount == 0)
                 }
                 Menu {
                     Button("Remove Shortcut") { if let a { bindings.setShortcuts([], for: a.id) } }
                         .disabled(a == nil || a?.shortcuts.isEmpty == true)
                     Divider()
-                    Button("Reset All Shortcuts") { bindings.resetOverrides() }
+                    Button("Reset All Shortcuts…") { confirmResetAll() }
+                        .disabled(bindings.customCount == 0)
                     Button("Extension Shortcuts…") { actions.openURL("chrome://extensions/shortcuts") }
                 } label: {
                     Image(systemName: "ellipsis").font(.system(size: 12, weight: .bold))
@@ -209,6 +210,23 @@ struct ShortcutsPane: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
         }
+    }
+
+    private func confirmResetAll() {
+        if let window = AppDialog.parentWindow { Self.confirmResetAll(bindings: bindings, over: window) }
+    }
+
+    /// Reset All Shortcuts…, at the foot of the list and in its ••• menu: what was recorded can't come back, so a dialog
+    /// counts what goes first (SettingsDeletion.allShortcuts, whose buttonTitle the buttons spell out for Settings search;
+    /// it went at one click before).
+    static func confirmResetAll(bindings: KeyBindingRegistry, over window: NSWindow) {
+        let custom = bindings.customCount
+        guard custom > 0 else { return }
+        AppDialog(title: SettingsDeletion.shortcutsTitle(custom: custom), message: SettingsDeletion.shortcutsMessage(custom: custom),
+                  actions: [DialogAction(SettingsDeletion.allShortcuts.confirmTitle ?? "Reset", role: .destructive), .cancel])
+            .present(over: window) { response in
+                if response == .alertFirstButtonReturn { bindings.resetOverrides() }
+            }
     }
 }
 

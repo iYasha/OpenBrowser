@@ -2265,6 +2265,10 @@ from the binary (static strings, metadata and its key table; nothing run), marke
   or the chosen action's name and description, "Reset Shortcut to Default" and a "…" menu (Remove Shortcut, Reset All Shortcuts,
   Extension Shortcuts…). An action that has a shortcut also has a pop-up Prefer Websites / Use Both / Prefer Arc ("When shortcuts
   conflict, Arc wins.") [binary] `priority` = `low` / `promptAfterConsumedByWebView` / `overrideWebView` (GitHub #374).
+  *Deviation, Ivan (Dec 2026):* Reset All Shortcuts is "Reset All Shortcuts…" in OpenBrowser, and it asks first ("Reset 2 custom
+  shortcuts?") because what was recorded can't come back. It is one of Settings' deletes that either ask or offer Undo
+  (OpenBrowserCore `SettingsDeletion`; scenario settings-deletes). The others aren't Arc's: a tab container's Remove… asks too, and
+  Remove on OpenBrowser's copy of an unpacked extension moves its folder to the Trash with Undo in a toast.
 - [O] **App and window keys a page can't keep** (17 Nov 2026, Arc 1.172.2, a localhost page in Little Arc whose capture-phase keydown
   listener cancels ⌘M, ⌘H, ⌘Q and ⌃⌘F and writes what it saw into its title; keys posted to Arc's pid with CGEvent): ⌘M never reached the
   page and minimized the Little Arc window, not the main window; ⌘Q never reached it and Arc quit. ⌃⌘F reached the page, which kept it:

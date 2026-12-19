@@ -776,6 +776,23 @@ extension AppDelegate {
             OpenBrowserLog.note("verification sheet: field=\(debugFillVerificationSheet(code) ? 1 : 0)")
             return true
         }
+        // settingsDelete=container&name=<n> | shortcuts | extension&id=<extension id>: Settings opened where that delete is, and
+        // pressed as its button is (SettingsDeletion): a container's Remove… and Reset All Shortcuts… ask in a dialog
+        // (answerDialog answers it), an extension copy's Remove goes to the Trash with Undo in a toast (settingsToast).
+        // Logs "settings delete <what>: asked <title> | <message>", "removed" or "none".
+        if let what = dict["settingsDelete"] {
+            OpenBrowserLog.note("settings delete \(what): \(debugSettingsDelete(what, name: dict["name"], id: dict["id"]))")
+            return true
+        }
+        // settingsToast=<label>: "settings toast <label>: '<text>' buttons=<titles>", or "none"; settingsToastPress=<title>
+        // presses that button of it, as a click would.
+        if let label = dict["settingsToast"] { OpenBrowserLog.note("settings toast \(label): \(settingsController?.debugToast ?? "none")"); return true }
+        if let title = dict["settingsToastPress"] {
+            OpenBrowserLog.note("settings toast press \(title): \(settingsController?.debugToastPress(title) == true ? 1 : 0)")
+            return true
+        }
+        // customShortcuts=<label>: "custom shortcuts <label>: <n>", the actions with keys or a priority of the person's own.
+        if let label = dict["customShortcuts"] { OpenBrowserLog.note("custom shortcuts \(label): \(bindings.customCount)"); return true }
         // answerDialog=<button>: presses that button of the open dialog sheet and logs its title and
         // what the button copied (#356: the share warning before a link is copied).
         if let button = dict["answerDialog"] {
@@ -1070,5 +1087,32 @@ extension AppDelegate {
                   (main.shell.layer?.isOpaque ?? false) ? 1 : 0, (w.contentView === main.shell) ? 1 : 0)
         }
         return false
+    }
+}
+
+extension AppDelegate {
+    /// openbrowser://debug?settingsDelete: what pressing that delete's button in Settings does.
+    func debugSettingsDelete(_ what: String, name: String?, id: String?) -> String {
+        switch what {
+        case "container":
+            guard let c = store.tabContainers.first(where: { $0.name == name }) else { return "none" }
+            showSettingsWindow(on: SettingsPlace(.containers))
+            guard let window = settingsWindow else { return "none" }
+            ContainersPage.confirmRemove(c, store: store, over: window)
+            return AppDialog.presented.map { "asked \($0.title) | \($0.message)" } ?? "none"
+        case "shortcuts":
+            showSettingsWindow(on: SettingsPlace(.shortcuts))
+            guard let window = settingsWindow, bindings.customCount > 0 else { return "none" }
+            ShortcutsPane.confirmResetAll(bindings: bindings, over: window)
+            return AppDialog.presented.map { "asked \($0.title) | \($0.message)" } ?? "none"
+        case "extension":
+            ExtensionStore.shared.reload()
+            guard let e = ExtensionStore.shared.entries.first(where: { $0.extensionID == id && !$0.managedByChrome }) else { return "none" }
+            showSettingsWindow(on: SettingsPlace(.extensions))
+            removeExtensionCopy(e)
+            return "removed"
+        default:
+            return "none"
+        }
     }
 }

@@ -131,7 +131,9 @@ struct ExtensionsPane: View {
                 }
                 Button("Remove…") { openRemovalPage(e, profile: folder) }
             case .openbrowserCopies:
-                Button("Remove") { extensions.remove(e) }
+                // Its folder goes to the Trash, so it goes at once and the toast offers Undo (SettingsDeletion).
+                Button(SettingsDeletion.extensionCopy.buttonTitle) { actions.removeExtensionCopy(e) }
+                    .help("Moves its folder to the Trash. Undo in the message that follows puts it back.")
             }
         }
     }
