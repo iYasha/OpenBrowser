@@ -298,6 +298,7 @@ struct SettingsRoot: View {
     @Environment(SidebarStore.self) private var store
 
     var body: some View {
+        let showsList = SettingsColumns.layout(for: nav.tab, searching: nav.searching).listWidth != nil
         VStack(spacing: 0) {
             Group {
                 if nav.searching {
@@ -312,20 +313,22 @@ struct SettingsRoot: View {
             Group {
                 if nav.searching {
                     SettingsSearchResults(nav: nav)
-                } else if SettingsColumns.layout(for: nav.tab).listWidth == nil {
+                } else if !showsList {
                     // The first tab keeps the whole window (SettingsColumns).
                     pane.environment(\.settingsPlaceName, nav.place.name)
                 } else {
                     // Every other tab: the list, then Arc's page, so a click along the tabs moves nothing sideways (UI/UX
                     // audit S4, SettingsColumns). The tabs without pages list their sections.
                     HStack(spacing: 0) {
-                        SettingsPageList(nav: nav)
-                            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { SettingsContentFrame.list = $0 }
+                        if SettingsRowSizes.measuring {
+                            SettingsPageList(nav: nav)
+                                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { SettingsContentFrame.list = $0 }
+                                .onDisappear { SettingsContentFrame.list = nil }
+                        } else { SettingsPageList(nav: nav) }
                         Rectangle().fill(Color(nsColor: SettingsPalette.tabLine)).frame(width: 1)
                         pane.frame(width: SettingsMetrics.pageWidth)
                             .environment(\.settingsPlaceName, nav.place.name)
                     }
-                    .onDisappear { SettingsContentFrame.list = nil }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -336,8 +339,7 @@ struct SettingsRoot: View {
         .background(Color.settingsWindow)
         .environment(\.settingsHighlight, nav.highlight)
         .environment(\.settingsJump, nav.lastJump)
-        .environment(\.settingsSections, nav.searching || !nav.tab.pages.isEmpty
-                     || SettingsColumns.layout(for: nav.tab).listWidth == nil ? nil : nav.sectionsSink)
+        .environment(\.settingsSections, showsList && nav.tab.pages.isEmpty ? nav.sectionsSink : nil)
         // Arc's title, the tab's name, centred and dimmed in the title bar (the system's would sit beside the buttons).
         .overlay(alignment: .top) {
             Text(nav.searching ? "Search Settings" : nav.tab.title(fullName: store.memberFullName))

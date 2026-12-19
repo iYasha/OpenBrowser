@@ -1,4 +1,5 @@
 import Foundation
+import OpenBrowserCore
 
 /// How OpenBrowser writes the words it shows: one casing rule per kind of text, one ellipsis, one name per thing
 /// (UI audit F3, Dec 2026). The app is US English and writes the typographic apostrophe.
@@ -11,8 +12,8 @@ import Foundation
 /// - A Settings row says what it does: it doesn't start with "Enable", end in a colon, speak as "I", or describe
 ///   itself by another browser ("as in Arc"). Arc's own labels, kept word for word, are the exceptions; the tests
 ///   list them.
-public enum Wording {
-    public enum Problem: Equatable, Sendable, CustomStringConvertible {
+enum Wording {
+    enum Problem: Equatable, Sendable, CustomStringConvertible {
         /// Title Case wants this word capitalized.
         case lowercaseWord(String)
         /// Sentence case wants this word lowercase: it isn't a name.
@@ -32,7 +33,7 @@ public enum Wording {
         /// Describes itself by another browser ("as in Dia", "like Arc’s Battery Saver").
         case namesAnotherBrowser(String)
 
-        public var description: String {
+        var description: String {
             switch self {
             case .lowercaseWord(let w): "“\(w)” should be capitalized (Title Case)"
             case .capitalizedWord(let w): "“\(w)” should be lowercase (sentence case)"
@@ -48,14 +49,14 @@ public enum Wording {
     }
 
     /// A toast is a glance: four words or fewer ("Screenshot Copied to Clipboard").
-    public static let toastWordLimit = 4
+    static let toastWordLimit = 4
 
     /// Words and phrases written capitalized inside a sentence: other apps and companies, the Mac's own names, and
     /// OpenBrowser's named features (Arc's, where Arc named them). Everything else is a common noun and lowercase:
     /// a space, a profile, a tab, a folder, the sidebar, the command bar. Words with a capital inside them
     /// (OpenBrowser, iCloud, DevTools), all-capital ones (URL, DNS) and single letters (⌘T, X) are names already
     /// and aren't listed.
-    public static let names: [String] = [
+    static let names: [String] = [
         // Other apps, sites, companies and lists.
         "Anudeep’s Blacklist", "Apple Intelligence", "Arc", "Chrome", "Chromium", "Dia", "Figma", "Gmail",
         "Google Calendar", "Google Mail", "Google", "Hacker News", "Kagi", "Linear", "Notion", "Safari",
@@ -65,12 +66,12 @@ public enum Wording {
         // OpenBrowser's (and Arc's) features, and the buttons a row names.
         "5-Second Previews", "Ask on Page", "Boost", "Boosts", "Easel", "Easels", "Expand", "Favorite", "Favorites",
         "Library", "Little Window", "Little Windows", "Max", "New Tab", "Notify Me", "Peek", "Picture in Picture",
-        "Quick Actions", "Reader", "Semantic History Search", "Split View", "Tidy Downloads", "Tidy Group Names",
+        InstantLinks.settingsTitle, ChatGPTCommandBar.settingsTitle, "Quick Actions", "Reader", "Semantic History Search", "Split View", "Tidy Downloads", "Tidy Group Names",
         "Tidy Tab Titles", "Tidy Tabs", "Today",
     ]
 
     /// Toasts: Title Case, `toastWordLimit` words or fewer, and the shared rules.
-    public static func toastProblems(_ text: String) -> [Problem] {
+    static func toastProblems(_ text: String) -> [Problem] {
         var found = titleCaseProblems(text)
         let count = words(text).count
         if count > toastWordLimit { found.append(.tooLong(words: count)) }
@@ -78,7 +79,7 @@ public enum Wording {
     }
 
     /// Menu items, buttons, tooltips: Title Case and the shared rules.
-    public static func titleCaseProblems(_ text: String) -> [Problem] {
+    static func titleCaseProblems(_ text: String) -> [Problem] {
         var found = sharedProblems(text)
         let ws = words(text)
         for (i, w) in ws.enumerated() {
@@ -91,7 +92,7 @@ public enum Wording {
     }
 
     /// Settings rows and headers, body text, alert titles: sentence case and the shared rules.
-    public static func sentenceCaseProblems(_ text: String) -> [Problem] {
+    static func sentenceCaseProblems(_ text: String) -> [Problem] {
         var found = sharedProblems(text)
         for sentence in sentences(unquoted(interpolationsNamed(text))) {
             var rest = sentence
@@ -109,12 +110,12 @@ public enum Wording {
     }
 
     /// A Settings row's title or detail: sentence case, the shared rules, and what a row doesn't say.
-    public static func settingsProblems(_ text: String) -> [Problem] {
+    static func settingsProblems(_ text: String) -> [Problem] {
         sentenceCaseProblems(text) + settingsWordProblems(text)
     }
 
     /// What no Settings label says, whatever its casing (buttons and pickers too).
-    public static func settingsWordProblems(_ text: String) -> [Problem] {
+    static func settingsWordProblems(_ text: String) -> [Problem] {
         var found: [Problem] = []
         if text.hasPrefix("Enable ") { found.append(.startsWithEnable) }
         if text.hasSuffix(":") { found.append(.trailingColon) }
@@ -125,7 +126,7 @@ public enum Wording {
     }
 
     /// Rules for every string the app shows.
-    public static func sharedProblems(_ text: String) -> [Problem] {
+    static func sharedProblems(_ text: String) -> [Problem] {
         var found: [Problem] = []
         if text.range(of: #"\p{L}'\p{L}|\p{L}'(?=\s|$)|^'|\s'\p{L}"#, options: .regularExpression) != nil {
             found.append(.straightApostrophe)

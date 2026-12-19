@@ -237,15 +237,5 @@ final class PermissionCardView: NSView {
     /// The card takes clicks without making OpenBrowser's window lose key, as the popover does.
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
-    private static let mask: NSImage = {
-        let edge = 2 * radius + 1
-        let image = NSImage(size: NSSize(width: edge, height: edge), flipped: false) { rect in
-            NSColor.black.setFill()
-            NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
-            return true
-        }
-        image.capInsets = NSEdgeInsets(top: radius, left: radius, bottom: radius, right: radius)
-        image.resizingMode = .stretch
-        return image
-    }()
+    private static let mask = NSImage.roundedMask(radius: radius)
 }

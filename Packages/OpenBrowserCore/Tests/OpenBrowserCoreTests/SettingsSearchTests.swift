@@ -3,6 +3,12 @@ import Testing
 
 /// Settings search (Discussion #1089): what a query finds, in what order, and where picking it goes.
 @Suite struct SettingsSearchTests {
+    @Test(arguments: [InstantLinks.settingsTitle, ChatGPTCommandBar.settingsTitle])
+    func commandBarFeatures(title: String) {
+        let result = SettingsSearch.results(for: title).first
+        #expect(result?.title == title && result?.page == .max && result?.section == "Command bar")
+    }
+
     private func entry(_ tab: SettingsTab, _ title: String, section: String = "", detail: String = "", marked: Bool = true) -> SettingsEntry {
         SettingsEntry(tab: tab, section: section, title: title, detail: detail, marked: marked)
     }
