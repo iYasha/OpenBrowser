@@ -40,6 +40,12 @@ extension AppDelegate {
         // portraitCapture=<label>: "portrait capture <label>: shown=… background=… watermark=… image=WxH", Capture in
         // Portrait Mode's popover and the image its button would copy (#1295).
         if let label = dict["portraitCapture"] { OpenBrowserLog.note(PortraitCapturePopover.shared.debugState(label)); return true }
+        // portraitCaptureKey=return|escape: that key as macOS hands it to the popover (F4).
+        if let key = dict["portraitCaptureKey"] {
+            let sent = PortraitCapturePopover.shared.content.map { PopoverKeys.debugPress(key, in: $0) } ?? false
+            OpenBrowserLog.note("portrait capture key \(key): \(sent ? "sent" : "no popover")")
+            return true
+        }
         // portraitCapturePick=website|wallpaper|watermark|color:<0…1>|capture: a click on that control of the popover.
         if let what = dict["portraitCapturePick"] {
             if !PortraitCapturePopover.shared.debugPick(what) { OpenBrowserLog.note("portrait capture pick \(what): not done") }

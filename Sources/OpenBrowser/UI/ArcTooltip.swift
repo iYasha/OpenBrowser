@@ -753,16 +753,11 @@ final class ArcTooltipLabel: NSView {
         }
     }
 
-    /// "Copy URL (⇧⌘C)" → ("Copy URL", ["⇧", "⌘", "C"]).
+    /// "Copy URL (⇧⌘C)" → ("Copy URL", ["⇧", "⌘", "C"]) (OpenBrowserCore ControlAccessibility.splitShortcut, which
+    /// names the control for VoiceOver from the same text).
     static func split(_ help: String) -> (String, [String]) {
-        guard help.hasSuffix(")"), let open = help.range(of: " (", options: .backwards) else { return (help, []) }
-        let shortcut = String(help[open.upperBound..<help.index(before: help.endIndex)])
-        let modifiers: Set<Character> = ["⌃", "⌥", "⇧", "⌘"]
-        guard let first = shortcut.first, modifiers.contains(first), shortcut.count <= 6 else { return (help, []) }
-        var caps = shortcut.prefix { modifiers.contains($0) }.map(String.init)
-        let key = shortcut.drop { modifiers.contains($0) }
-        if !key.isEmpty { caps.append(String(key)) }
-        return (String(help[..<open.lowerBound]), caps)
+        let parts = ControlAccessibility.splitShortcut(help)
+        return (parts.text, parts.caps)
     }
 }
 

@@ -43,6 +43,7 @@ final class TranslatePopover: NSObject, NSPopoverDelegate {
         acts.neverTranslateSite = closing(actions.neverTranslateSite)
         acts.languageSettings = closing(actions.languageSettings)
         let v = TranslatePopoverView(state: state, actions: acts)
+        v.onCancel = { [weak p] in p?.performClose(nil) }
         let host = NSViewController()
         host.view = v
         host.preferredContentSize = v.frame.size
@@ -117,6 +118,7 @@ final class TranslatePopoverView: NSView {
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         viewDidChangeEffectiveAppearance()
+        if window != nil { PopoverKeys.takeKeys(self) }
     }
 
     private func rows() -> (badge: CGRect, text: CGRect, buttons: CGFloat, height: CGFloat) {
@@ -125,6 +127,18 @@ final class TranslatePopoverView: NSView {
         let buttons = PopoverSpec.inset + row.height + PopoverSpec.rowGap
         return (row.badge, row.text, buttons, buttons + PopoverSpec.buttonHeight + PopoverSpec.inset)
     }
+    // MARK: Keyboard (F4): Return presses Translate (or Use Original), the raised button; Esc closes, as in a sheet.
+
+    var onCancel: () -> Void = {}
+    override var acceptsFirstResponder: Bool { true }
+    override func keyDown(with event: NSEvent) {
+        switch event.popoverKey {
+        case .primary: _ = primary.accessibilityPerformPress()
+        case .cancel: onCancel()
+        case nil: super.keyDown(with: event)
+        }
+    }
+    override func cancelOperation(_ sender: Any?) { onCancel() }
 
     override func layout() {
         super.layout()

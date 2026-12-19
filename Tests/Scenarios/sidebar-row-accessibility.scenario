@@ -1,6 +1,7 @@
 # Sidebar rows tell macOS accessibility what Arc 1.175's do (compared by the reporters on the same Mac): the open
 # tab's row reads as selected, pinned or not, and stops when another tab opens (#1085); a folder's row reads as
-# expanded or collapsed and offers Expand or Collapse, which open and close it as a click does (#1084).
+# expanded or collapsed and offers Expand or Collapse, which open and close it as a click does (#1084). A tab's row
+# offers what its ✕ or − does, which shows only under the pointer (F4): the open pinned tab's is Close and Keep Pinned.
 # promise: #1085
 # promise: #1084
 budget rss=900 stalls50=40
@@ -9,7 +10,7 @@ wait 2
 openbrowser://debug?clickRow=F0000000-0000-0000-0000-000000000201
 wait 1
 openbrowser://debug?rowAx=F0000000-0000-0000-0000-000000000201&label=pinned-open
-expect-log row ax pinned-open: role=AXButton selected=true expanded=false actions=- label=
+expect-log row ax pinned-open: role=AXButton selected=true expanded=false actions=Close and Keep Pinned label=
 openbrowser://open?url=${PAGE}?n=other
 wait 1
 openbrowser://debug?rowAx=F0000000-0000-0000-0000-000000000201&label=pinned-left

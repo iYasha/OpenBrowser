@@ -1,0 +1,17 @@
+# A pinned extension's toolbar button is called by the extension's name, for VoiceOver (F4): it has no tooltip, as in
+# Arc, and VoiceOver read it as "button". The toolbar's every button is named (axAudit, the page left out).
+budget rss=700 stalls50=10
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": true}
+openbrowser://debug?installExtension=${FIXTURES}/Extension
+openbrowser://debug?installExtension=${FIXTURES}/SidePanelExtension
+relaunch
+openbrowser://debug?windowSize=1280x800
+openbrowser://open?url=${PAGE}?n=pins
+wait 3
+openbrowser://debug?pinExtension=${EXTENSION_ID}
+openbrowser://debug?pinExtension=${SIDE_PANEL_EXTENSION_ID}
+wait 2
+openbrowser://debug?axAudit=toolbar
+expect-log ax audit toolbar: buttons=[0-9]+ unnamed=none bare=none$
+expect-log ax buttons toolbar: .*"OpenBrowser (Scenario|Side Panel) Fixture", "OpenBrowser (Scenario|Side Panel) Fixture"
+reject-log fault:

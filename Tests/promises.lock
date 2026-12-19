@@ -2462,9 +2462,9 @@
 #1083  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WheelSpaceSwitchTests.swift::aPhasedLineWheelPagesLikeAWheel  1ba71a2616ab
 #1083  Tests/PolicyTests.swift::sidebarPenPan  2f0364290cce
 #1084  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowAccessibilityTests.swift::aFolderOffersTheActionThatTurnsIt  cbaa77a67301
-#1084  Tests/Scenarios/sidebar-row-accessibility.scenario  4863d0dbfcdb
+#1084  Tests/Scenarios/sidebar-row-accessibility.scenario  c09155a1825a
 #1085  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowAccessibilityTests.swift::theOpenTabsRowIsSelected  0b8a28132888
-#1085  Tests/Scenarios/sidebar-row-accessibility.scenario  4863d0dbfcdb
+#1085  Tests/Scenarios/sidebar-row-accessibility.scenario  c09155a1825a
 #1087  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToggleRowClickTests.swift::aSlowerDoubleClickOnTheNameOpensAndCloses  f9dea189a018
 #1087  Tests/Scenarios/folder-slow-double-click.scenario  539a6f13d285
 #1089  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SettingsSearchTests.swift::aRowWithTheSameTitleOnATabShowsOnce  85f57884ef42

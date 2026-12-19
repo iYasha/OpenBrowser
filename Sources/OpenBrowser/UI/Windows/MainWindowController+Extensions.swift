@@ -819,6 +819,15 @@ extension MainWindowController {
     /// "translate popover: <prompt> | <buttons>". "press:<title>": a press on a popover button.
     /// "menu": the Options menu's items. "ax": what VoiceOver reads in the open popover.
     func debugTranslate(_ step: String) {
+        // key:return|escape: that key as macOS hands it to the popover, then whether it is still up (F4).
+        if step.hasPrefix("key:") {
+            let key = String(step.dropFirst(4))
+            guard let v = translatePopover.content, PopoverKeys.debugPress(key, in: v) else { return OpenBrowserLog.note("translate key \(key): no popover") }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+                OpenBrowserLog.note("translate key \(key): popover \(self?.translatePopover.isShown == true ? "shown" : "closed")")
+            }
+            return
+        }
         let sidebar = shell.sidebarHost as? SidebarView
         switch step {
         case "line":

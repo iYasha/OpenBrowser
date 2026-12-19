@@ -12,9 +12,23 @@ import SwiftUI
 final class TabSwitcher {
     private(set) var items: [Item] = []
 
-    var selectedIndex = 0
+    var selectedIndex = 0 { didSet { if shown, selectedIndex != oldValue { announce() } } }
 
     private(set) var isOpen = false
+    /// The panel is on screen (it waits a moment after ⌃Tab).
+    @ObservationIgnored private var shown = false
+    /// What VoiceOver was last told, for scenarios (openbrowser://debug?switcher=said).
+    @ObservationIgnored private(set) var lastAnnouncement = ""
+
+    /// VoiceOver says the card the switcher is on, "GitHub, 2 of 5", as it shows and as it moves (F4): it said nothing,
+    /// and the panel never takes the keyboard's focus.
+    private func announce() {
+        guard items.indices.contains(selectedIndex) else { return }
+        let text = ControlAccessibility.switcherAnnouncement(title: items[selectedIndex].title, index: selectedIndex, count: items.count)
+        lastAnnouncement = text
+        NSAccessibility.post(element: NSApp.mainWindow ?? NSApp as Any, notification: .announcementRequested,
+                             userInfo: [.announcement: text, .priority: NSAccessibilityPriorityLevel.high.rawValue])
+    }
 
     /// The space's selection colour and appearance, set before opening.
     var highlight: Color = .clear
@@ -101,6 +115,8 @@ extension TabSwitcher {
             guard let self, self.isOpen else { return }
             self.pointerAtShow = NSEvent.mouseLocation
             self.onShow()
+            self.shown = true
+            self.announce()
         }
         showWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + TabSwitcherMetrics.showDelay, execute: work)
@@ -121,6 +137,8 @@ extension TabSwitcher {
             }
         }
         onShow()
+        shown = true
+        announce()
     }
 
     /// Scenarios (#696): "open=1 card=2/5 Title" or "open=0".
@@ -170,6 +188,7 @@ extension TabSwitcher {
 
     private func close() {
         isOpen = false
+        shown = false
         Self.debugKeysHeld = nil
         showWork?.cancel()
         showWork = nil

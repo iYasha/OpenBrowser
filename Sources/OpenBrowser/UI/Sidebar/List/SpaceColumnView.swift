@@ -175,9 +175,14 @@ final class SpaceHeaderView: NSView, NSTextFieldDelegate {
     /// Holds the chevron at a fixed 20 pt frame, so it turns about its own centre while layout
     /// moves the box.
     private let chevronBox = NSView()
-    private lazy var more = SidebarGlyphButton(symbol: "ellipsis", size: 24, height: 24, iconSize: 13, weight: .semibold, help: "", colors: colors) { [weak self] in
-        self?.showMenu(NSApp.currentEvent)
-    }
+    private lazy var more: SidebarGlyphButton = {
+        let b = SidebarGlyphButton(symbol: "ellipsis", size: 24, height: 24, iconSize: 13, weight: .semibold, help: "", colors: colors) { [weak self] in
+            self?.showMenu(NSApp.currentEvent)
+        }
+        // No tip, as Arc's has none, but a name for VoiceOver (F4).
+        b.axName = ControlAccessibility.spaceMenuName
+        return b
+    }()
     /// Rename Space…: the name turns into a field and the ••• into Arc's "Done".
     private let done = NSTextField.sidebarLabel(size: 10, weight: .semibold)
     private var renameField: NSTextField?
@@ -224,6 +229,8 @@ final class SpaceHeaderView: NSView, NSTextFieldDelegate {
         done.stringValue = "Done"
         done.isHidden = true
         symbol.imageScaling = .scaleNone
+        // The space's icon beside its name: VoiceOver read it as an image with no name (F4).
+        AccessibleControlView.hideFromAccessibility(symbol)
         moveTo.stringValue = "Move to…"
         moveTo.isHidden = true
         moveToPill.wantsLayer = true
@@ -1776,6 +1783,8 @@ final class FavoritesEmptyCard: FavoritesDropTarget {
         badge.imageScaling = .scaleNone
         badge.wantsLayer = true
         badge.shadow = NSShadow()
+        // A picture beside the words: VoiceOver read it as an image, "favorite" (F4).
+        AccessibleControlView.hideFromAccessibility(badge)
         title.stringValue = "Drag to add Favorites"
         title.alignment = .center
         subtitle.font = .systemFont(ofSize: 11)

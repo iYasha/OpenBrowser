@@ -12,6 +12,11 @@ final class LibraryGlyphView: NSView {
     private(set) var drawn = LibraryGlyph.Frame(pose: LibraryGlyph.rest)
     private(set) var framesSinceChange = 0
     var dark = false { didSet { if dark != oldValue { needsDisplay = true } } }
+    /// OpenBrowser is in front: the glyph takes the sidebar glyphs' tone for it (SidebarTones.glyph, F4).
+    var active = true { didSet { if active != oldValue { needsDisplay = true } } }
+    var tone: SidebarTones.Tone {
+        SidebarTones.glyph(dark: dark, active: active, increaseContrast: NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast)
+    }
 
     override var isFlipped: Bool { true }
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
@@ -59,7 +64,7 @@ final class LibraryGlyphView: NSView {
         let f = motion.frame(at: link?.targetTimestamp ?? CACurrentMediaTime())
         if f != drawn || framesSinceChange == 0 { framesSinceChange += 1 }
         drawn = f
-        let ink = dark ? NSColor.white.withAlphaComponent(0.55) : NSColor.black.withAlphaComponent(0.26)
+        let ink = (tone.white ? NSColor.white : NSColor.black).withAlphaComponent(tone.alpha)
         ctx.saveGState()
         ctx.translateBy(x: bounds.midX, y: bounds.midY)
         // One layer at the ink's alpha, so where the shapes meet is no darker than elsewhere.
