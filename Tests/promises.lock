@@ -3943,7 +3943,7 @@
 #1812  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FindBarLayoutTests.swift::theArrowsSitAGapBeforeTheClose  1be02628b791
 #1812  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FindBarLayoutTests.swift::theBarIsArcs32PointsWithEvenPadding  71ef678dc179
 #1812  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FindBarLayoutTests.swift::upAndDownKeysStepThroughTheMatches  bc9a5d264900
-#1812  Tests/Scenarios/find-bar-arc-parts.scenario  6aa2297c9d0e
+#1812  Tests/Scenarios/find-bar-arc-parts.scenario  3dad7cfde6c7
 #1815  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SiteSettingsPageTests.swift::theSitesSettingsOpenInAPeekForItsOrigin  ef819127c939
 #1815  Tests/Scenarios/site-controls-settings-peek.scenario  13bccbbc3209
 #1817  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitRowSeparatorTests.swift::theLineIsAsTallAsTheIcons  2e560e07da05

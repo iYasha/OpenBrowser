@@ -215,7 +215,8 @@ final class StatusBubbleView: NSView {
 }
 
 /// Find in page, top trailing over the page, as Arc's (FindBarLayout, #1812): glyph, field, then "2/7" with ↑ ↓ while
-/// the page has matches or red "NOT FOUND" while it has none, and the ✕. No border; a shadow under the card.
+/// the page has matches or red "NOT FOUND" while it has none, and the ✕. A card over the page as the others are
+/// (OverPageCard, UI audit C3): 12 pt corners and a 1 pt hairline at 10 % (Arc's was 10 pt with none), one shadow.
 /// Where Ask on Page is offered (#393, a Peek's #1097) it is still this bar (AskOnPageBar): words the page doesn't have
 /// widen it and put "Ask ↩" where NOT FOUND would be, Return asks, and the answer opens under the row.
 final class FindBarView: NSView, NSTextFieldDelegate {
@@ -232,7 +233,7 @@ final class FindBarView: NSView, NSTextFieldDelegate {
             observe()
         }
     }
-    private let card = MaterialCardView(radius: 10, border: false)
+    private let card = MaterialCardView(radius: OverPageCard.radius)
     private let glyph = NSImageView()
     private let field = NSTextField()
     private let count = NSTextField.sidebarLabel(size: 12)
@@ -251,7 +252,7 @@ final class FindBarView: NSView, NSTextFieldDelegate {
         self.onFind = onFind
         self.onClose = onClose
         super.init(frame: .zero)
-        // Arc's card has no border and casts a soft shadow onto the page (the panel's own shadow where it has one).
+        // The card casts a soft shadow onto the page (the panel's own shadow where it has one).
         wantsLayer = true
         layer?.shadowColor = NSColor.black.cgColor
         layer?.shadowOpacity = 0.25
@@ -381,7 +382,7 @@ final class FindBarView: NSView, NSTextFieldDelegate {
         super.layout()
         card.frame = bounds
         ask?.view.frame = bounds
-        layer?.shadowPath = CGPath(roundedRect: bounds, cornerWidth: 10, cornerHeight: 10, transform: nil)
+        layer?.shadowPath = CGPath(roundedRect: bounds, cornerWidth: OverPageCard.radius, cornerHeight: OverPageCard.radius, transform: nil)
         if window is FindBarPanel { window?.invalidateShadow() }
         // The row is the find bar's 32 pt along the top; an answer opens under it.
         let h = FindBarLayout.size.height, row = NSSize(width: bounds.width, height: h), top = bounds.height - h

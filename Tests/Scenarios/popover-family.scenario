@@ -1,0 +1,47 @@
+# The toolbar's popovers are one family (PopoverSpec, UI audit C3): Translate, Notify Me and Reader's Aa are each the
+# plain popover material with no fill of their own (as the Site Control Center, #942), 236 pt wide with their content
+# 12 pt in on both sides, a 30 pt round badge beside a 13 pt question, and 32 pt buttons with 8 pt corners, the one
+# Return presses in the accent ("a"). Reader's Aa: full-width segments 32 pt tall with 8 pt corners, the page's four
+# themes as swatches, A− and A+ as 32 pt buttons. Before, the three were 236, 236 and ≈296 wide, 10 and 16 pt in,
+# with a tint over the material, a 32 pt badge and 14 pt question, 4 and 5.5 pt corners and stock controls.
+budget rss=1200 stalls50=40
+pace 0.5
+env OPENBROWSER_TIDY_FAKE_MODEL=1
+env GOOGLE_API_KEY=openbrowser-scenario
+env OPENBROWSER_TEST_CHROMIUM_TRANSLATE=1
+arg --host-resolver-rules=MAP watch.example 127.0.0.1
+
+# Translate.
+openbrowser://open?url=${PAGE}/../translate.html
+expect-log loaded 127.0.0.1
+expect-log translate: offer ru→en
+wait 1
+openbrowser://debug?translate=open
+expect-log translate popover: Translate this page to English\? \| Options, Translate
+openbrowser://debug?popoverSpec=translate
+expect-log popover spec translate: width=236 inset=12/12 fill=material badge=30 text=13 buttons=r8/32,r8/32a$
+openbrowser://debug?key=%1B,53,0
+wait 1
+
+# Notify Me: one question, then the frequency beside Notify Me.
+openbrowser://debug?pageWatch=setting:on
+openbrowser://open?url=${WATCHED}/page-watch.html?n=watched
+expect-log n=watched HTTP
+wait 1
+openbrowser://debug?pageWatch=open&label=spec
+expect-log page watch popover spec: shown primary=Notify Me stop=0 frequency=Every Day field=$
+openbrowser://debug?popoverSpec=notifyMe
+expect-log popover spec notifyMe: width=236 inset=12/12 fill=material badge=30 text=13 buttons=r8/32,r8/32a$
+openbrowser://debug?key=%1B,53,0
+wait 1
+
+# Reader's Aa.
+openbrowser://open?url=${ORIGIN}/reader-article.html
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+wait 1
+openbrowser://debug?key=r,15,1572864
+wait 1
+openbrowser://debug?reader=open
+expect-log reader open: offered=1 open=1 shown=1
+openbrowser://debug?popoverSpec=readerAa
+expect-log popover spec readerAa: width=236 inset=12/12 fill=material segments=212x32r8,212x32 swatches=4 ring=0 buttons=r8/32,r8/32$

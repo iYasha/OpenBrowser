@@ -1,8 +1,9 @@
 # promise: #1812
-# Find in page as Arc's (giladgd's pictures on #1812): a 300 × 32 pt bar with no border and a shadow, "Find in
+# Find in page as Arc's (giladgd's pictures on #1812): a 300 × 32 pt bar and a shadow, "Find in
 # page..." in the empty field, nothing but the ✕ after it, "1/3" with ↑ ↓ once the words are found, red NOT FOUND
 # in their place when they aren't. ↑ and ↓ on the keyboard step through the matches as the arrows do and leave the
-# caret where it is (before, they moved the caret to the field's ends and found nothing).
+# caret where it is (before, they moved the caret to the field's ends and found nothing). Arc's bar has no border;
+# OpenBrowser's has the 1 pt hairline every card over the page has (OverPageCard, UI audit C3).
 budget rss=900 stalls50=35
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": true}
 openbrowser://open?url=${ORIGIN}/find.html
@@ -13,12 +14,12 @@ wait 1
 openbrowser://debug?findBar=empty
 expect-log findBar empty: visible=1 .*size=300x32 close=26x26 inset=3 hover=0 focused=1
 openbrowser://debug?findBarParts=empty
-expect-log findBarParts empty: nothing arrows=none close=284 placeholder=Find in page\.\.\. border=0 shadow=1 caret=
+expect-log findBarParts empty: nothing arrows=none close=284 placeholder=Find in page\.\.\. border=1 shadow=1 caret=
 openbrowser://debug?findQuery=cobalt
 expect-log find generation=\S+ identifier=[0-9]+ count=3 ordinal=1 final=true
 wait 0.5
 openbrowser://debug?findBarParts=found
-expect-log findBarParts found: count=1/3 arrows=226,252 close=284 placeholder=Find in page\.\.\. border=0 shadow=1
+expect-log findBarParts found: count=1/3 arrows=226,252 close=284 placeholder=Find in page\.\.\. border=1 shadow=1
 # ⌘← puts the caret at the start; ↓ steps to the second match and leaves it there, ↑ back to the first.
 openbrowser://debug?key=%EF%9C%82,123,1048576&target=find
 wait 0.3
