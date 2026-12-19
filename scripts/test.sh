@@ -6,6 +6,8 @@
 # A new harness is one more `suite` line below.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
+# Keep clang's SDK with the selected Xcode when the standalone Command Line Tools are newer.
+export SDKROOT="${SDKROOT:-$(xcrun --sdk macosx --show-sdk-path)}"
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/openbrowser-test-sh.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT

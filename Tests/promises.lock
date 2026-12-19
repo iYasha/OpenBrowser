@@ -4210,7 +4210,7 @@ crash-helper-app-replaced Tests/Scenarios/helper-framework-gone.scenario  e2fe33
 crash-helper-bare-launch Tests/Scenarios/helper-launched-bare.scenario  47c45d536f83
 crash-hidden-page-closed-in-callback Tests/Scenarios/hidden-page-closes-in-callback.scenario  acdbe6be8d55
 crash-mcp-bridge-closed-stderr Tests/MCPTransportTests.swift::bridgeWithoutStderr  48218e542d53
-crash-mcp-bridge-sandboxed-launch Tests/MCPBridgeLaunchTests.swift::bundledFrameworksLinkWeakly  837a1d18db22
+crash-mcp-bridge-sandboxed-launch Tests/MCPBridgeLaunchTests.swift::bundledFrameworksLinkWeakly  e49bebda11f3
 crash-mcp-bridge-sandboxed-launch Tests/MCPBridgeLaunchTests.swift::checkCatchesAStrongLink  412d1bfc5834
 crash-notifications-no-bundle-id Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ChromiumStartFeaturesTests.swift::withoutABundleIdentifierPageBannersLeaveUNUserNotificationCenterAlone  cd55dbf1d632
 crash-notifications-no-bundle-id Tests/Scenarios/notifications-without-bundle-id.scenario  9dfe65ccaf49
