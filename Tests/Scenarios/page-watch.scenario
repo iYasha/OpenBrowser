@@ -35,7 +35,7 @@ wait 1
 
 # The popover adds a watch for the front tab, hourly, and the baseline check records its text without judging it.
 openbrowser://debug?pageWatch=open&label=add
-expect-log page watch popover add: shown primary=Notify Me stop=0 frequency=Check Every Day field=$
+expect-log page watch popover add: shown primary=Notify Me stop=0 frequency=Every Day field=$
 openbrowser://debug?pageWatch=type:on sale
 openbrowser://debug?pageWatch=choose:hourly
 openbrowser://debug?pageWatch=confirm&label=added
@@ -46,7 +46,7 @@ expect-log page watch baseline #1: url=\S+n=watched lookFor="on sale" interval=h
 
 # The same page again offers Done and Stop Watching, with what was typed.
 openbrowser://debug?pageWatch=open&label=again
-expect-log page watch popover again: shown primary=Done stop=1 frequency=Check Every Hour field=on sale$
+expect-log page watch popover again: shown primary=Done stop=1 frequency=Every Hour field=on sale$
 openbrowser://debug?pageWatch=type:on sale
 openbrowser://debug?pageWatch=confirm&label=edited
 expect-log page watch popover edited: none

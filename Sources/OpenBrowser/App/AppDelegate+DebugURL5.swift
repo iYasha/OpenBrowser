@@ -1120,6 +1120,8 @@ extension AppDelegate {
         }
         // Arc's translate UI (#310): what shows, and a press on its parts.
         if let step = dict["translate"] { main.debugTranslate(step); return true }
+        // popoverSpec=translate|notifyMe|readerAa: a toolbar popover against PopoverSpec (UI audit C3, popover-family.scenario).
+        if let which = dict["popoverSpec"] { main.debugPopoverSpec(which); return true }
         // Notify Me's popover, checks and what they found (Tests/Scenarios/page-watch.scenario; NotifyMeDebug.swift).
         if let step = dict["pageWatch"] { main.debugPageWatch(step, label: dict["label"] ?? "now"); return true }
         // notifications=<label>: OpenBrowser's notification center, which Notify Me and Chromium's page banners share, and the

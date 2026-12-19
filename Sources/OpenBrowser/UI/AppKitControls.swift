@@ -49,7 +49,7 @@ final class MaterialCardView: NSVisualEffectView {
         layer?.cornerRadius = radius
         layer?.cornerCurve = .continuous
         layer?.masksToBounds = true
-        layer?.borderWidth = border ? 1 : 0
+        layer?.borderWidth = border ? OverPageCard.hairline : 0
     }
 
     required init?(coder: NSCoder) { fatalError() }
@@ -57,7 +57,7 @@ final class MaterialCardView: NSVisualEffectView {
     override func updateLayer() {
         super.updateLayer()
         effectiveAppearance.performAsCurrentDrawingAppearance {
-            layer?.borderColor = NSColor.labelColor.withAlphaComponent(0.1).cgColor
+            layer?.borderColor = NSColor.labelColor.withAlphaComponent(OverPageCard.hairlineAlpha).cgColor
         }
     }
 }
