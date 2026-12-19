@@ -45,17 +45,10 @@ struct BehaviorPage: View {
     var body: some View {
         @Bindable var store = store
         SettingsCardPane {
+            // Twelve switches in one card, under headers by task (UI/UX audit S3). A detail says only what the title
+            // can't: a shortcut, a consequence, an exception.
+            SettingsHeader("Closing & reopening")
             SettingsFeatureCard {
-                // #154: Arc's favorites, one set per profile.
-                SettingsToggleRow("Share Favorites across Spaces",
-                                  detail: "Spaces on the same profile share their Favorites.",
-                                  isOn: Binding(get: { store.settings.sharedFavorites }, set: { store.setFavoritesShared($0) }))
-                SettingsCardDivider()
-                // GitHub #1422, not in Arc: Arc's "Auto archived N tabs" toast always shows (AutoArchiveNotice).
-                SettingsToggleRow("Show a toast when tabs are archived",
-                                  detail: "A toast says how many tabs were archived.",
-                                  isOn: $store.settings.autoArchiveToast)
-                SettingsCardDivider()
                 // Discussion #1807: read through a batch of links without returning to the page that opened them.
                 SettingsToggleRow("Follow sidebar order when closing tabs",
                                   detail: "Closing a Today tab opens the one below it.",
@@ -63,33 +56,67 @@ struct BehaviorPage: View {
                 SettingsCardDivider()
                 // GitHub #601, not in Arc: Arc's ⇧⌘T switches to the space of the tab closed last.
                 SettingsToggleRow("Reopen tabs from this Space only",
-                                  detail: "⇧⌘T reopens tabs from the Space you’re in.",
+                                  detail: "⇧⌘T",
                                   isOn: $store.settings.reopenClosedTabCurrentSpaceOnly)
                 SettingsCardDivider()
                 // Not in Arc: Arc's ⇧⌘T and ⌘Z select whatever they bring back (ReopenClosedTab.Decision.selects).
                 SettingsToggleRow("Reopen tabs without switching to them",
-                                  detail: "⇧⌘T and ⌘Z reopen a tab without switching to it.",
+                                  detail: "⇧⌘T and ⌘Z",
                                   isOn: $store.settings.reopenClosedTabKeepsSelection)
-                SettingsCardDivider()
+            }
+
+            SettingsHeader("Switching").padding(.top, 20)
+            SettingsFeatureCard {
                 // GitHub #1015, not in Arc: Arc's first click from behind another app only brings it forward (PageFirstClick).
                 SettingsToggleRow("Switch tabs from behind other apps",
-                                  detail: "One click on a tab brings OpenBrowser forward and opens it.",
+                                  detail: "One click brings OpenBrowser forward.",
                                   isOn: $store.settings.switchTabsFromBehind)
                 SettingsCardDivider()
                 // Not in Arc (#1526): Arc 1.177's ⌃Tab lists every Space's recent tabs (TabSwitcherScope); this was OpenBrowser's ⌃Tab before.
                 SettingsToggleRow("⌃Tab stays in the current Space",
-                                  detail: "⌃Tab lists recent tabs from this Space only.",
+                                  detail: "",
                                   isOn: $store.settings.recentTabsInCurrentSpace)
                 SettingsCardDivider()
                 // Not in Arc (#1526): Arc 1.177 shows a switcher pick from another Space only as selected (TabSwitcherRing).
                 SettingsToggleRow("Ring tabs the tab switcher brings from another Space",
-                                  detail: "A tab ⌃Tab brings from another Space gets a ring.",
+                                  detail: "",
                                   isOn: $store.settings.tabSwitcherRingsAcrossSpaces)
+            }
+
+            SettingsHeader("Pinned tabs").padding(.top, 20)
+            SettingsFeatureCard {
+                // Not in Arc (Zen's; asked on X, Victor 5 Dec 2026): Arc keeps each pinned tab where it was (PinnedLaunchReset).
+                SettingsToggleRow("Reset pinned tabs when OpenBrowser opens",
+                                  detail: "",
+                                  isOn: $store.settings.resetPinnedTabsOnLaunch)
+                SettingsCardDivider()
+                // Not in Arc (asked by a Zen user, GitHub #1283): Arc loads a pinned tab when it's first opened (PinnedLaunchLoad).
+                SettingsToggleRow("Load pinned tabs when OpenBrowser opens",
+                                  detail: "In the background.",
+                                  isOn: $store.settings.loadPinnedTabsOnLaunch)
+                SettingsCardDivider()
+                // Not in Arc (GitHub #1560): Arc's renamed pinned tab keeps its name on every page (RenamedTabTitle).
+                SettingsToggleRow("Renamed pinned tabs show the page you’re on",
+                                  detail: "The title changes once you browse away.",
+                                  isOn: $store.settings.renamedPinnedTabsShowPage)
+            }
+
+            SettingsHeader("Spaces & archive").padding(.top, 20)
+            SettingsFeatureCard {
+                // #154: Arc's favorites, one set per profile.
+                SettingsToggleRow("Share Favorites across Spaces",
+                                  detail: "Spaces on the same profile share them.",
+                                  isOn: Binding(get: { store.settings.sharedFavorites }, set: { store.setFavoritesShared($0) }))
+                SettingsCardDivider()
+                // GitHub #1422, not in Arc: Arc's "Auto archived N tabs" toast always shows (AutoArchiveNotice).
+                SettingsToggleRow("Show a toast when tabs are archived",
+                                  detail: "",
+                                  isOn: $store.settings.autoArchiveToast)
                 SettingsCardDivider()
                 // Not in Arc (asked on X, Victor 2 and 5 Dec 2026; Favorites #1715, 15 Dec): Arc draws every tab alike
                 // (UnloadedTabFade). A tick per kind, as Agents ▸ Profiles picks several.
                 SettingsPlainRow("Fade tabs that aren’t loaded",
-                                 detail: "Tabs that aren’t loaded show faded.",
+                                 detail: "",
                                  trailing: {
                                      let choice = UnloadedTabFadeChoice(store.settings)
                                      Menu(choice.title) {
@@ -102,21 +129,6 @@ struct BehaviorPage: View {
                                      .fixedSize()
                                      .accessibilityLabel("Fade tabs that aren’t loaded")
                                  })
-                SettingsCardDivider()
-                // Not in Arc (Zen's; asked on X, Victor 5 Dec 2026): Arc keeps each pinned tab where it was (PinnedLaunchReset).
-                SettingsToggleRow("Reset pinned tabs when OpenBrowser opens",
-                                  detail: "Pinned tabs start on their pinned page when OpenBrowser opens.",
-                                  isOn: $store.settings.resetPinnedTabsOnLaunch)
-                SettingsCardDivider()
-                // Not in Arc (asked by a Zen user, GitHub #1283): Arc loads a pinned tab when it's first opened (PinnedLaunchLoad).
-                SettingsToggleRow("Load pinned tabs when OpenBrowser opens",
-                                  detail: "Pinned tabs load in the background when OpenBrowser opens.",
-                                  isOn: $store.settings.loadPinnedTabsOnLaunch)
-                SettingsCardDivider()
-                // Not in Arc (GitHub #1560): Arc's renamed pinned tab keeps its name on every page (RenamedTabTitle).
-                SettingsToggleRow("Renamed pinned tabs show the page you’re on",
-                                  detail: "A renamed pinned tab shows the page’s title once you browse away.",
-                                  isOn: $store.settings.renamedPinnedTabsShowPage)
             }
 
             SettingsHeader("Links").padding(.top, 20)
@@ -199,7 +211,9 @@ struct NewTabsPage: View {
     var body: some View {
         @Bindable var store = store
         SettingsCardPane {
-            // Not in Arc's settings: what "Open Link in New Tab" does (#276), and where new tabs go in the sidebar.
+            // Not in Arc's settings: where new tabs go in the sidebar, and what "Open Link in New Tab" does (#276), under
+            // headers by task (UI/UX audit S3).
+            SettingsHeader("Where new tabs go")
             SettingsFeatureCard {
                 SettingsSwitchRow("New tabs at the top",
                                   detail: "A new tab goes above your other tabs instead of below them.",
@@ -213,7 +227,10 @@ struct NewTabsPage: View {
                 SettingsSwitchRow("New Tab button above tabs",
                                   detail: "The + New Tab row sits at the top of the tab list.",
                                   isOn: $store.settings.newTabButtonAtTop) { SettingsArt.newTabButtonAtTop }
-                SettingsCardDivider()
+            }
+
+            SettingsHeader("Links in new tabs").padding(.top, 20)
+            SettingsFeatureCard {
                 SettingsSwitchRow("Switch to links opened in new tabs",
                                   detail: "“Open Link in New Tab” brings the new tab to the front.",
                                   isOn: $store.settings.openLinksInForeground) { SettingsArt.switchToLinksInNewTabs }

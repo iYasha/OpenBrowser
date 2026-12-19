@@ -29,7 +29,7 @@ struct LinksPane: View {
                                           isOn: $store.settings.littleWindowOnOptionCommandClick) { SettingsArt.littleWindowOptionCommandClick }
                         SettingsCardDivider()
                         SettingsSwitchRow("Links from other apps open in Little Window",
-                                          detail: "Links from other apps open in a Little Window.",
+                                          detail: "",
                                           isOn: $store.settings.openExternalLinksInLittleWindow) { SettingsArt.externalLinksLittleWindow }
                         SettingsCardDivider()
                         // Not in Arc (GitHub #435): the toolbar floats over the page (ToolbarAutoHide.littleWindowFloats).
