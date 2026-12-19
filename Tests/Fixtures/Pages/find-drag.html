@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Review a diff</title>
+<style>
+  body { margin: 0; font: 14px/32px monospace; user-select: none; }
+  div { height: 32px; background: #e6ffec; }
+  button { width: 28px; height: 26px; color: white; background: #0969da; border: none; border-radius: 5px; }
+  span { display: inline-block; width: 48px; text-align: right; margin-right: 20px; }
+  .selected { background: #b6d7ff; }
+</style>
+<body>
+<script>
+  for (let i = 1; i <= 200; i++) {
+    const line = document.createElement('div');
+    const color = [120, 150, 180].includes(i) ? 'cobalt' : 'green';
+    line.innerHTML = `<button>+</button><span>${i}</span>+ palette[${i}] = "${color}"`;
+    document.body.append(line);
+  }
+  const lines = document.querySelectorAll('div');
+  const statusText = document.createTextNode('Ready');
+  document.body.append(statusText);
+  let start, drag;
+  function select(event) {
+    const end = Number(event.target.closest('div').querySelector('span').textContent);
+    start ??= end;
+    lines.forEach((line, i) => line.classList.toggle('selected', i + 1 >= start && i + 1 <= end));
+    if (location.hash.startsWith('#diff-abc123')) {
+      statusText.data = 'Selected through ' + end;
+      const range = '#diff-abc123R' + start + (start === end ? '' : '-R' + end);
+      if (start === end) history.replaceState(null, '', range);
+      else history.pushState(null, '', range);
+    } else {
+      history.replaceState(null, '', '#L' + start + '-L' + end);
+    }
+    drag.push(location.hash + '@' + scrollY);
+  }
+  onmousedown = event => {
+    if (!event.target.matches('button')) return;
+    event.preventDefault();
+    drag = [];
+    select(event);
+  };
+  onmousemove = event => { if (start && event.buttons === 1) select(event); };
+  onmouseup = () => { start = null; };
+</script>
