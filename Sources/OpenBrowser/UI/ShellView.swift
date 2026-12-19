@@ -1417,6 +1417,12 @@ final class ShellView: NSView {
         return "toolbar site controls \(label): " + ((paneCards.first?.toolbarHost as? PaneToolbarView)?.debugSiteControlsGlyph ?? "no bar")
     }
 
+    /// Scenarios: the first pane's toolbar buttons, what VoiceOver calls each and its glyph's weight (PaneToolbarView.debugButtons).
+    func toolbarButtonsReadout(_ label: String) -> String {
+        layoutSubtreeIfNeeded()
+        return "toolbar buttons \(label): " + ((paneCards.first?.toolbarHost as? PaneToolbarView)?.debugButtons ?? "no bar")
+    }
+
     func toolbarHoverReadout(_ label: String) -> String {
         let bar = paneCards.first?.toolbarColor.map { $0.replacingOccurrences(of: "#", with: "") } ?? "white"
         return "toolbar hover \(label): bar=\(bar) " + ((paneCards.first?.toolbarHost as? PaneToolbarView)?.debugHover ?? "no bar")

@@ -55,6 +55,26 @@ public struct ToolbarComposition: Equatable, Sendable {
     /// regular, they read thinner than the main toolbar's and the sidebar's (ikoshura, PR #1905).
     public static let littleWindowGlyphWeight: GlyphWeight = urlPillGlyphWeight
 
+    /// The weight a button's glyph is drawn in: the toggle and ← → ↻ keep theirs (#1597, #1400), and every other glyph,
+    /// all on the bar's right, takes the address pill's medium. They were regular and read thinner than the navigation
+    /// beside them, where the sidebar's pill and the Little Window had already moved (#1475, PR #1905). Sizes stay.
+    public static func glyphWeight(for item: Item) -> GlyphWeight {
+        switch item {
+        case .toggleSidebar: toggleGlyphWeight
+        case .back, .forward, .reload: navigationGlyphWeight
+        default: urlPillGlyphWeight
+        }
+    }
+
+    /// The developer bar's Copy URL draws the link the way the plain bar's address draws it before the host, 12 pt in
+    /// `glyphWeight(for: .copyURL)`. It was 13 pt regular, a third size beside the address's 12 and the sidebar pill's 14.
+    public static let copyURLGlyphPointSize: Double = 12
+
+    /// What the sliders button is called, in its tooltip and to VoiceOver, in the toolbar as in the sidebar's address
+    /// field: the Site Control Center it opens (Arc's name for it, #1769). The toolbar's said "Extensions", which is the
+    /// developer bar's puzzle piece and its own popover.
+    public static let siteControlsName = "Site Control Center"
+
     /// An SF Symbol weight, so the app decides the drawing from OpenBrowserCore without importing AppKit.
     public enum GlyphWeight: String, Equatable, Sendable { case regular, medium, semibold, bold, heavy }
 

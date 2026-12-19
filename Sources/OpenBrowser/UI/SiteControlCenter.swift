@@ -945,8 +945,10 @@ private final class SiteSecurityPill: SiteHoverView {
         layer?.cornerCurve = .continuous
         layer?.backgroundColor = colors.footerFill.cgColor
         let lock = NSImageView()
-        lock.image = SidebarSymbols.image(secure ? "lock.fill" : "lock.open.fill", size: 12, weight: .semibold)
-        lock.contentTintColor = colors.text
+        // "Not secure" in the red crossed-out lock it is everywhere (NotSecureMark); an open padlock in the text's colour before.
+        lock.image = SidebarSymbols.image(secure ? "lock.fill" : NotSecureMark.symbol(.siteControlCenter),
+                                          size: secure ? 12 : CGFloat(NotSecureMark.pointSize(.siteControlCenter)), weight: .semibold)
+        lock.contentTintColor = secure ? colors.text : NSColor(NotSecureMark.red(.siteControlCenter))
         lock.imageScaling = .scaleNone
         let label = NSTextField.sidebarLabel(size: 14, weight: .semibold)
         label.stringValue = secure ? "Secure" : "Not Secure"

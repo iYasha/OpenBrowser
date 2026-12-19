@@ -1,0 +1,14 @@
+# The developer bar's glyphs are medium too (OpenBrowserCore ToolbarComposition.glyphWeight), and its Copy URL draws the
+# link as the plain bar's address draws it before the host, 12 pt medium; it was 13 pt regular. Its puzzle piece keeps
+# the name "Extensions": it opens the developer bar's extensions popover, not the Site Control Center (#944).
+budget rss=600 stalls50=10
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": true, "disabledDefaultDeveloperHosts": []}
+openbrowser://debug?windowSize=1280x800
+openbrowser://open?url=${PAGE}?n=developer
+expect-log GET /page.html\?n=developer
+wait 2
+openbrowser://debug?toolbarButtons=developer
+expect-log toolbar buttons developer: copy "Copy URL" medium link [0-9]+x[0-9]+, captureWindow "Capture in Portrait Mode" medium photo
+expect-log toolbar buttons developer: .*inspect "Inspect Element" medium scope [0-9]+x[0-9]+, extensions "Extensions" medium puzzlepiece
+reject-log toolbar buttons developer: .*regular
+reject-log fault:

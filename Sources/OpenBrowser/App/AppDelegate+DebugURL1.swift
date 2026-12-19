@@ -326,6 +326,8 @@ extension AppDelegate {
         if let label = dict["toolbarHover"] { OpenBrowserLog.note(main.shell.toolbarHoverReadout(label)); return true }
         if let label = dict["toolbarItems"] { OpenBrowserLog.note(main.shell.toolbarItemsReadout(label)); return true }
         if let label = dict["toolbarSiteControls"] { OpenBrowserLog.note(main.shell.toolbarSiteControlsReadout(label)); return true }
+        // toolbarButtons=<label>: the first pane's buttons, as VoiceOver names each, with its glyph's weight and symbol.
+        if let label = dict["toolbarButtons"] { OpenBrowserLog.note(main.shell.toolbarButtonsReadout(label)); return true }
         // findBar=<label>[&window=<n>]: that browser window's find bar (debugWindow), else the one in use's.
         if let label = dict["findBar"] { OpenBrowserLog.note(debugWindow(dict).debugFindBar(label)); return true }
         // findBarHit=<label>&dx=<pt>&dy=<pt>[&press=1]: what a click that far from the ✕'s centre (y down) hits in the bar,

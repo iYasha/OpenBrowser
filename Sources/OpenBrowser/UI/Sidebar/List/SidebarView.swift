@@ -115,6 +115,7 @@ final class SidebarView: NSView {
         return topBar.debugShownItems
     }
     func debugURLFieldPress(_ item: ToolbarComposition.Item) -> Bool { topBar.debugURLFieldPress(item) }
+    func debugURLFieldPressLock() -> Bool { topBar.debugURLFieldPressLock() }
     func debugURLFieldClick() -> String { topBar.debugURLFieldClick() }
     var debugURLFieldState: String { topBar.debugURLFieldState }
     var debugURLFieldShows: String { topBar.debugURLFieldShows }
@@ -924,6 +925,7 @@ final class SidebarTopBarView: NSView {
         if !hoverHeader { hoverHeader = true; layoutSubtreeIfNeeded() }
         return pill.debugPress(item)
     }
+    func debugURLFieldPressLock() -> Bool { !pill.isHidden && pill.debugPressLock() }
 
     /// Scenario hooks (#344): a click on the URL field, then what it shows ("editing <text>" or
     /// "not editing"); typing into the field being edited, then Return or Escape.
@@ -1491,8 +1493,9 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
     var clearGlass = false { didSet { if clearGlass != oldValue { refreshFill() } } }
     /// The magnifier before "Search..." while there's no page (#1400).
     private let glass = SidebarFieldGlass()
-    /// Arc's red crossed-out lock in the magnifier's place: an http page off this Mac (#1737).
-    private let lock = NSImageView()
+    /// Arc's red crossed-out lock in the magnifier's place: an http page off this Mac (#1737). Pressed, it opens the Site
+    /// Control Center (NotSecureMark).
+    private let lock = NotSecureLockView()
     private var textLeading = CGFloat(SidebarAddressField.addressLeading)
     private let tip: ArcTooltipAnchorView
     private var accessories: [(item: ToolbarComposition.Item, view: NSView)] = []
@@ -1586,9 +1589,9 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
         glass.isHidden = true
         layer?.addSublayer(glass)
         lock.isHidden = true
-        lock.image = SidebarSymbols.image(SidebarAddressField.lockSymbol, size: CGFloat(SidebarAddressField.lockPointSize), weight: .semibold)
-        lock.contentTintColor = NSColor(DeveloperBarAddress.insecureRed)
-        lock.setAccessibilityLabel("Not Secure")
+        lock.image = SidebarSymbols.image(NotSecureMark.symbol(.sidebarField), size: CGFloat(NotSecureMark.pointSize(.sidebarField)), weight: .semibold)
+        lock.contentTintColor = NSColor(NotSecureMark.red(.sidebarField))
+        lock.onPress = { [weak self] in self?.openSiteControlCenter() }
         addSubview(lock)
         translateLine.isHidden = true
         tip.followsCursor = true
@@ -1837,7 +1840,7 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
                 // A Boost of the user's own on for the site: Arc's filled squircle and its sparks (#1769).
                 let boosted = BoostSparks.lit(url: url, boosts: BoostStore.shared.boosts, isBuiltIn: BuiltInBoosts.isBuiltIn)
                 let e = glyphAccessory(existing, symbol: boosted ? SidebarSymbols.siteControlsBoosted : SidebarSymbols.siteControls,
-                                       size: CGFloat(SiteControlsGlyph.box), help: "Site Control Center")
+                                       size: CGFloat(SiteControlsGlyph.box), help: ToolbarComposition.siteControlsName)
                 e.action = { actions.showExtensionsMenu() }
                 e.active = m.active
                 let tint = boosted ? colors.monoGlyph : nil
@@ -1987,13 +1990,20 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
     override func mouseDown(with event: NSEvent) {}
     override func mouseUp(with event: NSEvent) {
         let p = convert(event.locationInWindow, from: nil)
-        guard bounds.contains(p), !onLock(p) else { return }
+        guard bounds.contains(p) else { return }
+        if onLock(p) { return openSiteControlCenter() }
         click()
+    }
+
+    /// "Not secure" leads to the explanation, as the developer bar's lock does (NotSecureMark.opensSiteControlCenter).
+    private func openSiteControlCenter() {
+        guard NotSecureMark.opensSiteControlCenter(.sidebarField) else { return }
+        actions?.showExtensionsMenu()
     }
 
     func debugSiteControlsPressTarget() -> (view: NSView, readout: () -> String)? {
         guard let button = accessoryStrip.subviews.compactMap({ $0 as? SidebarGlyphButton })
-            .first(where: { $0.debugTip == "Site Control Center" }) else { return nil }
+            .first(where: { $0.debugTip == ToolbarComposition.siteControlsName }) else { return nil }
         return (button, { String(format: "button=%.2f", Double(button.layer?.transform.m11 ?? 1)) })
     }
 
@@ -2011,7 +2021,8 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
         return b.debugTip
     }
 
-    /// A click before the address with the lock shown does nothing, as in Arc (#1737).
+    /// A click before the address with the lock shown is on the lock: Arc's does nothing (#1737), OpenBrowser's opens the
+    /// Site Control Center.
     private func onLock(_ p: NSPoint) -> Bool { !lock.isHidden && field == nil && p.x < textLeading - SidebarText.inset }
 
     /// Scenarios (#1737): the lock's middle, its size and colour, where the text starts, and what a click on the lock
@@ -2023,7 +2034,7 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
         let red = lock.contentTintColor == NSColor(DeveloperBarAddress.insecureRed)
         let middle = NSPoint(x: lock.frame.midX, y: lock.frame.midY)
         return "lock=\(fmt(lock.frame.midX)) mid=\(fmt(lock.frame.midY - label.frame.midY)) box=\(fmt(lock.frame.width))x\(fmt(lock.frame.height)) red=\(red ? 1 : 0) "
-            + "textX=\(fmt(label.frame.minX + SidebarText.inset)) click=\(onLock(middle) ? "nothing" : "opens")"
+            + "textX=\(fmt(label.frame.minX + SidebarText.inset)) click=\(onLock(middle) ? (NotSecureMark.opensSiteControlCenter(.sidebarField) ? "sitecontrolcenter" : "nothing") : "opens")"
     }
 
     /// Arc opens the command bar; with #344's option the address is edited where it is.
@@ -2113,6 +2124,18 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
     }
 
     /// Runs the shown button's own action, as a click on it would (scenario hook, #226).
+    /// Scenarios: a click on the lock's middle, through the field's own mouseUp, as a pointer's would.
+    func debugPressLock() -> Bool {
+        layoutSubtreeIfNeeded()
+        guard !lock.isHidden, let window else { return false }
+        let at = convert(NSPoint(x: lock.frame.midX, y: lock.frame.midY), to: nil)
+        guard let up = NSEvent.mouseEvent(with: .leftMouseUp, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                          windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 0)
+        else { return false }
+        mouseUp(with: up)
+        return true
+    }
+
     func debugPress(_ item: ToolbarComposition.Item) -> Bool {
         guard let i = shownItems.firstIndex(of: item) else { return false }
         switch accessories[i].view {
@@ -2124,6 +2147,27 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
             MainWindowController.scenarioPressedButton = nil
         default: return false
         }
+        return true
+    }
+}
+
+/// The sidebar field's "Not secure" lock: a button to VoiceOver ("Not Secure"), as it is to the pointer.
+private final class NotSecureLockView: NSImageView {
+    var onPress: () -> Void = {}
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        // The view is the element; its image cell would add the symbol's own name.
+        cell?.setAccessibilityElement(false)
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func isAccessibilityElement() -> Bool { true }
+    override func accessibilityRole() -> NSAccessibility.Role? { .button }
+    override func accessibilityLabel() -> String? { "Not Secure" }
+    override func accessibilityPerformPress() -> Bool {
+        onPress()
         return true
     }
 }

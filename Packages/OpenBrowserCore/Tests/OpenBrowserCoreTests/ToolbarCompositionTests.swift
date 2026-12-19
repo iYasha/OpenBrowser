@@ -53,6 +53,41 @@ struct ToolbarCompositionTests {
         #expect(ToolbarComposition.littleWindowGlyphWeight == ToolbarComposition.urlPillGlyphWeight)
     }
 
+    /// Every glyph on the bar's right takes the address pill's medium, in the plain bar, a split pane's and the developer
+    /// bar: they were regular and read thinner than the ← → ↻ beside them, where the sidebar's pill and the Little Window
+    /// had already moved (#1475, PR #1905). The toggle and the navigation keep their own weights.
+    @Test
+    func theBarsRightHandGlyphsTakeTheAddressPillsWeight() {
+        let bars = [bar(.normal, pinned: ["a"]), bar(.developer, pinned: ["a"]), bar(.normal, split: true),
+                    T(kind: .normal, inSplit: false, sidebarVisible: true, focusedPane: true, canGoBack: true, canGoForward: true,
+                      isLoading: false, pinnedExtensions: [], translatable: true, blockedPopups: true, reader: .offered)]
+        for b in bars {
+            for item in b.right where item != .toggleSidebar {
+                #expect(T.glyphWeight(for: item) == .medium, "\(item)")
+                #expect(T.glyphWeight(for: item) == T.urlPillGlyphWeight, "\(item)")
+            }
+        }
+        #expect(T.glyphWeight(for: .toggleSidebar) == T.toggleGlyphWeight)
+        for nav in [T.Item.back(enabled: true), .forward(enabled: false), .reload(loading: false, enabled: true)] {
+            #expect(T.glyphWeight(for: nav) == T.navigationGlyphWeight)
+        }
+    }
+
+    /// The developer bar's Copy URL draws the link as the plain bar's address draws it before the host: 12 pt medium. It
+    /// was 13 pt regular, beside the address's 12 pt medium and the sidebar pill's 14 pt medium.
+    @Test
+    func theDeveloperBarsCopyLinkIsTheAddresssLink() {
+        #expect(T.copyURLGlyphPointSize == 12)
+        #expect(T.glyphWeight(for: .copyURL) == .medium)
+    }
+
+    /// The sliders open the Site Control Center from the toolbar as from the sidebar's address field, and are called that
+    /// in both: the toolbar's tooltip and VoiceOver said "Extensions" (the field's says "Site Control Center", #1769).
+    @Test
+    func theSlidersAreCalledSiteControlCenter() {
+        #expect(T.siteControlsName == "Site Control Center")
+    }
+
     typealias T = ToolbarComposition
 
     private func bar(_ kind: T.Kind, split: Bool = false, sidebar: Bool = false, focused: Bool = true, hovered: Bool = false,

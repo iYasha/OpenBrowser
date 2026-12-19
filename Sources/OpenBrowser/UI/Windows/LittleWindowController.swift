@@ -99,10 +99,10 @@ enum LittleMetrics {
 /// The Little Window's fixed colours: its tips, toast and ⌥⌘N's card, and the padlock. The strip and the
 /// "Open in" menu take theirs from the page and the Mac's appearance (OpenBrowserCore LittleChromeTones).
 enum LittlePalette {
-    /// The open padlock for an http page (Arc's `hasInsecureContext`): orange on a pale orange wash.
-    /// From the capture attached to #330: strokes about #E93700, and a tile that reads #4B3B45 over the
-    /// pill's #3A3A4B, which is that orange at about 10 %.
-    static let insecure = NSColor(srgbRed: 233 / 255, green: 55 / 255, blue: 0, alpha: 1)
+    /// "Not secure" for an http page (Arc's `hasInsecureContext`), on a wash of itself at 10 %: the red it is everywhere
+    /// (NotSecureMark), until the strip's tones are known. Little Arc's open padlock is orange (#E93700 in the capture
+    /// attached to #330, its tile that orange at about 10 %).
+    static let insecure = NSColor(NotSecureMark.red(.littleWindow))
     // Hover tips (measured): navy pill, lavender-white text, pale key caps with blue glyphs.
     static let tooltip = Color(red: 10 / 255, green: 13 / 255, blue: 75 / 255)
     static let tooltipText = Color(red: 222 / 255, green: 223 / 255, blue: 253 / 255)

@@ -60,17 +60,21 @@ struct LittleChromeTonesTests {
     }
 
     /// The padlock reads on any page's colour, a red one included (Arc's orange on #D32F2F was lost), and keeps
-    /// Arc's orange where it already reads.
+    /// the one red "Not secure" is drawn in everywhere where it already reads.
     @Test(arguments: ["#D32F2F", "#E93700", "#FF6A00", "#FFFFFF", "#1E2A44", "#000000", "#8C8C8C"])
     func thePadlockReadsOnThePagesColour(page: String) {
         let tones = LittleChromeTones(page: page, target: Self.space, systemDark: false)
         #expect(Self.contrast(tones.padlock, tones.left) >= 3 - 0.01, "padlock on \(page)")
     }
 
+    /// "Not secure" in one red wherever it shows (NotSecureMark): the developer bar's, where Little Arc's padlock was
+    /// orange (233, 55, 0).
     @Test
-    func thePadlockIsArcsOrangeWhereItReads() {
-        #expect(Self.bytes(LittleChromeTones(page: "#FFFFFF", target: Self.space, systemDark: false).padlock) == [233, 55, 0])
-        #expect(Self.bytes(LittleChromeTones(page: nil, target: Self.space, systemDark: true).padlock) == [233, 55, 0])
+    func thePadlockIsTheNotSecureRedWhereItReads() {
+        let red = Self.bytes(DeveloperBarAddress.insecureRed)
+        #expect(Self.bytes(LittleChromeTones(page: "#FFFFFF", target: Self.space, systemDark: false).padlock) == red)
+        #expect(Self.bytes(LittleChromeTones(page: nil, target: Self.space, systemDark: true).padlock) == red)
+        #expect(Self.bytes(LittleChromeTones(page: nil, target: Self.space, systemDark: false).padlock) == red)
     }
 
     /// Little Arc takes the browser's appearance as it opens, View ▸ Appearance included, and never the page: a white

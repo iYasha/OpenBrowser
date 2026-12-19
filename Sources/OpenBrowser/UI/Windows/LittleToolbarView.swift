@@ -189,8 +189,8 @@ final class LittleToolbarView: NSView {
         onStrip?(tones)
     }
 
-    /// The pill starts with a magnifier; a page that isn't served over https gets Arc's open padlock
-    /// instead, orange on a pale orange tile (#330).
+    /// The pill starts with a magnifier; a page that isn't served over https gets "Not secure" instead (#330), the red
+    /// crossed-out lock it is everywhere (NotSecureMark) on a pale tile of its red, where Little Arc has an orange open padlock.
     /// With the profile indicator in that slot (Arc's URLField.Accessory, #1157), neither shows there: the padlock
     /// goes before the address instead (URLField.shouldShowInsecureIconInLabel).
     private func showSecurity(insecure: Bool) {
@@ -198,10 +198,11 @@ final class LittleToolbarView: NSView {
         let padlock = tones.map { NSColor($0.padlock) } ?? LittlePalette.insecure
         search.isHidden = LittleAddressAccessory.pick(showsProfile: showsProfile, insecure: insecure) == .profileIndicator
         search.layer?.backgroundColor = insecure ? padlock.withAlphaComponent(0.10).cgColor : nil
-        search.image = SidebarSymbols.addressImage(insecure ? "lock.open" : "magnifyingglass", size: 13)
+        let mark = NotSecureMark.symbol(.littleWindow), markSize = CGFloat(NotSecureMark.pointSize(.littleWindow))
+        search.image = insecure ? SidebarSymbols.image(mark, size: markSize, weight: .semibold) : SidebarSymbols.addressImage("magnifyingglass", size: 13)
         search.contentTintColor = insecure ? padlock : tones.map { NSColor($0.icon) }
         labelPadlock.isHidden = !LittleAddressAccessory.padlockInLabel(showsProfile: showsProfile, insecure: insecure)
-        labelPadlock.image = SidebarSymbols.image("lock.open", size: 12, weight: .medium)
+        labelPadlock.image = SidebarSymbols.image(mark, size: markSize, weight: .semibold)
         labelPadlock.contentTintColor = padlock
         needsLayout = true
     }

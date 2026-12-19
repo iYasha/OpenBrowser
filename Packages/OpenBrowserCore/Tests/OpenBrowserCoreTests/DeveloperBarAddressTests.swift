@@ -32,3 +32,42 @@ struct DeveloperBarAddressTests {
         #expect([red.r, red.g, red.b].map { Int(($0 * 255).rounded()) } == [211, 97, 77])
     }
 }
+
+/// "Not secure" is drawn one way wherever it shows: Arc's red crossed-out lock in the developer bar's red, sized for its
+/// place. It was drawn four ways: the sidebar's field and the developer bar had the red crossed-out lock, the Little
+/// Window an orange open padlock, the Site Control Center's footer an open padlock in its text colour.
+struct NotSecureMarkTests {
+    typealias M = NotSecureMark
+
+    @Test
+    func oneGlyphInOneRedEverywhere() {
+        for place in M.Place.allCases {
+            #expect(M.symbol(place) == "lock.slash.fill", "\(place)")
+            #expect(M.symbol(place) == DeveloperBarAddress.Glyph.insecure.symbol, "\(place)")
+            #expect(M.red(place) == DeveloperBarAddress.insecureRed, "\(place)")
+        }
+        #expect(SidebarAddressField.lockSymbol == M.symbol(.sidebarField))
+    }
+
+    /// Sized for its place: the sidebar's 10 pt where the magnifier sits (#1737), the developer bar's 14 pt (#1731), 12 pt
+    /// in the Little Window's pill and the Site Control Center's footer.
+    @Test
+    func sizedForItsPlace() {
+        #expect(M.pointSize(.sidebarField) == 10)
+        #expect(M.pointSize(.developerBar) == 14)
+        #expect(M.pointSize(.littleWindow) == 12)
+        #expect(M.pointSize(.siteControlCenter) == 12)
+    }
+
+    /// A click on it leads to the explanation, the Site Control Center, wherever the window has one: the sidebar's field
+    /// (Arc's does nothing; Ivan's call, changing #1737) as the developer bar's glyph does (#944). The Little Window has no
+    /// Site Control Center (Little Arc has none) and its pill opens the command bar; in the Site Control Center's own
+    /// footer it shows the certificate.
+    @Test
+    func aClickLeadsToTheSiteControlCenter() {
+        #expect(M.opensSiteControlCenter(.sidebarField))
+        #expect(M.opensSiteControlCenter(.developerBar))
+        #expect(!M.opensSiteControlCenter(.littleWindow))
+        #expect(!M.opensSiteControlCenter(.siteControlCenter))
+    }
+}
