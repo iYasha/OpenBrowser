@@ -199,15 +199,6 @@ struct MCPCommandLineTests {
         #expect(MCPCommandLine.help.contains("comma-separated lists") && MCPCommandLine.help.contains("JSON objects"))
         #expect(MCPCommandLine.help.contains("-h, --help"))
         #expect(MCPCommandLine.help.contains("Settings ▸ AI ▸ Agents ▸ Allow local agents to control OpenBrowser"))
-        // Every example in it runs: its tool exists and its arguments parse (Ardia tests its skill's examples the same way).
-        let examples = MCPCommandLine.examples(in: skill, command: "openbrowser")
-        #expect(examples.count >= 8)
-        for words in examples {
-            let words = words.map { $0.replacingOccurrences(of: "<id>", with: "8D4C0A4E-2B1F-4E43-9E1E-0A9C1C3B2A11") }
-            guard case .success = MCPCommandLine.invocation(words, environment: [:]) else {
-                Issue.record("doesn't parse: openbrowser \(words.joined(separator: " "))"); continue
-            }
-        }
     }
 
     @Test func installWritesACommandThatRunsThisOpenBrowser() {

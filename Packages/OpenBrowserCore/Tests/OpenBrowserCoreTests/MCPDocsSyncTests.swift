@@ -25,8 +25,7 @@ struct MCPDocsSyncTests {
 
         let skill = MCPCommandLine.skill(command: "openbrowser")
         let skillExamples = Self.extractShellExamples(from: skill, command: "openbrowser")
-        let builtInExamples = MCPCommandLine.examples(in: skill, command: "openbrowser")
-        #expect(skillExamples.count >= builtInExamples.count && skillExamples.count >= 8,
+        #expect(skillExamples.count >= 8,
                 "expected >= 8 `openbrowser ...` examples in MCPCommandLine.skill, found \(skillExamples.count)")
 
         for example in skillExamples {

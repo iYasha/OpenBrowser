@@ -37,29 +37,11 @@ public enum DesignScale {
     }
 
     /// How long things take: `fast` for hover and press feedback, `base` for a control or a card changing, `slow` for
-    /// something arriving or leaving; one spring for things that move into place.
+    /// something arriving or leaving.
     public enum Motion {
         public static let fast: TimeInterval = 0.12
         public static let base: TimeInterval = 0.2
         public static let slow: TimeInterval = 0.35
         public static let steps: [TimeInterval] = [fast, base, slow]
-
-        /// The spring: settles in about 0.35 s (`slow`) with a slight overshoot, as SwiftUI's
-        /// `.spring(response:dampingFraction:)` or Core Animation's mass-1 stiffness and damping.
-        public static let springResponse: Double = 0.35
-        public static let springDamping: Double = 0.8
-        /// Core Animation's terms for the same spring (mass 1): stiffness (2π / response)², damping 4π · fraction / response.
-        public static var springStiffness: Double { pow(2 * .pi / springResponse, 2) }
-        public static var springDampingCoefficient: Double { 4 * .pi * springDamping / springResponse }
-    }
-
-    /// The step of `steps` nearest `value` (the smaller one on a tie), for moving a surface's old value onto the scale.
-    public static func nearest<T: BinaryFloatingPoint>(_ value: T, in steps: [T]) -> T {
-        steps.min { abs($0 - value) < abs($1 - value) || (abs($0 - value) == abs($1 - value) && $0 < $1) } ?? value
-    }
-
-    /// Whether `value` is one of `steps` (to a hundredth).
-    public static func isOnScale<T: BinaryFloatingPoint>(_ value: T, in steps: [T]) -> Bool {
-        steps.contains { abs($0 - value) < 0.005 }
     }
 }

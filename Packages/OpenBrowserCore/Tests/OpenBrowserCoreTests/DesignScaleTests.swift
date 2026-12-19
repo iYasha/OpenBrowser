@@ -21,21 +21,6 @@ struct DesignScaleTests {
 
     @Test func motion() {
         #expect(DesignScale.Motion.steps == [0.12, 0.2, 0.35])
-        // The spring in Core Animation's terms settles as SwiftUI's response/damping one does: (2π/0.35)² and 4π·0.8/0.35.
-        #expect(abs(DesignScale.Motion.springStiffness - 322.27) < 0.1)
-        #expect(abs(DesignScale.Motion.springDampingCoefficient - 28.72) < 0.1)
-    }
-
-    /// An old value goes to the nearest step, the smaller on a tie; none of the first stage's moved more than 2 pt.
-    @Test func nearest() {
-        #expect(DesignScale.nearest(5.5, in: DesignScale.Radius.steps) == 6)
-        #expect(DesignScale.nearest(7, in: DesignScale.Radius.steps) == 6)
-        #expect(DesignScale.nearest(15, in: DesignScale.Radius.steps) == 16)
-        #expect(DesignScale.nearest(17, in: DesignScale.Text.steps) == 18)
-        #expect(DesignScale.nearest(26, in: DesignScale.Text.steps) == 28)
-        #expect(DesignScale.nearest(0.28, in: DesignScale.Motion.steps) == 0.35)
-        #expect(DesignScale.isOnScale(13, in: DesignScale.Text.steps))
-        #expect(!DesignScale.isOnScale(11.5, in: DesignScale.Text.steps))
     }
 
     /// The surfaces moved to the scale so far (Reader, the home page, the Settings window's kit) name every corner
