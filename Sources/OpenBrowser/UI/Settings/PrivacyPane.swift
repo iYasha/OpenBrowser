@@ -39,8 +39,7 @@ struct PrivacyPane: View {
                                   isOn: $store.settings.fingerprintingProtection)
                 SettingsCardDivider()
                 SettingsPlainRow("Block lists",
-                                   detail: "Pick lists one by one, add a list by its address or write your own filters."
-                                       + (BlockLists.shared.inUse.map { " " + BlockListCount.inUse(rules: $0.rules, lists: $0.lists) } ?? ""),
+                                   detail: "Pick lists one by one, add a list by its address or write your own filters.".orBlockListsInUse(),
                                    trailing: { Button("Advanced…") { showsBlockLists = true } })
             }
 
@@ -346,5 +345,13 @@ private struct SecureDNSRows: View {
         } else {
             error = "OpenBrowser couldn’t change secure DNS."
         }
+    }
+}
+
+private extension String {
+    /// What's in use once there is something, else this (what Advanced… does): one line in Arc's page (UI/UX audit S4),
+    /// where both took two. The sentence stays first in the code, for Settings search's index.
+    @MainActor func orBlockListsInUse() -> String {
+        BlockLists.shared.inUse.map { BlockListCount.inUse(rules: $0.rules, lists: $0.lists) } ?? self
     }
 }

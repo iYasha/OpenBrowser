@@ -5,10 +5,10 @@ import SwiftUI
 /// accessibility tree (GitHub #372): 684 × 650 pt, a toolbar of tabs from y 32 to 88, a body of 562 pt under it,
 /// cards 556 pt wide with a 64 pt margin.
 enum SettingsMetrics {
-    /// Arc's 684 × 650, wider by the list of pages down the left of a tab that has them (and its hairline), so the
-    /// page beside the list is Arc's width and every pane is laid out as in Arc's window (Pacct's mockups, 11 Dec 2026).
-    static let pageWidth: CGFloat = 684
-    static let pageListWidth: CGFloat = 179
+    /// Arc's 684 × 650, wider by the list down the left of every tab (and its hairline), so the page beside the list is
+    /// Arc's width and every pane is laid out as in Arc's window (Pacct's mockups, 11 Dec 2026; SettingsColumns).
+    static let pageWidth = CGFloat(SettingsColumns.pageWidth)
+    static let pageListWidth = CGFloat(SettingsColumns.listWidth)
     static let windowSize = CGSize(width: pageListWidth + 1 + pageWidth, height: 650)
     /// The tabs sit 32 pt down (under the title bar); the selected one's pill is 47 pt tall and the bar ends,
     /// with its hairline, at y 88.
@@ -129,6 +129,7 @@ struct SettingsHeader: View {
             .padding(.leading, SettingsMetrics.cardRowInset)
             .padding(.bottom, 6)
             .settingsSearchTarget(text)
+            .modifier(SettingsSectionMark(title: text))
     }
 }
 
@@ -431,6 +432,7 @@ struct SettingsCardPane<Content: View>: View {
         } else {
             SettingsScrollView {
                 VStack(alignment: .leading, spacing: 0) { content }
+                    .settingsContentFrame()
                     .padding(.horizontal, SettingsMetrics.paneInset)
                     .padding(.top, SettingsMetrics.paneTop)
                     .padding(.bottom, SettingsMetrics.paneBottom)
@@ -753,16 +755,38 @@ private struct SettingsSearchTarget: ViewModifier {
     }
 }
 
-/// A pane's vertical scroll view that brings the row a Settings search picked into view.
+/// A pane's vertical scroll view that brings the row a Settings search picked into view, and the section a click in
+/// the list down the left picked to the top (UI/UX audit S4). On a tab of one page it tells the list where its
+/// headers are (SettingsSectionSpy).
 struct SettingsScrollView<Content: View>: View {
     @ViewBuilder let content: Content
     @Environment(\.settingsHighlight) private var highlight
+    @Environment(\.settingsJump) private var jump
+    @Environment(\.settingsSections) private var sections
+    @State private var spy = SettingsSectionSpy()
 
     var body: some View {
         ScrollViewReader { proxy in
-            ScrollView(.vertical) { content }
-                .onAppear { reveal(proxy) }
-                .onChange(of: highlight) { _, _ in reveal(proxy) }
+            ScrollView(.vertical) {
+                VStack(spacing: 0) {
+                    Color.clear.frame(height: 0).id(SettingsSectionSpy.top)
+                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(SettingsSectionSpy.space)).minY } action: {
+                            spy.atTop = $0 >= -1
+                        }
+                    content
+                }
+            }
+            .coordinateSpace(name: SettingsSectionSpy.space)
+            .environment(\.settingsSectionSpy, sections == nil ? nil : spy)
+            // A scroll view inside this one doesn't report: this one is the page's.
+            .environment(\.settingsSections, nil)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { spy.height = Double($0) }
+            .onAppear {
+                spy.attach(sections?.moved)
+                reveal(proxy)
+            }
+            .onChange(of: highlight) { _, _ in reveal(proxy) }
+            .onChange(of: jump) { _, jump in go(to: jump, proxy) }
         }
     }
 
@@ -773,4 +797,130 @@ struct SettingsScrollView<Content: View>: View {
             withAnimation(.easeInOut(duration: DesignScale.Motion.base)) { proxy.scrollTo(settingsSearchAnchor(highlight), anchor: .center) }
         }
     }
+
+    private func go(to jump: SettingsJump?, _ proxy: ScrollViewProxy) {
+        guard let jump else { return }
+        let anchor: String
+        switch jump.target {
+        case .section(let title): anchor = settingsSearchAnchor(title)
+        case .top, .page: anchor = SettingsSectionSpy.top
+        }
+        withAnimation(.easeInOut(duration: DesignScale.Motion.base)) { proxy.scrollTo(anchor, anchor: .top) }
+    }
+}
+
+/// A click on a row of the list down the left of a tab of one page: its page scrolls to that section.
+struct SettingsJump: Equatable {
+    let target: SettingsListRow
+    /// Counts the clicks, so a second click on the same row scrolls again.
+    let serial: Int
+}
+
+/// Where the headers of a tab's one page are, as it scrolls, for the list down the left (SettingsSections).
+@MainActor
+final class SettingsSectionSpy {
+    static let space = "settings-page"
+    static let top = "settings-page-top"
+    private var report: (([SettingsHeaderMark], Double, Bool) -> Void)?
+    var height: Double = 0 { didSet { if height != oldValue { publish() } } }
+    /// The page is scrolled to its top.
+    var atTop = true { didSet { if atTop != oldValue { publish() } } }
+    private var marks: [String: Double] = [:]
+
+    /// Reports to `report` from now on, starting with what it has: a page with no headers reports too, so its list
+    /// shows the tab's own row.
+    func attach(_ report: (([SettingsHeaderMark], Double, Bool) -> Void)?) {
+        self.report = report
+        publish()
+    }
+
+    func moved(_ title: String, to y: Double) {
+        guard marks[title] != y else { return }
+        marks[title] = y
+        publish()
+    }
+    func gone(_ title: String) {
+        guard marks.removeValue(forKey: title) != nil else { return }
+        publish()
+    }
+    private func publish() {
+        guard let report, height > 0 else { return }
+        report(marks.map { SettingsHeaderMark(title: $0.key, y: $0.value) }.sorted { $0.y < $1.y }, height, atTop)
+    }
+}
+
+/// A SettingsHeader tells its page's SettingsSectionSpy where it is.
+private struct SettingsSectionMark: ViewModifier {
+    let title: String
+    @Environment(\.settingsSectionSpy) private var spy
+
+    func body(content: Content) -> some View {
+        if let spy {
+            content
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(SettingsSectionSpy.space)).minY } action: {
+                    spy.moved(title, to: Double($0))
+                }
+                .onDisappear { spy.gone(title) }
+        } else {
+            content
+        }
+    }
+}
+
+private struct SettingsJumpKey: EnvironmentKey { static let defaultValue: SettingsJump? = nil }
+private struct SettingsSectionsKey: EnvironmentKey { static let defaultValue: SettingsSectionsSink? = nil }
+
+/// Where a tab of one page reports its headers: the list down the left of the Settings window, for that tab.
+struct SettingsSectionsSink {
+    /// The headers where they are, top first; what shows is this tall; the page is at its top.
+    let moved: ([SettingsHeaderMark], Double, Bool) -> Void
+}
+private struct SettingsSectionSpyKey: EnvironmentKey { static let defaultValue: SettingsSectionSpy? = nil }
+
+extension EnvironmentValues {
+    /// The section a click in the list picked last.
+    var settingsJump: SettingsJump? {
+        get { self[SettingsJumpKey.self] }
+        set { self[SettingsJumpKey.self] = newValue }
+    }
+    /// The Settings a tab of one page reports its headers to, nil on a tab with pages.
+    var settingsSections: SettingsSectionsSink? {
+        get { self[SettingsSectionsKey.self] }
+        set { self[SettingsSectionsKey.self] = newValue }
+    }
+    fileprivate var settingsSectionSpy: SettingsSectionSpy? {
+        get { self[SettingsSectionSpyKey.self] }
+        set { self[SettingsSectionSpyKey.self] = newValue }
+    }
+}
+
+/// Where each Settings page's content sits in the window ("general", "design/sidebar"), and the list's width, for
+/// `openbrowser://debug?settingsList` (UI/UX audit S4: 556 pt at x 244 on every tab).
+@MainActor
+enum SettingsContentFrame {
+    static var frames: [String: CGRect] = [:]
+    static var list: CGFloat?
+}
+
+private struct SettingsPlaceNameKey: EnvironmentKey { static let defaultValue = "" }
+
+extension EnvironmentValues {
+    /// The Settings page a pane is drawn for, by name (SettingsPlace.name).
+    var settingsPlaceName: String {
+        get { self[SettingsPlaceNameKey.self] }
+        set { self[SettingsPlaceNameKey.self] = newValue }
+    }
+}
+
+private struct SettingsContentFrameProbe: ViewModifier {
+    @Environment(\.settingsPlaceName) private var place
+
+    func body(content: Content) -> some View {
+        content.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { SettingsContentFrame.frames[place] = $0 }
+    }
+}
+
+extension View {
+    /// This is the page's content, measured for `SettingsContentFrame`.
+    func settingsContentFrame() -> some View { modifier(SettingsContentFrameProbe()) }
 }
