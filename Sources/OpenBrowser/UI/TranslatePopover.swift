@@ -85,8 +85,11 @@ final class TranslatePopoverView: NSView {
         wantsLayer = true
         badge.wantsLayer = true
         badge.layer?.cornerRadius = 16
-        glyph.image = NSImage(systemSymbolName: "textformat.alt", accessibilityDescription: "Text Formatting")?
+        glyph.image = NSImage(systemSymbolName: "textformat.alt", accessibilityDescription: nil)?
             .withSymbolConfiguration(.init(pointSize: 13, weight: .medium))
+        // Decoration: the question beside it says what the popover is for. VoiceOver read the symbol's own name
+        // ("Text Formatting"), which it finds even without a description, from the image view's cell.
+        glyph.cell?.setAccessibilityElement(false)
         badge.addSubview(glyph)
         label.stringValue = state.prompt
         label.font = .systemFont(ofSize: 14)

@@ -1,0 +1,14 @@
+# VoiceOver in Arc's translate popover (#310) reads the question and its two buttons, and nothing else: the badge
+# beside the question is decoration, and was read out as "Text Formatting", the name of its SF Symbol
+# (textformat.alt). The page and the offer are translate.scenario's.
+env GOOGLE_API_KEY=openbrowser-scenario
+env OPENBROWSER_TEST_CHROMIUM_TRANSLATE=1
+openbrowser://open?url=${PAGE}/../translate.html
+expect-log loaded 127.0.0.1
+expect-log translate: offer ru→en
+wait 1
+openbrowser://debug?translate=open
+expect-log translate popover: Translate this page to English\? \| Options, Translate
+openbrowser://debug?translate=ax
+expect-log translate ax: statictext "Translate this page to English\?", button "Options", button "Translate"$
+reject-log translate ax: .*Text Formatting
