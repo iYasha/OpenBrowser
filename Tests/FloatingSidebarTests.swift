@@ -38,7 +38,7 @@ enum FloatingSidebarTests {
         // (8 Dec 2026) while passing here. Run it with the switch off, as the readout's scenario does, then hand
         // the switch back to the Mac.
         ReduceTransparency.shared.force(false)
-        // The same for Reduce motion: the slides as designed; arcsReveal turns it on for its calm form.
+        // The same for Reduce motion: the slides as designed; withReduceMotionTheSidebarFades turns it on for its calm form.
         ReduceMotion.force(false)
         groundFollowsTheWindow()
         groundKeepsItsBlurWhileTheGroupResolves()
@@ -74,6 +74,7 @@ enum FloatingSidebarTests {
         lightsFollowTheBrowserWindow(panel: panel, window: window)
         buttonsOutliveTheirWindow()
         arcsReveal(window: window, sidebar: sidebar, panel: panel)
+        withReduceMotionTheSidebarFades(window: window, sidebar: sidebar, panel: panel)
         clicksFocusTheWindow(panel: panel, window: window)
         liftsOverPictureInPicture(window: window, sidebar: sidebar, panel: panel)
 
@@ -1032,7 +1033,15 @@ enum FloatingSidebarTests {
         sidebar.now = { ProcessInfo.processInfo.systemUptime }
         drainAnimations()
         expect(sidebar.isShown && shadow?.parent === window, "the shadow comes back with the sidebar")
-        // UI audit F2: with Reduce motion on, no slide and no swing past: the sidebar fades where it stands, both ways.
+    }
+
+    /// UI audit F2: with Reduce motion on, no slide and no swing past: the floating sidebar fades where it stands, both
+    /// ways, over 0.15 s (OpenBrowserCore Motion). arcsReveal leaves it out, its shadow with it.
+    @MainActor
+    private static func withReduceMotionTheSidebarFades(window: NSWindow, sidebar: FloatingSidebarController, panel: NSWindow) {
+        let slider = shell_slider(panel)
+        let shadow = window.childWindows?.first { $0 !== panel && $0.ignoresMouseEvents }
+        expect(sidebar.isShown, "the sidebar is out to start with")
         ReduceMotion.force(true)
         defer { ReduceMotion.force(false) }
         sidebar.hide(animated: true)
