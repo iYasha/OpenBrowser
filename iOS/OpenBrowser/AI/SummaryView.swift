@@ -87,7 +87,7 @@ struct SummaryView: View {
     @ViewBuilder private var content: some View {
         switch model.state {
         case .working:
-            Text("Summarizing for you...")
+            Text("Summarizing for you…")
                 .font(.system(size: 15))
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity)

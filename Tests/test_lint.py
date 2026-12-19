@@ -2,7 +2,7 @@
 """scripts/lint.py's local-type-in-long-function: a type declared inside a long function body is found (the compiler
 then type-checks the whole body on every build), and string braces or short functions don't confuse it. And
 debug-url-part-not-called: every part of openbrowser://debug's case is called, in order. And observable-long-body: an
-@Observable class keeps its body short."""
+@Observable class keeps its body short. And ui-ascii-ellipsis: a string says "…", not three periods, unless Arc's does."""
 import importlib.util
 from pathlib import Path
 import unittest
@@ -147,6 +147,41 @@ class LegacyNotificationsInAppTests(unittest.TestCase):
         self.assertTrue(found("final class R: NSObject, NSUserNotificationCenterDelegate {\n"))
         self.assertFalse(found("    let center = UNUserNotificationCenter.current()  // not NSUserNotificationCenter (#1310)\n"))
         self.assertFalse(found("@preconcurrency import UserNotifications\n"))
+
+
+class UIAsciiEllipsisTests(unittest.TestCase):
+    def found(self, *lines):
+        return [literal for _, literal in lint.ascii_ellipses([line + "\n" for line in lines])]
+
+    def test_three_periods_after_a_word_are_found(self):
+        self.assertEqual(self.found('        field.placeholderString = "Search Spaces..."'), ["Search Spaces..."])
+        self.assertEqual(self.found('            Text("Summarizing for you...")'), ["Summarizing for you..."])
+        self.assertEqual(self.found('        item.title = "Move \\(name) to Space..."'), ["Move  to Space..."])
+
+    def test_the_ellipsis_character_and_code_are_not(self):
+        self.assertEqual(self.found(
+            '        field.placeholderString = "Search Spaces…"',
+            '        SettingsPointsSlider("Glass opacity", range: 0...100)',
+            '        let js = "document.adoptedStyleSheets=[...document.adoptedStyleSheets,s];"',
+            '        lines.append("- ... and \\(conflicts.count - 8) more")',
+            '        let label = "\\(text[start...])"',
+            '        // the field said "Search Spaces..." before',
+            '        name.placeholderString = "Space name…" // not "Space name..."',
+        ), [])
+
+    def test_a_multiline_string_is_skipped(self):
+        self.assertEqual(self.found('    let help = """', '        openbrowser --session research <tool> ...', '        Loading...',
+                                    '        """', '    let title = "Loading..."'), ["Loading..."])
+
+    def test_arcs_own_strings_keep_their_periods(self):
+        self.assertEqual(self.found('    public static let placeholder = "Find in page..."',
+                                    '    public static let placeholder = "Search..."',
+                                    '        Row(.save, "Save..."), Row(.message, "Send via iMessage...")'), [])
+
+    def test_the_apps_have_none(self):
+        found, where = findings()
+        hits = {k: where[k] for k in found if k[0] == "ui-ascii-ellipsis"}
+        self.assertEqual(hits, {}, 'a string says "..." where it means "…" (scripts/lint.py ui-ascii-ellipsis)')
 
 if __name__ == "__main__":
     unittest.main()
