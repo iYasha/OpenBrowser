@@ -526,8 +526,8 @@ private final class LibraryListView: NSView, NSTextFieldDelegate, NSTableViewDat
         self.favicons = favicons
         super.init(frame: .zero)
         searchBox.wantsLayer = true
-        searchBox.layer?.cornerRadius = 12
-        searchBox.layer?.cornerCurve = .continuous
+        // Arc's 12 on the field and Filter, scaled by Corners (SidebarCorners.libraryField).
+        SidebarCornerShapes.round(searchBox.layer, .libraryField)
         addSubview(searchBox)
         searchGlyph.image = SidebarSymbols.image("magnifyingglass", size: 15)
         searchGlyph.imageScaling = .scaleNone
@@ -542,8 +542,7 @@ private final class LibraryListView: NSView, NSTextFieldDelegate, NSTableViewDat
         field.delegate = self
         searchBox.addSubview(field)
         menuButton.wantsLayer = true
-        menuButton.layer?.cornerRadius = 12
-        menuButton.layer?.cornerCurve = .continuous
+        SidebarCornerShapes.round(menuButton.layer, .libraryField)
         // Arc's Filter button: a line.3 circle and "Filter", 73 × 36 pt.
         menuGlyph.image = SidebarSymbols.image("line.3.horizontal.decrease.circle", size: 15)
         menuGlyph.imageScaling = .scaleNone

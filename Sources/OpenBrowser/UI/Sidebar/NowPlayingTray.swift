@@ -30,7 +30,8 @@ enum NowPlayingMetrics {
     static let restingCards = 3
     static let ghostLift: CGFloat = 7.25
     static let ghostAlpha: CGFloat = 0.15
-    static let corner: CGFloat = 6
+    /// Arc's 6 pt, scaled by Settings ▸ Design ▸ Sidebar ▸ Tab size ▸ Corners (SidebarCorners.player).
+    static var corner: CGFloat { OpenBrowserMetrics.sidebarCorners.radius(.player) }
     static let closeCentreFromRight: CGFloat = 21.75
     static let pipCentreFromRight: CGFloat = 45.5
     static let titleCentreFromTop: CGFloat = 16.25
@@ -788,8 +789,7 @@ final class NowPlayingCardView: NSView, NowPlayingCard {
         fill = NowPlayingFillView(colors: colors)
         super.init(frame: .zero)
         wantsLayer = true
-        layer?.cornerRadius = NowPlayingMetrics.corner
-        layer?.cornerCurve = .continuous
+        SidebarCornerShapes.round(layer, .player)
         layer?.masksToBounds = true
         addSubview(fill)
         icon.onClick = { perform(.show) }

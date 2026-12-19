@@ -897,6 +897,13 @@ extension AppDelegate {
             OpenBrowserLog.note("corners \(label): \(row) \(tile) \(pill) " + String(format: "page=%.0f", main.shell.paneCornerRadius))
             return true
         }
+        // sidebarCorners=<label>: the sidebar's other shapes under Corners (SidebarCorners, UI audit A1), "sidebar corners
+        // <label>: header=<drawn>/<asked> button=… libraryField=…": the corners the window's layers of each shape have
+        // ("none" while it shows none) and the setting's.
+        if let label = dict["sidebarCorners"] {
+            OpenBrowserLog.note("sidebar corners \(label): \(SidebarCornerShapes.debugLine(in: main.window))")
+            return true
+        }
         // libraryClickBesideOn=1|0: Settings ▸ Tabs ▸ "Click beside the Library closes it" switched (LibraryClickBeside).
         // libraryClickBeside=<label>: "library click beside <label>: on|off library=<page>|closed keys=page|<class>",
         // the switch, the Library's page and where the window's keys go.

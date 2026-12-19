@@ -120,6 +120,7 @@ extension MainWindowController {
             SpaceDockView.densityChanged()
             NowPlayingIslandCardView.densityChanged()
             SidebarURLPill.densityChanged()
+            SidebarCornerShapes.densityChanged()
         }
         // Its extensions belong to the space's profile.
         if siteControlCenter.isShown, siteControlCenterSpaceID != space.id { siteControlCenter.close() }

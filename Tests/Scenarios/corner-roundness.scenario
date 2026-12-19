@@ -2,6 +2,10 @@
 # as a share of Arc's. At Arc's 100 % they are Arc's (a row's 10, a tile's 12, the address field's 12); moved while OpenBrowser
 # runs, the rows, tiles, address field and page take the new corner at once and keep it after a relaunch. 0 % is
 # square; 200 % rounds a row into a capsule (half its 40 pt) and holds every other corner to half its shape.
+# The sidebar's other shapes follow it too (UI audit A1, Ivan, 19 Dec 2026; SidebarCorners): the space's name, every hover
+# square (the header's and dock's buttons, a row's ✕), the drop strip and the Library's search field and Filter. The
+# readout lists each shape's corners as drawn and as asked ("none" while the window shows none of it), so a shape left on a
+# fixed corner shows up as a second number.
 budget rss=700 stalls50=15
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
 openbrowser://open?url=${PAGE}?n=home
@@ -14,22 +18,44 @@ openbrowser://open?url=${PAGE}?n=three
 wait 2
 openbrowser://debug?corners=arc
 expect-log corners arc: row=10 tile=12 pill=12 page=[0-9]+$
+openbrowser://debug?sidebarCorners=arc
+expect-log sidebar corners arc: header=12/12 button=6/6 accessory=(none|9)/9 player=(none|6)/6 dropStrip=10/10 dropBadge=(none|11)/11 emptyCard=(none|12)/12 libraryField=(none|12)/12$
 openbrowser://debug?cornerRoundness=0
 wait 1
 openbrowser://debug?corners=square
 expect-log corners square: row=0 tile=0 pill=0 page=0$
+openbrowser://debug?sidebarCorners=square
+expect-log sidebar corners square: header=0/0 button=0/0 accessory=(none|0)/0 player=(none|0)/0 dropStrip=0/0 dropBadge=(none|0)/0 emptyCard=(none|0)/0 libraryField=(none|0)/0$
 openbrowser://debug?cornerRoundness=200
 wait 1
 openbrowser://debug?corners=round
 expect-log corners round: row=20 tile=2[0-4] pill=1[0-9] page=[0-9]+$
+openbrowser://debug?sidebarCorners=round
+expect-log sidebar corners round: header=24/24 button=12/12 accessory=(none|18)/18 player=(none|12)/12 dropStrip=20/20 .*libraryField=(none|24)/24$
 relaunch
 wait 3
 openbrowser://debug?corners=relaunched
 expect-log corners relaunched: row=20 tile=2[0-4] pill=1[0-9] page=[0-9]+$
+openbrowser://debug?sidebarCorners=relaunched
+expect-log sidebar corners relaunched: header=24/24 button=12/12 accessory=(none|18)/18 player=(none|12)/12 dropStrip=20/20 .*libraryField=(none|24)/24$
 openbrowser://debug?cornerRoundness=100
 wait 1
 openbrowser://debug?corners=back
 expect-log corners back: row=10 tile=12 pill=12 page=[0-9]+$
+openbrowser://debug?sidebarCorners=back
+expect-log sidebar corners back: header=12/12 button=6/6 accessory=(none|9)/9 player=(none|6)/6 dropStrip=10/10 dropBadge=(none|11)/11 emptyCard=(none|12)/12 libraryField=(none|12)/12$
+# The Library's search field and Filter, square at 0 %.
+openbrowser://action/viewDownloads
+expect-log library covers the tab list
+openbrowser://debug?sidebarCorners=library
+expect-log sidebar corners library: .* libraryField=12/12$
+openbrowser://debug?cornerRoundness=0
+wait 1
+openbrowser://debug?sidebarCorners=library-square
+expect-log sidebar corners library-square: header=0/0 button=0/0 .* libraryField=0/0$
+openbrowser://debug?cornerRoundness=100
+wait 1
+openbrowser://action/viewDownloads
 
 # Victor, 16 Dec 2026: Corners is Tab size's third slider, beside Height and Text, not a row of its own. The page shows
 # Tab size with its picture and no Corners row, and its rows still line up.

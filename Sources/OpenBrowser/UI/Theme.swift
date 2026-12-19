@@ -988,6 +988,8 @@ enum OpenBrowserMetrics {
     static var tabFillCorner: CGFloat { SidebarDensitySetting.current.tabFillCorner }
     /// Settings ▸ Design ▸ Sidebar ▸ Tab size ▸ Corners (OpenBrowser's own, not in Arc): OpenBrowser's own corners as a share of Arc's.
     static var roundness: CornerRoundness { SidebarDensitySetting.current.roundness }
+    /// The sidebar's other shapes at that roundness: the space's name, its buttons, the player, the Library's field (SidebarCorners).
+    static var sidebarCorners: SidebarCorners { SidebarDensitySetting.current.sidebarCorners }
     /// A favorite tile's continuous corner: Arc 1.177's 12 pt, times the roundness (TabSize.tileCorner).
     static var tileCorner: CGFloat { SidebarDensitySetting.current.tileCorner }
     /// A tab, folder, split or New Tab row's title: Arc's 14 pt, Settings ▸ Tabs ▸ Text size makes it smaller.

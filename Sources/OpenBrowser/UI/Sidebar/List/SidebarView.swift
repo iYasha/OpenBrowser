@@ -1,9 +1,8 @@
 import AppKit
 
-/// The sidebar header and dock controls share a 6 pt continuous hover corner.
-private func roundSidebarButton(_ layer: CALayer?) {
-    layer?.cornerRadius = 6
-    layer?.cornerCurve = .continuous
+/// The sidebar header and dock controls share Arc's 6 pt continuous hover corner, scaled by Corners (SidebarCorners).
+@MainActor private func roundSidebarButton(_ layer: CALayer?) {
+    SidebarCornerShapes.round(layer, .button)
 }
 
 /// The whole left column in AppKit, laid out like Arc: traffic lights + sidebar toggle with the
@@ -1564,7 +1563,6 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
 
     /// Arc's 12 pt continuous corner on the field; Settings ▸ Design ▸ Sidebar ▸ Tab size ▸ Corners scales it (CornerRoundness).
     static let arcCorner: CGFloat = 12
-    private static let accessoryCorner: CGFloat = 9
     private static let all = NSHashTable<SidebarURLPill>.weakObjects()
 
     /// Corners changed in Settings: every field takes the new corner at its next layout.
@@ -1938,10 +1936,11 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
         for (_, v) in accessories.reversed() {
             right -= 28
             v.frame = NSRect(x: right, y: (h - 28) / 2, width: 28, height: 28)
+            // Arc's 9 pt, scaled by Corners (SidebarCorners); the field lays out again when it moves (densityChanged).
             if let button = v as? ToolbarGlyphButton {
-                button.cornerRadius = Self.accessoryCorner
+                button.cornerRadius = SidebarCornerShapes.radius(.accessory)
             } else {
-                v.layer?.cornerRadius = Self.accessoryCorner
+                SidebarCornerShapes.round(v.layer, .accessory)
             }
         }
         let x = textLeading

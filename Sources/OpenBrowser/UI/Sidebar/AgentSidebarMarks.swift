@@ -243,6 +243,8 @@ final class AgentCardView: NSView, NowPlayingCard {
         layer?.backgroundColor = Self.fill.cgColor
         layer?.cornerRadius = NowPlayingMetrics.corner
         layer?.cornerCurve = .continuous
+        // Its layout reads `corner`, which follows Corners (SidebarCorners.player) under Arc's player.
+        SidebarCornerShapes.relayout(self)
         addSubview(content)
         content.wantsLayer = true
         content.layer?.addSublayer(face)
