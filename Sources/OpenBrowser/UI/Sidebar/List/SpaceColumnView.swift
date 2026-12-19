@@ -216,7 +216,8 @@ final class SpaceHeaderView: NSView, NSTextFieldDelegate {
         self.actions = actions
         super.init(frame: .zero)
         wantsLayer = true
-        layer?.cornerRadius = 12
+        // Arc's 12, scaled by Corners (SidebarCorners.header); the "Move to…" pill inside it stays concentric, 4 pt in.
+        SidebarCornerShapes.round(layer, .header, continuous: false)
         // Pixel-fitted to Arc's 2x capture (chevron.down 12.5 bold, ellipsis 13 semibold; #57).
         chevron.image = SidebarSymbols.image("chevron.down", size: 12.5, weight: .bold)
         chevron.frame = NSRect(x: 0, y: 0, width: 20, height: 20)
@@ -227,7 +228,7 @@ final class SpaceHeaderView: NSView, NSTextFieldDelegate {
         moveTo.stringValue = "Move to…"
         moveTo.isHidden = true
         moveToPill.wantsLayer = true
-        moveToPill.layer?.cornerRadius = 8
+        SidebarCornerShapes.round(moveToPill.layer, .header, inset: 4, continuous: false)
         moveToPill.isHidden = true
         for v in [emoji, symbol, title, chevronBox, more, done, moveToPill, moveTo] { addSubview(v) }
         dropBand.actions = ["bounds": NSNull(), "position": NSNull(), "backgroundColor": NSNull(), "hidden": NSNull()]
@@ -1686,7 +1687,9 @@ final class FavoritesDropStrip: FavoritesDropTarget {
 
     override init(frame: NSRect) {
         super.init(frame: frame)
-        layer?.cornerRadius = 10
+        // Arc's 10, scaled by Corners (SidebarCorners.dropStrip); the dashed line follows it in layout.
+        SidebarCornerShapes.round(layer, .dropStrip, continuous: false)
+        SidebarCornerShapes.relayout(self)
         border.fillColor = nil
         border.lineWidth = 1
         border.lineDashPattern = [4, 3]
@@ -1716,7 +1719,7 @@ final class FavoritesDropStrip: FavoritesDropTarget {
     override func layout() {
         super.layout()
         border.frame = bounds
-        border.path = CGPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), cornerWidth: 10, cornerHeight: 10, transform: nil)
+        border.path = SidebarCornerShapes.path(bounds.insetBy(dx: 0.5, dy: 0.5), corner: SidebarCornerShapes.radius(.dropStrip))
         let lh = label.intrinsicContentSize.height
         label.frame = NSRect(x: 0, y: (bounds.height - lh) / 2, width: bounds.width, height: lh)
     }
@@ -1757,6 +1760,7 @@ final class FavoritesEmptyCard: FavoritesDropTarget {
 
     override init(frame: NSRect) {
         super.init(frame: frame)
+        SidebarCornerShapes.relayout(self)
         layer?.masksToBounds = false
         fill.lineWidth = 0
         border.fillColor = nil
@@ -1833,15 +1837,17 @@ final class FavoritesEmptyCard: FavoritesDropTarget {
         let card = NSRect(x: 0, y: 0, width: w, height: Self.fillHeight)
         fill.frame = bounds
         border.frame = bounds
-        fill.path = CGPath(roundedRect: card, cornerWidth: 12, cornerHeight: 12, transform: nil)
+        // Arc's 12, scaled by Corners (SidebarCorners.emptyCard); the line and the edge inside it stay concentric.
+        let corner = SidebarCornerShapes.radius(.emptyCard, side: card.height)
+        fill.path = SidebarCornerShapes.path(card, corner: corner)
         // Arc's line runs just outside the fill, but the card sits at the top of the space pager,
         // which clips its pages for swipes, so a line outside the fill loses its top edge. It runs
         // on the fill's outer point instead, 1 pt in from Arc's.
-        border.path = CGPath(roundedRect: card.insetBy(dx: 0.5, dy: 0.5), cornerWidth: 11.5, cornerHeight: 11.5, transform: nil)
+        border.path = SidebarCornerShapes.path(card.insetBy(dx: 0.5, dy: 0.5), corner: CornerRoundness.concentric(outer: corner, inset: 0.5))
         // Arc's edge runs just inside its line, so here 1 pt further in than the line.
         edge.frame = card
         edgeLine.frame = edge.bounds
-        edgeLine.path = CGPath(roundedRect: edge.bounds.insetBy(dx: 1.5, dy: 1.5), cornerWidth: 10.5, cornerHeight: 10.5, transform: nil)
+        edgeLine.path = SidebarCornerShapes.path(edge.bounds.insetBy(dx: 1.5, dy: 1.5), corner: CornerRoundness.concentric(outer: corner, inset: 1.5))
         // Faint at the top, whichever way the layer tree is flipped.
         let top: CGFloat = edge.contentsAreFlipped() ? 0 : 1
         edge.startPoint = CGPoint(x: 0.5, y: top)
