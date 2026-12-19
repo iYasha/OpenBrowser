@@ -21,7 +21,7 @@ struct PageStandInCard<Buttons: View>: View {
                     .foregroundStyle(Color(DialogPalette.dark.title))
                 Text(message)
                     .font(.system(size: 12))
-                    .foregroundStyle(DialogTheme.body)
+                    .foregroundStyle(Color(DialogPalette.dark.body))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -30,7 +30,7 @@ struct PageStandInCard<Buttons: View>: View {
         .padding(.horizontal, 24)
         .padding(.vertical, 22)
         .frame(width: 320)
-        .modifier(DialogSurface(cornerRadius: 16))
+        .modifier(DialogSurface())
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black.opacity(0.35))
     }

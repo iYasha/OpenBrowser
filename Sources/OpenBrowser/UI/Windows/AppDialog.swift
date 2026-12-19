@@ -200,7 +200,7 @@ extension AppDialog {
     func prepareWindow(over parent: NSWindow? = nil) -> DialogPanel {
         if let window = presentedWindow { return window }
         result = .abort
-        palette = DialogPalette(dark: NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) != .aqua)
+        palette = .forApp
         let window = DialogPanel(over: parent, content: AppDialogView(dialog: self))
         window.title = title
         window.onDismiss = { [self] in
@@ -250,16 +250,8 @@ private struct AppDialogView: View {
                 details
             }
             if dialog.input != nil {
-                DialogInputField(
-                    text: Binding(get: { dialog.input ?? "" }, set: { dialog.input = $0 }),
-                    placeholder: dialog.placeholder,
-                    width: dialog.width - 2 * dialog.inset,
-                    ink: NSColor(dialog.palette.fieldText)
-                )
-                .frame(height: 37)
-                .background(RoundedRectangle(cornerRadius: 6).fill(Color(dialog.palette.fieldFill)))
-                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(dialog.palette.fieldEdge), lineWidth: 1))
-                .padding(.top, dialog.inputSpacing)
+                DialogTextField(text: Binding(get: { dialog.input ?? "" }, set: { dialog.input = $0 }), placeholder: dialog.placeholder)
+                    .padding(.top, dialog.inputSpacing)
             }
             // Arc's extra choice ("Quit, and don’t ask again") sits at the card's left edge, the rest at its right.
             HStack(spacing: 7) {
@@ -276,7 +268,7 @@ private struct AppDialogView: View {
         .padding(.bottom, 28)
         .frame(width: dialog.width)
         .fixedSize(horizontal: false, vertical: true)
-        .modifier(DialogSurface(cornerRadius: 16))
+        .modifier(DialogSurface())
         .environment(\.dialogPalette, dialog.palette)
     }
 
@@ -496,92 +488,5 @@ struct DialogCheckbox: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
-    }
-}
-
-/// Native AppKit text input for `AppDialog` so typing, clicking anywhere in the box,
-/// and Edit-menu shortcuts (`⌘V`, `⌘A`, `⌘C`, `⌘Z`) work reliably inside sheet `NSPanel`s.
-private struct DialogInputField: NSViewRepresentable {
-    @Binding var text: String
-    let placeholder: String
-    let width: CGFloat
-    var ink = NSColor.white
-
-    func makeCoordinator() -> Coordinator { Coordinator(text: $text) }
-
-    func makeNSView(context: Context) -> DialogInputContainer {
-        let container = DialogInputContainer(placeholder: placeholder, width: width, ink: ink)
-        container.field.delegate = context.coordinator
-        container.field.stringValue = text
-        return container
-    }
-
-    func updateNSView(_ container: DialogInputContainer, context: Context) {
-        context.coordinator.text = $text
-        if container.field.stringValue != text {
-            container.field.stringValue = text
-        }
-    }
-
-    @MainActor
-    final class Coordinator: NSObject, NSTextFieldDelegate {
-        var text: Binding<String>
-        init(text: Binding<String>) { self.text = text }
-
-        func controlTextDidChange(_ obj: Notification) {
-            guard let field = obj.object as? NSTextField else { return }
-            if text.wrappedValue != field.stringValue {
-                text.wrappedValue = field.stringValue
-            }
-        }
-    }
-}
-
-@MainActor
-final class DialogInputContainer: NSView {
-    let field = NSTextField()
-    private var didAutoFocus = false
-
-    init(placeholder: String, width: CGFloat, ink: NSColor = .white) {
-        super.init(frame: NSRect(x: 0, y: 0, width: width, height: 37))
-        field.isBordered = false
-        field.drawsBackground = false
-        field.focusRingType = .none
-        field.font = .systemFont(ofSize: 14)
-        field.textColor = ink
-        field.usesSingleLineMode = true
-        field.cell?.isScrollable = true
-        field.cell?.wraps = false
-        field.placeholderAttributedString = NSAttributedString(
-            string: placeholder,
-            attributes: [.font: NSFont.systemFont(ofSize: 14), .foregroundColor: ink.withAlphaComponent(0.45)]
-        )
-        addSubview(field)
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError() }
-
-    override func layout() {
-        super.layout()
-        let lineHeight = ceil(field.fittingSize.height)
-        let insetX: CGFloat = 12
-        field.frame = NSRect(x: insetX, y: floor((bounds.height - lineHeight) / 2),
-                             width: max(0, bounds.width - insetX * 2), height: lineHeight)
-    }
-
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        guard let window, !didAutoFocus else { return }
-        didAutoFocus = true
-        DispatchQueue.main.async { [weak self, weak window] in
-            guard let self, let window, window.isVisible else { return }
-            window.makeFirstResponder(self.field)
-        }
-    }
-
-    override func mouseDown(with event: NSEvent) {
-        window?.makeFirstResponder(field)
-        field.currentEditor()?.mouseDown(with: event)
     }
 }

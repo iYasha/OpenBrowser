@@ -8,18 +8,19 @@ struct ProfileSpacesStep: View {
     @Binding var ticked: Set<UUID>
     let onBack: () -> Void
     let onCreate: () -> Void
+    @Environment(\.dialogPalette) private var palette
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ProfileAvatar().padding(.top, 38.5)
             Text("Which Spaces should use this Profile?")
                 .font(.system(size: 17.5, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color(palette.title))
                 .padding(.top, 19)
             Text("These Spaces will start fresh in your brand new Profile — so you’ll have to log back in to websites, re-save your passwords, add extensions, etc. You can always switch back to your previous Profile though if you forgot something!")
                 .font(.system(size: 14))
                 .lineSpacing(0.7)
-                .foregroundStyle(NewProfileDialog.body)
+                .foregroundStyle(Color(palette.body))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(width: 375.5, alignment: .leading)
                 .padding(.top, 12)
@@ -38,7 +39,7 @@ struct ProfileSpacesStep: View {
             .padding(.top, 14)
             HStack(spacing: 7) {
                 Spacer()
-                DialogButton(title: "Back", key: "ESC", enabled: true, primary: false, action: onBack)
+                DialogButton(title: "Back", key: "ESC", enabled: true, style: .secondary, action: onBack)
                     .keyboardShortcut(.cancelAction)
                 DialogButton(title: "Create Profile", key: "↩", enabled: true, style: .accent, action: onCreate)
                     .keyboardShortcut(.defaultAction)
@@ -57,6 +58,11 @@ private struct SpaceChoice: View {
     let space: Space
     let on: Bool
     let toggle: () -> Void
+    @Environment(\.dialogPalette) private var palette
+
+    /// Arc's dark-card inks as mixes of the card and the title ink, so the light card gets the same contrast: the
+    /// unticked circle #5B616F (30 %) and the space's name #C8CAD2 (77 %).
+    private func ink(_ amount: Double) -> Color { Color(palette.card.mixed(with: palette.title, amount)) }
 
     var body: some View {
         Button(action: toggle) {
@@ -67,13 +73,14 @@ private struct SpaceChoice: View {
                 }
                 .frame(width: 63, height: 95)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.white.opacity(0.3), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(Color(palette.title).opacity(palette.isDark ? 0.3 : 0.12), lineWidth: 1))
                 ZStack {
                     if on {
                         Circle().fill(Color(hex: "#007C00"))
                         Image(systemName: "checkmark").font(.system(size: 8.5, weight: .bold)).foregroundStyle(Color(hex: "#062A1E"))
                     } else {
-                        Circle().strokeBorder(Color(hex: "#5B616F"), lineWidth: 1.5)
+                        Circle().strokeBorder(ink(0.3), lineWidth: 1.5)
                     }
                 }
                 .frame(width: 16, height: 16)
@@ -84,7 +91,7 @@ private struct SpaceChoice: View {
                     Text(space.title)
                 }
                 .font(.system(size: 12))
-                .foregroundStyle(Color(hex: "#C8CAD2"))
+                .foregroundStyle(ink(0.77))
                 .lineLimit(1)
                 .frame(width: 76)
             }
@@ -100,6 +107,8 @@ private struct SpaceChoice: View {
 /// Arc 1.171's Spaces ▸ Change Profile (3 Nov): "Change <space>’s Profile" on a 450 × 338 pt
 /// card, the space's icon on a blue tile with a profile badge, and a blue pill that picks Default,
 /// another profile or New Profile. Change Profile with New Profile goes on to Create a new Profile.
+/// The card takes the app's appearance (DialogPalette); the tile, the pill and Change Profile are the
+/// dialogs' one accent (Arc's tile is #4049DC and its pill #2E36E7).
 struct ChangeProfileDialog: View {
     let space: Space
     let profiles: [BrowserProfile]
@@ -114,6 +123,7 @@ struct ChangeProfileDialog: View {
     @State private var choice: SpaceProfileChoice
     @State private var creating = false
     @State private var pill = CGRect.zero
+    @Environment(\.dialogPalette) private var palette
 
     init(space: Space, profiles: [BrowserProfile], defaultName: String = ProfileNames.defaultName, spaces: [Space], syncOn: Bool = false, onChange: @escaping (UUID?) -> Void,
          onCreate: @escaping (String, Set<UUID>) -> Void, onCancel: @escaping () -> Void) {
@@ -170,26 +180,27 @@ struct ChangeProfileDialog: View {
             SpaceProfileIcon(space: space).padding(.top, 38)
             (Text("Change ") + Text("\(space.title)’s").bold() + Text(" Profile"))
                 .font(.system(size: 17.5))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color(palette.title))
                 .padding(.top, 17)
             Text("Each Profile has different browser data, so you might get logged out of some websites, see different Favorites up top, or need to re-install extensions.")
                 .font(.system(size: 14))
                 .lineSpacing(0.7)
-                .foregroundStyle(NewProfileDialog.body)
+                .foregroundStyle(Color(palette.body))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(width: 375.5, alignment: .leading)
                 .padding(.top, 12)
             HStack(spacing: 6) {
                 (Text("\(space.title)’s").bold() + Text(" Profile"))
                     .font(.system(size: 14))
-                    .foregroundStyle(Color(hex: "#DBDCDF"))
+                    // Arc's #DBDCDF on its dark card: 85 % of the way from the card to the title ink.
+                    .foregroundStyle(Color(palette.card.mixed(with: palette.title, 0.85)))
                 // An NSMenu under the pill, like Arc's (Default, the other profiles, New Profile).
                 Button(action: showMenu) {
                     // Arc's lavender circle with the chevron cut in the pill's blue, 14 pt.
                     HStack(spacing: 5) {
                         ZStack {
                             Circle().fill(Color(hex: "#BEC0F3"))
-                            Image(systemName: "chevron.down").font(.system(size: 7, weight: .heavy)).foregroundStyle(Color(hex: "#2E36E7"))
+                            Image(systemName: "chevron.down").font(.system(size: 7, weight: .heavy)).foregroundStyle(Color(palette.accentFill))
                                 .offset(y: 0.5)
                         }
                         .frame(width: 14, height: 14)
@@ -197,7 +208,7 @@ struct ChangeProfileDialog: View {
                     }
                     .padding(.horizontal, 8)
                     .frame(height: 27)
-                    .background(Color(hex: "#2E36E7"), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                    .background(Color(palette.accentFill), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
                     .background(GeometryReader { g in Color.clear.onAppear { pill = g.frame(in: .global) }
                         .onChange(of: g.frame(in: .global)) { _, f in pill = f } })
                 }
@@ -211,7 +222,7 @@ struct ChangeProfileDialog: View {
             .padding(.top, 8)
             HStack(spacing: 7) {
                 Spacer()
-                DialogButton(title: "Cancel", key: "ESC", enabled: true, primary: false, action: onCancel)
+                DialogButton(title: "Cancel", key: "ESC", enabled: true, style: .secondary, action: onCancel)
                     .keyboardShortcut(.cancelAction)
                 DialogButton(title: "Change Profile", key: "↩", enabled: true, style: .accent, action: confirm)
                     .keyboardShortcut(.defaultAction)
@@ -228,11 +239,12 @@ struct ChangeProfileDialog: View {
 /// The space's emoji (or Icon-tab glyph) on Arc's 62 pt blue tile, with the profile smiley badge.
 private struct SpaceProfileIcon: View {
     let space: Space
+    @Environment(\.dialogPalette) private var palette
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             ZStack {
-                RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(hex: "#4049DC"))
+                RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(palette.accentFill))
                 if let data = space.iconImage, let image = SpaceIconImage.image(data, points: 34, template: space.tintsIconImage) {
                     // A tinted picture in the symbol's white (Space.iconImageTinted).
                     Image(nsImage: image).foregroundStyle(.white)
@@ -257,7 +269,7 @@ private struct SpaceProfileIcon: View {
                 }
             }
             .frame(width: 23, height: 23)
-            .overlay(Circle().strokeBorder(NewProfileDialog.card, lineWidth: 2))
+            .overlay(Circle().strokeBorder(Color(palette.card), lineWidth: 2))
         }
         .frame(width: 68, height: 68)
     }

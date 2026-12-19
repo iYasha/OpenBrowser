@@ -306,6 +306,10 @@ what one look costs (one claim on the file coordinator, about a millisecond) is 
   stops the card and the work behind it.
 - `scripts/test-link-summary-image.sh`: the card's picture over a local server: images only, at most 4 MB, every
   redirect checked, nothing kept and no cookies sent.
+- `scripts/test-dialog-palette.sh`: the sheets drawn outside AppDialog (Create a new Profile and its spaces step,
+  Change Profile, Edit Pinned URL) in Light and Dark: the palette's card and title ink, the one 37 pt text field
+  (`DialogTextField`, its placeholder at 45 % of the ink, Return submits), the one accent for the default button,
+  the space tile and the profile pill, and DialogSurface's 16 pt corners.
 - `scripts/test-emoji-label.sh`: a space's emoji label in the dock and the space header, drawn
   clipped to its frame and with the cell's text cut at the baseline, as macOS 27 draws it: `EmojiLabel`
   shows the emoji's whole picture, in the same place (#399).
