@@ -3,6 +3,10 @@
   <img alt="OpenBrowser" src="brand/beyond/wordmark/lockup-light.svg" width="340">
 </picture>
 
+https://github.com/user-attachments/assets/1470828c-1abd-4841-a4f5-b3be5d8d515c
+
+**Moving from Arc?** This 55-second demo shows how to import spaces and pinned tabs, preview links with Peek, ask questions about a page using on-device AI, and compare tabs in Split View.
+
 # OpenBrowser
 
 OpenBrowser is a macOS browser with vertical tabs, spaces, pinned tabs, split view, and an Arc-style command bar. The interface uses Swift, AppKit, and SwiftUI. Chromium renders web pages.
