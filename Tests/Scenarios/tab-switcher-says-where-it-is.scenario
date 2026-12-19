@@ -1,0 +1,24 @@
+# The ⌃Tab switcher has VoiceOver say the card it is on as it shows and as it moves (F4): the tab's title and its place,
+# "Fixture 3, 2 of 4". It said nothing, and its panel never takes the keyboard's focus, so VoiceOver had nothing to read.
+# Cards: n=4 (this tab) 0, n=3 1, n=2 2, n=1 3.
+budget rss=600 stalls50=10
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false}
+openbrowser://open?url=${PAGE}?n=1
+wait 1
+openbrowser://open?url=${PAGE}?n=2
+wait 1
+openbrowser://open?url=${PAGE}?n=3
+wait 1
+openbrowser://open?url=${PAGE}?n=4
+wait 2
+openbrowser://debug?switcher=held
+wait 0.5
+openbrowser://debug?switcher=said
+expect-log tab switcher said: Fixture 3, 2 of 4$
+openbrowser://debug?key=%EF%9C%83,124,10747904
+wait 0.3
+openbrowser://debug?switcher=said
+expect-log tab switcher said: Fixture 2, 3 of 4$
+openbrowser://debug?modifierFlags=0
+wait 1
+reject-log fault:

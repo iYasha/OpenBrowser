@@ -342,7 +342,7 @@ struct AskOnPageView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("askOnPageAsk")
-                .accessibilityLabel("Submit")
+                .accessibilityLabel(ControlAccessibility.askButtonName)
             }
     }
 

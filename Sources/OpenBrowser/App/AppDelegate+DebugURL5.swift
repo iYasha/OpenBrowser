@@ -283,7 +283,14 @@ extension AppDelegate {
         }
         // The sidebar as if OpenBrowser were in front (1) or behind (0), until the app's next activation change:
         // a background test copy is in either state depending on what it was sent.
-        if let v = dict["appActive"] { main.sidebarUI.appActive = v == "1"; return true }
+        if let v = dict["appActive"] { main.sidebarUI.appActive = v == "1"; SidebarGlyphButton.debugActive = v == "1"; return true }
+        // glyphTone=plus|library|…: that sidebar button's glyph ink alpha (SidebarTones.glyph, F4), "glyph tone <name>: 0.59".
+        if let name = dict["glyphTone"] {
+            let v = (main.shell.sidebarHost as? SidebarView)?.debugPressTarget(name)?.view
+            let alpha = (v as? SidebarGlyphButton).map { Double($0.debugTintAlpha) } ?? (v as? LibraryButtonView)?.debugInkAlpha
+            OpenBrowserLog.note("glyph tone \(name): " + (alpha.map { String(format: "%.2f", $0) } ?? "none"))
+            return true
+        }
         // raise=firstResponderAfterResigning: AppKit's "-_newFirstResponderAfterResigning is not a valid
         // message outside of …" from the run loop, as a focus change raised it in 0.1.53's crash reports
         // (crash-first-responder-after-resigning); OpenBrowser logs it and keeps running.
@@ -373,6 +380,8 @@ extension AppDelegate {
         // switcherKeysHeld=control: the next ⌃Tab finds ⌃ held, as a hand on it does, until the switcher closes (#1759).
         if let held = dict["switcherKeysHeld"] { TabSwitcher.debugKeysHeld = held == "control" ? .control : nil; return true }
         if dict["switcher"] == "state" { main.debugTabSwitcherState(); return true }
+        // switcher=said: what the switcher last had VoiceOver say (F4), "tab switcher said: <title>, <n> of <m>".
+        if dict["switcher"] == "said" { OpenBrowserLog.note("tab switcher said: " + main.tabSwitcher.lastAnnouncement); return true }
         // window=<n> (oldest first, #1910): that browser window's switcher instead of the front one's.
         if let mode = dict["switcher"] {
             let target = dict["window"] != nil ? debugWindow(dict) : main!

@@ -615,6 +615,7 @@ final class PaneToolbarView: NSView {
                 b.configure(symbol: nil, image: ExtensionStore.shared.badged(e?.icon, e?.badge, tint: m.fgDim),
                             help: state.help, enabled: state.enabled,
                             width: rightBox, iconSize: 16, tint: m.fgDim, hover: m.hover)
+                b.axName = e?.name
                 let pane = paneTabID
                 b.action = { [weak self] in
                     if let pane { self?.actions.paneRunExtension(pane, id) } else { self?.actions.runExtension(id) }
@@ -1075,6 +1076,8 @@ final class ToolbarGlyphButton: NSView {
 
     /// What VoiceOver calls the button: its tooltip without the shortcut.
     private var axLabel = ""
+    /// What VoiceOver calls a button without a tooltip: a pinned extension, by its name (F4). It read "button".
+    var axName: String?
 
     /// The keyboard can focus the button (Tab with Full Keyboard Access); a click never does, so
     /// clicking Back leaves the keys with the page.
@@ -1095,7 +1098,7 @@ final class ToolbarGlyphButton: NSView {
 
     override func isAccessibilityElement() -> Bool { true }
     override func accessibilityRole() -> NSAccessibility.Role? { .button }
-    override func accessibilityLabel() -> String? { axLabel }
+    override func accessibilityLabel() -> String? { axName ?? axLabel }
     override func isAccessibilityEnabled() -> Bool { enabled }
     override func accessibilityPerformPress() -> Bool {
         guard enabled else { return false }
@@ -1134,7 +1137,7 @@ final class ToolbarGlyphButton: NSView {
         }
         iconBox = symbol == nil ? NSSize(width: iconSize, height: iconSize) : nil
         needsLayout = true
-        axLabel = ArcTooltipLabel.split(help).0
+        axLabel = ControlAccessibility.name(help: help)
         if help.isEmpty {
             tip?.removeFromSuperview()
             tip = nil
@@ -1366,7 +1369,7 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
 
     override func isAccessibilityElement() -> Bool { field == nil }
     override func accessibilityRole() -> NSAccessibility.Role? { .button }
-    override func accessibilityLabel() -> String? { url.isEmpty ? "Address" : "Address, \(url)" }
+    override func accessibilityLabel() -> String? { ControlAccessibility.addressName(url) }
     override func accessibilityPerformPress() -> Bool {
         guard field == nil else { return false }
         action()

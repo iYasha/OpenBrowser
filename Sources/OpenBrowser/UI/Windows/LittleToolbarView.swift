@@ -18,7 +18,8 @@ final class LittleToolbarView: NSView {
     private let actions: LittleWindowActions
     private let store: SidebarStore
     private let gradient = CAGradientLayer()
-    private let pill = NSView()
+    /// A button to VoiceOver ("Address, <host>"), as the toolbar's address is, pressed as a click on it (F4).
+    private let pill = AccessibleControlView()
     /// The magnifier, or the open padlock for a page that isn't served over https (#330).
     private let search = NSImageView()
     private var isInsecure = false
@@ -62,12 +63,12 @@ final class LittleToolbarView: NSView {
     private let link = LittleIconView(symbol: "link", size: 14, weight: ToolbarComposition.littleWindowGlyphWeight)
     private let profileChip = LittleProfileChip()
     private let openButton = NSView()
-    private let openPart = NSView()
+    private let openPart = AccessibleControlView()
     private let openLabel = NSTextField.sidebarLabel(size: 13, weight: .medium)
     private let badge = NSView()
     private let badgeLabel = NSTextField.sidebarLabel(size: 11, weight: .medium)
     private let divider = NSView()
-    private let chevronPart = NSView()
+    private let chevronPart = AccessibleControlView()
     private let chevron = NSImageView()
     /// Asked by the shell: does a press here hit a control (else it moves the window)?
     var isOverControl: ((NSPoint) -> Bool)?
@@ -120,6 +121,26 @@ final class LittleToolbarView: NSView {
         chevron.imageScaling = .scaleNone
         chevronPart.addSubview(chevron)
         openButton.addSubview(chevronPart)
+        // The pill's parts and "Open in" were drawn views the strip's mouseUp routes clicks to: VoiceOver read the
+        // glyphs as images ("unlock", "link") and the button as text, and pressed none of them (F4).
+        pill.axPress = { [weak self] in self?.actions.openCommandBar(); return self != nil }
+        link.axName = ControlAccessibility.littleCopyLinkName
+        link.axPress = { [weak self] in self?.actions.copyURL(); return self != nil }
+        puzzle.axName = ControlAccessibility.littleExtensionsName
+        puzzle.axPress = { [weak self] in self?.actions.toggleExtensions(); return self != nil }
+        openPart.axPress = { [weak self] in
+            guard let self, !self.state.url.isEmpty else { return false }
+            self.actions.promote(nil)
+            return true
+        }
+        profileChip.axPress = { [weak self] in
+            guard let self else { return false }
+            self.actions.showProfileMenu(self.profileChip)
+            return true
+        }
+        chevronPart.axName = ControlAccessibility.littleMoveName
+        chevronPart.axPress = { [weak self] in self?.actions.togglePopup(); return self != nil }
+        for image in [search, labelPadlock, chevron] { AccessibleControlView.hideFromAccessibility(image) }
         observe()
     }
 
@@ -161,6 +182,8 @@ final class LittleToolbarView: NSView {
                                                                          .foregroundColor: NSColor(tones.spaceName)]))
         openLabel.attributedStringValue = text
         openButton.toolTip = "Open this page in \(space.title) as a tab (⌘O)"
+        openPart.axName = ControlAccessibility.littleOpenName(space: space.title)
+        pill.axName = ControlAccessibility.addressName(urlLabel.stringValue, notSecure: isInsecure)
         openPart.layer?.backgroundColor = hover == .open ? NSColor(tones.buttonHover).cgColor : nil
         chevronPart.layer?.backgroundColor = hover == .chevron ? NSColor(tones.buttonHover).cgColor : nil
         chevron.image = SidebarSymbols.image(popupOpen ? "chevron.up" : "chevron.down", size: 10, weight: .bold)
@@ -331,13 +354,20 @@ final class LittleToolbarView: NSView {
 /// Arc's ProfileIndicatorView in the Little Arc's address field (URLField.Accessory.profileIndicator):
 /// the profile smiley ("archie"), the profile's name and a chevron, as it opens the profile menu, on
 /// ProfileIndicatorBackgroundColor (dark: white at 31/255). Sized like the profile pill in Arc's tips.
-final class LittleProfileChip: NSView {
+final class LittleProfileChip: AccessibleControlView {
     static let height: CGFloat = 22
     private let face = ProfileAvatarView(frame: NSRect(x: 6, y: 4, width: 14, height: 14))
     private let label = NSTextField.sidebarLabel(size: 11, weight: .medium)
     private let chevron = NSImageView()
     private static let font = NSFont.systemFont(ofSize: 11, weight: .medium)
-    var name = "" { didSet { if name != oldValue { label.stringValue = name; needsLayout = true } } }
+    var name = "" {
+        didSet {
+            guard name != oldValue else { return }
+            label.stringValue = name
+            axName = name.isEmpty ? "" : ControlAccessibility.littleProfileName(name)
+            needsLayout = true
+        }
+    }
     var hovered = false { didSet { paint() } }
     /// The strip's colours: white at 31/255 on a dark strip as Arc draws it, black on a light one.
     var tones: LittleChromeTones? { didSet { paint() } }
@@ -385,7 +415,7 @@ final class LittleProfileChip: NSView {
 }
 
 /// Icon in the pill: 26pt hover square, brighter glyph.
-private final class LittleIconView: NSView {
+private final class LittleIconView: AccessibleControlView {
     private let glyph = NSImageView()
     /// The weight its glyph is drawn in.
     let weight: ToolbarComposition.GlyphWeight
@@ -409,6 +439,7 @@ private final class LittleIconView: NSView {
         glyph.frame = bounds
         glyph.autoresizingMask = [.width, .height]
         addSubview(glyph)
+        Self.hideFromAccessibility(glyph)
     }
 
     required init?(coder: NSCoder) { fatalError() }
