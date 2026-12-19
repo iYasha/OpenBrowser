@@ -7,7 +7,8 @@ seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true,
 openbrowser://debug?windowSize=1280x800
 openbrowser://open?url=${PAGE}?n=scope-fallback
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
-# Tabs: the fallback rows and the line, in a bar of two rows and the line (64 + 2 × 46 + 4 + 18 + 22).
+# Tabs: the fallback rows and the line, in a bar of two rows and the line (64 + 2 × 46 + 4 + 18 + 22), plus the
+# Return hints' footer under it (34, UX audit K3).
 openbrowser://commandbar?query=%25
 wait 1
 openbrowser://debug?commandBarScope=enter
@@ -18,7 +19,7 @@ wait 1
 openbrowser://debug?commandBarRows=tabs
 expect-log command bar rows tabs: open=1 mode=newTab selected=0 other:Search everywhere for .quarterly okr. \| other:https?://[^ ]*quarterly
 openbrowser://debug?commandBarScope=note
-expect-log command bar note: "No open tab matches\." scope=Tabs field="quarterly okr" height=200
+expect-log command bar note: "No open tab matches\." scope=Tabs field="quarterly okr" height=234
 # Arrowing to the engine's row keeps the typed text in the field, and Return would search it there.
 openbrowser://debug?commandBarMove=1
 openbrowser://debug?commandBarTarget=engine
@@ -41,7 +42,7 @@ wait 1
 openbrowser://debug?commandBarRows=actions
 expect-log command bar rows actions: open=1 mode=newTab selected=0 other:Search everywhere for .zzqxv. \| other:https?://[^ ]*zzqxv
 openbrowser://debug?commandBarScope=note
-expect-log command bar note: "No action matches\." scope=Actions field="zzqxv" height=200
+expect-log command bar note: "No action matches\." scope=Actions field="zzqxv" height=234
 # An action that matches lists itself and no line.
 openbrowser://commandbar?query=reload
 wait 1

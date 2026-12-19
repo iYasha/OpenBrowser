@@ -1,0 +1,45 @@
+# ⌘Return in the command bar opens the row's page in a background tab and ⌥Return in Split View, and nothing on screen
+# said so (UX audit K3). Held, ⌘ or ⌥ now swaps every row's trailing words for what Return does then: an open tab's
+# address opens again with ⌘ (#85), and splits beside the page in front with ⌥; a search runs in the background or in
+# Split View. A footer under the rows names the three Returns and lights the held key. OpenBrowserCore
+# CommandBarModifierVerb decides the words; commandBarModifiers holds the keys, as the keyboard would.
+budget rss=800 stalls50=20
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "searchSuggestions": false}
+openbrowser://debug?windowSize=1280x800
+openbrowser://open?url=${PAGE}?n=verbs-board
+expect-log n=verbs-board HTTP
+openbrowser://open?url=${PAGE}?n=front
+expect-log n=front HTTP
+wait 1
+openbrowser://commandbar?query=verbs-board
+wait 1
+# The keys' own events: ⌘ down swaps the words, up puts them back.
+openbrowser://debug?commandBarModifiers=key-command
+expect-log command bar modifiers key-command: held=command footer=.* lit=⌘ rows=search:Search in Background \| tab:Open Again in Background
+openbrowser://debug?commandBarModifiers=key-none
+expect-log command bar modifiers key-none: held=none footer=.* lit=- rows=search:- \| tab:Switch to Tab
+# At rest: Return's own words, the footer with no key lit.
+openbrowser://debug?commandBarModifiers=none&label=rest
+expect-log command bar modifiers rest: held=none footer=↩Open,⌘↩Background tab,⌥↩Split View lit=- rows=search:- \| tab:Switch to Tab
+# ⌘: the open tab's address again, the search in a background tab, ⌘ lit.
+openbrowser://debug?commandBarModifiers=command
+expect-log command bar modifiers command: held=command footer=.* lit=⌘ rows=search:Search in Background \| tab:Open Again in Background
+# ⌥: both into Split View beside the page in front, ⌥ lit.
+openbrowser://debug?commandBarModifiers=option
+expect-log command bar modifiers option: held=option footer=.* lit=⌥ rows=search:Search in Split View \| tab:Open in Split View
+# Let go: as at rest.
+openbrowser://debug?commandBarModifiers=none&label=let-go
+expect-log command bar modifiers let-go: held=none footer=.* lit=- rows=search:- \| tab:Switch to Tab
+openbrowser://dismiss
+# The held key goes with the bar: the next one opens at rest.
+openbrowser://commandbar?query=verbs-board
+wait 1
+openbrowser://debug?commandBarModifiers=state&label=reopened
+expect-log command bar modifiers reopened: held=none footer=.* lit=- rows=search:- \| tab:Switch to Tab
+openbrowser://dismiss
+# The sidebar's address panel (Arc's compact one) keeps its rows' verbs but has no footer.
+openbrowser://debug?urlFieldEdit=click
+expect-log url field click: not editing, command bar open, panel compact
+openbrowser://debug?commandBarModifiers=command&label=compact
+expect-log command bar modifiers compact: held=command footer=- rows=page:Open in Background
+openbrowser://dismiss
