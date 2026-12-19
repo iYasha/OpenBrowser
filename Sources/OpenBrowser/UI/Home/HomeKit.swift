@@ -270,7 +270,7 @@ final class HomeSuggestionList: NSView {
                 space = s.spaceID.flatMap(c.store.space)
             default: space = nil
             }
-            r.show(s, icon: icon, selected: i == c.selectedIndex, highlight: highlight, space: space,
+            r.show(s, icon: icon, selected: i == c.selectedIndex, highlight: highlight, selectedInk: CommandBarView.labelInk(c.scope), space: space,
                    dark: dark, compact: false, deletable: c.canDelete(row: i))
             let wasHidden = r.isHidden
             r.isHidden = false
@@ -653,7 +653,9 @@ protocol HomeRow: NSView {
     var onHover: () -> Void { get set }
     var onClick: () -> Void { get set }
     var onDelete: () -> Void { get set }
-    func show(_ s: Suggestion, icon: NSImage?, selected: Bool, highlight: NSColor, space: Space?, dark: Bool, compact: Bool, deletable: Bool)
+    /// `selectedInk`: the selected row's text on a site's colour (SiteSearch.labelInk), nil for the row's own.
+    func show(_ s: Suggestion, icon: NSImage?, selected: Bool, highlight: NSColor, selectedInk: NSColor?, space: Space?, dark: Bool, compact: Bool,
+              deletable: Bool)
 }
 
 extension CommandBarRowView: HomeRow {}
@@ -715,13 +717,14 @@ final class HomeRowView: NSView, HomeRow {
 
     @objc private func removePressed() { onDelete() }
 
-    func show(_ s: Suggestion, icon image: NSImage?, selected: Bool, highlight: NSColor, space: Space?, dark: Bool, compact: Bool, deletable: Bool) {
+    func show(_ s: Suggestion, icon image: NSImage?, selected: Bool, highlight: NSColor, selectedInk: NSColor?, space: Space?, dark: Bool, compact: Bool,
+              deletable: Bool) {
         let otherSpace = space?.title
         self.selected = selected
         self.deletable = deletable && s.tabID == nil
         self.dark = dark
         self.highlight = highlight
-        let primary = dark ? NSColor.white : NSColor.black
+        let primary = selected ? selectedInk ?? (dark ? NSColor.white : NSColor.black) : dark ? NSColor.white : NSColor.black
         let secondary = primary.withAlphaComponent(0.5)
         if let image {
             // White on a light row it would vanish: a light, colourless mark goes by its shape in the ink (#755).

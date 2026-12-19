@@ -1,0 +1,35 @@
+# A scope's name on its site's colour reads (SiteSearch.labelInk): Arc writes it white on every site, which on Google
+# Maps' yellow is 1.7:1. Tab on "maps" draws the pill's name and the selected row's title near-black (#1C1C1E); YouTube's
+# red keeps Arc's white, and so does the Tabs scope on the space's colour. SiteSearchTests covers every site's colour.
+budget rss=600 stalls50=10
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "searchSuggestions": false}
+openbrowser://debug?windowSize=1280x800
+openbrowser://open?url=${PAGE}?n=site-ink
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+openbrowser://commandbar?query=maps
+wait 1
+openbrowser://debug?commandBarScope=enter
+wait 1
+expect-log command bar scope enter: Google Maps, .* ink pill #1C1C1E row -
+openbrowser://commandbar?query=coffee
+wait 1
+openbrowser://debug?commandBarScope=state
+wait 1
+expect-log command bar scope state: Google Maps, .* ink pill #1C1C1E row #1C1C1E
+openbrowser://dismiss
+wait 1
+openbrowser://commandbar?query=youtube
+wait 1
+openbrowser://debug?commandBarScope=enter
+openbrowser://commandbar?query=lofi
+wait 1
+openbrowser://debug?commandBarScope=state
+wait 1
+expect-log command bar scope state: YouTube, .* ink pill #FFFFFF row #FFFFFF
+openbrowser://dismiss
+wait 1
+openbrowser://commandbar?query=%25
+wait 1
+openbrowser://debug?commandBarScope=enter
+wait 1
+expect-log command bar scope enter: Tabs, .* ink pill #FFFFFF

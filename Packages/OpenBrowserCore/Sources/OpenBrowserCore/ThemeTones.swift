@@ -12,6 +12,18 @@ public struct RGB: Equatable, Sendable {
 
     public static let white = RGB(1, 1, 1)
     public static let black = RGB(0, 0, 0)
+
+    /// WCAG 2's relative luminance.
+    public var relativeLuminance: Double {
+        func linear(_ c: Double) -> Double { c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
+        return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+    }
+
+    /// WCAG 2's contrast ratio with `other`, 1...21.
+    public func contrastRatio(with other: RGB) -> Double {
+        let (a, b) = (relativeLuminance, other.relativeLuminance)
+        return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+    }
 }
 
 extension SpaceTheme {

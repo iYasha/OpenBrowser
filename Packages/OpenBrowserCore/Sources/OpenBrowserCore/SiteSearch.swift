@@ -386,3 +386,26 @@ public struct SiteSearch: Equatable, Sendable {
         SiteSearch(name: "Spotify", host: "spotify.com", url: "https://open.spotify.com/search/%s", color: "#1DB954"),
     ]
 }
+
+// MARK: The site's name on its colour
+
+public extension SiteSearch {
+    /// The pill's fill as a colour, nil for a site without one (it takes the space's).
+    var fill: RGB? { color.flatMap(HexColor.components).map { RGB($0.r, $0.g, $0.b) } }
+
+    /// Near-black, for the names white can't be read on.
+    static let darkLabelInk = RGB(0x1C / 255, 0x1C / 255, 0x1E / 255)
+
+    /// The least contrast the name keeps with its colour: WCAG's for large text, the pill's 13 pt semibold and the
+    /// row's 13 pt medium being the bar's largest type after the field's.
+    static let labelContrast = 3.0
+
+    /// The ink of the site's name where its colour fills: the scope's pill before the field and the selected row of
+    /// its search. Arc writes it white on every site, which on Google Maps' yellow, Wikipedia's and Amazon's orange,
+    /// Spotify's green and ChatGPT's teal is 1.7–2.7:1; those take near-black (6.4–10:1). Every colour white reads
+    /// on keeps Arc's white, and so does a site without a colour (the space's).
+    var labelInk: RGB {
+        guard let fill, RGB.white.contrastRatio(with: fill) < Self.labelContrast else { return .white }
+        return Self.darkLabelInk
+    }
+}
