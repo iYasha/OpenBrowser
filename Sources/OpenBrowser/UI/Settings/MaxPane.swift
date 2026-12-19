@@ -128,12 +128,7 @@ struct MaxPane: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                SettingsCardDivider()
-                SettingsSwitchRow("5-Second Previews",
-                                  detail: "Hover links on Google, X and Hacker News for a summary, or any link with Shift held.",
-                                  isOn: $store.settings.fiveSecondPreviews, enabled: available) {
-                    FiveSecondPreviewsPicture()
-                }
+                // 5-Second Previews is on Tabs & Links ▸ Hover previews, with every other preview (UI/UX audit S1).
                 SettingsCardDivider()
                 // Apple Natural Language also works when Apple Intelligence is unavailable.
                 SettingsSwitchRow("Semantic History Search",
@@ -569,8 +564,8 @@ private struct InstantLinksPicture: View {
     }
 }
 
-/// Arc's 5-Second Previews picture: a summary card with bullet points on teal.
-private struct FiveSecondPreviewsPicture: View {
+/// Arc's 5-Second Previews picture: a summary card with bullet points on teal. On Hover previews since UI/UX audit S1.
+struct FiveSecondPreviewsPicture: View {
     private let grey = Color(white: 0.55)
     var body: some View {
         ZStack {
