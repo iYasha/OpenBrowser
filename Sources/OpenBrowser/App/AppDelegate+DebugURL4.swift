@@ -118,6 +118,29 @@ extension AppDelegate {
             OpenBrowserLog.note("command bar deleted \(text): \(i.map { bar.delete(row: $0) } == true ? "yes" : "no")")
             return true
         }
+        // commandBarModifiers=command|option|none (UX audit K3): the open bar as it is with ⌘ or ⌥ held, whatever the
+        // keyboard does, until it closes ("state" only reads, key-<keys> sends the key's event); then "command bar
+        // modifiers <label, or keys>: held=… footer=<hints lit=<key>> rows=<kind>:<trailing> | …".
+        if let keys = dict["commandBarModifiers"] {
+            if keys.hasPrefix("key-") {
+                // key-command|key-option|key-none: the key's own flagsChanged event, through the app's queue as the
+                // keyboard's comes, so the bar's watch on the keys sees it.
+                let held = CommandBarModifierVerb.Held(rawValue: String(keys.dropFirst(4))) ?? .none
+                let flags: NSEvent.ModifierFlags = held == .command ? .command : held == .option ? .option : []
+                if let event = NSEvent.keyEvent(with: .flagsChanged, location: .zero, modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime,
+                                                windowNumber: main.commandPanel.windowNumber, context: nil, characters: "",
+                                                charactersIgnoringModifiers: "", isARepeat: false, keyCode: held == .option ? 58 : 55) {
+                    NSApp.postEvent(event, atStart: false)
+                }
+            } else if keys != "state" {
+                main.commandBar.holdForTest(CommandBarModifierVerb.Held(rawValue: keys) ?? .none)
+            }
+            let label = dict["label"] ?? keys
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [main] in
+                OpenBrowserLog.note("command bar modifiers \(label): \(main.commandHost.debugVerbs)")
+            }
+            return true
+        }
         // commandBarTarget=<label>: what Return in the open bar would run, without running it ("command bar target
         // <label>: <row id> <text> preview=<field text for an arrowed-to row, or ->").
         if let label = dict["commandBarTarget"] {

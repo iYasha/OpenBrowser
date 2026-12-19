@@ -337,6 +337,7 @@ extension LittleWindowController {
         commandObserving = true
         withObservationTracking {
             _ = commandBar.rowPlaces
+            _ = commandBar.extraHeight
             _ = commandBar.isOpen
         } onChange: { [weak self] in
             Task { @MainActor in
@@ -352,7 +353,7 @@ extension LittleWindowController {
     /// its rim, down to its rows.
     func positionCommandPanel() {
         guard let window else { return }
-        let h = CommandBarView.height(forRows: commandBar.rowPlaces)
+        let h = CommandBarView.height(forRows: commandBar.rowPlaces) + commandBar.extraHeight
         let w = commandBar.panelWidth
         let wf = window.frame
         if isCard {
