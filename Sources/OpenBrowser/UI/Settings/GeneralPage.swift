@@ -49,7 +49,8 @@ struct GeneralPage: View {
                 SettingsPlainRow("Default browser",
                                  detail: system.isDefaultBrowser
                                      ? "Links you click in other apps open in OpenBrowser."
-                                     : "Links you click in other apps open in \(system.defaultBrowserName ?? "another browser"). OpenBrowser works best as your default browser.",
+                                     // One line in Arc's page (UI/UX audit S4): the consequence, without the plea.
+                                     : "Links you click in other apps open in \(system.defaultBrowserName ?? "another browser").",
                                  trailing: {
                     if system.isDefaultBrowser {
                         Label("Default", systemImage: "checkmark.circle.fill").font(.system(size: 13)).foregroundStyle(.secondary)

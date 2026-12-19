@@ -69,7 +69,13 @@ final class SettingsNavigation {
     var page: SettingsPage? { page(of: tab) }
     var place: SettingsPlace { SettingsPlace(tab, page: page) }
 
-    func show(_ t: SettingsTab) { if t != tab { tab = t } }
+    func show(_ t: SettingsTab) {
+        guard t != tab else { return }
+        tab = t
+        sectionRows = []
+        readingSection = nil
+        pickedSection = nil
+    }
     func show(_ place: SettingsPlace) {
         if let page = place.page, pages[place.tab] != page { pages[place.tab] = page }
         show(place.tab)
@@ -78,6 +84,43 @@ final class SettingsNavigation {
     func reset() {
         pages = [:]
         show(.first)
+    }
+
+    // The list down the left of a tab of one page (UI/UX audit S4): its sections, by the headers its page laid out.
+    /// The rows of the list for a tab without pages: its sections, or the tab alone.
+    private(set) var sectionRows: [SettingsListRow] = []
+    /// The section being read: lit in the list.
+    private(set) var readingSection: SettingsListRow?
+    /// The row clicked last, lit while its header shows even when it can't scroll to the top (SettingsSections.current).
+    private var pickedSection: SettingsListRow?
+    /// A click on a section: the page scrolls to its header (SettingsScrollView).
+    private(set) var lastJump: SettingsJump?
+
+    /// A section clicked in the list: the page scrolls its header to the top, and the row is lit.
+    func jump(to row: SettingsListRow) {
+        pickedSection = row
+        readingSection = row
+        lastJump = SettingsJump(target: row, serial: (lastJump?.serial ?? 0) + 1)
+    }
+
+    /// The open tab's page reports its headers here (SettingsScrollView).
+    var sectionsSink: SettingsSectionsSink {
+        let tab = tab
+        return SettingsSectionsSink { [weak self] marks, height, atTop in self?.sectionsMoved(marks, height: height, atTop: atTop, tab: tab) }
+    }
+
+    /// Where the open page's headers are (SettingsSectionSpy): the list's rows, and the one being read.
+    func sectionsMoved(_ marks: [SettingsHeaderMark], height: Double, atTop: Bool, tab from: SettingsTab) {
+        guard from == tab, tab.pages.isEmpty else { return }
+        let rows = SettingsSections.rows(for: tab, headers: marks.map(\.title))
+        if rows != sectionRows { sectionRows = rows }
+        let now = SettingsSections.current(of: rows, marks: marks, height: height, picked: pickedSection, atTop: atTop)
+        // A picked row stops winning once its header shows and the reading line has reached it, or passed it.
+        if let picked = pickedSection, now != picked, case .section(let title) = picked,
+           let y = marks.first(where: { $0.title == title })?.y, y >= -1, y < height {
+            pickedSection = nil
+        }
+        if now != readingSection { readingSection = now }
     }
 
     /// The action Shortcuts opens on: Use Both's toast's "Edit the shortcut" (#374).
@@ -121,8 +164,8 @@ final class SettingsNavigation {
 
 /// Arc's Settings window (measured on Arc 1.172.2, 11 and 12 Nov 2026, GitHub #372): fixed, close button only, the
 /// tab's name as its title and a toolbar of tabs 32 pt down. It opens on the first tab every time, in the same place,
-/// and a tab switch is instant. Arc's is 684 × 650; OpenBrowser's is wider by the list of pages down the left of a tab that
-/// has them, so the page beside it keeps Arc's width (Pacct's mockups, 11 Dec 2026). The tabs are drawn by the content view under a transparent title
+/// and a tab switch is instant. Arc's is 684 × 650; OpenBrowser's is wider by the list down the left of every tab (a tab's
+/// pages, or its sections), so the page beside it keeps Arc's width (Pacct's mockups, 11 Dec 2026; UI/UX audit S4). The tabs are drawn by the content view under a transparent title
 /// bar: macOS 26 would wrap toolbar items in a glass capsule that Arc's don't have.
 @MainActor
 final class SettingsWindowController: NSWindowController {
@@ -168,6 +211,22 @@ final class SettingsWindowController: NSWindowController {
         OpenBrowserLog.note("settings search: \"\(query)\" found \(found.count)" +
                     (found.first.map { ", first \($0.place.name) / \($0.title)" } ?? ""))
         if let pick, found.indices.contains(pick - 1) { nav.reveal(found[pick - 1]) }
+    }
+    /// `openbrowser://debug?settingsList=<label>` (UI/UX audit S4): the list down the left and where the content sits.
+    var debugList: String {
+        let rows = nav.tab.pages.isEmpty ? nav.sectionRows : nav.tab.pages.map { .page($0) }
+        let lit = nav.tab.pages.isEmpty ? nav.readingSection : nav.page.map { .page($0) }
+        let content = SettingsContentFrame.frames[nav.place.name].map { "\(Int($0.minX.rounded()))+\(Int($0.width.rounded()))" }
+        return "\(nav.place.name) rows \(rows.isEmpty ? "none" : rows.map(\.title).joined(separator: "|")) lit \(lit?.title ?? "none")"
+            + " list \(SettingsContentFrame.list.map { String(Int($0)) } ?? "none") content \(content ?? "unmeasured")"
+    }
+    /// `openbrowser://debug?settingsSection=<title>`: that row of the list clicked ("top" for the tab's own).
+    func debugSection(_ title: String) {
+        guard let row = nav.sectionRows.first(where: { title == "top" ? $0 == .top(nav.tab) : $0.title == title }) else {
+            OpenBrowserLog.note("settings list: no row \(title) on \(nav.place.name)")
+            return
+        }
+        nav.jump(to: row)
     }
     func didShow() { nav.didShow() }
     /// Arc opens Settings on its first tab each time it is opened, not on the one used last.
@@ -245,14 +304,20 @@ struct SettingsRoot: View {
             Group {
                 if nav.searching {
                     SettingsSearchResults(nav: nav)
-                } else if nav.tab.pages.isEmpty {
-                    pane
+                } else if SettingsColumns.layout(for: nav.tab).listWidth == nil {
+                    // The first tab keeps the whole window (SettingsColumns).
+                    pane.environment(\.settingsPlaceName, nav.place.name)
                 } else {
+                    // Every other tab: the list, then Arc's page, so a click along the tabs moves nothing sideways (UI/UX
+                    // audit S4, SettingsColumns). The tabs without pages list their sections.
                     HStack(spacing: 0) {
                         SettingsPageList(nav: nav)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { SettingsContentFrame.list = $0 }
                         Rectangle().fill(Color(nsColor: SettingsPalette.tabLine)).frame(width: 1)
                         pane.frame(width: SettingsMetrics.pageWidth)
+                            .environment(\.settingsPlaceName, nav.place.name)
                     }
+                    .onDisappear { SettingsContentFrame.list = nil }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -262,6 +327,9 @@ struct SettingsRoot: View {
         }
         .background(Color.settingsWindow)
         .environment(\.settingsHighlight, nav.highlight)
+        .environment(\.settingsJump, nav.lastJump)
+        .environment(\.settingsSections, nav.searching || !nav.tab.pages.isEmpty
+                     || SettingsColumns.layout(for: nav.tab).listWidth == nil ? nil : nav.sectionsSink)
         // Arc's title, the tab's name, centred and dimmed in the title bar (the system's would sit beside the buttons).
         .overlay(alignment: .top) {
             Text(nav.searching ? "Search Settings" : nav.tab.title(fullName: store.memberFullName))
@@ -324,14 +392,21 @@ struct SettingsRoot: View {
 }
 
 /// The pages of a tab that has them, down the left of the window (Pacct's mockups, 11 Dec 2026): each name with a
-/// chevron, the one shown on a soft fill, as System Settings lists its panes.
+/// chevron, the one shown on a soft fill, as System Settings lists its panes. A tab of one page lists its sections there
+/// (UI/UX audit S4): a click scrolls the page to the header, and the one being read is lit as the page scrolls.
 private struct SettingsPageList: View {
     let nav: SettingsNavigation
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            ForEach(nav.tab.pages) { page in
-                SettingsPageButton(page: page, selected: nav.page == page) { nav.show(SettingsPlace(page)) }
+            if nav.tab.pages.isEmpty {
+                ForEach(nav.sectionRows) { row in
+                    SettingsPageButton(title: row.title, chevron: false, selected: nav.readingSection == row) { nav.jump(to: row) }
+                }
+            } else {
+                ForEach(nav.tab.pages) { page in
+                    SettingsPageButton(title: page.title, chevron: true, selected: nav.page == page) { nav.show(SettingsPlace(page)) }
+                }
             }
             Spacer(minLength: 0)
         }
@@ -343,7 +418,9 @@ private struct SettingsPageList: View {
 }
 
 private struct SettingsPageButton: View {
-    let page: SettingsPage
+    let title: String
+    /// A page opens; a section is scrolled to, and has none.
+    let chevron: Bool
     let selected: Bool
     let action: () -> Void
     @State private var hovered = false
@@ -351,21 +428,25 @@ private struct SettingsPageButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Text(page.title).font(.system(size: 13))
+                // A section's header can be longer than a page's name ("When OpenBrowser opens"): it takes two lines.
+                Text(title).font(.system(size: 13)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(selected ? Color.primary : Color.secondary)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(.tertiary)
+                if chevron {
+                    Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.tertiary)
+                }
             }
             .padding(.horizontal, 10)
-            .frame(height: 30)
+            .padding(.vertical, 6)
+            .frame(minHeight: 30)
             .background(RoundedRectangle(cornerRadius: SettingsMetrics.tabCorner, style: .continuous)
                 .fill(Color.primary.opacity(selected ? 0.08 : hovered ? 0.04 : 0)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .onHover { hovered = $0 }
-        .accessibilityLabel(page.title)
+        .accessibilityLabel(title)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

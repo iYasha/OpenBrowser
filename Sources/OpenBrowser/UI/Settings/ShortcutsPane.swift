@@ -14,6 +14,8 @@ struct ShortcutsPane: View {
     @State private var selectedID: String?
 
     private static let listWidth: CGFloat = 340
+    /// The column beside the list in Arc's page: 200 pt (UI/UX audit S4; it was 380 in the window's whole width).
+    private static let detailWidth = SettingsMetrics.pageWidth - 2 * SettingsMetrics.paneInset - listWidth - 16
     private static let rowHeight: CGFloat = 48
 
     var body: some View {
@@ -25,6 +27,7 @@ struct ShortcutsPane: View {
             }
             .frame(maxHeight: .infinity)
         }
+        .settingsContentFrame()
         .padding(.horizontal, SettingsMetrics.paneInset)
         .padding(.top, SettingsMetrics.paneTop)
         .padding(.bottom, SettingsMetrics.paneBottom)
@@ -142,10 +145,13 @@ struct ShortcutsPane: View {
     private var detail: some View {
         let a = chosen
         let caps: [String] = a.map { $0.primary?.caps ?? [] } ?? ["⌘", "☺"]
+        let shown = Array((caps.isEmpty ? ["", ""] : caps).prefix(4))
+        // Arc's 64 pt keys, smaller when four of them would run past the column (⌃⌥⇧⌘ and a key).
+        let side = CGFloat(SettingsColumns.keyCapSide(count: shown.count, width: Double(Self.detailWidth)))
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
-                ForEach(Array((caps.isEmpty ? ["", ""] : caps).prefix(4).enumerated()), id: \.offset) { _, cap in
-                    BigKeyCap(glyph: cap, dim: a != nil && caps.isEmpty)
+                ForEach(Array(shown.enumerated()), id: \.offset) { _, cap in
+                    BigKeyCap(glyph: cap, dim: a != nil && caps.isEmpty, side: side)
                 }
             }
             Text(a?.name ?? "Custom Shortcuts").font(.system(size: 14, weight: .semibold))
@@ -216,22 +222,25 @@ struct ShortcutsPane: View {
 private struct BigKeyCap: View {
     let glyph: String
     var dim = false
+    /// Arc's 64 pt, or less to fit four beside the list (SettingsColumns.keyCapSide); the rest scales with it.
+    var side: CGFloat = 64
     private static let rim = Color(.sRGB, red: 0.1, green: 0.38, blue: 0.9)
 
     var body: some View {
+        let k = side / 64
         ZStack {
-            RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Self.rim)
-            RoundedRectangle(cornerRadius: 9, style: .continuous)
+            RoundedRectangle(cornerRadius: 12 * k, style: .continuous).fill(Self.rim)
+            RoundedRectangle(cornerRadius: 9 * k, style: .continuous)
                 .fill(LinearGradient(colors: [Color(.sRGB, red: 0.86, green: 0.92, blue: 1), Color(.sRGB, red: 0.7, green: 0.8, blue: 0.97)], startPoint: .top, endPoint: .bottom))
-                .padding(.init(top: 4, leading: 4, bottom: 8, trailing: 4))
+                .padding(.init(top: 4 * k, leading: 4 * k, bottom: 8 * k, trailing: 4 * k))
             Group {
-                if glyph == "☺" { Image(systemName: "face.smiling").font(.system(size: 26, weight: .semibold)) }
-                else { Text(glyph).font(.system(size: glyph.count > 2 ? 20 : 30, weight: .bold)) }
+                if glyph == "☺" { Image(systemName: "face.smiling").font(.system(size: 26 * k, weight: .semibold)) }
+                else { Text(glyph).font(.system(size: (glyph.count > 2 ? 20 : 30) * k, weight: .bold)) }
             }
             .foregroundStyle(Self.rim)
-            .offset(y: -2)
+            .offset(y: -2 * k)
         }
-        .frame(width: 64, height: 64)
+        .frame(width: side, height: side)
         .opacity(dim ? 0.4 : 1)
         .accessibilityHidden(true)
     }
