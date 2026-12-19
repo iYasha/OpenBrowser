@@ -4081,8 +4081,8 @@
 #1917  Tests/Scenarios/onboarding-import-list-order.scenario  082cbeff51e6
 #1918  Tests/LiveFolderProviderTests.swift::documentsFolder  88e6663374ba
 #1918  Tests/Scenarios/live-folder-documents.scenario  eb39d80b372c
-#1919  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarDensityTests.swift::favoritesAndSpaceNameGrowWithTheTextSize  cc186cac87be
-#1919  Tests/Scenarios/favorites-grow-with-text-size.scenario  ecb3af04f74e
+#1919  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarDensityTests.swift::favoritesAndSpaceNameGrowWithTheTextSize  cbd3bc06db79
+#1919  Tests/Scenarios/favorites-grow-with-text-size.scenario  c23a6962bc11
 #1920  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HomeSpaceSitesTests.swift::aSpaceShowsItsOwnRowOrTheShared  a60443bee337
 #1920  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HomeSpaceSitesTests.swift::addingKeepsTheRowsRules  040776d55de6
 #1920  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HomeSpaceSitesTests.swift::noOwnRowWritesNothing  b41b3f63f042

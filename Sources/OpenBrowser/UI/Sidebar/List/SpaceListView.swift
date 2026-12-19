@@ -268,6 +268,20 @@ final class SpaceListView: NSView, NSDraggingSource {
         return line.debugClearLook(hover: hover)
     }
 
+    /// Scenarios (openbrowser://debug?sidebarTextSizes=<label>, the UI audit's A3): the text round the shown list's tab titles
+    /// as drawn, which Settings ▸ Tabs ▸ Text size scales with them (TabSize.secondaryTextSize, headerTextSize):
+    /// "subtitle=<pt> clear=<pt>|none tidy=<pt>|none header=<pt>|none", the first tab's second line, Today's Clear and Tidy
+    /// once made, and the first Tidy Tabs group's name.
+    static func debugTextSizes(ui: SidebarUIState) -> String {
+        guard let list = shownList(ui: ui) else { return "no list" }
+        let views = list.rows.compactMap { list.views[$0.key] }
+        let subtitle = views.lazy.compactMap { ($0 as? TabRowView)?.debugSubtitleSize }.first
+        let header = views.lazy.compactMap { ($0 as? GroupHeaderRowView)?.debugTitleSize }.first
+        let line = (list.views[.divider] as? DividerRowView)?.debugTextSizes ?? "clear=none tidy=none"
+        let pt = { (size: CGFloat?) in size.map { String(format: "%g", $0) } ?? "none" }
+        return "subtitle=\(pt(subtitle)) \(line) header=\(pt(header))"
+    }
+
     /// Scenarios (openbrowser://debug?hoverReveal=, #1748): the shown space's Clear as it comes and goes (DividerRowView.debugReveal).
     static func debugHoverReveal(ui: SidebarUIState) -> String {
         (shownList(ui: ui)?.views[.divider] as? DividerRowView)?.debugReveal ?? "no line"

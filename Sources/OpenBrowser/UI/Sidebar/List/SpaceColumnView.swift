@@ -358,7 +358,7 @@ final class SpaceHeaderView: NSView, NSTextFieldDelegate {
     /// nothing in the icon's box (no icon and no chevron) the name starts where a Blank Window's does.
     override func layout() {
         super.layout()
-        // Text size past Arc's grows the name with the titles (TabSize.spaceNameSize, #1919).
+        // Text size moves the name with the titles (TabSize.spaceNameSize, #1919 past Arc's, the UI audit's A3 below it).
         let nameSize = SidebarDensitySetting.current.spaceNameSize
         if title.font?.pointSize != nameSize { title.font = .systemFont(ofSize: nameSize, weight: .semibold) }
         let h = bounds.height, w = bounds.width

@@ -95,13 +95,28 @@ public struct TabSize: Equatable, Sendable {
     /// line through both, so 31 at 28, times `textScale`. Shorter, never narrower: the grid keeps Arc's columns.
     public var tileHeight: CGFloat { ((47 - (40 - rowHeight) * 11 / 8) * textScale).rounded() }
 
-    /// How much a Text size past Arc's 14 pt grows the favorite tiles, their icons and the space's name with the titles
-    /// (#1919, Victor on Discord; not in Arc): 16 pt makes them 8/7 as big. A smaller text size keeps Arc's, as before.
+    /// How much a Text size past Arc's 14 pt grows the favorite tiles and their icons with the titles (#1919, Victor on
+    /// Discord; not in Arc): 16 pt makes them 8/7 as big. A smaller text size keeps Arc's tiles, as before.
     public var textScale: CGFloat { max(1, textSize / CGFloat(Self.arcText)) }
     /// A site's icon on a favorite tile: Arc's 16 pt, times `textScale`.
     public var tileFavicon: CGFloat { (16 * textScale).rounded() }
-    /// The space's name under the favorites: Arc's 13 pt semibold, times `textScale`.
-    public var spaceNameSize: CGFloat { (13 * textScale).rounded() }
+    /// The space's name under the favorites: Arc's 13 pt semibold, on the headers' line (`headerTextSize`): it grows
+    /// with the titles past 14 pt (#1919) and shrinks with them below it, so it never outranks the tabs under it.
+    public var spaceNameSize: CGFloat { headerTextSize }
+
+    /// The text round the titles follows Text size too (UI audit A3, Ivan, 19 Dec 2026; not in Arc, whose title doesn't
+    /// change): each keeps the share of the title it has in Arc at 14 pt, in whole points and never under
+    /// `minimumSecondaryText`. Before, only the titles moved: at 11 pt the 13 pt headers outranked the tabs under them,
+    /// and at 16 pt "Clear" and "Tidy" stayed 11. At Arc's 14 pt every size is Arc's.
+    public func scaledText(arc size: CGFloat) -> CGFloat {
+        max(Self.minimumSecondaryText, (size * textSize / CGFloat(Self.arcText)).rounded())
+    }
+    /// The smallest a scaled size goes: below 10 pt San Francisco's semibold "Clear" stops reading at a glance.
+    public static let minimumSecondaryText: CGFloat = 10
+    /// A tab's second line (developer mode's address, the hover subtitle), Today's "Clear" and "Tidy": Arc's 11 pt.
+    public var secondaryTextSize: CGFloat { scaledText(arc: 11) }
+    /// A Tidy Tabs group's header with Open folders on cards off, and the space's name: Arc's 13 pt semibold.
+    public var headerTextSize: CGFloat { scaledText(arc: 13) }
 
     /// How far a tab row's fill stays in from the row's top and bottom edges; developer mode's ring runs on its edge.
     public static let fillInset: CGFloat = 2

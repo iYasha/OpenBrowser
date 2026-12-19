@@ -419,6 +419,10 @@ Arc's 40 pt in whole points, sets tab, folder and pinned rows on a 1 pt step wit
 40, 41 and 10; 0.1.60's Compact tabs switch loads as 32, 33 and 8) and favorite tiles on the line through Arc's 47 and
 compact's 36, in the same columns. "Text size", 11 to Arc's 14 pt, sets those rows' titles. Every window lays out
 again when either moves, the sidebar player's corners too (`TabSize`, scenarios compact-tabs and tab-size).
+The text round the titles moves with them (the UI audit's A3, Ivan, 19 Dec 2026): a tab's second line, Today's Clear and
+Tidy keep Arc's 11/14 of the title and a Tidy Tabs group's header and the space's name its 13/14, in whole points and
+never under 10, so at 11 pt the headers no longer outrank the tabs and at 16 pt Clear is 13. At Arc's 14 pt every size is
+Arc's (`TabSize.secondaryTextSize`, `headerTextSize`, scenario text-size-hierarchy).
 "Space header" (on by default, SherpaScott on Discord) hides every space's header at the top of its tabs with any
 number of spaces and keeps the space icons, unlike Arc's single-space mode (`SpaceHeaderVisibility`, scenario
 space-header-off).

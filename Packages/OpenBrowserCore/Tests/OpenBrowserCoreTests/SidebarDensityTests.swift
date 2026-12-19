@@ -124,12 +124,14 @@ import Testing
     }
 
     /// Text size past Arc's 14 pt grows the favorite tiles, their icons and the space's name with the titles (#1919,
-    /// Victor on Discord); Arc's and smaller keep Arc's.
+    /// Victor on Discord); Arc's and smaller keep Arc's tiles. The name shrinks with a smaller text size since the
+    /// audit's A3 (Ivan, 19 Dec 2026), so it never outranks the tabs under it (`textSizeKeepsHierarchy`).
     @Test(Upstream.issue(1919)) func favoritesAndSpaceNameGrowWithTheTextSize() {
         let at = { (text: Double) in TabSize(text: text) }
         for text in [11.0, 12, 13, 14] {
-            #expect(at(text).tileHeight == 47 && at(text).tileFavicon == 16 && at(text).spaceNameSize == 13, "\(text) pt keeps Arc's")
+            #expect(at(text).tileHeight == 47 && at(text).tileFavicon == 16, "\(text) pt keeps Arc's tiles")
         }
+        #expect(at(14).spaceNameSize == 13 && at(13).spaceNameSize == 12 && at(12).spaceNameSize == 11 && at(11).spaceNameSize == 10)
         #expect(at(15).tileHeight == 50 && at(15).tileFavicon == 17 && at(15).spaceNameSize == 14)
         #expect(at(16).tileHeight == 54 && at(16).tileFavicon == 18 && at(16).spaceNameSize == 15)
         #expect(TabSize(height: 32, text: 16).tileHeight == 41, "a lower row's shorter tile grows the same way")
@@ -153,6 +155,32 @@ import Testing
         // the tiles by 8/7 (#1919), so 53 pt at Arc's text size and 60 at 16 pt.
         let tallest = TabSize(height: 44, text: 16)
         #expect(tallest.rowCorner == 11 && TabSize(height: 44).tileHeight == 53 && tallest.tileHeight == 60 && tallest.height(rows: 2) == 89)
+    }
+
+    /// The text round the titles follows Text size (UI audit A3, Ivan, 19 Dec 2026; not in Arc, whose title doesn't
+    /// change): a tab's second line, Today's "Clear" and "Tidy" are Arc's 11 pt at its 14 pt title and a Tidy Tabs
+    /// group's header and the space's name its 13 pt, the same share of every size, in whole points and never under
+    /// 10. Before, only the titles moved: at 11 pt the 13 pt headers outranked the tabs under them, and at 16 pt
+    /// "Clear" and "Tidy" stayed 11.
+    @Test func textSizeKeepsHierarchy() {
+        let at = { (text: Double) in TabSize(text: text) }
+        #expect(TabSize.arc.secondaryTextSize == 11 && TabSize.arc.headerTextSize == 13 && TabSize.arc.spaceNameSize == 13,
+                "Arc's 14 pt draws what it drew before, so Arc parity holds")
+        #expect(at(11).secondaryTextSize == 10 && at(11).headerTextSize == 10, "11 × 11/14 rounds to 9, so the floor's 10")
+        #expect(at(12).secondaryTextSize == 10 && at(12).headerTextSize == 11)
+        #expect(at(13).secondaryTextSize == 10 && at(13).headerTextSize == 12)
+        #expect(at(15).secondaryTextSize == 12 && at(15).headerTextSize == 14)
+        #expect(at(16).secondaryTextSize == 13 && at(16).headerTextSize == 15 && at(16).spaceNameSize == 15)
+        for text in stride(from: TabSize.textRange.lowerBound, through: TabSize.textRange.upperBound, by: 1) {
+            let s = at(text)
+            #expect(s.secondaryTextSize <= s.headerTextSize && s.headerTextSize < s.textSize,
+                    "\(text) pt: second lines never outrank headers, and headers never outrank the titles under them")
+            #expect(s.secondaryTextSize >= TabSize.minimumSecondaryText && s.secondaryTextSize == s.secondaryTextSize.rounded())
+            #expect(s.spaceNameSize == s.headerTextSize)
+            #expect(text == TabSize.textRange.lowerBound
+                    || (s.secondaryTextSize >= at(text - 1).secondaryTextSize && s.headerTextSize >= at(text - 1).headerTextSize),
+                    "a larger text size never makes them smaller")
+        }
     }
 
     /// Every pair fits: the largest title's line and the favicon both stand inside the lowest row.

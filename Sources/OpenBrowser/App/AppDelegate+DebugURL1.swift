@@ -872,6 +872,16 @@ extension AppDelegate {
                                tile?.debugIconSide ?? 0, header?.debugNameSize ?? 0))
             return true
         }
+        // sidebarTextSizes=<label> (the UI audit's A3): "sidebar text sizes <label>: title=<pt> subtitle=<pt> clear=<pt>|none
+        // tidy=<pt>|none header=<pt>|none name=<pt>", the shown list's tab titles and the text round them as drawn, which
+        // Settings ▸ Tabs ▸ Text size scales together (SpaceListView.debugTextSizes), and the space's name.
+        if let label = dict["sidebarTextSizes"] {
+            let title = SpaceListView.debugTitleSize(ui: main.sidebarUI) ?? "text=none"
+            let header = ViewSnapshot.find("SpaceHeaderView", in: main.window) as? SpaceHeaderView
+            OpenBrowserLog.note("sidebar text sizes \(label): title=\(title.dropFirst("text=".count)) "
+                                + SpaceListView.debugTextSizes(ui: main.sidebarUI) + String(format: " name=%g", header?.debugNameSize ?? 0))
+            return true
+        }
         if let label = dict["spaceHeaderLook"] {
             let look = (ViewSnapshot.find("SpaceHeaderView", in: main.window) as? SpaceHeaderView)?.debugLook ?? "none"
             OpenBrowserLog.note("space header look \(label): \(look)")
