@@ -1,0 +1,35 @@
+# UI audit D4: one banner for what an agent did to a page, in plain words. The header banner reads "Headers changed by
+# <agent>" with Pause and Stop ("Abort" before, in red on the strip) and a ✕ (Hide) in place of a "Dismiss" button that
+# collapsed it; the handoff banner reads "<agent> used this page. Avoid entering passwords." with Return to <agent>, and
+# its ✕ hides it to a 4 pt rim that a click brings back. Both take a Light or Dark look: the window's for the header
+# banner, the Little window's bar's for the handoff banner. The banners here are
+# samples (openbrowser://debug?pageBanner): the rules behind a real one need an agent, which mcp_handoff.py drives.
+budget rss=800 stalls50=20
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
+
+openbrowser://open?url=${PAGE}?n=banner
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+openbrowser://debug?systemAppearance=light
+openbrowser://debug?pageBanner=headers&agent=Claude
+wait 0.5
+openbrowser://debug?pageBannerState=headers
+expect-log page banner headers: headers 'Headers changed by Claude' buttons Pause, Stop, Hide light active$
+openbrowser://debug?pageBanner=headers&agent=Claude&state=paused
+wait 0.5
+openbrowser://debug?pageBannerState=paused
+expect-log page banner paused: headers 'Header changes by Claude paused' buttons Resume, Stop, Hide light paused$
+
+# The handoff banner in a Little window.
+openbrowser://debug?externalURL=${PAGE}?n=little
+wait 2
+openbrowser://debug?pageBanner=handoff&agent=Claude&reason=shared%20profile
+wait 0.5
+openbrowser://debug?pageBannerState=handoff&which=handoff
+expect-log page banner handoff: handoff 'Claude used this page\. Avoid entering passwords\.' buttons Return to Claude, Hide (light|dark) active; the bar's look: same$
+openbrowser://debug?pageBannerPress=Hide&which=handoff&pageBannerState=hidden
+expect-log page banner press Hide: 1$
+expect-log page banner hidden: handoff rim 4 pt (light|dark) active; the bar's look: same$
+openbrowser://debug?pageBannerPress=rim&which=handoff&pageBannerState=back
+expect-log page banner back: handoff 'Claude used this page\. Avoid entering passwords\.' buttons Return to Claude, Hide
+openbrowser://debug?systemAppearance=system
+reject-log fault:

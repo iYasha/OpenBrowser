@@ -976,6 +976,48 @@ extension AppDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + 4) { v.removeFromSuperview() }
             return true
         }
+        // pageBanner=headers|handoff[&agent=<name>][&state=paused|conflict][&hidden=1]: a sample of a banner an agent leaves
+        // over a page (UI audit D4), for pictures and the page-banner scenario: the header banner over the front window's
+        // first pane (with no rules behind it), or the handoff banner in the first Little window.
+        if let kind = dict["pageBanner"], kind == "headers" || kind == "handoff" {
+            let agent = dict["agent"] ?? "Claude"
+            if kind == "headers" {
+                let conflict = dict["state"] == "conflict"
+                let summary = BrowserHeaders.BannerSummary(ruleCount: 1, agentName: agent, headerNames: ["X-Foo", "Y-Bar"],
+                                                           isPaused: dict["state"] == "paused", hasConflict: conflict,
+                                                           conflictSummary: conflict ? "X-Foo was overridden/blocked" : nil,
+                                                           detailLines: ["[sample] *: X-Foo=1, Y-Bar=2"])
+                main.shell.paneCards.first?.updateHeaderOverrideBanner(summary: summary, dismissed: dict["hidden"] == "1")
+            } else if let little = littleWindows.first {
+                little.shell.handoffBanner = LittleHandoffBannerView(agentName: agent, reason: dict["reason"])
+            } else {
+                OpenBrowserLog.note("page banner handoff: no Little window")
+            }
+            return true
+        }
+        // pageBannerState=<label>[&which=headers|handoff]: what the banner shows, "'Headers changed by Claude' buttons Pause,
+        // Stop, Hide light active", or "rim 4 pt light active" once hidden; "none" without one. The handoff banner adds
+        // whether it has the look of the bar above it ("; the bar's look: same").
+        // pageBannerPress=<title>[&which=…]: presses that button as a click would ("Hide" for the ✕, "rim" for the rim).
+        if dict["pageBannerState"] != nil || dict["pageBannerPress"] != nil {
+            let which = dict["which"] ?? "headers"
+            let banner: PageBannerView? = which == "handoff" ? littleWindows.first?.shell.handoffBanner
+                : main.shell.paneCards.first.flatMap { $0.headerBannerView.isHidden ? nil : $0.headerBannerView }
+            if let title = dict["pageBannerPress"] {
+                OpenBrowserLog.note("page banner press \(title): \(banner?.press(title) == true ? 1 : 0)")
+                banner?.superview?.layoutSubtreeIfNeeded()
+            }
+            if let label = dict["pageBannerState"] {
+                var line = "page banner \(label): \(which) \(banner?.debugState ?? "none")"
+                // The handoff banner takes the look of the Little window's bar above it, not the window's dark aqua.
+                if which == "handoff", let banner, let shell = littleWindows.first?.shell {
+                    let barDark = shell.stripAppearance?.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+                    line += "; the bar's look: \(barDark == banner.isDark ? "same" : "different")"
+                }
+                OpenBrowserLog.note(line)
+            }
+            return true
+        }
         if let bannerAction = dict["headerBanner"] {
             let targetOwners: Set<UUID>? = dict["tab"].flatMap(UUID.init(uuidString:)).map { tabID in
                 BrowserHeadersService.shared.bannerSummary(forTab: tabID)?.ownerIDs ?? []

@@ -341,7 +341,7 @@ try:
     time.sleep(0.3)
     check("zero reload on adopting into Little Window", count_of("/form") == form_gets_before, (count_of("/form"), form_gets_before))
 
-    # Explicit user Return to Agent.
+    # Explicit user Return to <agent> (the handoff banner's button).
     ret_log = command_and_wait(f"openbrowser://debug?handoffAction=return&tab={t1}", "handoff return:")
     check("explicit Return to Agent triggered", "handoff return: ok" in ret_log, ret_log)
 
