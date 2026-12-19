@@ -125,7 +125,7 @@ enum SidebarMenus {
                         actions.showToast("Copied item links")
                     }
                 case .shareGroup: shareFolderItem(menu, item, list: list)
-                case .moveTo: moveToItems(menu, [id], list: list)
+                case .moveTo: moveToItems(menu, [id], moving: .folder, list: list)
                 case .remove:
                     add(menu, TabGroupEdits.removeRow(belowLine: !pinned, cards: true)) {
                         actions.closeGroup(id, TabGroupEdits.closesWhole(belowLine: !pinned, cards: true))
@@ -143,7 +143,8 @@ enum SidebarMenus {
     /// Tabs), Archive Tabs Below (⌥ Archive Tabs Above) on Today, Remove Pin on a pinned tab.
     /// OpenBrowser lists Arc's Edit Pinned Page ▸ flat, right after Rename… (#76, pinnedURLItems).
     /// OpenBrowser keeps Use Site Icon and Use Page Title, which have no other way in, beside their rows, and
-    /// adds Cast… after Mute on a web page (tab-menu-cast).
+    /// puts Cast… at the end of a web page's Share ▸ (tab-menu-cast). Arc's Move to ▸ also holds OpenBrowser's groups
+    /// (folders off cards) and Open in Container ▸, as sections, not as rows of their own (TabMoveMenu, UI audit A2).
     static func tab(_ m: TabRowModel, list: SpaceListView) -> NSMenu {
         let store = list.store, ui = list.ui, actions = list.actions
         let id = m.id
@@ -153,7 +154,9 @@ enum SidebarMenus {
         let open = store.isSelected(id, window: ui.windowID)
         add(menu, action: "copyURL", "Copy Link") { copy(CleanURL.withoutTrackers(tab.url)) }
         let web = SerializedURL.parse(CleanURL.withoutTrackers(tab.url)).flatMap { $0.scheme?.hasPrefix("http") == true ? $0 : nil }
-        if let web { SharePicker.addMenu(to: menu, url: web) }
+        // Not in Arc's tab menu (View ▸ Cast there): OpenBrowser's Cast…, on Victor's call after an X DM (22 Nov 2026), at the
+        // end of Share ▸ since it shows the page elsewhere too (UI audit A2, Ivan, 19 Dec 2026).
+        if let web { SharePicker.addMenu(to: menu, url: web, cast: { actions.performAction("castTab:\(id.uuidString)") }) }
         // Arc's Share on an easel copied an arc.net link; OpenBrowser's carries the easel after its # (EaselShare).
         if let easel = Easel.id(fromURL: tab.url) {
             let toast = list.actions.showToast
@@ -165,8 +168,6 @@ enum SidebarMenus {
         if item.title != nil { add(menu, "Use Page Title") { store.rename(id, to: nil) } }
         if m.pinned, tab.liveItemURL == nil { pinnedURLItems(menu, id, navigatedAway: m.navigatedAway, store: store, actions: actions) }
         muteItem(menu, id, tab, ui: ui, store: store, actions: actions)
-        // Not in Arc's tab menu (View ▸ Cast there): OpenBrowser's, on Victor's call after an X DM (22 Nov 2026).
-        if web != nil { add(menu, action: "cast", "Cast…") { actions.performAction("castTab:\(id.uuidString)") } }
         // OpenBrowser's own (Max ▸ Notify Me): for this row's page, which is not always the open one.
         if PageWatchCommand.offered(url: tab.url, incognito: store.isIncognito(item: id)) {
             add(menu, action: PageWatchCommand.id, "Notify Me When This Page Changes…") { actions.performAction("notifyMe:\(id.uuidString)") }
@@ -180,12 +181,7 @@ enum SidebarMenus {
             add(menu, "Open in Split View") { actions.performAction("openInSplit:\(id.uuidString)") }
         }
         add(menu, action: "duplicateTab", "Duplicate") { store.duplicateTab(id, window: ui.windowID) }
-        if store.settings.folderCards { groupItems(menu, id, list: list) }
-        moveToItems(menu, [id], list: list)
-        containerItems(menu, [id], list: list)
-        // On cards every folder is a group, and Move to Group ▸ lists each folder Move to Folder ▸ does, Today's groups
-        // too, so the menu has only Dia's Move to Group ▸.
-        if !store.settings.folderCards { moveToFolderItems(menu, id, list: list) }
+        moveToItems(menu, [id], moving: .tab, list: list)
         menu.addItem(.separator())
         // Not in Arc (Zen's Unload Tab; asked on X, Victor 5 Dec 2026): dimmed while the tab has no live page (TabUnload).
         add(menu, action: "unloadTab", "Unload Tab", enabled: TabUnload.isEnabled(awake: ui.awakeTabIDs.contains(id))) {
@@ -236,17 +232,12 @@ enum SidebarMenus {
         item.isAlternate = true
     }
 
-    /// On Open folders on cards, after Duplicate as in Dia's tab menu: New Group with Tab, a group in the tab's place
-    /// holding it, with its name ready to type, and Move to Group ▸, the space's groups with ✓ on the tab's own
-    /// (TabGroupEdits). New Group with Tab has no key unless a person gives it one in Settings ▸ Shortcuts.
-    private static func groupItems(_ menu: NSMenu, _ id: UUID, list: SpaceListView) {
+    /// Move to ▸'s group section on Open folders on cards (Dia's Move to Group ▸ and New Group with Tab): the space's groups
+    /// with ✓ on the tab's own (TabGroupEdits), then New Group with Tab, a group in the tab's place holding it, with its
+    /// name ready to type. New Group with Tab has no key unless a person gives it one in Settings ▸ Shortcuts.
+    private static func groupRows(_ sub: NSMenu, _ id: UUID, separated: Bool, list: SpaceListView) {
         let store = list.store, ui = list.ui
-        add(menu, action: "newGroupWithTab", "New Group with Tab", enabled: store.newGroupPlace(with: id) != nil) {
-            if let group = store.newGroup(with: id) { ui.renamingID = group }
-        }
         let groups = store.groupsToMoveTo(id)
-        let sub = submenu(menu, "Move to Group")
-        menu.items.last?.isEnabled = !groups.isEmpty
         let own = store.item(id)?.parentID
         for group in groups {
             // A group with no name is named as the sidebar draws it (SpaceListView): Untitled for a Tidy Tabs group,
@@ -257,15 +248,20 @@ enum SidebarMenus {
                 store.moveTabToGroup(id, group: group)
             }
         }
+        if separated, !groups.isEmpty { sub.addItem(.separator()) }
+        add(sub, action: "newGroupWithTab", TabMoveMenu.newGroupRow(cards: true), enabled: store.newGroupPlace(with: id) != nil) {
+            if let group = store.newGroup(with: id) { ui.renamingID = group }
+        }
     }
 
-    /// Move to Container ▸ (#1535, not in Arc; Firefox's and Ardia's tab containers): No Container, then each container with
-    /// its colour, ✓ on the tab's, then New Container. The page loads again in the container's own cookies and storage.
-    /// Only in a space on Default: a space on a profile has none, as in Arc (Discussion #1749), and incognito none either.
+    /// Move to ▸'s Open in Container ▸ (#1535, not in Arc; Firefox's and Ardia's tab containers; Move to Container ▸ until UI
+    /// audit A2): No Container, then each container with its colour, ✓ on the tab's, then New Container. The page loads again
+    /// in the container's own cookies and storage. Only in a space on Default: a space on a profile has none, as in Arc
+    /// (Discussion #1749), and incognito none either; and only once a container is made (TabMoveMenu.sections).
     private static func containerItems(_ menu: NSMenu, _ ids: [UUID], list: SpaceListView) {
         let store = list.store
         guard ids.contains(where: { store.offersContainers(item: $0) }) else { return }
-        let sub = submenu(menu, "Move to Container")
+        let sub = submenu(menu, TabMoveMenu.containerTitle)
         let own = ids.first.flatMap { store.container(ofItem: $0)?.id }
         let offered = store.containersForMenu
         add(sub, "No Container", on: own == nil) { store.moveTabs(ids, to: nil, offered: offered) }
@@ -291,29 +287,49 @@ enum SidebarMenus {
         }
     }
 
-    /// Arc's Move to ▸: every space, ✓ on the tab's own, ──, New Space… (which takes the tabs along).
-    private static func moveToItems(_ menu: NSMenu, _ ids: [UUID], list: SpaceListView) {
-        let store = list.store, ui = list.ui, actions = list.actions
-        let sub = submenu(menu, "Move to")
-        let own = ids.first.flatMap { store.spaceID(ofItem: $0) }
-        for s in store.orderedSpaces {
-            MenuItems.add(sub, space: s, on: s.id == own) {
-                guard s.id != own else { return }
-                for id in ids { store.moveTab(id, toSpace: s.id, window: ui.windowID) }
+    /// The one Move to ▸ (TabMoveMenu, UI audit A2): Arc's spaces, ✓ on the tab's own, and New Space… (which takes the
+    /// tabs along); for one tab its groups, or its space's folders off cards, and the row that makes one; then Open in
+    /// Container ▸ once a container is made. Each section under its header; with the spaces alone it is Arc's submenu,
+    /// ── before New Space…. `clearPicks`: the picks are let go once they moved (#356).
+    private static func moveToItems(_ menu: NSMenu, _ ids: [UUID], moving: TabMoveMenu.Moving, title: String = TabMoveMenu.title,
+                                    clearPicks: Bool = false, list: SpaceListView) {
+        let store = list.store, ui = list.ui, actions = list.actions, cards = store.settings.folderCards
+        let tabIDs = ids.filter { store.item($0)?.tab != nil }
+        let sections = TabMoveMenu.sections(moving: moving, containersMade: store.containersForMenu.count,
+                                            offersContainers: tabIDs.contains { store.offersContainers(item: $0) })
+        let separated = TabMoveMenu.separatesNewRow(in: sections)
+        let sub = submenu(menu, title)
+        for (i, section) in sections.enumerated() {
+            if i > 0 { sub.addItem(.separator()) }
+            if let header = TabMoveMenu.header(section, in: sections, cards: cards) { sub.addItem(.sectionHeader(title: header)) }
+            switch section {
+            case .space:
+                let own = ids.first.flatMap { store.spaceID(ofItem: $0) }
+                for s in store.orderedSpaces {
+                    MenuItems.add(sub, space: s, on: s.id == own) {
+                        guard s.id != own else { return }
+                        for id in ids { store.moveTab(id, toSpace: s.id, window: ui.windowID) }
+                        if clearPicks { ui.clearPicks() }
+                    }
+                }
+                if separated { sub.addItem(.separator()) }
+                add(sub, "New Space…") { actions.newSpaceWith(ids) }
+            case .group:
+                guard let id = ids.first else { continue }
+                if cards { groupRows(sub, id, separated: separated, list: list) } else { folderRows(sub, id, separated: separated, list: list) }
+            case .container:
+                containerItems(sub, tabIDs, list: list)
             }
         }
-        sub.addItem(.separator())
-        add(sub, "New Space…") { actions.newSpaceWith(ids) }
     }
 
-    /// Move to Folder ▸ on a tab (discussion #987, Victor's call, 1 Dec 2026; Arc's tab menu only had Move to for
-    /// spaces, Zen's has this): the folders of the tab's space, each nested one indented under its parent
-    /// (FolderMoveTarget.menu), the one it's in ticked, then New Folder with the tab in it, named in place
-    /// (TabGroupEdits.moveToRow). On cards Move to Group ▸ (groupItems) takes its place.
-    private static func moveToFolderItems(_ menu: NSMenu, _ id: UUID, list: SpaceListView) {
+    /// Move to ▸'s folder section off cards (Move to Folder ▸ until UI audit A2; discussion #987, Victor's call, 1 Dec 2026;
+    /// Arc's tab menu only had Move to for spaces, Zen's has this): the folders of the tab's space, each nested one indented
+    /// under its parent (FolderMoveTarget.menu), the one it's in ticked, then New Folder with the tab in it, named in place.
+    /// On cards the group section (groupRows) takes its place.
+    private static func folderRows(_ sub: NSMenu, _ id: UUID, separated: Bool, list: SpaceListView) {
         let store = list.store, ui = list.ui, cards = store.settings.folderCards
         guard let space = store.spaceID(ofItem: id).flatMap(store.space) else { return }
-        let sub = submenu(menu, TabGroupEdits.moveToRow(cards: cards))
         let moving = store.splitContaining(id)?.id ?? id
         let current = store.item(moving)?.parentID
         for target in FolderMoveTarget.menu(in: space, children: { store.children(of: $0) }) {
@@ -323,7 +339,7 @@ enum SidebarMenus {
             }
             row.indentationLevel = target.depth
         }
-        if !sub.items.isEmpty { sub.addItem(.separator()) }
+        if separated, sub.items.last.map({ !$0.isSeparatorItem && !$0.isSectionHeader }) == true { sub.addItem(.separator()) }
         add(sub, TabGroupEdits.moveToNewRow(cards: cards)) { ui.renamingID = store.createFolder(with: [moving]).id }
     }
 
@@ -380,18 +396,9 @@ enum SidebarMenus {
                 case "duplicate":
                     add(menu, title) { for id in ids { store.duplicateTab(id, window: ui.windowID) } }
                 case "moveTo":
-                    // Arc: the spaces, the picks' own checked, then New Space… (which takes them along).
-                    let sub = submenu(menu, title)
-                    let own = store.spaceID(ofItem: ids[0])
-                    for s in store.orderedSpaces {
-                        MenuItems.add(sub, space: s, on: s.id == own) {
-                            guard s.id != own else { return }
-                            for id in ids { store.moveTab(id, toSpace: s.id, window: ui.windowID) }
-                            ui.clearPicks()
-                        }
-                    }
-                    sub.addItem(.separator())
-                    add(sub, "New Space…") { actions.newSpaceWith(ids) }
+                    // Arc: the spaces, the picks' own checked, then New Space… (which takes them along); the tab's Move to ▸,
+                    // with Open in Container ▸ once a container is made (TabMoveMenu).
+                    moveToItems(menu, ids, moving: .picks, title: title, clearPicks: true, list: list)
                 case "newFolder" where picks.cards:
                     // On cards Dia's group in the first pick's place, in Today unless every pick is pinned, its name ready
                     // to type, as New Group with Tab makes one.
@@ -503,7 +510,7 @@ enum SidebarMenus {
         iconColor(menu, item, list: list)
         menu.addItem(.separator())
         shareFolderItem(menu, item, list: list)
-        moveToItems(menu, [id], list: list)
+        moveToItems(menu, [id], moving: .folder, list: list)
         menu.addItem(.separator())
         // Arc's Delete Folder; on cards the group's menu ends in Close or Delete instead (TabGroupEdits.removeRow).
         add(menu, TabGroupEdits.removeRow(belowLine: !store.isPinned(id), cards: false)) { store.deleteFolder(id) }

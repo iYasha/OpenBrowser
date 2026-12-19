@@ -494,18 +494,21 @@ extension MainWindowController {
     /// For test hooks: a menu's rows, "|" between rows, "──" for a separator, "▸" after a submenu,
     /// " (off)" after a dimmed row, " ⌥" after a row ⌥ shows in place of the one before it.
     static func menuReadout(_ menu: NSMenu, icons: Bool = false) -> String {
-        menu.items.map { item -> String in
-            if item.isSeparatorItem { return "──" }
-            if let swatches = item.view as? GroupColorSwatches { return swatches.debugReadout }
-            let icon = icons && item.requestsVisibleImage ? "[icon]" : ""
-            let title = icon + item.title + (item.submenu != nil ? " ▸" : "")
-            return title + (item.isEnabled ? "" : " (off)") + (item.isAlternate ? " ⌥" : "")
-        }.joined(separator: "|")
+        menu.items.map { menuRow($0, icons: icons) }.joined(separator: "|")
+    }
+
+    /// One row as `menuReadout` writes it.
+    static func menuRow(_ item: NSMenuItem, icons: Bool = false) -> String {
+        if item.isSeparatorItem { return "──" }
+        if let swatches = item.view as? GroupColorSwatches { return swatches.debugReadout }
+        let icon = icons && item.requestsVisibleImage ? "[icon]" : ""
+        let title = icon + item.title + (item.submenu != nil ? " ▸" : "")
+        return title + (item.isEnabled ? "" : " (off)") + (item.isAlternate ? " ⌥" : "")
     }
 
     /// `openbrowser://debug?tabMenu=<n>`: logs the menu a right-click on the focused space's n-th listed tab
-    /// opens, nothing picked (rows as menuReadout writes them, then its Edit Pinned Page, Move to, Move to Folder and
-    /// Move to Group submenus, and a live folder's Single Sign-On with ✓). `run` picks a row by title, in a submenu too
+    /// opens, nothing picked (rows as menuReadout writes them, then its Edit Pinned Page, Share and Move to submenus, Move
+    /// to's rows ticked and its Open in Container ▸, and a live folder's Single Sign-On with ✓). `run` picks a row by title, in a submenu too
     /// (top-level rows first), and logs the space's pinned and Today rows (page queries) and the open tab (#600), then the
     /// name in edit if the row opened one. `group`: the n-th Tidy Tabs header's menu. `run=Color <name>` picks a color
     /// from a group's swatches (Open folders on cards), as a click on it does; `run=Color custom` presses the ring after
@@ -571,13 +574,21 @@ extension MainWindowController {
                 .joined(separator: "|"))
         }
         for item in menu.items where item.submenu != nil
-            && (["Edit Pinned Page", "Move to", "Move to Folder", "Move to Group"].contains(item.title) || split) {
-            // Move to Folder's rows with their depth ("› " each) and the folder the tab is in (✓), discussion #987.
-            let rows = item.title == "Move to Folder"
-                ? item.submenu!.items.map { $0.isSeparatorItem ? "──" : String(repeating: "› ", count: $0.indentationLevel) + $0.title + ($0.state == .on ? " ✓" : "") }
+            && (["Edit Pinned Page", "Move to", "Share"].contains(item.title) || split) {
+            let sub = item.submenu!
+            // Move to ▸ (TabMoveMenu): a section's header as "Space:", a folder's depth as "› " each (discussion #987), then a
+            // line with the rows ticked (the tab's space and its group or folder) and one with its Open in Container ▸.
+            let rows = item.title == "Move to"
+                ? sub.items.map { $0.isSectionHeader ? $0.title + ":" : String(repeating: "› ", count: $0.indentationLevel) + Self.menuRow($0, icons: icons) }
                     .joined(separator: "|")
-                : Self.menuReadout(item.submenu!, icons: icons)
+                : Self.menuReadout(sub, icons: icons)
             OpenBrowserLog.note("\(kind) \(label) \(item.title): \(rows)")
+            guard item.title == "Move to" else { continue }
+            let ticked = sub.items.filter { $0.state == .on }.map(\.title)
+            if !ticked.isEmpty { OpenBrowserLog.note("\(kind) \(label) Move to ticked: \(ticked.joined(separator: "|"))") }
+            for inner in sub.items where inner.submenu != nil {
+                OpenBrowserLog.note("\(kind) \(label) \(inner.title): \(Self.menuReadout(inner.submenu!, icons: icons))")
+            }
         }
         let all = menu.items + menu.items.flatMap { $0.submenu.map(flat) ?? [] }
         guard let run else { return }

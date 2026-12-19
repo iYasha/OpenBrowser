@@ -1378,12 +1378,17 @@ final class SharePicker: NSObject, @preconcurrency NSSharingServicePickerDelegat
     }
 
     /// Arc's Share ▸ submenu on a sidebar tab: the same services, as menu items.
-    static func addMenu(to menu: NSMenu, url: URL) {
+    /// `cast`: a tab's Cast… at the end, after ── (the sidebar's tab menu, UI audit A2).
+    static func addMenu(to menu: NSMenu, url: URL, cast: (() -> Void)? = nil) {
         let sub = NSMenu()
         for name in kept {
             guard let service = NSSharingService(named: name), service.canPerform(withItems: [url]) else { continue }
             let item = MenuItems.add(sub, service.title, image: service.image) { service.perform(withItems: [url]) }
             item.image?.size = NSSize(width: 16, height: 16)
+        }
+        if let cast {
+            if !sub.items.isEmpty { sub.addItem(.separator()) }
+            MenuItems.add(sub, action: "cast", title: "Cast…", cast)
         }
         guard !sub.items.isEmpty else { return }
         let share = NSMenuItem(title: "Share", action: nil, keyEquivalent: "")

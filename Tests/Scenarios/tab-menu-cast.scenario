@@ -1,8 +1,8 @@
 # promise: web-tab-menu-cast
-# A sidebar tab's right-click menu has Cast…, after Mute: it shows that tab and opens Chrome's Cast dialog for it
-# (X DM 22 Nov 2026: "is it possible to add a Cast option on right click on tabs?"). Arc 1.174.1's tab menu has no
-# Cast row (docs/arc-reverse-engineering.md, 21-22 Nov); Victor chose to add it (22 Nov). Only web pages get the
-# row. What the dialog lists depends on the network ("No devices found" here), so only its title and Close are checked.
+# A sidebar tab's right-click menu has Cast…, at the end of Share ▸: it shows that tab and opens Chrome's Cast dialog
+# for it (X DM 22 Nov 2026: "is it possible to add a Cast option on right click on tabs?"). Arc 1.174.1's tab menu has
+# no Cast row (docs/arc-reverse-engineering.md, 21-22 Nov); Victor chose to add it (22 Nov), after Mute; UI audit A2 put
+# it in Share ▸, as it shows the page elsewhere too (Ivan, 19 Dec 2026). Only web pages get the row. What the dialog lists depends on the network ("No devices found" here), so only its title and Close are checked.
 budget rss=1000 stalls50=40
 pace 0.5
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
@@ -15,7 +15,8 @@ wait 2
 
 # Listed: b (open), then a. Cast… on a shows a, and the Cast dialog opens over its page.
 openbrowser://debug?tabMenu=2&label=cast&run=Cast…
-expect-log tab menu cast: Copy Link\|Share ▸\|──\|Change Icon…\|Rename…\|Mute \(off\)\|Cast…\|──\|
+expect-log tab menu cast: Copy Link\|Share ▸\|──\|Change Icon…\|Rename…\|Mute \(off\)\|──\|
+expect-log tab menu cast Share: (.*\|──\|)?Cast…$
 expect-log tab menu cast ran Cast…: .* open: n=a$
 wait 2
 openbrowser://debug?pageDialogs=cast-tab
