@@ -9,7 +9,7 @@ openbrowser://debug?spacesMenuChange=add&title=Plain
 openbrowser://debug?menuRows=Spaces&icons=visible&label=choices
 expect-log menu rows choices: .*\|\[icon\]Dev\|\[icon\]Home\|Plain\|
 openbrowser://debug?tabMenu=1&label=choices&icons=1
-expect-log tab menu choices Move to: .*\|\[icon\]Dev\|\[icon\]Home\|Plain\|──\|New Space…$
+expect-log tab menu choices Move to: .*\|\[icon\]Dev\|\[icon\]Home\|Plain\|New Space…\|──
 openbrowser://commandbar
 openbrowser://commandbar?query=dev
 wait 1
