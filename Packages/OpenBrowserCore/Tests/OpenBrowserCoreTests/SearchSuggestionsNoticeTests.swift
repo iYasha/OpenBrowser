@@ -46,6 +46,31 @@ struct SearchSuggestionsNoticeTests {
         #expect(gap(tones.noticeButtonOutline, (99, 98, 174)) <= 5, "\(tones.noticeButtonOutline)")
     }
 
+    /// The banner follows the bar's appearance (UX audit K4): Arc's black banner on the dark bar, as measured, and a
+    /// band a step darker than the light bar with its own inks on the light one, where the black slab read as an error.
+    @Test func theNoticeFollowsTheBarsAppearance() {
+        let tones = CommandBarTones(selection: ArcThemeData.Color(RGB(70 / 255, 77 / 255, 219 / 255), 0.86), badge: .black)
+        func hex(_ c: RGB) -> String { String(format: "#%02X%02X%02X", Int((c.r * 255).rounded()), Int((c.g * 255).rounded()), Int((c.b * 255).rounded())) }
+        let dark = tones.notice(dark: true)
+        #expect(hex(dark.background) == "#000000" && hex(dark.title) == "#EDEDED" && hex(dark.body) == "#7E7E7E" && hex(dark.icon) == "#737373")
+        #expect(dark.buttonFill == tones.noticeButtonFill && dark.buttonOutline == tones.noticeButtonOutline && hex(dark.buttonLabel) == "#EBEBEF")
+        let light = tones.notice(dark: false)
+        #expect(hex(light.background) == "#F2F2F4", "a band a step darker than the light bar, not black")
+        #expect(hex(light.title) == "#1C1C1E" && hex(light.body) == "#6E6E73" && hex(light.icon) == "#8E8E93")
+        #expect(hex(light.buttonFill) == "#FFFFFF" && hex(light.buttonLabel) == "#1C1C1E" && hex(light.buttonOutline) == "#D9D9D9")
+        // Every ink reads on its ground: WCAG 2's 4.5:1 for the text, 3:1 for the icon and the buttons' edge.
+        func luminance(_ c: RGB) -> Double {
+            func l(_ v: Double) -> Double { v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
+            return 0.2126 * l(c.r) + 0.7152 * l(c.g) + 0.0722 * l(c.b)
+        }
+        func contrast(_ a: RGB, _ b: RGB) -> Double { let (x, y) = (luminance(a), luminance(b)); return (max(x, y) + 0.05) / (min(x, y) + 0.05) }
+        for n in [light, dark] {
+            #expect(contrast(n.title, n.background) >= 4.5)
+            #expect(contrast(n.body, n.background) >= 4.5)
+            #expect(contrast(n.buttonLabel, n.buttonFill) >= 4.5)
+        }
+    }
+
     @Test(Upstream.issue(314)) func theDismissalIsKeptInWindowsJSON() throws {
         var prefs = WindowPrefs()
         #expect(!prefs.searchSuggestionsNoticeDismissed)

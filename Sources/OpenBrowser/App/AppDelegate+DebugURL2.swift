@@ -63,6 +63,12 @@ extension AppDelegate {
             OpenBrowserLog.note("easel look \(label): \(main.window?.contentView.flatMap(canvas(in:))?.debugLook ?? "no easel")")
             return true
         }
+        // easelCards=<label>: "easel cards <label>: fill=… border=… filler=… title=… chip=…", the colours a link or capture
+        // card is drawn in now (UX audit K4).
+        if let label = dict["easelCards"] {
+            OpenBrowserLog.note("easel cards \(label): \(EaselCards.debugLook)")
+            return true
+        }
         // easelThumbnails=<label>: "easel thumbnails <label>: drawn=<n> onMain=<n>", Library ▸ Easels' thumbnails drawn
         // so far and how many of them on the main thread (none: EaselThumbnail draws on a queue of its own).
         if let label = dict["easelThumbnails"] {
