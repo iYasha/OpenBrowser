@@ -121,7 +121,7 @@ extension NowPlayingCard {
 /// The card's colours for a theme colour and scheme. Arc derives them from the window palette
 /// (`backgroundExtra`, `PlaybackControlForeground`, `tintedLight`, `shadedDark`); OpenBrowser has no Arc
 /// palette, so its shades are rebuilt from the theme colour (SpaceTheme.shadedDark).
-/// Settings ▸ Tabs ▸ "Player in the space's colour" (`tint` .theme, Ideas #366, not in Arc): the fill
+/// Settings ▸ Tabs ▸ "Player in the space’s color" (`tint` .theme, Ideas #366, not in Arc): the fill
 /// is the sidebar's own colour under a selected tab's white (NowPlayingTint.themeFill); the rest stays.
 /// Under the translucent sidebar too, `glass` is the colour laid over the card's own capture of what is
 /// behind the window (NowPlayingTint.glassOverlay, NowPlayingFillView), and `fill` stands in where there's none.

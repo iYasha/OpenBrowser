@@ -12,7 +12,7 @@ enum ContainerLinkOpen {
         guard let app = NSApp.delegate as? AppDelegate, let window = window ?? app.main?.window else { return }
         guard let parsed = ContainerLink.parse(link) else {
             OpenBrowserLog.note("container link from \(source) refused: no name, or not an http or https page")
-            AppDialog(title: "OpenBrowser Can’t Open This Container Link",
+            AppDialog(title: "OpenBrowser can’t open this container link",
                       message: "It needs a container name and a web page (http or https).").present(over: window) { _ in }
             return
         }

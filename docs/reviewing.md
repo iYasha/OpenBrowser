@@ -91,6 +91,10 @@ spent on six space swipes went from about 1900 ms to 440 ms. Keep it that way.
 - **Matches the code around it.** Naming, structure, comment style. Doc comments say *why*,
   and an Arc-derived value says where it came from. No dead code, debug prints, commented-out
   code or leftover flags.
+- **Words follow `Wording`** (OpenBrowserCore): Title Case for toasts (four words or fewer), menu items,
+  buttons and tooltips; sentence case for Settings rows, headers, body text and alert titles; "…", "’",
+  US spelling; no "Enable", colon, "I" or other browser in a Settings row. Arc's own labels stay word for
+  word. `WordingTests` checks Settings, toasts and alert titles; menus and tooltips are read by eye.
 - **Correct in the cases that aren't the demo:** light and dark, every theme and the White and
   Black folder icon styles, 1x and 2x and moving between them, row reuse (a row taking a
   different item must drop the old one's state), empty and huge inputs, a window that isn't key.

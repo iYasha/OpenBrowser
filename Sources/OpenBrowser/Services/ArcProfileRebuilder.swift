@@ -13,7 +13,7 @@ enum ArcProfileRebuilder {
     /// Asks, moves the spaces and restarts; says so when there is nothing to do or Arc can't be read.
     static func run(store: SidebarStore, relaunch: @escaping () -> Void) {
         guard let plan = try? ArcImporter.plan() else {
-            alert("OpenBrowser couldn't read Arc's spaces.", "Arc's sidebar file is missing or in a format this version doesn't know.")
+            alert("OpenBrowser couldn’t read Arc’s spaces", "Arc’s sidebar file is missing or in a format this version doesn’t know.")
             return
         }
         let moves = store.arcProfileMoves(plan)
@@ -50,7 +50,7 @@ enum ArcProfileRebuilder {
             let map = store.applyArcProfileMoves(moves)
             OpenBrowserLog.note("rebuild from Arc: moved \(moves.count) space(s), \(credentials.cookies.count) cookies, \(credentials.logins.count) passwords")
             if !credentials.isEmpty, !(await Task.detached(priority: .userInitiated) { CredentialImport.stage(credentials, profiles: map) }.value) {
-                alert("OpenBrowser couldn't save Arc's sign-ins.", "The spaces moved, but they start signed out.")
+                alert("OpenBrowser couldn’t save Arc’s sign-ins", "The spaces moved, but they start signed out.")
             }
             scopeExtensions(map, store: store)
             seedPins(map)

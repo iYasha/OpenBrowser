@@ -14,7 +14,7 @@ extension MainWindowController {
             guard let self, let rt = self.browsers.runtime(for: id), rt.reader == nil else { return }
             guard let article else {
                 OpenBrowserLog.note("reader: no article on the page")
-                if id == self.selectedTabID { self.showToast("No article to read on this page") }
+                if id == self.selectedTabID { self.showToast("No Article Found") }
                 return
             }
             self.openReader(article, in: id)

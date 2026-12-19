@@ -9,7 +9,7 @@ extension PageCommands {
     static func installApp(_ host: PageCommandHost) {
         guard let b = host.commandBrowser, let window = host.commandWindow, let page = host.commandPage else { return }
         guard page.url.hasPrefix("http://") || page.url.hasPrefix("https://") else {
-            host.showCommandToast("Only a Website Installs as an App", action: nil)
+            host.showCommandToast("Not a Website", action: nil)
             return
         }
         b.prepareAppInstall { [weak host, weak window, weak b] info in
@@ -17,7 +17,7 @@ extension PageCommands {
                 guard let host, let window, let b else { return }
                 guard let info else {
                     OpenBrowserLog.note("install app: the engine can't install \(page.url)")
-                    host.showCommandToast("This Page Can’t Be Installed", action: nil)
+                    host.showCommandToast("Can’t Install This Page", action: nil)
                     return
                 }
                 let read = info["name"] as? String ?? page.title

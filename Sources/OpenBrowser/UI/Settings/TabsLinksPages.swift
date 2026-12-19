@@ -29,7 +29,7 @@ struct PreviewsPage: View {
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .settingsSearchTarget("Show Previews")
+            .settingsSearchTarget("Show previews")
             .padding(.top, 16)
         }
     }

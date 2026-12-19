@@ -27,7 +27,7 @@ struct PluginsPane: View {
                     } trailing: {
                         HStack(spacing: 12) {
                             if !registry.isBundled(package) { Button("Remove…") { remove(package) } }
-                            Toggle("Enable \(package.manifest.name)", isOn: Binding(
+                            Toggle("Use \(package.manifest.name)", isOn: Binding(
                                 get: { registry.isEnabled(package.manifest.id) },
                                 set: { enabled in Task { await registry.setEnabled(enabled, id: package.manifest.id) } }
                             )).labelsHidden().settingsSwitch()

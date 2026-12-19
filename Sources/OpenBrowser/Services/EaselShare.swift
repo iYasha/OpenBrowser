@@ -27,7 +27,7 @@ enum EaselShare {
             await MainActor.run {
                 guard let made else {
                     OpenBrowserLog.note("easel share: too big")
-                    toast("This Easel Is Too Big to Share")
+                    toast("Too Big to Share")
                     return
                 }
                 // The Mac's clipboard (a scenario's copy has one of its own, OPENBROWSER_TEST_PASTEBOARD).
@@ -37,7 +37,7 @@ enum EaselShare {
                 OpenBrowserLog.note("easel share: \(easel.items.count) items, \(made.link.count) characters, pictures \(made.fit), \(EaselShareLink.prefix)")
                 switch made.fit {
                 case .full, .shrunk: toast("Copied Easel URL")
-                case .dropped: toast("Copied Easel URL, Without Its Pictures")
+                case .dropped: toast("Copied URL Without Pictures")
                 }
             }
         }
@@ -76,7 +76,7 @@ enum EaselShare {
         }
         guard let received = EaselShareLink.easel(from: url) else {
             OpenBrowserLog.note("easel link from \(page) doesn't read")
-            AppDialog(title: "This Easel Link Doesn’t Work",
+            AppDialog(title: "This Easel link doesn’t work",
                       message: "It may have been cut short when it was copied.").present(over: window) { _ in }
             return
         }
@@ -89,7 +89,7 @@ enum EaselShare {
         dialog.present(over: window) { response in
             guard response == .alertFirstButtonReturn else { return }
             guard let added = add(received) else {
-                AppDialog(title: "OpenBrowser Couldn’t Add This Easel", message: "The Easel couldn’t be read or saved on this Mac.").present(over: window) { _ in }
+                AppDialog(title: "OpenBrowser couldn’t add this Easel", message: "The Easel couldn’t be read or saved on this Mac.").present(over: window) { _ in }
                 return
             }
             let controller = app.mainWindows.first { $0.window === window } ?? app.main

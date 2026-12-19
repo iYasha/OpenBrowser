@@ -88,7 +88,7 @@ struct SystemAboutPage: View {
                 SettingsCardDivider()
                 // Arc's Advanced ▸ "Allow window dragging from the top of webpages".
                 SettingsToggleRow("Allow window dragging from the top of webpages",
-                                  detail: "A drag near the top of a page moves the window, as in Arc.",
+                                  detail: "A drag near the top of a page moves the window.",
                                   isOn: $store.settings.pageTopWindowDrag)
                 SettingsCardDivider()
                 // Arc's General ▸ "Warn before quitting". Off while Keep OpenBrowser in the menu bar is on: say so rather than
@@ -220,7 +220,7 @@ struct SystemEnvironmentPage: View {
             SettingsFeatureCard {
                 // GitHub #1068, not in Arc: the see-through window's shadow kept macOS redrawing an idle window on some Macs.
                 SettingsPlainRow("Power saving mode",
-                                 detail: "Windows drop their shadow to save power, like Arc’s Battery Saver.",
+                                 detail: "Windows drop their shadow to save power.",
                                  trailing: {
                                      Picker("Power saving mode", selection: $store.settings.powerSaving) {
                                          ForEach(PowerSaving.allCases, id: \.self) { Text($0.title).tag($0) }

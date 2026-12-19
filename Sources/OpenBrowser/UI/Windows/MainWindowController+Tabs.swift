@@ -610,7 +610,7 @@ extension MainWindowController {
         let url = dir.appendingPathComponent(PageCommands.captureFileName())
         guard (try? png.write(to: url)) != nil, let service = NSSharingService(named: .composeMessage),
               service.canPerform(withItems: [url]) else {
-            showCaptureToast("Messages Isn't Available", in: peek)
+            showCaptureToast("Messages Isn’t Available", in: peek)
             return
         }
         service.perform(withItems: [url])

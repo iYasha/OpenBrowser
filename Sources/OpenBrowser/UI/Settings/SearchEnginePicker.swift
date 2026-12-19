@@ -93,7 +93,7 @@ struct SearchEnginePicker: View {
             case .alertFirstButtonReturn:
                 guard let pasted = KagiSessionLink.token(in: field.stringValue) else {
                     let wrong = NSAlert()
-                    wrong.messageText = "That isn't a Kagi session link"
+                    wrong.messageText = "That isn’t a Kagi session link"
                     wrong.informativeText = "Copy the private session link from kagi.com ▸ Settings ▸ Account and paste it whole."
                     wrong.beginSheetModal(for: window)
                     return

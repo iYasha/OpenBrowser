@@ -92,7 +92,7 @@ struct LinksPane: View {
                                           isOn: $store.settings.splitMiddleClickAddsPane) { SettingsArt.splitMiddleClickAddsPane }
                         SettingsCardDivider()
                         SettingsSwitchRow("More than four panes in a split",
-                                          detail: "Up to \(SplitPaneLimit.more) panes in a split, not Arc’s four.",
+                                          detail: "Up to \(SplitPaneLimit.more) panes in a split instead of four.",
                                           isOn: $store.settings.splitMorePanes) { SettingsArt.splitMorePanes }
                         SettingsCardDivider()
                         // Not in Arc (Discussion #1050), off by default: Arc's splits are one row or one column.

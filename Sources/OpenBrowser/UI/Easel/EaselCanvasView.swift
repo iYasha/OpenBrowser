@@ -1407,7 +1407,7 @@ final class EaselSheetView: NSView, NSTextFieldDelegate, NSMenuItemValidation {
     func debugTextColor(_ name: String) -> String {
         func firstText() -> Easel.Item? { document.items.first { if case .text = $0.kind { return true } else { return false } } }
         if firstText() == nil {
-            let text = Easel.Item(kind: .text("Colour me", size: 24), frame: .init(x: 120, y: 420, width: 240, height: 40))
+            let text = Easel.Item(kind: .text("Color me", size: 24), frame: .init(x: 120, y: 420, width: 240, height: 40))
             commit("Text") { $0.items.append(text) }
             addTextField(for: text)
         }

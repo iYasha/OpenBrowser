@@ -129,7 +129,7 @@ struct DesignSidebarPage: View {
                 SettingsCardDivider()
                 // GitHub #1229, not in Arc (Zen's): Arc's hidden sidebar waits 0.1 s at the edge (FloatingSidebarGeometry.revealWait).
                 SettingsSwitchRow("Show the hidden sidebar without waiting",
-                                  detail: "The hidden sidebar slides out without Arc’s short pause.",
+                                  detail: "The hidden sidebar slides out as soon as the pointer reaches the edge.",
                                   isOn: $store.settings.revealHiddenSidebarAtOnce) { SettingsArt.revealHiddenSidebarAtOnce }
                 SettingsCardDivider()
                 // Not in Arc: Arc 1.176.0 ignores a click on the page beside the open Library (LibraryClickBeside).
@@ -211,7 +211,7 @@ struct DesignSidebarPage: View {
             SettingsFeatureCard {
                 // GitHub #971, not in Arc (Dia has it): open folders on cards (SidebarFolderCards).
                 SettingsSwitchRow("Open folders on cards",
-                                  detail: "An open folder sits on a colored card, as in Dia.",
+                                  detail: "An open folder sits on a colored card.",
                                   isOn: $store.settings.folderCards) { SettingsArt.folderCards }
                 // Discord (Ady, 9 Dec 2026), on cards only: Dia's site icon on a folder, or Arc's folder (GroupIcon).
                 if SettingsGate.siteIconsOnFolders.isOpen(gate) {
@@ -231,7 +231,7 @@ struct DesignSidebarPage: View {
                 // Discussion #915, not in Arc: emoji, Replace Folder and Apple Intelligence's suggestions in a folder's
                 // Change Icon… (FolderIconLook, FolderIconSuggestion).
                 SettingsSwitchRow("More folder icons",
-                                  detail: "Change Icon… offers emoji and suggested symbols.",
+                                  detail: "“Change Icon…” offers emoji and suggested symbols.",
                                   isOn: $store.settings.moreFolderIcons) { SettingsArt.moreFolderIcons }
             }
 
@@ -244,8 +244,8 @@ struct DesignSidebarPage: View {
                 if SettingsGate.playerTint.isOpen(gate) {
                     SettingsCardDivider()
                     // Ideas #366, not in Arc: the now-playing cards in the sidebar's colour (NowPlayingTint).
-                    SettingsSwitchRow("Player in the space’s colour",
-                                      detail: "The player takes your space’s colour.",
+                    SettingsSwitchRow("Player in the space’s color",
+                                      detail: "The player takes your space’s color.",
                                       isOn: Binding(get: { store.settings.nowPlayingTint == .theme },
                                                     set: { store.settings.nowPlayingTint = $0 ? .theme : .arc })) { SettingsArt.nowPlayingTint }
                 }
