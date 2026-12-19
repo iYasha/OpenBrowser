@@ -126,6 +126,12 @@ Before that walk, ⌘W on a Today tab follows Arc 1.177 and Dia 1.60 (10 Dec 202
 The window is Arc's since GitHub #372 (684 × 650 pt, eight tabs in a toolbar, measured on Arc 1.172.2: see "Arc Settings window" in
 arc-reverse-engineering.md). Arc's seven tabs after Account are OpenBrowser's in Arc's order; OpenBrowser's first tab has the member card, sync and Share OpenBrowser in Account's place (no account) and carries the user's first name, and
 Privacy and Extensions follow Advanced. Tabs, Plugins and Performance have no tab: their rows sit in General, Extensions and Advanced.
+The window is wider than Arc's by a 179 pt list down its left, on every tab but the first (UI/UX audit S4, Ivan, Dec 2026):
+a tab's pages, or for a tab of one page its sections, which a click scrolls to and which light up as the page scrolls
+(`SettingsSections`). Beside it every tab's page is Arc's 684 pt with Arc's 556 pt cards at x 244, so a click along the
+tabs moves nothing sideways (`SettingsColumns`, scenario settings-columns); Shortcuts' list and the chosen action beside it
+are Arc's 340 + 200 pt, its big keys smaller when there are four. The first tab keeps the whole window, 34 pt in: its
+rows beside the member card ran to two lines in Arc's page.
 OpenBrowser's own, not in Arc (Discussion #1089): a magnifier at the title bar's right end, and ⌘F, put a search field in the
 tabs' place; every word typed has to start a word of a row's name, details, section or tab (`SettingsSearch`), and a
 picked result opens its tab scrolled to the row, lit for a moment. The index is generated from the panes

@@ -1,0 +1,63 @@
+# Settings' content stays put between tabs (UI/UX audit S4, Ivan, Dec 2026). Only the tabs with pages had the list
+# down the left; the six without stretched their cards to 736 pt at x 64, so a click along the tabs moved the content
+# 180 pt sideways and back. Every tab has the list now, and Arc's 684 pt page beside it with the cards 556 pt wide at
+# x 244 (SettingsColumns). The first tab keeps the whole window: its rows beside the member card ran to two lines in
+# Arc's page. A tab of one page lists its sections, by its headers: a click scrolls the page to one, and the one being
+# read is lit.
+budget rss=700 stalls50=20
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
+openbrowser://open?url=${PAGE}?n=columns
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+wait 1
+openbrowser://action/settings
+wait 1
+openbrowser://debug?settingsList=account
+expect-log settings list account: sync rows none lit none list none content 34\+796$
+
+openbrowser://debug?settingsPane=general
+wait 1
+openbrowser://debug?settingsList=general
+expect-log settings list general: general rows Address bar\|New tab opens\|Browsing\|When OpenBrowser opens lit Address bar list 179 content 244\+556$
+# A click on a section scrolls to it and lights it, the last one too, which can't reach the top.
+openbrowser://debug?settingsSection=Browsing
+wait 1
+openbrowser://debug?settingsList=browsing
+expect-log settings list browsing: general rows .* lit Browsing list 179 content 244\+556$
+openbrowser://debug?settingsSection=When OpenBrowser opens
+wait 1
+openbrowser://debug?settingsList=when
+expect-log settings list when: general rows .* lit When OpenBrowser opens list 179 content 244\+556$
+openbrowser://debug?settingsSection=Address bar
+wait 1
+openbrowser://debug?settingsList=back
+expect-log settings list back: general rows .* lit Address bar list 179 content 244\+556$
+
+openbrowser://debug?settingsPane=profiles
+wait 1
+openbrowser://debug?settingsList=profiles
+expect-log settings list profiles: profiles rows Profiles\|Your Data and Settings lit Profiles list 179 content 244\+556$
+openbrowser://debug?settingsPane=design/sidebar
+wait 1
+openbrowser://debug?settingsList=design
+expect-log settings list design: design/sidebar rows Address bar\|Sidebar\|Pages\|App icon\|Command bar lit Sidebar list 179 content 244\+556$
+openbrowser://debug?settingsPane=tabs/behavior
+wait 1
+openbrowser://debug?settingsList=tabs
+expect-log settings list tabs: tabs/behavior rows .* lit Behavior list 179 content 244\+556$
+# Shortcuts keeps its list and the chosen action beside it, inside Arc's page.
+openbrowser://debug?settingsPane=shortcuts
+wait 1
+openbrowser://debug?settingsList=shortcuts
+expect-log settings list shortcuts: shortcuts rows Shortcuts lit Shortcuts list 179 content 244\+556$
+openbrowser://debug?settingsPane=system/about
+wait 1
+openbrowser://debug?settingsList=system
+expect-log settings list system: system/about rows About\|Environment\|Reports lit About list 179 content 244\+556$
+openbrowser://debug?settingsPane=privacy
+wait 1
+openbrowser://debug?settingsList=privacy
+expect-log settings list privacy: privacy rows Content blocking\|Connection security\|Passkeys\|Translation\|Data lit Content blocking list 179 content 244\+556$
+openbrowser://debug?settingsPane=extensions
+wait 1
+openbrowser://debug?settingsList=extensions
+expect-log settings list extensions: extensions rows Installed extensions\|.* lit Installed extensions list 179 content 244\+556$
