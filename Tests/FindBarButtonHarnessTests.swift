@@ -28,7 +28,7 @@ enum FindBarButtonHarnessTests {
         RunLoop.main.run(until: Date().addingTimeInterval(0.2))
         bar.layoutSubtreeIfNeeded()
         // #1812, Arc: an empty field shows only the ✕ and says "Find in page...".
-        expect(bar.partsReadout.hasPrefix("nothing arrows=none close=284 placeholder=Find in page... border=0 shadow=1"),
+        expect(bar.partsReadout.hasPrefix("nothing arrows=none close=284 placeholder=Find in page... border=1 shadow=1"),
                "an empty bar shows only the ✕: \(bar.partsReadout)")
         overlay.findQuery = "Row"
         RunLoop.main.run(until: Date().addingTimeInterval(0.2))

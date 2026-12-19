@@ -26,7 +26,8 @@ final class AskOnPageState {
 
 enum AskOnPageMetrics {
     static let rowHeight: CGFloat = 48
-    static let radius: CGFloat = 10
+    /// A card over the page (OverPageCard, UI audit C3).
+    static let radius: CGFloat = OverPageCard.radius
 }
 
 /// One window's existing card and Find callbacks, backed by exactly one guided service.

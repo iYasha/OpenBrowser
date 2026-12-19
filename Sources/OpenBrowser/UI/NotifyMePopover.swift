@@ -13,10 +13,10 @@ struct NotifyMeModel {
     var stopWatching: () -> Void = {}
 }
 
-/// Notify Me's popover (OpenBrowser's own, Arc had none), made from the translate popover's pieces so it looks like a
-/// neighbour of it: the same 236 pt width, 10 pt insets, material, 14 pt text and 32 pt buttons. It hangs under the
-/// site controls' button, like the Site Control Center. The page's name over a field for what to look for, the
-/// frequency as a menu button, and Notify Me (Done on a page already watched) with Stop Watching beside it.
+/// Notify Me's popover (OpenBrowser's own, Arc had none), one of the toolbar popovers (PopoverSpec, UI audit C3): it
+/// asks one question. A bell badge beside "Tell me when this page changes", a field for what to look for ("Any change"
+/// while empty), then the frequency as a menu button beside Notify Me (Done on a page already watched), and Stop
+/// Watching under them on a watched page. It hangs under the site controls' button, like the Site Control Center.
 @MainActor
 final class NotifyMePopover: NSObject, NSPopoverDelegate {
     private var popover: NSPopover?
@@ -61,15 +61,14 @@ final class NotifyMePopover: NSObject, NSPopoverDelegate {
 }
 
 final class NotifyMePopoverView: NSView, NSTextFieldDelegate {
-    static let width: CGFloat = 236
-    private static let inset: CGFloat = 10
+    static let width = PopoverSpec.width
 
     private let model: NotifyMeModel
-    private let title = NSTextField(labelWithString: "Notify Me")
-    private let page: NSTextField
+    private let badge = NSView()
+    private let bell = NSImageView()
+    private let question = NSTextField(wrappingLabelWithString: NotifyMePopoverCopy.question)
     private let fieldBox = NSView()
     let field = NSTextField(string: "")
-    private let hint = NSTextField(wrappingLabelWithString: "Leave empty to be told about any change.")
     let frequency: TranslatePopoverButton
     private let error = NSTextField(wrappingLabelWithString: "")
     private let notificationsNote = NSTextField(wrappingLabelWithString: "Notifications for OpenBrowser are turned off in System Settings, so matches will show in OpenBrowser only.")
@@ -87,27 +86,32 @@ final class NotifyMePopoverView: NSView, NSTextFieldDelegate {
     init(model: NotifyMeModel) {
         self.model = model
         interval = model.watch?.interval ?? .daily
-        page = NSTextField(labelWithString: model.pageTitle.isEmpty ? model.host : model.pageTitle)
-        frequency = TranslatePopoverButton(title: Self.frequencyTitle(interval), prominent: false)
-        primary = TranslatePopoverButton(title: model.watch == nil ? "Notify Me" : "Done", prominent: true)
+        frequency = TranslatePopoverButton(title: NotifyMePopoverCopy.frequency(interval), prominent: false, menu: true)
+        primary = TranslatePopoverButton(title: NotifyMePopoverCopy.confirm(watching: model.watch != nil), prominent: true)
         stop = model.watch == nil ? nil : TranslatePopoverButton(title: "Stop Watching", prominent: false)
         super.init(frame: NSRect(origin: .zero, size: NSSize(width: Self.width, height: 160)))
-        wantsLayer = true
+        badge.wantsLayer = true
+        badge.layer?.cornerRadius = PopoverSpec.badge / 2
+        bell.image = NSImage(systemSymbolName: "bell", accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: 13, weight: .medium))
+        badge.addSubview(bell)
         fieldBox.wantsLayer = true
-        fieldBox.layer?.cornerRadius = 4
+        fieldBox.layer?.cornerRadius = PopoverSpec.fieldRadius
         fieldBox.layer?.cornerCurve = .continuous
+        fieldBox.layer?.borderWidth = 1
 
-        title.font = .systemFont(ofSize: 14, weight: .semibold)
-        page.font = .systemFont(ofSize: 12)
-        page.lineBreakMode = .byTruncatingTail
-        for label in [hint, error, notificationsNote] {
+        question.font = .systemFont(ofSize: PopoverSpec.textSize)
+        question.maximumNumberOfLines = 2
+        // The page it watches, for VoiceOver: the popover hangs under that page's own button.
+        question.setAccessibilityHelp(model.pageTitle.isEmpty ? model.host : model.pageTitle)
+        for label in [error, notificationsNote] {
             label.font = .systemFont(ofSize: 12)
             label.maximumNumberOfLines = 0
         }
         error.isHidden = true
         notificationsNote.isHidden = !model.notificationsOff
 
-        field.font = .systemFont(ofSize: 13)
+        field.font = .systemFont(ofSize: PopoverSpec.textSize)
         field.isBordered = false
         field.drawsBackground = false
         field.focusRingType = .none
@@ -119,7 +123,7 @@ final class NotifyMePopoverView: NSView, NSTextFieldDelegate {
         field.setAccessibilityIdentifier("notifyMeLookFor")
         fieldBox.addSubview(field)
 
-        for v in [title, page, fieldBox, hint, frequency, error, notificationsNote, primary] as [NSView] { addSubview(v) }
+        for v in [badge, question, fieldBox, error, notificationsNote, frequency, primary] as [NSView] { addSubview(v) }
         if let stop { addSubview(stop) }
 
         frequency.setAccessibilityLabel("Frequency")
@@ -130,9 +134,7 @@ final class NotifyMePopoverView: NSView, NSTextFieldDelegate {
         primary.action = { [weak self] in self?.confirm() }
         stop?.setAccessibilityIdentifier("notifyMeStop")
         stop?.action = { [weak self] in self?.model.stopWatching() }
-        title.setAccessibilityIdentifier("notifyMeTitle")
-        page.setAccessibilityIdentifier("notifyMePage")
-        hint.setAccessibilityIdentifier("notifyMeHint")
+        question.setAccessibilityIdentifier("notifyMeTitle")
         error.setAccessibilityIdentifier("notifyMeError")
         error.setAccessibilityRole(.staticText)
         notificationsNote.setAccessibilityIdentifier("notifyMeNotificationsOff")
@@ -143,28 +145,24 @@ final class NotifyMePopoverView: NSView, NSTextFieldDelegate {
 
     override var isFlipped: Bool { true }
 
-    private static func frequencyTitle(_ interval: PageWatchInterval) -> String { "Check " + interval.title }
-
     // MARK: Looks
 
-    /// The popover's own appearance (it follows macOS), as TranslatePopoverView's.
+    /// The popover's own appearance (it follows macOS), as TranslatePopoverView's: no fill of its own over the material.
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
         let ink = TranslatePopoverButton.ink(for: self)
-        let dark = ink == .white
-        // Without this the two fills fade for a quarter of a second when the appearance flips.
+        // Without this the fills fade for a quarter of a second when the appearance flips.
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        layer?.backgroundColor = (dark ? NSColor(srgbRed: 0.23, green: 0.23, blue: 0.24, alpha: 0.86)
-                                       : NSColor(srgbRed: 0.96, green: 0.96, blue: 0.965, alpha: 0.86)).cgColor
-        fieldBox.layer?.backgroundColor = ink.withAlphaComponent(0.06).cgColor
+        badge.layer?.backgroundColor = ink.withAlphaComponent(0.08).cgColor
+        fieldBox.layer?.backgroundColor = (ink == .white ? NSColor.black.withAlphaComponent(0.2) : NSColor.white).cgColor
+        fieldBox.layer?.borderColor = ink.withAlphaComponent(0.12).cgColor
         CATransaction.commit()
-        title.textColor = ink.withAlphaComponent(0.88)
-        page.textColor = ink.withAlphaComponent(0.55)
-        field.textColor = ink.withAlphaComponent(0.88)
-        field.placeholderAttributedString = NSAttributedString(string: "What should OpenBrowser look for?", attributes: [
-            .font: field.font ?? NSFont.systemFont(ofSize: 13), .foregroundColor: ink.withAlphaComponent(0.4)])
-        hint.textColor = ink.withAlphaComponent(0.55)
+        bell.contentTintColor = ink.withAlphaComponent(0.82)
+        question.textColor = .labelColor
+        field.textColor = .labelColor
+        field.placeholderAttributedString = NSAttributedString(string: NotifyMePopoverCopy.placeholder, attributes: [
+            .font: field.font ?? NSFont.systemFont(ofSize: PopoverSpec.textSize), .foregroundColor: ink.withAlphaComponent(0.4)])
         notificationsNote.textColor = ink.withAlphaComponent(0.55)
         error.textColor = .systemRed
     }
@@ -183,37 +181,31 @@ final class NotifyMePopoverView: NSView, NSTextFieldDelegate {
     // MARK: Layout
 
     private struct Rows {
-        var title: CGFloat, page: CGFloat, field: CGFloat, hint: CGFloat, hintHeight: CGFloat, frequency: CGFloat
-        var error: CGFloat, errorHeight: CGFloat, note: CGFloat, noteHeight: CGFloat, buttons: CGFloat, height: CGFloat
+        var badge: CGRect, question: CGRect, field: CGFloat
+        var error: CGFloat, errorHeight: CGFloat, note: CGFloat, noteHeight: CGFloat, buttons: CGFloat, stop: CGFloat, height: CGFloat
     }
 
     private func rows() -> Rows {
-        let inset = Self.inset
-        let textWidth = Self.width - 2 * inset
-        func height(_ label: NSTextField) -> CGFloat {
-            label.isHidden ? 0 : ceil(label.sizeThatFits(NSSize(width: textWidth, height: 10_000)).height)
+        let inset = PopoverSpec.inset, gap = PopoverSpec.rowGap
+        func height(_ label: NSTextField, width: CGFloat = PopoverSpec.contentWidth) -> CGFloat {
+            label.isHidden ? 0 : ceil(label.sizeThatFits(NSSize(width: width, height: 10_000)).height)
         }
-        var y = inset
-        let titleY = y
-        y += 18
-        let pageY = y
-        y += 16 + 8
+        let row = PopoverSpec.badgeRow(top: inset, textHeight: height(question, width: PopoverSpec.textWidthBesideBadge))
+        var y = inset + row.height + gap
         let fieldY = y
-        y += 28 + 6
-        let hintY = y
-        let hintHeight = height(hint)
-        y += hintHeight + 10
-        let frequencyY = y
-        y += 32
+        y += PopoverSpec.fieldHeight
         var errorY: CGFloat = 0, noteY: CGFloat = 0
         let errorHeight = height(error), noteHeight = height(notificationsNote)
         if errorHeight > 0 { y += 8; errorY = y; y += errorHeight }
         if noteHeight > 0 { y += 8; noteY = y; y += noteHeight }
-        y += 10
+        y += gap
         let buttonsY = y
-        y += 32 + inset
-        return Rows(title: titleY, page: pageY, field: fieldY, hint: hintY, hintHeight: hintHeight, frequency: frequencyY,
-                    error: errorY, errorHeight: errorHeight, note: noteY, noteHeight: noteHeight, buttons: buttonsY, height: y)
+        y += PopoverSpec.buttonHeight
+        var stopY: CGFloat = 0
+        if stop != nil { y += PopoverSpec.buttonGap; stopY = y; y += PopoverSpec.buttonHeight }
+        y += inset
+        return Rows(badge: row.badge, question: row.text, field: fieldY, error: errorY, errorHeight: errorHeight, note: noteY,
+                    noteHeight: noteHeight, buttons: buttonsY, stop: stopY, height: y)
     }
 
     /// Sizes the popover to its lines: the error and the notifications note come and go.
@@ -226,25 +218,27 @@ final class NotifyMePopoverView: NSView, NSTextFieldDelegate {
 
     override func layout() {
         super.layout()
-        let inset = Self.inset
-        let w = Self.width - 2 * inset
+        let inset = PopoverSpec.inset
+        let w = PopoverSpec.contentWidth
         let r = rows()
-        title.frame = NSRect(x: inset, y: r.title, width: w, height: 18)
-        page.frame = NSRect(x: inset, y: r.page, width: w, height: 16)
-        fieldBox.frame = NSRect(x: inset, y: r.field, width: w, height: 28)
+        badge.frame = r.badge
+        bell.frame = badge.bounds
+        question.frame = r.question
+        fieldBox.frame = NSRect(x: inset, y: r.field, width: w, height: PopoverSpec.fieldHeight)
         let fh = ceil(field.intrinsicContentSize.height)
-        field.frame = NSRect(x: 8, y: (28 - fh) / 2, width: w - 16, height: fh)
-        hint.frame = NSRect(x: inset, y: r.hint, width: w, height: r.hintHeight)
-        frequency.frame = NSRect(x: inset, y: r.frequency, width: w, height: 32)
+        field.frame = NSRect(x: 8, y: (PopoverSpec.fieldHeight - fh) / 2, width: w - 16, height: fh)
         error.frame = NSRect(x: inset, y: r.error, width: w, height: r.errorHeight)
         notificationsNote.frame = NSRect(x: inset, y: r.note, width: w, height: r.noteHeight)
-        if let stop {
-            let bw = (w - 7) / 2
-            stop.frame = NSRect(x: inset, y: r.buttons, width: bw, height: 32)
-            primary.frame = NSRect(x: inset + bw + 7, y: r.buttons, width: bw, height: 32)
-        } else {
-            primary.frame = NSRect(x: inset, y: r.buttons, width: w, height: 32)
-        }
+        let pair = PopoverSpec.pair(top: r.buttons)
+        frequency.frame = pair.leading
+        primary.frame = pair.trailing
+        stop?.frame = NSRect(x: inset, y: r.stop, width: w, height: PopoverSpec.buttonHeight)
+    }
+
+    /// For openbrowser://debug?popoverSpec=: the popover against PopoverSpec.
+    var specReadout: String {
+        "\(popoverFrameReadout) badge=\(Int(badge.frame.width)) text=\(Int(question.font?.pointSize ?? 0)) "
+            + "buttons=" + ([frequency, primary] + (stop.map { [$0] } ?? [])).map(\.specReadout).joined(separator: ",")
     }
 
     // MARK: Actions
@@ -267,7 +261,7 @@ final class NotifyMePopoverView: NSView, NSTextFieldDelegate {
 
     func choose(_ choice: PageWatchInterval) {
         interval = choice
-        frequency.setTitle(Self.frequencyTitle(choice))
+        frequency.setTitle(NotifyMePopoverCopy.frequency(choice))
         frequency.setAccessibilityValue(choice.title)
     }
 
