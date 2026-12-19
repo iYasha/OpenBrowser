@@ -481,6 +481,12 @@ a Previews card keeps that card, and the row keeps Arc's close button and shows 
 - Sidebar corners (Arc 1.177.0, 15 Dec 2026): 12 pt continuous corners on the address field, favorites and the
   standard tab fill. Header buttons, Library, Space icons and the plus button use 6 pt continuous hover corners.
   See [Sidebar corner curves](arc-reverse-engineering.md#sidebar-corner-curves-arc-11770-15-dec-2026).
+  A row's ✕ and mute, the player's buttons and a split pane's ✕ use the same 6 pt: Arc measured 6 on a pane's close
+  fill too, and the rows' 7 pt was OpenBrowser's own (UI audit A1, Ivan, 19 Dec 2026). Settings ▸ Design ▸ Sidebar ▸
+  Tab size ▸ Corners (OpenBrowser's own) scales every one of these with the rows and tiles: the space's name (12), the
+  hover squares (6), the address field's accessories (9), Arc's player card (6), the drop strip (10) and badge (11),
+  the empty favorites card (12) and the Library's search field and Filter (12), each Arc's at 100 % and square at 0 %
+  (`SidebarCorners`, scenario corner-roundness).
 
 - Command bar (⌘T / File ▸ New Tab…), 7 Nov 2026, 57 fps region recordings of both apps: Arc's bar is
   there complete from one frame to the next, no fade or scale; OpenBrowser's too. Matches.
