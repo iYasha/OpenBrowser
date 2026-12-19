@@ -1,11 +1,12 @@
 import Foundation
 
-/// The question OpenBrowser's permission sheet asks for a page's request. `kinds` is OpenBrowserCEF's bit set:
+/// The question OpenBrowser's permission prompt asks for a page's request. `kinds` is OpenBrowserCEF's bit set:
 /// 1 camera, 2 microphone, 4 location, 8 notifications, 16 a type OpenBrowserCEF can't name, and from
 /// 1 << 5 Chrome's other types. Notifications ask like the others (Arc asks too; Messenger and
 /// the like need them), up to 0.1.27 they were denied without a sheet. Every type has Chrome's
-/// own words, so the sheet says what Allow gives (#137: Calendar's sheet said only "a browser
-/// permission").
+/// own words, so the prompt says what Allow gives (#137: Calendar's sheet said only "a browser
+/// permission"). The popover from the site controls and the card over a page without them ask the same
+/// question, naming the site by its host: the card's "<origin> wants to …" showed a scheme and a port.
 public enum PermissionPrompt {
     /// Chrome's wording (its *_PERMISSION_FRAGMENT strings), in the order the sheet lists them.
     public static let requests: [(kind: UInt, wants: String)] = [
@@ -36,18 +37,6 @@ public enum PermissionPrompt {
         (1 << 28, "sign you in automatically"),
     ]
 
-    public static func message(origin: String, kinds: UInt) -> String {
-        var devices: [String] = []
-        if kinds & 1 != 0 { devices.append("camera") }
-        if kinds & 2 != 0 { devices.append("microphone") }
-        if kinds & 4 != 0 { devices.append("location") }
-        var wants = devices.isEmpty ? [] : ["use your \(list(devices))"]
-        wants += requests.filter { kinds & $0.kind != 0 }.map(\.wants)
-        if kinds & 16 != 0, !wants.isEmpty { wants.append("use another browser permission") }
-        return wants.isEmpty ? "\(origin) is asking for a browser permission"
-                             : "\(origin) wants to \(list(wants))"
-    }
-
     /// Arc 1.174's question in the popover that hangs from the address field's site controls (#943): "Allow
     /// meet.google.com to access your camera, microphone?". The camera, microphone and location are what it
     /// accesses, listed with commas as Arc does; every other kind keeps Chrome's words. The site is its host.
@@ -63,7 +52,16 @@ public enum PermissionPrompt {
         return wants.isEmpty ? "Allow \(site) to use a browser permission?" : "Allow \(site) to \(list(wants))?"
     }
 
-    /// The site as the popover names it: the origin's host, with its port when it has one.
+    /// Where the site is in `question`: the host right after "Allow ", which the prompt sets in bold. nil for a
+    /// sentence that isn't this site's question.
+    public static func siteRange(in question: String, origin: String) -> Range<String.Index>? {
+        let lead = "Allow ", site = host(origin)
+        guard !site.isEmpty, question.hasPrefix(lead + site + " ") else { return nil }
+        let start = question.index(question.startIndex, offsetBy: lead.count)
+        return start..<question.index(start, offsetBy: site.count)
+    }
+
+    /// The site as the prompt names it: the origin's host, with its port when it has one.
     public static func host(_ origin: String) -> String {
         guard let parts = URLComponents(string: origin), let host = parts.host, !host.isEmpty else {
             return origin.hasSuffix("/") ? String(origin.dropLast()) : origin

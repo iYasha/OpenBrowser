@@ -27,12 +27,12 @@ struct ShippedPlatformTests {
         #expect(AppSettings().perfRecording && !AppSettings().perfHidesSiteNames)
     }
 
-    /// The permission sheet (#137) names MIDI and the clipboard in Chrome's words, not as "a
+    /// The permission prompt (#137) names MIDI and the clipboard in Chrome's words, not as "a
     /// browser permission".
     @Test(Upstream.issue(137))
     func permissionSheetNamesMIDIAndTheClipboard() {
         let site = "https://synth.example/"
-        #expect(PermissionPrompt.message(origin: site, kinds: 1 << 13) == "https://synth.example/ wants to control and reprogram your MIDI devices")
-        #expect(PermissionPrompt.message(origin: site, kinds: 1 << 5) == "https://synth.example/ wants to see text and images copied to the clipboard")
+        #expect(PermissionPrompt.question(origin: site, kinds: 1 << 13) == "Allow synth.example to control and reprogram your MIDI devices?")
+        #expect(PermissionPrompt.question(origin: site, kinds: 1 << 5) == "Allow synth.example to see text and images copied to the clipboard?")
     }
 }

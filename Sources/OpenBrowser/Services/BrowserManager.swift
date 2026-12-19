@@ -3535,14 +3535,11 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
         return delegate?.browserManagerAsksPasswordSave(prompt) { completion($0.rawValue) }
     }
 
-    /// Arc 1.174's prompt hanging from the address field's site controls (#943), or where they don't show, Arc's
-    /// card (#371) in the top left corner of the tab's page: both leave the page and the window usable, where OpenBrowser's
-    /// sheet blocked the whole window until it was answered.
+    /// The permission prompt hanging from the address field's site controls as Arc 1.174's does (#943), or where they
+    /// don't show, the same prompt on a card in the top left corner of the tab's page (#371): both leave the page and the
+    /// window usable, where OpenBrowser's sheet blocked the whole window until it was answered.
     private func askPermission(_ request: PermissionRequest) {
-        let alert = PermissionPopover(title: PermissionPrompt.message(origin: request.origin, kinds: request.kinds),
-                                      actions: [DialogAction("Allow"), DialogAction("Not Now", role: .cancel)],
-                                      question: PermissionPrompt.question(origin: request.origin, kinds: request.kinds),
-                                      symbol: PermissionPrompt.symbol(kinds: request.kinds))
+        let alert = PermissionPopover(origin: request.origin, kinds: request.kinds)
         guard let window = container.window else { MCPPage.clearBlocker(for: request.browser, token: request.blockerToken); request.completion(false); return }
         permissionSheet = (request, alert)
         let page = paneHost?(request.tabID) ?? container

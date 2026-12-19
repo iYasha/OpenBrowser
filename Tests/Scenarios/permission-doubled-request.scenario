@@ -12,7 +12,7 @@ openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"window.r=[];for(l
 expect-log OpenBrowser cdp Runtime.evaluate .*"value":"armed"
 wait 2
 openbrowser://debug?permissionCard=1
-expect-log permission card: http://127\.0\.0\.1:[0-9]+/? wants to use your camera and microphone
+expect-log permission card: Allow 127\.0\.0\.1:[0-9]+ to access your camera, microphone\?
 openbrowser://debug?permissionCard=Not Now
 expect-log permission card: .*; pressed Not Now
 wait 2

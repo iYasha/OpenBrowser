@@ -1,28 +1,21 @@
 import AppKit
 import OpenBrowserCore
 
-/// Arc's permission request card (PermissionRequests/PermissionRequestPopoverView, Arc 1.172.2,
-/// captured at 2x on 12 Nov 2026 from a Little Arc asking for MIDI, #371). It is not a sheet and
-/// has no arrow: a card floats over the page's top left corner, 12 pt in from both edges, and
-/// the page, the tabs and the rest of the window stay usable while it is up. OpenBrowser's sheet blocked
-/// the whole window until it was answered.
-///
-/// The card is 232 pt wide, #050627 with 10 pt corners and a soft shadow. A 24 pt badge (#090D4F,
-/// 4 pt corners, the `info` glyph) 16 pt in and 20 pt down, the question in 13 pt semibold white
-/// from 48 pt in, centred on the badge; "Click the 🔒 to change this any time" in 11 pt medium
-/// 8 pt under it; two 96 × 32 pt buttons 8 pt apart, 22 pt under that, 16 pt from the edges:
-/// Not Now (no fill, a 1 pt #2A2B47 lip) and Allow (#434BDF, a 1 pt #232441 lip), 5 pt corners,
-/// 13 pt semibold labels. 126 pt tall with a two-line question.
+/// A page's permission request, asked in OpenBrowser's one prompt (`PermissionPromptView`). In a browser window it hangs
+/// from the address field's site controls in AppKit's popover, as Arc 1.174's does (#943). Where they don't show (a Little
+/// Window, a hidden sidebar) the same prompt sits on `PermissionCardView` over the page's top left corner, 12 pt in from
+/// both edges, where Arc 1.172.2 floated its card (#371). Neither is a sheet: the page, the tabs and the rest of the
+/// window stay usable while it is up, where OpenBrowser's sheet blocked the whole window until it was answered.
 ///
 /// The card sits in a borderless child panel of the page's window, so it shows over a page that
 /// lives in a window of its own too, and it follows the page when the window or the page moves.
 @MainActor
 final class PermissionPopover: NSObject, NSPopoverDelegate {
+    /// The question asked (`PermissionPrompt.question`): what the logs and the readout name.
     let title: String
-    let actions: DialogActions
-    /// Arc's question and badge symbol for the popover from the site controls (#943).
-    private let question: String?
-    private let symbol: String
+    let actions = DialogActions([DialogAction("Allow"), DialogAction("Not Now", role: .cancel)])
+    private let origin: String
+    private let kinds: UInt
     private var popover: NSPopover?
     private(set) var prompt: PermissionPromptView?
     private var anchor = NSRect.zero
@@ -43,11 +36,11 @@ final class PermissionPopover: NSObject, NSPopoverDelegate {
     /// The cards up, for scenarios and for ordering the window's child panels.
     private static let showing = NSHashTable<PermissionPopover>.weakObjects()
 
-    init(title: String, actions: [DialogAction], question: String? = nil, symbol: String = "hand.raised.fill") {
-        self.title = title
-        self.actions = DialogActions(actions)
-        self.question = question
-        self.symbol = symbol
+    /// `origin` asks for `kinds` (OpenBrowserCEF's bits). Allow answers `.alertFirstButtonReturn`, Not Now the second.
+    init(origin: String, kinds: UInt) {
+        self.origin = origin
+        self.kinds = kinds
+        title = PermissionPrompt.question(origin: origin, kinds: kinds)
     }
 
     /// Arc 1.174 in a browser window (#943): the prompt hangs from the address field's site controls (`anchor`, on
@@ -57,7 +50,7 @@ final class PermissionPopover: NSObject, NSPopoverDelegate {
         guard let content = window.contentView else { completion(.abort); return }
         self.completion = completion
         self.anchor = anchor
-        let view = PermissionPromptView(question: question ?? title, symbol: symbol, actions: actions.buttons) { [weak self] index in
+        let view = PermissionPromptView(origin: origin, kinds: kinds, actions: actions.buttons) { [weak self] index in
             self?.finish(index)
         }
         prompt = view
@@ -75,7 +68,7 @@ final class PermissionPopover: NSObject, NSPopoverDelegate {
         Self.showing.add(self)
         // The card's line too: what was asked, whichever way (scenarios and web-features read it).
         OpenBrowserLog.note("permission card: \(title)")
-        OpenBrowserLog.note("permission popover: \(question ?? title)")
+        OpenBrowserLog.note("permission popover: \(title)")
     }
 
     func popoverDidClose(_ notification: Notification) {
@@ -93,7 +86,7 @@ final class PermissionPopover: NSObject, NSPopoverDelegate {
         self.completion = completion
         page = view
         pageRect = rect
-        let card = PermissionCardView(title: title, actions: actions.buttons) { [weak self] index in self?.finish(index) }
+        let card = PermissionCardView(origin: origin, kinds: kinds, actions: actions.buttons) { [weak self] index in self?.finish(index) }
         self.card = card
         let p = PermissionCardPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         p.isOpaque = false
@@ -104,6 +97,8 @@ final class PermissionPopover: NSObject, NSPopoverDelegate {
         p.isReleasedWhenClosed = false
         p.becomesKeyOnlyIfNeeded = true
         p.animationBehavior = .none
+        // No appearance of its own: the app's (the Mac's, or View ▸ Appearance), as the browser window's popover. The
+        // Little Window's own is always Dark for its chrome, so the card doesn't take the page window's.
         let host = NSView()
         host.addSubview(card)
         p.contentView = host
@@ -188,7 +183,7 @@ final class PermissionPopover: NSObject, NSPopoverDelegate {
             // Where it hangs: its arrow's side and how far its middle is from the site controls' middle.
             let frame = prompt.window.map { $0.convertToScreen(prompt.convert(prompt.bounds, to: nil)) } ?? .zero
             let side = frame.maxY <= up.anchor.minY + 1 ? "under" : "beside"
-            let line = "permission card: popover: \(up.question ?? up.title) (\(Int(prompt.frame.width))x\(Int(prompt.frame.height)) "
+            let line = "permission card: popover: \(up.title) (\(Int(prompt.frame.width))x\(Int(prompt.frame.height)) "
                 + "\(side) the site controls, \(Int(abs(frame.midX - up.anchor.midX))) pt off their middle; "
                 + "key window \(NSApp.keyWindow === prompt.window ? "the popover" : "unchanged"); shown \(popover.isShown ? 1 : 0))"
             guard let button else { return line }
@@ -208,186 +203,12 @@ final class PermissionPopover: NSObject, NSPopoverDelegate {
     }
 }
 
-/// The card's contents, laid out top down.
-final class PermissionCardView: NSView {
-    static let width: CGFloat = 232
-    private let badge = NSView()
-    private let glyph = NSImageView()
-    private let question = NSTextField(wrappingLabelWithString: "")
-    private let hint = NSTextField(labelWithString: "")
-    private(set) var buttons: [PermissionCardButton] = []
-
-    init(title: String, actions: [DialogAction], press: @escaping (Int) -> Void) {
-        super.init(frame: .zero)
-        wantsLayer = true
-        layer?.backgroundColor = NSColor(srgbRed: 5 / 255, green: 6 / 255, blue: 39 / 255, alpha: 1).cgColor
-        layer?.cornerRadius = 10
-        layer?.cornerCurve = .continuous
-        layer?.masksToBounds = false
-        layer?.shadowColor = NSColor.black.cgColor
-        layer?.shadowOpacity = 0.25
-        layer?.shadowRadius = 8
-        layer?.shadowOffset = CGSize(width: 0, height: -3)
-        appearance = NSAppearance(named: .darkAqua)
-
-        badge.wantsLayer = true
-        badge.layer?.backgroundColor = NSColor(srgbRed: 9 / 255, green: 13 / 255, blue: 79 / 255, alpha: 1).cgColor
-        badge.layer?.cornerRadius = 4
-        badge.layer?.cornerCurve = .continuous
-        glyph.image = NSImage(systemSymbolName: "info", accessibilityDescription: nil)?
-            .withSymbolConfiguration(.init(pointSize: 11, weight: .bold))
-        glyph.contentTintColor = NSColor(srgbRed: 236 / 255, green: 237 / 255, blue: 1, alpha: 1)
-        glyph.imageAlignment = .alignCenter
-        badge.addSubview(glyph)
-
-        question.stringValue = title
-        question.font = .systemFont(ofSize: 13, weight: .semibold)
-        question.textColor = .white
-        question.maximumNumberOfLines = 0
-        question.setAccessibilityLabel(title)
-
-        // Arc's words, the lock drawn inline as the toolbar's and the Site Control Center's.
-        let font = NSFont.systemFont(ofSize: 11, weight: .medium)
-        let text = NSMutableAttributedString(string: "Click the ", attributes: [.font: font, .foregroundColor: NSColor.white])
-        if let lock = NSImage(systemSymbolName: "lock.fill", accessibilityDescription: "lock")?
-            .withSymbolConfiguration(.init(pointSize: 9, weight: .semibold)) {
-            let attachment = NSTextAttachment()
-            attachment.image = lock
-            attachment.bounds = NSRect(x: 0, y: -0.5, width: lock.size.width, height: lock.size.height)
-            text.append(NSAttributedString(attachment: attachment))
-        }
-        text.append(NSAttributedString(string: " to change this any time", attributes: [.font: font, .foregroundColor: NSColor.white]))
-        hint.attributedStringValue = text
-
-        // Arc: the cancel button first, then the one that allows.
-        let order = actions.indices.sorted { (actions[$0].role == .cancel ? 0 : 1) < (actions[$1].role == .cancel ? 0 : 1) }
-        buttons = order.map { i in
-            let b = PermissionCardButton(title: actions[i].title, prominent: actions[i].role != .cancel)
-            b.action = { press(i) }
-            return b
-        }
-        for v in [badge, question, hint] + buttons as [NSView] { addSubview(v) }
-        setAccessibilityElement(true)
-        setAccessibilityRole(.group)
-        setAccessibilityLabel(title)
-    }
-
-    required init?(coder: NSCoder) { fatalError() }
-
-    override var isFlipped: Bool { true }
-
-    private struct Layout { var question: NSRect; var hint: NSRect; var buttonsTop: CGFloat; var height: CGFloat }
-
-    private var metrics: Layout {
-        let inset: CGFloat = 16
-        let textX: CGFloat = 48
-        let q = question.sizeThatFits(NSSize(width: Self.width - textX - inset, height: 400))
-        // The question centres on the badge (20…44); a longer one runs down from 16.
-        let qTop = max(16, 32 - q.height / 2)
-        let rowBottom = max(48, qTop + q.height)
-        let h = hint.intrinsicContentSize
-        let hintTop = rowBottom + 8
-        let buttonsTop = hintTop + 22
-        return Layout(question: NSRect(x: textX, y: qTop, width: Self.width - textX - inset, height: q.height),
-                      hint: NSRect(x: inset, y: hintTop, width: Self.width - 2 * inset, height: h.height),
-                      buttonsTop: buttonsTop, height: buttonsTop + 32 + 16)
-    }
-
-    override var fittingSize: NSSize { NSSize(width: Self.width, height: metrics.height) }
-
-    override func layout() {
-        super.layout()
-        let m = metrics
-        badge.frame = NSRect(x: 16, y: 20, width: 24, height: 24)
-        glyph.frame = badge.bounds
-        question.frame = m.question
-        hint.frame = m.hint
-        let w: CGFloat = 96
-        for (i, b) in buttons.enumerated() {
-            b.frame = NSRect(x: 16 + CGFloat(i) * (w + 8), y: m.buttonsTop, width: w, height: 33)
-        }
-    }
-
-    /// The card takes clicks without making OpenBrowser's window lose key, as Arc's does.
-    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-}
-
-/// Arc's card buttons: Allow #434BDF, Not Now unfilled, each with a 1 pt lip under its 32 pt
-/// face. Hover as Arc's dialog buttons: 10 % white over the plain one, 10 % black over Allow.
-final class PermissionCardButton: NSView {
-    var action: () -> Void = {}
-    private let face = NSView()
-    private let lip = NSView()
-    private let label = NSTextField(labelWithString: "")
-    private let prominent: Bool
-    private var hovering = false { didSet { refresh() } }
-    private var pressed = false { didSet { refresh() } }
-
-    init(title: String, prominent: Bool) {
-        self.prominent = prominent
-        super.init(frame: .zero)
-        wantsLayer = true
-        for v in [lip, face] {
-            v.wantsLayer = true
-            v.layer?.cornerRadius = 5
-            v.layer?.cornerCurve = .continuous
-            addSubview(v)
-        }
-        label.stringValue = title
-        label.font = .systemFont(ofSize: 13, weight: .semibold)
-        label.textColor = .white
-        label.alignment = .center
-        addSubview(label)
-        setAccessibilityElement(true)
-        setAccessibilityRole(.button)
-        setAccessibilityLabel(title)
-        refresh()
-    }
-
-    required init?(coder: NSCoder) { fatalError() }
-
-    override var isFlipped: Bool { true }
-    var title: String { label.stringValue }
-
-    private func refresh() {
-        let lipColor = prominent ? NSColor(srgbRed: 35 / 255, green: 36 / 255, blue: 65 / 255, alpha: 1)
-                                 : NSColor(srgbRed: 42 / 255, green: 43 / 255, blue: 71 / 255, alpha: 1)
-        lip.layer?.backgroundColor = lipColor.cgColor
-        let base = prominent ? NSColor(srgbRed: 67 / 255, green: 75 / 255, blue: 223 / 255, alpha: 1)
-                             : NSColor(srgbRed: 5 / 255, green: 6 / 255, blue: 39 / 255, alpha: 1)
-        let ink: NSColor = prominent ? .black : .white
-        let fraction: CGFloat = pressed ? 0.15 : hovering ? 0.1 : 0
-        face.layer?.backgroundColor = (base.blended(withFraction: fraction, of: ink) ?? base).cgColor
-    }
-
-    override func layout() {
-        super.layout()
-        face.frame = NSRect(x: 0, y: 0, width: bounds.width, height: 32)
-        lip.frame = NSRect(x: 0, y: 1, width: bounds.width, height: 32)
-        let h = label.intrinsicContentSize.height
-        label.frame = NSRect(x: 0, y: (32 - h) / 2, width: bounds.width, height: h)
-    }
-
-    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-    override func accessibilityPerformPress() -> Bool { action(); return true }
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        for t in trackingAreas where t.owner === self { removeTrackingArea(t) }
-        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self))
-    }
-    override func mouseEntered(with event: NSEvent) { hovering = true }
-    override func mouseExited(with event: NSEvent) { hovering = false }
-    override func mouseDown(with event: NSEvent) { pressed = true }
-    override func mouseUp(with event: NSEvent) {
-        pressed = false
-        if bounds.contains(convert(event.locationInWindow, from: nil)) { action() }
-    }
-}
-
 /// The card's panel reaches its margin above the card, so on a page right under the menu bar it crosses
 /// it, and AppKit moved it down below it: the card sat 2 pt lower than 12 pt from the page's top on a
 /// built-in display with a notch (the web-features gate's `permission-card` and `page-permission-prompts`
 /// failed there and on GitHub's VM). Its frame is left as asked, as `SplashPanel`'s and the sidebar's are.
+/// It can take the keys, which it does only when the prompt is clicked (Return, Esc): ordered in, it leaves the window key.
 private final class PermissionCardPanel: NSPanel {
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+    override var canBecomeKey: Bool { true }
 }

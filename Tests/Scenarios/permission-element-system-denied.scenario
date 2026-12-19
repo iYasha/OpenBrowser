@@ -15,7 +15,7 @@ expect-log OpenBrowser cdp Runtime.evaluate .*"value":"armed"
 wait 2
 openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mousePressed","x":32,"y":30,"button":"left","clickCount":1}
 openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mouseReleased","x":32,"y":30,"button":"left","clickCount":1}
-expect-log permission card: http://127\.0\.0\.1:[0-9]+/? wants to .*location
+expect-log permission card: Allow 127\.0\.0\.1:[0-9]+ to .*location
 openbrowser://debug?permissionCard=Allow
 expect-log permission card: .*; pressed Allow
 wait 2

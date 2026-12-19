@@ -7,7 +7,11 @@ import OpenBrowserCEF
     let title: String
     private(set) var completion: ((NSApplication.ModalResponse) -> Void)?
     var isUp: Bool { completion != nil }
-    init(title: String, actions: [DialogAction], question: String? = nil, symbol: String = "") { self.title = title }
+    init(title: String, actions: [DialogAction]) { self.title = title }
+    /// The permission prompt (`PermissionPopover`), titled with the question it asks.
+    convenience init(origin: String, kinds: UInt) {
+        self.init(title: PermissionPrompt.question(origin: origin, kinds: kinds), actions: [DialogAction("Allow"), DialogAction("Not Now", role: .cancel)])
+    }
     /// The prompt from the site controls (#943), recorded as the card is.
     var onEnd: (() -> Void)?
     func present(from anchor: NSRect, in window: NSWindow, completion: @escaping (NSApplication.ModalResponse) -> Void) {

@@ -309,6 +309,10 @@ what one look costs (one claim on the file coordinator, about a millisecond) is 
 - `scripts/test-emoji-label.sh`: a space's emoji label in the dock and the space header, drawn
   clipped to its frame and with the cell's text cut at the baseline, as macOS 27 draws it: `EmojiLabel`
   shows the emoji's whole picture, in the same place (#399).
+- `scripts/test-permission-prompt.sh`: the one permission prompt (`PermissionPromptView`) and the card that hosts
+  it over a page without site controls, in Light and Dark: "Allow <host> to …?" with the host in bold, the request's
+  own symbol in a 30 pt round badge, no hint line, Allow in the dialogs' #3239FB and Not Now the ink at 7 %, Return
+  and Esc once it has the keys.
 - `scripts/test-shiny-toast.sh`: the toast's own layers in a window that is never ordered in: cut by a
   narrow window, its text (and the words after a key cap) ends in "…" before Stop Loading and the ✕;
   whole again in a wide one, its text has its full width and is drawn as before.

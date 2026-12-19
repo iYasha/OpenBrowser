@@ -10,7 +10,7 @@ openbrowser://open?url=${PAGE}?n=notifies
 expect-log loaded 127\.0\.0\.1
 wait 1
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"Notification.requestPermission().then(r=>document.title='asked:'+r),'asking'","userGesture":true}
-expect-log permission card: http://127\.0\.0\.1:[0-9]+/? wants to show notifications$
+expect-log permission card: Allow 127\.0\.0\.1:[0-9]+ to show notifications\?$
 openbrowser://debug?permissionCard=Allow
 wait 1
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'permission:'+Notification.permission"}

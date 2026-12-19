@@ -302,7 +302,7 @@ def auto_pip_after_snapshot(session: Client, *, inspected: bool) -> None:
         return re.search(pattern, entries)
 
     command("openbrowser://debug?cdp=Page.navigate&params=" + quote(json.dumps({"url": fixture}), safe=""))
-    eventually(lambda: since("wants to use your microphone"))
+    eventually(lambda: since("to access your microphone"))
     command("openbrowser://debug?permissionCard=Allow")
     eventually(lambda: since("uses the camera or microphone"))
     away = f"{url}/away"

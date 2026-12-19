@@ -20,7 +20,7 @@ expect-log link handlers start: none$
 
 # Asked as the page loads, without a click (Gmail's way): OpenBrowser's card. Not Now turns it down, listed as such.
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"navigator.registerProtocolHandler('news', location.origin+'/page.html?handled=%s'),'asked'"}
-expect-log permission card: http://127\.0\.0\.1:[0-9]+/? wants to open a kind of link, like email or calendar links$
+expect-log permission card: Allow 127\.0\.0\.1:[0-9]+ to open a kind of link, like email or calendar links\?$
 openbrowser://debug?permissionCard=Not%20Now
 expect-log permission card: popover: .*calendar links\? .*pressed Not Now
 wait 1
