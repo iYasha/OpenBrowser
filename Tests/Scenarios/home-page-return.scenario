@@ -1,0 +1,26 @@
+# Home's search bar has no Go button (UI audit X1): the ⌘T bar has none and opens what is typed on Return, and Home's bar
+# does the same. Return's key cap shows where Go was once there is something to open, after the site's name when Return
+# searches one ("Google ↩"); nothing typed, no cap. OpenBrowserCore's HomeReturnHint decides it.
+budget rss=700 stalls50=10
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "searchSuggestions": false, "newTabOpens": "homePage"}
+seed history.json [{"url":"https://alpha.example/","title":"Alpha","lastVisit":"2030-01-01T00:00:00Z","visitCount":9}]
+openbrowser://debug?windowSize=1280x800
+wait 2
+openbrowser://debug?homePage=empty
+expect-log home page empty: shown=1 .* bar=1
+openbrowser://debug?homePageReturn=rest
+expect-log home page return rest: buttons=Open a tab or file hint=- key=-$
+openbrowser://debug?homePageType=al
+wait 1
+openbrowser://debug?homePageReturn=typed
+expect-log home page return typed: buttons=Open a tab or file hint=- key=↩$
+# The arrows onto a search row: the cap names the site Return searches.
+openbrowser://debug?commandBarMove=1
+wait 0.5
+openbrowser://debug?commandBarRows=moved
+openbrowser://debug?homePageReturn=search
+expect-log home page return search: buttons=Open a tab or file hint=Google key=↩$
+openbrowser://debug?homePageEscape=1
+wait 1
+openbrowser://debug?homePageReturn=closed
+expect-log home page return closed: buttons=Open a tab or file hint=- key=-$
