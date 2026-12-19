@@ -22,13 +22,19 @@ enum MCPBridgeLaunchTests {
         guard let package = try? String(contentsOf: root.appendingPathComponent("Package.swift"), encoding: .utf8) else {
             print("FAIL: Package.swift can't be read"); return false
         }
-        let weak = [#""-weak_framework", "-Xlinker", "Sparkle""#, #""-weak_framework", "-Xlinker", "OpenBrowser Framework""#]
-        let strong = [#""-framework", "Sparkle""#, #""-needed_framework", "-Xlinker", "OpenBrowser Framework""#]
-        for flag in weak where !package.contains(flag) {
-            print("FAIL: OpenBrowser links \(flag.split(separator: "\"").last!) weakly (\(flag) in Package.swift)"); return false
+        // Package.swift selects the local or pinned framework through engineName.
+        let frameworks = [#""Sparkle""#, "engineName"]
+        for framework in frameworks {
+            let weak = #""-weak_framework", "-Xlinker", \#(framework)"#
+            guard package.contains(weak) else {
+                print("FAIL: missing weak link in Package.swift: \(weak)"); return false
+            }
         }
-        for flag in strong where package.contains(flag) {
-            print("FAIL: Package.swift still links strongly: \(flag)"); return false
+        for framework in frameworks + [#""OpenBrowser Framework""#, #""Cra Framework""#] {
+            for flag in [#""-framework", \#(framework)"#, #""-needed_framework", "-Xlinker", \#(framework)"#, ".linkedFramework(\(framework))"]
+                where package.contains(flag) {
+                print("FAIL: Package.swift still links strongly: \(flag)"); return false
+            }
         }
         return true
     }

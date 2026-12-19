@@ -1,4 +1,5 @@
 import AppKit
+import AVFoundation
 import OpenBrowserCEF
 import JavaScriptCore
 import Observation
@@ -5244,6 +5245,7 @@ enum BrowserManagerLifecycleTests {
         defer { window.close() }
         window.contentView!.addSubview(container)
         let manager = BrowserManager(store: store, favicons: FaviconCache(), container: container)
+        manager.captureAccess.authorization = { _ in .notDetermined }
 
         let tabA = store.createTab(url: "https://meet.example/call").id
         let tabB = store.createTab(url: "https://example.test/front").id
@@ -5303,6 +5305,7 @@ enum BrowserManagerLifecycleTests {
         defer { otherWindow.close() }
         otherWindow.contentView!.addSubview(otherContainer)
         let otherManager = BrowserManager(store: store, favicons: FaviconCache(), container: otherContainer)
+        otherManager.captureAccess = manager.captureAccess
         otherManager.takeRuntimeFromOtherWindow = { manager.release($0) }
         otherManager.show(mover, focus: false)
         await drainMainQueue()
@@ -5313,6 +5316,13 @@ enum BrowserManagerLifecycleTests {
         AppDialog.presented.last!.answer(.alertFirstButtonReturn)
         expect(answers.last == "handoff true" && MCPPage.blocker(of: moving) == nil,
                "answering blocker after handoff clears it")
+
+        // The page can have our permission while macOS still denies the microphone.
+        otherManager.captureAccess.authorization = { $0 == .audio ? .denied : .authorized }
+        otherManager.browser(moving, requestsPermissionForOrigin: "https://call.example", kinds: 2) { answers.append("system \($0)") }
+        AppDialog.presented.last!.answer(.alertFirstButtonReturn)
+        expect(answers.last == "system true" && MCPPage.blocker(of: moving)?.state == .denied,
+               "allowing the page leaves a denied blocker when macOS refuses the microphone")
 
         // Chromium withdrawal clears both active front and queued behind blockers.
         manager.browser(browserA, requestsPermissionForOrigin: "https://meet.example", kinds: 4) { answers.append("withdrawn \($0)") }
