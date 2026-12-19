@@ -360,7 +360,7 @@ enum ShortcutDescriptions {
         "focusPaneDown": "Focus the pane below in the split view.",
         "nextSpace": "Switch to the next space, or out of the Library to the first one.",
         "previousSpace": "Switch to the previous space. On the first space, go to the last one.",
-        "editTheme": "Open the space’s theme editor: its colours, grain and light or dark.",
+        "editTheme": "Open the space’s theme editor: its colors, grain and light or dark.",
         "renameSpace": "Give the current space a new name.",
         "changeProfile": "Pick the profile the space’s sign-ins, cookies and extensions come from.",
         "deleteSpace": "Delete the current space.",

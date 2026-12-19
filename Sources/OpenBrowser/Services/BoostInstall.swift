@@ -20,14 +20,14 @@ enum BoostInstall {
         }
         guard let shared = SharedBoost.from(link: url) else {
             OpenBrowserLog.note("boost link from \(page) doesn't read")
-            AppDialog(title: "This Boost Link Doesn’t Work",
+            AppDialog(title: "This Boost link doesn’t work",
                       message: "It may have been cut short when it was copied.").present(over: window) { _ in }
             return
         }
         let problems = shared.problems
         guard problems.isEmpty else {
             OpenBrowserLog.note("boost link from \(page) refused: \(problems.joined(separator: " "))")
-            AppDialog(title: "OpenBrowser Can’t Add “\(shared.name)”",
+            AppDialog(title: "OpenBrowser can’t add “\(shared.name)”",
                       message: problems.joined(separator: "\n")).present(over: window) { _ in }
             return
         }

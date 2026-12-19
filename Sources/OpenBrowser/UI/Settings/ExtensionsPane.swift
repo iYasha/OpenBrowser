@@ -144,7 +144,7 @@ struct ExtensionsPane: View {
         SettingsHeader("Popups").padding(.top, 20)
         SettingsFeatureCard {
             SettingsSwitchRow("Attach popups to their icon",
-                              detail: "Popups point at their button, as in Safari and Chrome.",
+                              detail: "Popups point at the button that opened them.",
                               isOn: $store.settings.extensionPopupsAttachedToIcon) { SettingsArt.extensionPopupsAttachedToIcon }
         }
     }
@@ -158,7 +158,7 @@ struct ExtensionsPane: View {
         SettingsHeader("Side panels").padding(.top, 20)
         SettingsFeatureCard {
             SettingsSwitchRow("Show the side panel’s name above its page",
-                              detail: "The side panel’s name sits above its page, as in Dia.",
+                              detail: "The side panel’s name sits above its page.",
                               isOn: $store.settings.sidePanelHeaderAbove) { SettingsArt.sidePanelHeaderAbove }
         }
     }

@@ -674,7 +674,7 @@ enum SidebarMenus {
                     }
                     store.setExpanded(folder.id, true)
                     LiveFolderManager.shared.refresh(folder.id, force: true)
-                } catch { AppDialog(title: "Could not add live folder", message: error.localizedDescription).runModal(over: window) }
+                } catch { AppDialog(title: "Couldn’t add the live folder", message: error.localizedDescription).runModal(over: window) }
             }
         }
         guard let setup = entry.presentation.setup else { create([:]); return }

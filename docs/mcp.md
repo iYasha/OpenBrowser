@@ -372,7 +372,7 @@ held 8–25 ms with 6–30 ms gaps.
   be checked. A field the page replaces when it is clicked (Wikipedia's search box) is followed
   when focus lands on one of the same kind that shares its id, name, placeholder, label or title;
   the result says `retargeted`. Anything else is an error and nothing is typed.
-- **Date, time, month, week, colour and range inputs** can't be typed into, so `page_fill` checks
+- **Date, time, month, week, color and range inputs** can't be typed into, so `page_fill` checks
   the value's format (2026-11-09, 14:30 or 2:30 PM, 2026-11, 2026-W45, #3b82f6, a number), focuses
   the field natively, sets the value, reads it back and fires `input` and `change`, as
   Playwright's fill does. A value in another format, or one the input refuses, changes nothing.

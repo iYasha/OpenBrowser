@@ -166,7 +166,7 @@ struct PageWatchGeneratedCondition {
 @available(macOS 26.0, *)
 @Generable
 struct PageWatchGeneratedQuestion {
-    @Guide(description: "The sentence turned into one short yes-or-no question about the page as it is now, in the sentence's language, keeping every name, size, colour, place, kind and amount it gives")
+    @Guide(description: "The sentence turned into one short yes-or-no question about the page as it is now, in the sentence's language, keeping every name, size, color, place, kind and amount it gives")
     var question: String
 }
 

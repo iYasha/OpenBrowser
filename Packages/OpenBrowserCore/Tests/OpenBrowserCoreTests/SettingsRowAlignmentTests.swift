@@ -12,17 +12,17 @@ struct SettingsRowAlignmentTests {
 
     @Test func linedUpRowsHaveNoProblems() {
         #expect(SettingsRowAlignment.problems(in: []).isEmpty)
-        let rows = [row("Sidebar player"), row("Player in the space’s colour"), row("Player with artwork"),
+        let rows = [row("Sidebar player"), row("Player in the space’s color"), row("Player with artwork"),
                     row("Warn before quitting", card: other, pictured: false)]
         #expect(SettingsRowAlignment.problems(in: rows).isEmpty)
     }
 
     /// The rows that hang on Sidebar player, set in as they were.
     @Test func aSetInRowIsOutOfLine() {
-        let rows = [row("Sidebar player"), row("Player in the space’s colour", x: 314), row("Player with artwork", x: 314),
+        let rows = [row("Sidebar player"), row("Player in the space’s color", x: 314), row("Player with artwork", x: 314),
                     row("Space header", card: other)]
         #expect(SettingsRowAlignment.problems(in: rows)
-                == ["Player in the space’s colour at +24", "Player with artwork at +24"])
+                == ["Player in the space’s color at +24", "Player with artwork at +24"])
     }
 
     /// Archive Little Windows, text set in to where the pictures' text starts and with no picture of its own.

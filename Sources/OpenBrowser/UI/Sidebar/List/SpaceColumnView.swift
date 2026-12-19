@@ -3299,7 +3299,7 @@ final class FavoriteTileView: NSView, ArcTooltipTarget, NSDraggingSource {
         let sub = MenuItems.submenu(m, "Live Calendar")
         m.items.last?.image = NSImage(systemSymbolName: "calendar", accessibilityDescription: nil)
         guard store.settings.liveCalendar else {
-            MenuItems.add(sub, "Enable Live Calendar") { store.settings.liveCalendar = true }
+            MenuItems.add(sub, "Turn On Live Calendar") { store.settings.liveCalendar = true }
             return
         }
         let state = LiveCalendarClient.shared.state(for: url, profilePath: profilePath)

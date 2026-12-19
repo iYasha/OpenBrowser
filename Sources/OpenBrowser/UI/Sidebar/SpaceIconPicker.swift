@@ -518,7 +518,7 @@ struct SpaceImageTab: View {
                     .toggleStyle(.checkbox).font(.system(size: 12))
             }
             Text(failed ? "That file isn't a picture OpenBrowser can read."
-                 : (tintOn ?? tinted) ? "Drawn in the theme's colour, as the symbols are." : "Shown in full colour when the space is open, faded when it isn't.")
+                 : (tintOn ?? tinted) ? "Drawn in the theme’s color, as the symbols are." : "Shown in full color when the space is open, faded when it isn’t.")
                 .font(.system(size: 11))
                 .foregroundStyle(failed ? Color.red : Color.secondary)
                 .multilineTextAlignment(.center)

@@ -47,7 +47,7 @@ enum PageCommands {
             MainActor.assumeIsolated {
                 let value = result.flatMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any] }
                 let text = (value?["result"] as? [String: Any])?["value"] as? String ?? ""
-                guard let quote = CleanURL.quote(text, url: url) else { host?.showCommandToast("Select Text to Copy as a Quote", action: nil); return }
+                guard let quote = CleanURL.quote(text, url: url) else { host?.showCommandToast("Select Text First", action: nil); return }
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(quote, forType: .string)
                 host?.showCommandToast("Copied URL as Quote", action: nil)
@@ -208,7 +208,7 @@ enum PageCommands {
                 try png.write(to: url)
             } catch {
                 NSLog("OpenBrowser: saving a capture failed: %@", error.localizedDescription)
-                host?.showCommandToast("Failed to Save Capture", action: nil)
+                host?.showCommandToast("Couldn’t Save Capture", action: nil)
             }
         }
     }

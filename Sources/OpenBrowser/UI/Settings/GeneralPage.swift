@@ -122,8 +122,8 @@ private struct NewTabOpensTile: View {
     var body: some View {
         let commandBar = choice == .commandBar
         PictureChoiceTile(group: "New tab opens", title: commandBar ? "Command Bar" : "Home Page",
-                          detail: commandBar ? "Over the page, as in Arc" : "A New Tab with search, as in Dia",
-                          label: "\(commandBar ? "Command Bar" : "Home Page"): ⌘T opens \(commandBar ? "the command bar over the page" : "a New Tab with the home page")",
+                          detail: commandBar ? "Over the page" : "A new tab with search",
+                          label: "\(commandBar ? "Command Bar" : "Home Page"): ⌘T opens \(commandBar ? "the command bar over the page" : "a new tab with the home page")",
                           selected: selection == choice, choose: { selection = choice }) {
             if commandBar { SettingsArt.newTabCommandBar } else { SettingsArt.newTabHomePage }
         }

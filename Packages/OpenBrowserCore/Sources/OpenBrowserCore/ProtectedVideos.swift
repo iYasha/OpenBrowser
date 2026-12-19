@@ -80,7 +80,7 @@ public enum SafariEngineRow: Equatable, Sendable {
     public func help(site: String) -> String {
         switch self {
         case .off:
-            "\(site) opens in Safari’s engine from now on. Chrome extensions don’t run there, and a Boost’s colours tint "
+            "\(site) opens in Safari’s engine from now on. Chrome extensions don’t run there, and a Boost’s colors tint "
                 + "pictures too. \(site)’s own cookies come along, so you stay signed in; sites it signs in through, "
                 + "like Google or Apple, ask once more there."
         case .on:

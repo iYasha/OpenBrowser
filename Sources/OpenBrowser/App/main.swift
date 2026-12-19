@@ -118,7 +118,7 @@ MainActor.assumeIsolated {
         let reason = (error as? SafeStorage.Failure)?.rawValue ?? "Could not access the profile’s storage files."
         NSLog("OpenBrowser: %@", reason)
         if ProcessInfo.processInfo.environment["OPENBROWSER_TEST_BACKGROUND"] != "1" {
-            AppDialog(title: "OpenBrowser could not unlock your profile", message: reason).runModal()
+            AppDialog(title: "OpenBrowser couldn’t unlock your profile", message: reason).runModal()
         }
         exit(1)
     }
@@ -173,7 +173,7 @@ MainActor.assumeIsolated {
                 .activate()
             exit(0)
         }
-        let alert = AppDialog(title: "OpenBrowser could not start Chromium",
+        let alert = AppDialog(title: "OpenBrowser couldn’t start Chromium",
                               message: "Chromium failed to initialize. See \(AppPaths.log.path).")
         alert.runModal()
         exit(1)

@@ -35,7 +35,7 @@ public enum SettingsGate: CaseIterable, Sendable {
         case .toolbarAutoHide: "Hide the toolbar until you need it"
         case .sitesKeptLight: "Sites kept light"
         case .peekInEveryTab: "Peek at links to other sites in every tab"
-        case .playerTint: "Player in the space’s colour"
+        case .playerTint: "Player in the space’s color"
         case .playerArtwork: "Player with artwork"
         case .agentScripts: "Let agents run JavaScript in pages"
         case .agentHistory: "Let agents read your history"

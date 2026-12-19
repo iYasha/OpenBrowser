@@ -19,8 +19,8 @@ wait 1
 # The gated rows are there to be measured.
 openbrowser://debug?settingsPane=design/sidebar
 wait 1
-openbrowser://debug?settingsRows=gates&find=Site icons on folders|Player in the space’s colour|Player with artwork
-expect-log settings rows gates: Site icons on folders=shown, Player in the space’s colour=shown, Player with artwork=shown$
+openbrowser://debug?settingsRows=gates&find=Site icons on folders|Player in the space’s color|Player with artwork
+expect-log settings rows gates: Site icons on folders=shown, Player in the space’s color=shown, Player with artwork=shown$
 openbrowser://debug?settingsLayout=design/sidebar
 expect-log settings layout design/sidebar: ok
 
