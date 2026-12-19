@@ -31,6 +31,7 @@ struct ProfilesPane: View {
             }
             .frame(maxHeight: .infinity)
         }
+        .settingsContentFrame()
         .padding(.horizontal, SettingsMetrics.paneInset)
         .padding(.top, SettingsMetrics.paneTop)
         .padding(.bottom, SettingsMetrics.paneBottom)
@@ -224,7 +225,9 @@ struct ProfilesPane: View {
             Text("Ask Where to Save Each File").tag(DownloadChoice.ask)
         }
         .labelsHidden()
-        .fixedSize()
+        // As wide as the row leaves it beside Arc's 205 pt list, in Arc's page (UI/UX audit S4): at its widest item's
+        // width ("Ask Where to Save Each File") the card ran 35 pt past the page.
+        .frame(maxWidth: 180)
         .help(folder.path)
     }
 

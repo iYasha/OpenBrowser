@@ -32,7 +32,8 @@ struct SyncPane: View {
                 }
                 .padding(.top, 28)
             }
-            .padding(.horizontal, 34)
+            .settingsContentFrame()
+            .padding(.horizontal, CGFloat(SettingsColumns.accountInset))
             .padding(.bottom, SettingsMetrics.paneBottom)
         }
         .scrollIndicators(.automatic)

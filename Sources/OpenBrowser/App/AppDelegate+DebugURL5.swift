@@ -413,6 +413,18 @@ extension AppDelegate {
             }.joined(separator: ", "))
             return true
         }
+        // settingsList=<label>: "settings list <label>: general rows Address bar|Browsing lit Address bar list 179
+        // content 244+556", the list down the left of the open Settings tab (its pages, or its one page's sections), the
+        // row lit and where the content sits in the window (UI/UX audit S4). settingsSection=<title> clicks that row of
+        // a tab of one page ("top" for the tab's own row).
+        if let label = dict["settingsList"] {
+            OpenBrowserLog.note("settings list \(label): " + (settingsController?.debugList ?? "no settings"))
+            return true
+        }
+        if let title = dict["settingsSection"] {
+            settingsController?.debugSection(title)
+            return true
+        }
         // settingsLayout=<label>: "settings layout <label>: ok" when every shown row of the open Settings page starts at the
         // page's left edge and no card mixes rows with and without pictures, the rows out of line otherwise.
         if let label = dict["settingsLayout"] {
