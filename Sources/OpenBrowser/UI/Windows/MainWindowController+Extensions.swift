@@ -658,6 +658,16 @@ extension MainWindowController {
             OpenBrowserLog.note("command bar field: \"\(commandBar.fieldText)\"")
             return
         }
+        // note: the line under a Tabs or Actions scope's fallback rows as drawn, and the panel's height, once the bar
+        // has drawn (UX audit K1: a scope that matches nothing no longer shrinks to its field).
+        if step == "note" {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+                guard let self else { return }
+                OpenBrowserLog.note("command bar note: \"\(self.commandHost.debugNote)\" scope=\(self.commandBar.scope?.name ?? "none") "
+                    + "field=\"\(self.commandBar.fieldText)\" height=\(Int(self.commandPanel.frame.height.rounded()))")
+            }
+            return
+        }
         if step == "leaveText" {
             commandBar.leaveScope()
             OpenBrowserLog.note("command bar left the scope: scope=\(commandBar.scope?.name ?? "none") field=\"\(commandBar.fieldText)\"")

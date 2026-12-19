@@ -1,0 +1,50 @@
+# Tab on "%" scopes the bar to the space's open tabs, Tab on the empty field to the actions. Text that matched nothing
+# there emptied the list and shrank the bar to its field, with nothing to say why or where to go (UX audit K1). Now two
+# rows take the list's place, "Search everywhere for “…”" (Return: the scope goes, the text stays) and "Search <engine>
+# for “…”", with "No open tab matches." / "No action matches." under them (OpenBrowserCore ScopedSearchFallback).
+budget rss=700 stalls50=20
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "searchSuggestions": false}
+openbrowser://debug?windowSize=1280x800
+openbrowser://open?url=${PAGE}?n=scope-fallback
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+# Tabs: the fallback rows and the line, in a bar of two rows and the line (64 + 2 × 46 + 4 + 18 + 22).
+openbrowser://commandbar?query=%25
+wait 1
+openbrowser://debug?commandBarScope=enter
+wait 1
+expect-log command bar scope enter: Tabs,
+openbrowser://commandbar?query=quarterly%20okr
+wait 1
+openbrowser://debug?commandBarRows=tabs
+expect-log command bar rows tabs: open=1 mode=newTab selected=0 other:Search everywhere for .quarterly okr. \| other:https?://[^ ]*quarterly
+openbrowser://debug?commandBarScope=note
+expect-log command bar note: "No open tab matches\." scope=Tabs field="quarterly okr" height=200
+# Arrowing to the engine's row keeps the typed text in the field, and Return would search it there.
+openbrowser://debug?commandBarMove=1
+openbrowser://debug?commandBarTarget=engine
+expect-log command bar target engine: scopeEngine quarterly okr preview=quarterly okr
+openbrowser://debug?commandBarMove=-1
+# Return on "Search everywhere": the bar stays open, unscoped, with the text, and the line goes.
+openbrowser://debug?commandBarReturn=everywhere
+expect-log command bar return everywhere: pressed
+openbrowser://debug?commandBarScope=note
+expect-log command bar note: "-" scope=none field="quarterly okr" height=\d+
+openbrowser://dismiss
+# Actions: the same two rows and its own line.
+openbrowser://commandbar
+wait 1
+openbrowser://debug?commandBarScope=enter
+wait 1
+expect-log command bar scope enter: Actions,
+openbrowser://commandbar?query=zzqxv
+wait 1
+openbrowser://debug?commandBarRows=actions
+expect-log command bar rows actions: open=1 mode=newTab selected=0 other:Search everywhere for .zzqxv. \| other:https?://[^ ]*zzqxv
+openbrowser://debug?commandBarScope=note
+expect-log command bar note: "No action matches\." scope=Actions field="zzqxv" height=200
+# An action that matches lists itself and no line.
+openbrowser://commandbar?query=reload
+wait 1
+openbrowser://debug?commandBarScope=note
+expect-log command bar note: "-" scope=Actions field="reload" height=\d+
+openbrowser://dismiss
