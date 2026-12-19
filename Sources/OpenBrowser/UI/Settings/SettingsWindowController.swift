@@ -265,7 +265,7 @@ struct SettingsRoot: View {
         // Arc's title, the tab's name, centred and dimmed in the title bar (the system's would sit beside the buttons).
         .overlay(alignment: .top) {
             Text(nav.searching ? "Search Settings" : nav.tab.title(fullName: store.memberFullName))
-                .font(.system(size: 13, weight: .bold)).foregroundStyle(.secondary)
+                .font(.system(size: DesignScale.Text.body, weight: .bold)).foregroundStyle(.secondary)
                 .frame(height: 28)
                 .allowsHitTesting(false)
         }
@@ -273,7 +273,7 @@ struct SettingsRoot: View {
         // ⌘F, put the field in the tabs' place; again, or Esc, puts the tabs back.
         .overlay(alignment: .topTrailing) {
             Button { nav.searching ? nav.endSearch() : nav.startSearch() } label: {
-                Image(systemName: "magnifyingglass").font(.system(size: 13, weight: .medium))
+                Image(systemName: "magnifyingglass").font(.system(size: DesignScale.Text.body, weight: .medium))
                     .foregroundStyle(nav.searching ? Color.settingsAccent : Color.secondary)
                     .frame(width: 28, height: 28)
                     .contentShape(Rectangle())
@@ -351,10 +351,10 @@ private struct SettingsPageButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Text(page.title).font(.system(size: 13))
+                Text(page.title).font(.system(size: DesignScale.Text.body))
                     .foregroundStyle(selected ? Color.primary : Color.secondary)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
+                Image(systemName: "chevron.right").font(.system(size: DesignScale.Text.badge, weight: .semibold))
                     .foregroundStyle(.tertiary)
             }
             .padding(.horizontal, 10)
@@ -396,9 +396,9 @@ private struct SettingsTabButton: View {
         Button(action: action) {
             VStack(spacing: 3) {
                 Image(systemName: tab.symbol)
-                    .font(.system(size: 19))
+                    .font(.system(size: SettingsMetrics.tabSymbolSize))
                     .frame(height: 24)
-                Text(tab.title(fullName: store.memberFullName)).font(.system(size: 12))
+                Text(tab.title(fullName: store.memberFullName)).font(.system(size: DesignScale.Text.footnote))
             }
             .foregroundStyle(selected ? Color.settingsAccent : Color.secondary)
             .padding(.horizontal, 5.5)
@@ -430,7 +430,7 @@ private struct SettingsSearchField: View {
             Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
             TextField("Search every setting", text: $nav.query)
                 .textFieldStyle(.plain)
-                .font(.system(size: 13))
+                .font(.system(size: DesignScale.Text.body))
                 .focused($focused)
                 .onSubmit { if let first = nav.selectedResult { nav.reveal(first) } }
                 .onKeyPress(.downArrow) { nav.moveSelection(1); return .handled }
@@ -515,7 +515,7 @@ private struct SettingsSearchResults: View {
     }
 
     private func hint(_ text: String) -> some View {
-        Text(text).font(.system(size: 13)).foregroundStyle(.secondary)
+        Text(text).font(.system(size: DesignScale.Text.body)).foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .center)
             .padding(.top, 40)
     }
@@ -531,14 +531,14 @@ private struct SettingsSearchRow: View {
     var body: some View {
         Button(action: pick) {
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: entry.tab.symbol).font(.system(size: 14))
+                Image(systemName: entry.tab.symbol).font(.system(size: DesignScale.Text.callout))
                     .foregroundStyle(Color.settingsAccent)
                     .frame(width: 22, height: 18)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(entry.title).font(.system(size: 13))
-                    Text(place).font(.system(size: 11)).foregroundStyle(.secondary)
+                    Text(entry.title).font(.system(size: DesignScale.Text.body))
+                    Text(place).font(.system(size: DesignScale.Text.caption)).foregroundStyle(.secondary)
                     if !entry.detail.isEmpty {
-                        Text(entry.detail).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(2)
+                        Text(entry.detail).font(.system(size: DesignScale.Text.caption)).foregroundStyle(.secondary).lineLimit(2)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

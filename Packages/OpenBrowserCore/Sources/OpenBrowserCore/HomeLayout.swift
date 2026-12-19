@@ -83,9 +83,9 @@ public enum RiseLayout {
     public static let barHeight: CGFloat = 117
     /// 12 pt, as OpenBrowser's other panels over a page have them (the floating sidebar, popovers, menus, the tab hover card), not
     /// 20 (ikoshura's tighter corners, Discord #ideas 12 Dec 2026, in OpenBrowser's own measures).
-    public static let barRadius: CGFloat = 12
+    public static let barRadius: CGFloat = DesignScale.Radius.xl
     /// The bar's buttons (the chip, the mic, Go): 8 pt, as rows and buttons inside OpenBrowser's 12 pt panels have them.
-    public static let buttonRadius: CGFloat = 8
+    public static let buttonRadius: CGFloat = DesignScale.Radius.md
     public static let markSize: CGFloat = 100
     /// How much of the mark shows above the bar (its bottom is clipped by the bar).
     public static let markAboveBar: CGFloat = 84

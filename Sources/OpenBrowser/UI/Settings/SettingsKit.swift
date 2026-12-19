@@ -17,6 +17,8 @@ enum SettingsMetrics {
     static let tabPillHeight: CGFloat = 47
     static let tabMinWidth: CGFloat = 55
     static let tabCorner: CGFloat = 7
+    /// The tabs’ symbols: 19 pt, off DesignScale’s steps, kept with the rest of the toolbar measured from Arc (#372).
+    static let tabSymbolSize: CGFloat = 19
     /// Cards sit 64 pt from the window's sides, 20 pt below the bar.
     static let paneInset: CGFloat = 64
     static let paneTop: CGFloat = 20
@@ -26,6 +28,11 @@ enum SettingsMetrics {
     static let pictureWidth: CGFloat = 88
     static let pictureBorder: CGFloat = 3
     static let pictureSpacing: CGFloat = 14
+    /// Arc's Max pictures: 5 pt corners on the tile, 8 on the white frame 3 pt round it.
+    static let pictureCorner: CGFloat = 5
+    static let pictureFrameCorner: CGFloat = pictureCorner + pictureBorder
+    /// Arc's Advanced tab's 20 pt coloured tiles: 5 pt corners.
+    static let tileCorner: CGFloat = 5
     static let pictureTextInset = pictureWidth + 2 * pictureBorder + pictureSpacing
     static let cardRowHeight: CGFloat = 36
     static let controlHeight: CGFloat = 24
@@ -118,7 +125,7 @@ struct SettingsHeader: View {
     let text: String
     init(_ text: String) { self.text = text }
     var body: some View {
-        Text(text).font(.system(size: 11)).foregroundStyle(.secondary)
+        Text(text).font(.system(size: DesignScale.Text.caption)).foregroundStyle(.secondary)
             .padding(.leading, SettingsMetrics.cardRowInset)
             .padding(.bottom, 6)
             .settingsSearchTarget(text)
@@ -130,7 +137,7 @@ struct SettingsFootnote: View {
     let text: String
     init(_ text: String) { self.text = text }
     var body: some View {
-        Text(text).font(.system(size: 11)).foregroundStyle(.secondary)
+        Text(text).font(.system(size: DesignScale.Text.caption)).foregroundStyle(.secondary)
             .padding(.leading, SettingsMetrics.cardRowInset)
             .padding(.top, 6)
             .fixedSize(horizontal: false, vertical: true)
@@ -152,9 +159,9 @@ struct SettingsPictureFrame<Content: View>: View {
     var body: some View {
         content
             .frame(width: SettingsMetrics.pictureWidth, height: 56)
-            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: SettingsMetrics.pictureCorner, style: .continuous))
             .padding(SettingsMetrics.pictureBorder)
-            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.white))
+            .background(RoundedRectangle(cornerRadius: SettingsMetrics.pictureFrameCorner, style: .continuous).fill(Color.white))
             .accessibilityHidden(true)
     }
 }
@@ -201,9 +208,9 @@ struct SettingsFeatureRow<Picture: View, Trailing: View, Below: View>: View {
                     if let isExpanded {
                         Button { isExpanded.wrappedValue.toggle() } label: {
                             HStack(spacing: 6) {
-                                Text(title).font(.system(size: 13))
+                                Text(title).font(.system(size: DesignScale.Text.body))
                                 Image(systemName: isExpanded.wrappedValue ? "chevron.down" : "chevron.forward")
-                                    .font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
+                                    .font(.system(size: DesignScale.Text.badge, weight: .semibold)).foregroundStyle(.secondary)
                                     .accessibilityHidden(true)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -212,16 +219,16 @@ struct SettingsFeatureRow<Picture: View, Trailing: View, Below: View>: View {
                         .buttonStyle(.plain)
                         .accessibilityValue(isExpanded.wrappedValue ? "Expanded" : "Collapsed")
                     } else {
-                        Text(title).font(.system(size: 13))
+                        Text(title).font(.system(size: DesignScale.Text.body))
                     }
                     detail
-                        .font(.system(size: 11)).foregroundStyle(.secondary)
+                        .font(.system(size: DesignScale.Text.caption)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .settingsRowHeight(size, \.detail)
                 }
                 .settingsRowHeight(size, \.text)
                 below
-                    .font(.system(size: 11))
+                    .font(.system(size: DesignScale.Text.caption))
                     .controlSize(.small)
                     .padding(.top, 2)
             }
@@ -276,7 +283,7 @@ enum SettingsRowSizes {
     /// Only a scripted OpenBrowser (scenarios, OPENBROWSER_COMMAND_FILE) measures its rows: nobody else reads them.
     nonisolated static let measuring = ProcessInfo.processInfo.environment["OPENBROWSER_COMMAND_FILE"] != nil
     /// A description's line: 11 pt system type.
-    static let line = NSLayoutManager().defaultLineHeight(for: .systemFont(ofSize: 11))
+    static let line = NSLayoutManager().defaultLineHeight(for: .systemFont(ofSize: DesignScale.Text.caption))
 }
 
 private struct SettingsRowHeight: ViewModifier {
@@ -447,7 +454,7 @@ struct SettingsSwitchLine<Note: View>: View {
     var body: some View {
         SettingsCardRow {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(size: 13))
+                Text(title).font(.system(size: DesignScale.Text.body))
                 note
             }
         } trailing: {
@@ -470,7 +477,7 @@ struct SettingsBlurb: View {
     let text: String
     init(_ text: String) { self.text = text }
     var body: some View {
-        Text(text).font(.system(size: 13))
+        Text(text).font(.system(size: DesignScale.Text.body))
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, SettingsMetrics.cardRowInset)
     }
@@ -526,10 +533,10 @@ struct SettingsTileRow: View {
     var body: some View {
         SettingsCardRow {
             HStack(spacing: 10) {
-                Image(systemName: symbol).font(.system(size: 10, weight: .semibold)).foregroundStyle(.white)
+                Image(systemName: symbol).font(.system(size: DesignScale.Text.badge, weight: .semibold)).foregroundStyle(.white)
                     .frame(width: 20, height: 20)
-                    .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(tile.color))
-                Text(title).font(.system(size: 13))
+                    .background(RoundedRectangle(cornerRadius: SettingsMetrics.tileCorner, style: .continuous).fill(tile.color))
+                Text(title).font(.system(size: DesignScale.Text.body))
             }
         } trailing: {
             Toggle(title, isOn: $isOn).settingsSwitch().labelsHidden()
@@ -585,7 +592,7 @@ struct SettingsPointsSlider: View {
                 .controlSize(.small)
                 .frame(width: 120)
             Text("\(Int(enabled ? clamp(value) : disabledValue ?? clamp(value)))\(unit == "pt" ? " pt" : unit)")
-                .font(.system(size: 11).monospacedDigit())
+                .font(.system(size: DesignScale.Text.caption).monospacedDigit())
                 .foregroundStyle(.secondary)
                 .frame(width: 32, alignment: .trailing)
         }
@@ -736,7 +743,7 @@ private struct SettingsSearchTarget: ViewModifier {
             .background {
                 RoundedRectangle(cornerRadius: SettingsMetrics.cardCorner, style: .continuous)
                     .fill(Color.settingsAccent.opacity(lit ? 0.18 : 0))
-                    .animation(.easeOut(duration: lit ? 0.15 : 0.6), value: lit)
+                    .animation(.easeOut(duration: lit ? DesignScale.Motion.fast : 0.6), value: lit)  // the lit row lingers as it fades, longer than `slow`
             }
             .id(settingsSearchAnchor(title))
     }
@@ -759,7 +766,7 @@ struct SettingsScrollView<Content: View>: View {
         guard let highlight else { return }
         // After the pane has laid out its rows: a tab switch and the scroll come in one go otherwise.
         DispatchQueue.main.async {
-            withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(settingsSearchAnchor(highlight), anchor: .center) }
+            withAnimation(.easeInOut(duration: DesignScale.Motion.base)) { proxy.scrollTo(settingsSearchAnchor(highlight), anchor: .center) }
         }
     }
 }
