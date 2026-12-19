@@ -83,6 +83,9 @@ final class LibraryView: NSView {
     /// Scenarios: see LibraryListView.debugRestore.
     func debugRestore(_ text: String) -> String { list.debugRestore(text) }
 
+    /// Scenarios (UI audit A4): see LibraryListView.debugEmpty.
+    func debugEmpty(search: String?, chip: String?, press: Bool) -> String { list.debugEmpty(search: search, chip: chip, press: press) }
+
     private func pageChanged() {
         let wasShowingSpaces = list.isHidden
         rail.show(page: page)
@@ -507,6 +510,20 @@ private final class LibraryListView: NSView, NSTextFieldDelegate, NSTableViewDat
         return table.view(atColumn: 0, row: i, makeIfNecessary: false) as? LibraryItemCell
     }
 
+    /// Scenarios (openbrowser://debug?libraryEmpty=, UI audit A4): the page's empty message as shown, after typing `search`
+    /// into its field, flipping the Filter chip `chip` and pressing the message's button, each when asked:
+    /// "title=<…> | detail=<…> | button=<…> rows=<n>", "hidden rows=<n>" while the page lists something, or "no button".
+    func debugEmpty(search: String?, chip: String?, press: Bool) -> String {
+        if let search {
+            field.stringValue = search
+            query = search
+            reload()
+        }
+        if let chip { toggleChip(chip) }
+        if press, !empty.pressClear() { return "no button" }
+        return (empty.isHidden ? "hidden" : empty.debugLine) + " rows=\(rows.count)"
+    }
+
     /// Scenarios: the archived row whose address holds `text`, its Restore pressed as the button's click sends it.
     func debugRestore(_ text: String) -> String {
         guard let i = rows.firstIndex(where: { if case .archived(let e) = $0 { return e.item.tab?.url.contains(text) == true } else { return false } })
@@ -579,6 +596,7 @@ private final class LibraryListView: NSView, NSTextFieldDelegate, NSTableViewDat
         scroll.automaticallyAdjustsContentInsets = false
         addSubview(scroll)
         addSubview(empty)
+        empty.onClear = { [weak self] in self?.clearEmpty($0) }
         observe()
         scrollHover = PointerHover.followScrolling(scroll)
     }
@@ -646,9 +664,8 @@ private final class LibraryListView: NSView, NSTextFieldDelegate, NSTableViewDat
             let all = MediaScanner.shared.files(for: mediaPage)
             let shown = MediaLibrary.shown(all, query: query, hidden: Set(store.settings.mediaHidden))
             out = MediaLibrary.rows(shown).map { .media($0) }
-            let state = MediaLibrary.emptyState(scanned: all, query: query)
-            empty.show(symbol: "photo.on.rectangle", title: state.title,
-                       detail: state.explains ? "Screenshots, pictures and videos in the folders you show appear here." : nil)
+            let visible = MediaLibrary.shown(all, query: "", hidden: Set(store.settings.mediaHidden))
+            empty.show(symbol: "photo.on.rectangle", MediaLibrary.emptyState(scanned: visible, query: query))
         case .downloads:
             // Running, failed and cancelled downloads too, as in the tray (#245).
             let all = DownloadHistory.shared.library(query: "", incognito: incognito)
@@ -660,9 +677,9 @@ private final class LibraryListView: NSView, NSTextFieldDelegate, NSTableViewDat
                 out.append(.header(label))
                 out += entries.map { .download($0) }
             }
-            // Arc's words.
-            empty.show(symbol: "arrow.down.circle", title: all.isEmpty ? "Nothing here yet!" : "No matches",
-                       detail: all.isEmpty ? "Come back after you’ve found some cool stuff to save." : nil)
+            // Arc's words while there's nothing; a search or a filter that hides everything says so (LibraryEmptyState).
+            empty.show(symbol: "arrow.down.circle", emptyState(total: all.count, noun: .init("download", "downloads"),
+                                                               empty: "Nothing here yet!", "Come back after you’ve found some cool stuff to save."))
         case .easels:
             let all = EaselFiles.all()
             let shown = needle.isEmpty ? all : all.filter { $0.title.lowercased().contains(needle) }
@@ -670,15 +687,16 @@ private final class LibraryListView: NSView, NSTextFieldDelegate, NSTableViewDat
             let entries = shown.map { EaselEntry(id: $0.id, title: $0.title, edited: $0.edited) }
             out = stride(from: 0, to: entries.count, by: 2).map { .easels(Array(entries[$0..<min($0 + 2, entries.count)])) }
             // Arc's empty Easels page: "Out of ideas!"
-            empty.show(symbol: "pencil.and.scribble", title: all.isEmpty ? "Out of ideas!" : "No matches",
-                       detail: all.isEmpty ? "Choose File ▸ New Easel to create a new Easel." : nil)
+            empty.show(symbol: "pencil.and.scribble", emptyState(total: all.count, noun: .init("easel", "easels"),
+                                                                 empty: "Out of ideas!", "Choose File ▸ New Easel to create a new Easel."))
         case .boosts:
             let all = BoostStore.shared.boosts
             let shown = needle.isEmpty ? all : all.filter { $0.name.lowercased().contains(needle) || $0.host.contains(needle) }
             out = shown.sorted { $0.host < $1.host }.map { .boost($0) }
-            // Arc's empty Boosts page.
-            empty.show(symbol: "paintbrush.pointed", title: all.isEmpty ? "Nothing Boosted Yet!" : "No matches",
-                       detail: all.isEmpty ? "Type “New Boost” in the command bar on any site to make your own." : nil)
+            // Arc's empty Boosts page, in sentence case as the Library's other empty pages (UI audit A4; Arc: "Nothing
+            // Boosted Yet!").
+            empty.show(symbol: "paintbrush.pointed", emptyState(total: all.count, noun: .init("Boost", "Boosts"),
+                                                                empty: "Nothing boosted yet!", "Type “New Boost” in the command bar on any site to make your own."))
         case .spaces:
             break
         case .archive:
@@ -690,8 +708,8 @@ private final class LibraryListView: NSView, NSTextFieldDelegate, NSTableViewDat
                 out.append(.header(label))
                 out += entries.map { .archived($0) }
             }
-            empty.show(symbol: "archivebox", title: store.archive.isEmpty ? "Nothing here yet!" : "No matches",
-                       detail: store.archive.isEmpty ? "Tabs you close end up here." : nil)
+            empty.show(symbol: "archivebox", emptyState(total: store.archive.count, noun: .init("archived tab", "archived tabs"),
+                                                        empty: "Nothing here yet!", "Tabs you close end up here."))
         }
         let inPlace = ListRefresh.inPlace(old: rows.map(\.refreshKey), new: out.map(\.refreshKey))
         rows = out
@@ -707,6 +725,27 @@ private final class LibraryListView: NSView, NSTextFieldDelegate, NSTableViewDat
         // Progress tips and Boost switch animations need their visible rows to survive model updates.
         if inPlace { refreshVisibleRows() } else { table.reloadData() }
         refresh()
+    }
+
+    /// The page with nothing in its list (UI audit A4): its own words when it holds nothing, else what the search or the
+    /// filter hides, with the button that clears it (LibraryEmptyState).
+    private func emptyState(total: Int, noun: LibraryEmptyState.Noun, empty title: String, _ detail: String) -> LibraryEmptyState {
+        LibraryEmptyState.make(total: total, query: query, filter: filterActive ? pickedFilterNames : [], noun: noun,
+                               empty: LibraryEmptyState(title: title, detail: detail))
+    }
+
+    /// The empty message's button: the search, the filter or both back to nothing, so the page lists everything again.
+    private func clearEmpty(_ clear: LibraryEmptyState.Clear) {
+        if clear.clearsSearch {
+            field.stringValue = ""
+            query = ""
+        }
+        if clear.clearsFilter {
+            if page == .archive { archiveFilter = ArchiveFilter() } else { downloadFilter = DownloadFilter() }
+            filterHost?.rootView = filterPanel()
+        }
+        reload()
+        if clear.clearsSearch { window?.makeFirstResponder(field) }
     }
 
     private func refreshVisibleRows() {
@@ -902,8 +941,17 @@ private final class LibraryListView: NSView, NSTextFieldDelegate, NSTableViewDat
 
     private var hasFilter: Bool { page == .archive || page == .downloads }
     private var filterActive: Bool { page == .archive ? !archiveFilter.isEmpty : page == .downloads ? !downloadFilter.isEmpty : false }
+    /// The picked chips' names, in the panel's order: what the empty message says the filter matches (LibraryEmptyState).
+    private var pickedFilterNames: [String] { filterSections(icons: false).flatMap(\.chips).filter(\.on).map(\.label) }
 
     private func filterPanel() -> LibraryFilterPanel {
+        LibraryFilterPanel(title: page == .archive ? "Filter Archived Tabs" : "Filter Downloads…", sections: filterSections(), width: max(200, bounds.width),
+                           dark: colors.isDark, toggle: { [weak self] id in self?.toggleChip(id) },
+                           done: { [weak self] in self?.filtering = false })
+    }
+
+    /// The panel's chips, picked or not; without the spaces' icons for what only reads their names.
+    private func filterSections(icons: Bool = true) -> [LibraryFilterPanel.Section] {
         typealias Chip = LibraryFilterPanel.Chip
         var sections: [LibraryFilterPanel.Section] = []
         if page == .archive {
@@ -915,7 +963,7 @@ private final class LibraryListView: NSView, NSTextFieldDelegate, NSTableViewDat
             var places = [Chip(id: "little", label: "Little Window", on: f.places.contains(.littleWindow))]
             for id in store.spaceOrder {
                 guard let sp = store.space(id) else { continue }
-                places.append(Chip(id: "space:" + id.uuidString, label: sp.title, icon: SpaceMenuIcon.image(for: sp),
+                places.append(Chip(id: "space:" + id.uuidString, label: sp.title, icon: icons ? SpaceMenuIcon.image(for: sp) : nil,
                                    on: f.places.contains(.space(id))))
             }
             sections.append(.init(title: "Where was the tab?", chips: places))
@@ -924,9 +972,7 @@ private final class LibraryListView: NSView, NSTextFieldDelegate, NSTableViewDat
             for p in store.profiles { chips.append(Chip(id: p.directoryName, label: p.name, on: downloadFilter.profiles.contains(p.directoryName))) }
             sections.append(.init(title: "Profiles", chips: chips))
         }
-        return LibraryFilterPanel(title: page == .archive ? "Filter Archived Tabs" : "Filter Downloads…", sections: sections, width: max(200, bounds.width),
-                                  dark: colors.isDark, toggle: { [weak self] id in self?.toggleChip(id) },
-                                  done: { [weak self] in self?.filtering = false })
+        return sections
     }
 
     private func toggleChip(_ id: String) {
@@ -1432,6 +1478,11 @@ private final class LibraryEmptyView: NSView {
     private let glyph = NSImageView()
     private let title = NSTextField.sidebarLabel(size: 17, weight: .semibold)
     private let detail = NSTextField(wrappingLabelWithString: "")
+    /// What a search or a filter hides, cleared (UI audit A4); hidden while the page holds nothing.
+    private let clearButton = LibraryEmptyClearButton()
+    private var clear: LibraryEmptyState.Clear?
+    /// The button pressed: what it clears.
+    var onClear: (LibraryEmptyState.Clear) -> Void = { _ in }
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -1443,6 +1494,12 @@ private final class LibraryEmptyView: NSView {
         detail.font = .systemFont(ofSize: 14)
         detail.alignment = .center
         addSubview(detail)
+        clearButton.isHidden = true
+        clearButton.action = { [weak self] in
+            guard let self, let clear = self.clear else { return }
+            self.onClear(clear)
+        }
+        addSubview(clearButton)
     }
 
     required init?(coder: NSCoder) { fatalError() }
@@ -1485,13 +1542,36 @@ private final class LibraryEmptyView: NSView {
         title.stringValue = text
         detail.stringValue = d ?? ""
         detail.isHidden = d == nil
+        clear = nil
+        clearButton.isHidden = true
         refresh()
+    }
+
+    /// A page with nothing in its list (LibraryEmptyState): its words, and the button when a search or a filter hides it all.
+    func show(symbol: String, _ state: LibraryEmptyState) {
+        show(symbol: symbol, title: state.title, detail: state.detail)
+        clear = state.clear
+        clearButton.title = state.clear?.title ?? ""
+        clearButton.isHidden = state.clear == nil
+    }
+
+    /// `openbrowser://debug?libraryEmpty=`: "title=<…> | detail=<…>|none | button=<…>|none".
+    var debugLine: String {
+        "title=\(title.stringValue) | detail=\(detail.isHidden ? "none" : detail.stringValue) | button=\(clearButton.isHidden ? "none" : clearButton.title)"
+    }
+
+    /// `openbrowser://debug?libraryEmpty=…&press=1`: the button's own action, as a click on it runs it. False when it isn't shown.
+    func pressClear() -> Bool {
+        guard !clearButton.isHidden, !isHidden else { return false }
+        clearButton.action()
+        return true
     }
 
     private func refresh() {
         glyph.contentTintColor = ink.withAlphaComponent(0.25)
         title.textColor = ink.withAlphaComponent(0.9)
         detail.textColor = ink.withAlphaComponent(0.7)
+        clearButton.ink = ink
         needsLayout = true
     }
 
@@ -1502,7 +1582,8 @@ private final class LibraryEmptyView: NSView {
         let gh: CGFloat = 56
         let detailWidth = min(248, w)
         let dh = detail.isHidden ? 0 : ceil(detail.cell?.cellSize(forBounds: NSRect(x: 0, y: 0, width: detailWidth, height: 200)).height ?? 17)
-        let stackHeight = gh + 12 + 21 + (detail.isHidden ? 0 : 7 + dh)
+        let buttonRoom = clearButton.isHidden ? 0 : LibraryEmptyClearButton.gap + LibraryEmptyClearButton.height
+        let stackHeight = gh + 12 + 21 + (detail.isHidden ? 0 : 7 + dh) + buttonRoom
         let middle = superview.map { convert(NSPoint(x: 0, y: $0.bounds.midY), from: $0).y } ?? bounds.midY
         var y = max(0, min(middle - 39, bounds.height - stackHeight))
         glyph.frame = NSRect(x: 16, y: y, width: w, height: gh)
@@ -1510,6 +1591,87 @@ private final class LibraryEmptyView: NSView {
         title.frame = NSRect(x: 16, y: y, width: w, height: 21)
         y += 21 + 7
         detail.frame = NSRect(x: (bounds.width - detailWidth) / 2, y: y, width: detailWidth, height: dh)
+        if !clearButton.isHidden {
+            let bw = min(w, clearButton.fittingWidth)
+            let by = (detail.isHidden ? title.frame.maxY : detail.frame.maxY) + LibraryEmptyClearButton.gap
+            clearButton.frame = NSRect(x: ((bounds.width - bw) / 2).rounded(), y: by.rounded(), width: bw, height: LibraryEmptyClearButton.height)
+        }
+    }
+}
+
+/// The empty message's one button (UI audit A4): its words in 13 pt semibold on a faint fill of the page's ink, brighter
+/// under the pointer and while pressed, as the Library's search field and Filter button are drawn.
+private final class LibraryEmptyClearButton: NSView {
+    static let height: CGFloat = 28
+    /// From the line above it.
+    static let gap: CGFloat = 14
+    var action: () -> Void = {}
+    var title = "" {
+        didSet {
+            label.stringValue = title
+            setAccessibilityLabel(title)
+            needsLayout = true
+        }
+    }
+    var ink = NSColor.white { didSet { refresh() } }
+    private let label = NSTextField.sidebarLabel(size: 13, weight: .semibold)
+    private var hovering = false { didSet { if hovering != oldValue { refresh() } } }
+    private var pressed = false { didSet { if pressed != oldValue { refresh() } } }
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        layer?.cornerRadius = 8
+        layer?.cornerCurve = .continuous
+        addSubview(label)
+        setAccessibilityElement(true)
+        setAccessibilityRole(.button)
+        refresh()
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    override var isFlipped: Bool { true }
+
+    /// The words, measured in the label's font, and 12 pt either side of them.
+    var fittingWidth: CGFloat { textWidth + 24 }
+    private var textWidth: CGFloat {
+        ceil((title as NSString).size(withAttributes: [.font: label.font ?? NSFont.systemFont(ofSize: 13, weight: .semibold)]).width) + 1
+    }
+
+    override func layout() {
+        super.layout()
+        let h = label.intrinsicContentSize.height
+        label.frame = NSRect(x: 12 - SidebarText.inset, y: ((bounds.height - h) / 2).rounded(), width: max(0, bounds.width - 24) + 2 * SidebarText.inset,
+                             height: h)
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        for t in trackingAreas where t.owner === self { removeTrackingArea(t) }
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self, userInfo: nil))
+    }
+
+    override func mouseEntered(with event: NSEvent) { hovering = true }
+    override func mouseExited(with event: NSEvent) { hovering = false }
+    override func viewDidHide() { hovering = false; pressed = false }
+    override func mouseDown(with event: NSEvent) { pressed = true }
+    override func mouseUp(with event: NSEvent) {
+        let inside = bounds.contains(convert(event.locationInWindow, from: nil))
+        pressed = false
+        if inside { action() }
+    }
+    override func accessibilityPerformPress() -> Bool {
+        action()
+        return true
+    }
+
+    private func refresh() {
+        label.textColor = ink.withAlphaComponent(0.9)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        layer?.backgroundColor = ink.withAlphaComponent(pressed ? 0.18 : hovering ? 0.13 : 0.08).cgColor
+        CATransaction.commit()
     }
 }
 

@@ -286,6 +286,14 @@ stay as they were
 (`LibraryClickBeside`, scenario library-click-beside). Off, OpenBrowser does what Arc 1.176.0 does: that click leaves the Library
 open, and only its back arrow or Esc closes it.
 
+*Deviation, Ivan's yes (UI audit A4, 19 Dec 2026):* a Library page that a search or a filter empties says why and offers a
+way out. Arc and OpenBrowser said only "No matches" there, so a filter left on with the search field empty looked like lost
+downloads. The title names the cause ("No results for “invoice”", "Filter hides all 214 downloads"), a line under it says
+what else narrows the list ("The “Work” filter is also on. Clear both to see all 214 downloads."), and one button clears
+exactly what is on: Clear Search, Clear Filter or Clear Search & Filter (`LibraryEmptyState`, scenario
+library-empty-filtered). A page that holds nothing keeps its own words, Arc's on Downloads; the empty Boosts page says them
+in sentence case, "Nothing boosted yet!", as the Library's other empty pages do (Arc: "Nothing Boosted Yet!").
+
 Settings ▸ Design ▸ Sidebar ▸ "Open folders on cards" starts on for new users (GitHub #971). It puts an open folder
 and its rows on a rounded card in Dia 1.58.1's own colours (white 12 % on dark spaces,
 black 7 % on light ones, a 10 % hairline edge, no shadow, 10 pt corners, measured on a running Dia 30 Nov 2026); a folder
