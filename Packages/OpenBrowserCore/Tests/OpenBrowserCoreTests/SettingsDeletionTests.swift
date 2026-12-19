@@ -28,7 +28,7 @@ struct SettingsDeletionTests {
     /// The toast says where the folder went, and offers Undo only when the Trash took it.
     @Test func extensionCopyToast() {
         #expect(SettingsDeletion.extensionCopyRemoved("uBlock Origin", inTrash: true) == "Moved “uBlock Origin” to the Trash")
-        #expect(SettingsDeletion.extensionCopyRemoved("uBlock Origin", inTrash: false) == "Removed “uBlock Origin”")
+        #expect(SettingsDeletion.extensionCopyRemoved("uBlock Origin", inTrash: false) == "Couldn’t move “uBlock Origin” to the Trash")
         #expect(SettingsDeletion.extensionCopyRestored("uBlock Origin") == "Put “uBlock Origin” back")
         #expect(SettingsDeletion.undo == "Undo")
     }

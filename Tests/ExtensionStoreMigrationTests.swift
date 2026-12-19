@@ -142,6 +142,17 @@ enum ExtensionStoreMigrationTests {
     /// folder goes to the Trash, not away for good, and the toast's Undo puts it back where it was, loading in the
     /// profiles it did. Remove deleted the folder before, with nothing to bring it back.
     static func removedCopyGoesToTheTrashAndComesBack() throws {
+        try unpackedCopy("failed-removal") { copy, _, _ in
+            try JSONEncoder().encode(ExtensionProfiles(folders: ["my-extension": ["Default"]]))
+                .write(to: AppPaths.file("extension-profiles.json"))
+            let store = ExtensionStore()
+            guard let entry = store.entries.first(where: { $0.url == copy }) else { return check(false, "copy missing") }
+            try FileManager.default.moveItem(at: copy, to: copy.appendingPathExtension("moved"))
+            check(store.remove(entry, toTrash: true) == nil, "a missing folder can't be trashed")
+            store.remove(entry)
+            check(!store.needsRestart && ExtensionStore.loadProfiles().profiles(ofFolder: entry.id) == ["Default"],
+                  "a failed removal keeps the profile assignment and restart state")
+        }
         try unpackedCopy("removed-copy-trash") { copy, _, profile in
             let fm = FileManager.default
             try writeSettings([ExtensionStore.chromiumID(key: nil, folder: copy): ["location": 8, "path": copy.path]], in: profile)
@@ -164,6 +175,10 @@ enum ExtensionStoreMigrationTests {
             check(ExtensionStore.loadProfiles().profiles(ofFolder: "my-extension") == ["Default"],
                   "Undo loads the copy in the profiles it loaded in")
             check(!store.restore(removal), "a second Undo does nothing")
+            check(!store.needsRestart, "Undo cancels the restart for this removal")
+            guard let again = store.remove(entry, toTrash: true) else { return check(false, "second removal failed") }
+            try store.add(folder: fixture)
+            check(store.restore(again) && store.needsRestart, "Undo preserves a later install's restart")
         }
     }
 
