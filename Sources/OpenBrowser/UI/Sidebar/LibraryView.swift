@@ -654,17 +654,17 @@ private final class LibraryListView: NSView, NSTextFieldDelegate, NSTableViewDat
             // Read again whenever the page shows, a search changes or the folders change; the scan is
             // cheap, off the main thread, and reads only the folders ticked.
             // The search goes into the scan, so it finds what is older than the newest 500 too.
-            MediaScanner.shared.rescan(store.settings.mediaFolders, query: query, hidden: Set(store.settings.mediaHidden), for: mediaPage)
+            let hidden = Set(store.settings.mediaHidden)
+            MediaScanner.shared.rescan(store.settings.mediaFolders, query: query, hidden: hidden, for: mediaPage)
             if mediaHiddenObserver == nil {
                 mediaHiddenObserver = NotificationCenter.default.addObserver(forName: MediaPreviewController.hidden, object: nil, queue: .main) { [weak self] _ in
                     MainActor.assumeIsolated { if self?.page == .media { self?.reload() } }
                 }
             }
             let all = MediaScanner.shared.files(for: mediaPage)
-            let shown = MediaLibrary.shown(all, query: query, hidden: Set(store.settings.mediaHidden))
+            let shown = MediaLibrary.shown(all, query: query, hidden: hidden)
             out = MediaLibrary.rows(shown).map { .media($0) }
-            let visible = MediaLibrary.shown(all, query: "", hidden: Set(store.settings.mediaHidden))
-            empty.show(symbol: "photo.on.rectangle", MediaLibrary.emptyState(scanned: visible, query: query))
+            empty.show(symbol: "photo.on.rectangle", MediaLibrary.emptyState(scanned: shown, query: query))
         case .downloads:
             // Running, failed and cancelled downloads too, as in the tray (#245).
             let all = DownloadHistory.shared.library(query: "", incognito: incognito)

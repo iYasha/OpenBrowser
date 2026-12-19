@@ -126,6 +126,7 @@ enum StoreTests {
             { aLateTitleRetitlesTheVisit() },
             { historyFromBeforeProfilesTakesThemFromChromium() },
             { try semanticHistory() },
+            { indexesImportedHistoryOnce() },
             { persistenceFaults() },
             { try sharedEaselNeedsItsDocument() },
             { incognitoStaysOffDisk() },
@@ -3014,6 +3015,18 @@ enum StoreTests {
         store.deleteFolder(folder.id)
         expect(store.item(folder.id) == nil && tabs.allSatisfy { store.item($0) == nil }, "deleting the folder deletes its MR tabs")
         expect(store.integrityProblems().isEmpty, "deleting a live folder leaves no orphan tabs")
+    }
+
+    @MainActor
+    private static func indexesImportedHistoryOnce() {
+        let store = AppComposition(clock: ManualScheduler()).store
+        var imports = 0
+        store.semanticHistoryChanged = { if case .imported = $0 { imports += 1 } }
+        let typed = ImportedTypedHistory.Row(url: "https://typed.example/", title: "", typedCount: 1, visitCount: 2, lastVisit: Date())
+        let visited = ImportedTypedHistory.Row(url: "https://visited.example/", title: "", typedCount: 0, visitCount: 3, lastVisit: Date())
+        let sources = [nil, UUID()].map { (profile: $0, rows: (typed: [typed], visited: [typed, visited])) }
+        expect(store.adoptHistory(sources) == 4 && imports == 1, "index once across profiles, typed pages and visits")
+        expect(store.adoptHistory(sources) == 0 && imports == 1, "skip unchanged history")
     }
 
     @MainActor
