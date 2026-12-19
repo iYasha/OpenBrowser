@@ -93,6 +93,21 @@ extension MainWindowController {
             + "chars=\(reader.article.text.count) settings=\(s.font.rawValue)/\(Int(s.shownSize))/\(s.width.rawValue)/\(s.theme.rawValue)"
     }
 
+    /// openbrowser://debug?popoverSpec=<translate|notifyMe|readerAa>: a toolbar popover against PopoverSpec (UI audit C3),
+    /// "popover spec <which>: width= inset=<leading>/<trailing> fill=material|own …". Translate and Notify Me are read as
+    /// they are (open them first); Reader's Aa is opened from the selected tab's Reader.
+    func debugPopoverSpec(_ which: String) {
+        func note(_ s: String) { OpenBrowserLog.note("popover spec \(which): \(s)") }
+        switch which {
+        case "translate": note(translatePopover.isShown ? translatePopover.content?.specReadout ?? "none" : "none")
+        case "notifyMe": note(notifyMePopover.isShown ? notifyMePopover.content?.specReadout ?? "none" : "none")
+        case "readerAa":
+            guard let reader = selectedTabID.flatMap({ browsers.runtime(for: $0)?.reader as? ReaderOverlayView }) else { return note("no reader") }
+            reader.debugSettingsPopover(note)
+        default: note("unknown")
+        }
+    }
+
     /// openbrowser://debug?readerEval=<label>&js=<expression>: the expression's value in the selected tab's Reader page.
     func readerEvaluate(_ js: String, completion: @escaping (String) -> Void) {
         guard let reader = selectedTabID.flatMap({ browsers.runtime(for: $0)?.reader as? ReaderOverlayView }) else { return completion("no reader") }

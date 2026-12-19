@@ -33,6 +33,8 @@ final class AskOnPageState {
 enum AskOnPageMetrics {
     /// The find bar's row (FindBarLayout): the bar Ask grows from.
     static let rowHeight: CGFloat = FindBarLayout.size.height
+    /// A card over the page (OverPageCard, UI audit C3).
+    static let radius: CGFloat = OverPageCard.radius
 }
 
 /// One window's existing card and Find callbacks, backed by exactly one guided service.

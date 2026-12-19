@@ -386,6 +386,9 @@ final class LinkSummaryCardView: NSView {
         layer?.cornerRadius = L.cornerRadius
         layer?.cornerCurve = .continuous
         layer?.masksToBounds = true
+        // A card over the page (OverPageCard, UI audit C3): a 1 pt hairline in its ink, white, at 10 %.
+        layer?.borderWidth = OverPageCard.hairline
+        layer?.borderColor = NSColor.white.withAlphaComponent(OverPageCard.hairlineAlpha).cgColor
         banner.contentsGravity = .resizeAspectFill
         banner.masksToBounds = true
         layer?.addSublayer(banner)
