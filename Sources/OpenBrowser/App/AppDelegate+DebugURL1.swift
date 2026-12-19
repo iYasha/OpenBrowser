@@ -823,6 +823,14 @@ extension AppDelegate {
             if v == "skip" { intro.skip() }
             return true
         }
+        // onboarding=read|continue|source&id=<browser>|blockAds-on|blockAds-off: the first launch's four steps (Ivan,
+        // Dec 2026). continue presses the screen's Continue without asking macOS anything (no default browser prompt, no
+        // login item change, no Keychain: the unlock screen skips), then "onboarding <action>: screen=… step=2/4 Basics
+        // bar=0.50 motion=slide ads=both summary=…".
+        if let action = dict["onboarding"] {
+            OpenBrowserLog.note("onboarding \(action): \(main.debugOnboarding(action, id: dict["id"]))")
+            return true
+        }
         // reduceMotion=on|off|system: stands in for System Settings ▸ Accessibility ▸ Display ▸ Reduce motion.
         if let v = dict["reduceMotion"] { ReduceMotion.force(v == "system" ? nil : v == "on"); return true }
         // nowPlayingTint=arc|theme: Settings ▸ Tabs ▸ "Player in the space’s color" switched (Ideas #366).

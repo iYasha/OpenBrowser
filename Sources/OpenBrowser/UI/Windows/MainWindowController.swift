@@ -2169,6 +2169,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
     var debugImportWindow: NSWindow? { importWindow?.window }
     func debugImportList() -> String { importWindow?.debugShowSources() ?? "no import window" }
     func debugImportDefaultBrowserStep(_ action: String) -> String { importWindow?.debugDefaultBrowserStep(action) ?? "no import window" }
+    func debugOnboarding(_ action: String, id: String?) -> String { importWindow?.debugOnboarding(action, id: id) ?? "no import window" }
 
     /// The first launch's intro over the onboarding cover, while it plays (#1877).
     var importIntro: FirstLaunchIntroPlayer? { importWindow?.intro }

@@ -4,17 +4,13 @@ import SwiftUI
 
 // The onboarding and import flow, after Dia 1.54's Onboarding module (see
 // docs/arc-reverse-engineering.md, "Dia import onboarding" and "Dia onboarding
-// steps"). First launch runs Dia's order: cover page, default browser, privacy,
-// import (browser → Safari export / unlock passwords → spaces → extensions →
-// progress → passwords result), pinned tabs, personalization, outro. Import
-// from the menu runs only the import part.
-
-enum ImportStep: Int, Comparable {
-    case cover, defaultBrowser, privacy
-    case source, safariExport, passwordsFile, unlock, spaces, extensions, progress, credentialsResult
-    case pinnedTabs, personalization, outro
-    static func < (a: ImportStep, b: ImportStep) -> Bool { a.rawValue < b.rawValue }
-}
+// steps"). The first launch runs four steps under one bar (OnboardingStep, Ivan,
+// Dec 2026): welcome; the basics (default browser, open at login, block ads and
+// trackers); your browser (its export file or password when it needs one), whose
+// import then runs behind the last step; make it yours (pinned tabs, theme and
+// layout, and what the import brought). Import from the menu runs the whole
+// import part: browser → Safari export / unlock passwords → spaces → extensions →
+// progress → passwords result. ImportStep is in OpenBrowserCore.
 
 /// One tile on the progress step (Dia's CategoryItemView).
 struct ImportCategory: Identifiable {
@@ -94,6 +90,9 @@ final class ImportFlowModel {
     private(set) var failures: [String] = []
 
     private(set) var finished = false
+
+    /// The import has started: on the first launch it runs behind Make it yours, which sums it up.
+    private(set) var importStarted = false
 
     private(set) var importedExtensionCount = 0
 
@@ -209,26 +208,27 @@ extension ImportFlowModel {
     /// For scenarios (#1917): the browser step's cards in order, "*" after the ones that can be imported.
     var debugListedSources: String { listedSources.map { $0.id + (sources.contains($0) ? "*" : "") }.joined(separator: ",") }
 
-    /// Nothing to offer once OpenBrowser already opens links.
-    static var offersDefaultBrowserStep: Bool {
-        let s = SystemIntegration.shared
-        s.refreshDefaultBrowser()
-        return !s.isDefaultBrowser
-    }
-
     func finish() {
         onFinish(ImportOutcome(focusSpaceID: importedSpaceID, extensionsImported: importedExtensionCount,
                                credentialsStaged: credentialsStaged))
     }
 
+    /// A slide between screens, or a cross-fade with Reduce Motion on (OnboardingMotion).
+    var motion: OnboardingMotion.Kind { OnboardingMotion.kind(reduceMotion: ReduceMotion.isOn) }
+
     func go(_ s: ImportStep) {
         forward = s > step
-        withAnimation(.easeInOut(duration: 0.28)) { step = s }
+        withAnimation(.easeInOut(duration: OnboardingMotion.duration)) { step = s }
     }
 
     // MARK: Onboarding steps
 
-    func continueFromCover() { go(Self.offersDefaultBrowserStep ? .defaultBrowser : .privacy) }
+    /// The basics always follow: they hold the ad blocker too, so a Mac where OpenBrowser already opens links sees them,
+    /// with the default browser row ticked and dimmed.
+    func continueFromCover() {
+        system.refreshDefaultBrowser()
+        go(OnboardingFlow.afterCover)
+    }
 
     /// Applies the ticked options in Dia's order (the default browser prompt first, then the login item), then moves on.
     /// Dia's "Add to Dock" row isn't here: it rewrote the Dock's preferences and restarted the Dock, which on macOS 26
@@ -247,22 +247,14 @@ extension ImportFlowModel {
                 // A refusal is worth reading before the step goes away.
                 if systemError != nil { return }
             }
-            go(.privacy)
+            go(OnboardingFlow.afterBasics)
         }
     }
 
-    var adAwayEnabled: Bool {
-        get { store.settings.adAwayEnabled }
-        set { store.settings.adAwayEnabled = newValue }
-    }
-
-    var anudeepEnabled: Bool {
-        get { store.settings.anudeepEnabled }
-        set { store.settings.anudeepEnabled = newValue }
-    }
-
-    func continueFromPrivacy() {
-        go(.source)
+    /// The basics' one row for both built-in lists; Settings ▸ Privacy names them and turns them on one by one.
+    var blockAdsAndTrackers: Bool {
+        get { store.settings.blockAdsAndTrackers }
+        set { store.settings.blockAdsAndTrackers = newValue }
     }
 
     /// Skipping the import on first launch still shows the rest of the onboarding.
@@ -271,7 +263,7 @@ extension ImportFlowModel {
     }
 
     private func goToOnboardingTail() {
-        go(offersPinnedTabs ? .pinnedTabs : .personalization)
+        go(OnboardingFlow.makeItYours(offersPinnedTabs: offersPinnedTabs))
     }
 
     /// Ends the import part: the rest of the onboarding, or close.
@@ -345,8 +337,11 @@ extension ImportFlowModel {
         }
     }
 
-    /// The space picker, or straight on when the browser had nothing for the sidebar.
+    /// The space picker, or straight on when the browser had nothing for the sidebar. The first launch picks nothing:
+    /// everything the browser has comes over (every space, its favorites, archive and settings, its extensions that are
+    /// on), behind Make it yours, and Import from Arc or Dia… is there to choose.
     func goToSpaces() {
+        if firstRun { startImport(withExtensions: true); return }
         if plan?.isEmpty ?? true { continueFromSpaces() } else { go(.spaces) }
     }
 
@@ -562,7 +557,7 @@ extension ImportFlowModel {
         categories = cats
         failures = []
         finished = false
-        go(.progress)
+        importStarted = true
         // From now on OpenBrowser may read this browser's folder for what follows from the import: its
         // native messaging manifests (1Password, Bitwarden…) link at once, and at every launch (#757).
         if let source { NativeMessagingHosts.recordImport(from: source, into: AppPaths.chromiumCache) }
@@ -575,6 +570,9 @@ extension ImportFlowModel {
                                  replacing: emptyBefore.map(\.id))
         importedSpaceID = result.spaceIDs.first
         importedProfiles = result.profiles
+        // The progress tiles, or on the first launch Make it yours, while the rest comes over. Its pinned tabs see the
+        // favorites the import just added.
+        go(OnboardingFlow.afterImportStarts(firstRun: firstRun, offersPinnedTabs: offersPinnedTabs))
         // What was typed in the browser's profiles comes with their spaces, so ⌘T completes as it did there (#809).
         if let source, source.kind.keepsTypedHistory {
             store.importTypedHistory(userData: source.dataDir, sources: result.historySources, kind: source.kind)
@@ -584,6 +582,8 @@ extension ImportFlowModel {
         Task { @MainActor in
             // Dia paces the tiles (ImportProgressController.progressUIIntervals) so
             // each category visibly lands; the sidebar work above is already done.
+            // The first launch shows no tiles, so nothing waits for them there.
+            let pace: UInt64 = firstRun ? 0 : 420_000_000
             for i in categories.indices {
                 categories[i].state = .working
                 switch categories[i].id {
@@ -596,7 +596,7 @@ extension ImportFlowModel {
                         credentialsStaged = ok
                         if !ok { credentialError = "OpenBrowser could not save the imported passwords and cookies." }
                     }
-                    try? await Task.sleep(nanoseconds: 420_000_000)
+                    if pace > 0 { try? await Task.sleep(nanoseconds: pace) }
                     categories[i].state = credentialsStaged ? .done : .failed
                 default:
                     if categories[i].id == "spaces" { categories[i].detail = count(result.spaces, "space") }
@@ -604,7 +604,7 @@ extension ImportFlowModel {
                         categories[i].detail = result.report[kind].summary
                         categories[i].report = result.report[kind]
                     }
-                    try? await Task.sleep(nanoseconds: 420_000_000)
+                    if pace > 0 { try? await Task.sleep(nanoseconds: pace) }
                     categories[i].state = .done
                 }
             }
@@ -646,6 +646,44 @@ extension ImportFlowModel {
     }
 
     private func count(_ n: Int, _ noun: String) -> String { "\(n) \(noun)\(n == 1 ? "" : "s")" }
+
+    /// For scenarios: the screen, its step and the bar, the motion, the ad blocker's lists, the import's summary and, on
+    /// the last screen, its button.
+    var debugOnboarding: String {
+        let bar = firstRun ? step.onboardingStep.map {
+            "\($0.rawValue + 1)/\(OnboardingStep.allCases.count) \($0.title) bar=" + String(format: "%.2f", $0.progress)
+        } ?? "none" : "none"
+        let s = store.settings
+        let ads = s.adAwayEnabled && s.anudeepEnabled ? "both" : s.adAwayEnabled ? "adaway" : s.anudeepEnabled ? "anudeep" : "none"
+        let summary = OnboardingImportSummary.line(importSummary, source: source?.name ?? "browser", restart: restartNote) ?? "none"
+        let button = step == .personalization ? OnboardingImportSummary.button(importSummary) : nil
+        return "screen=\(step) step=\(bar) motion=\(motion.rawValue) ads=\(ads) summary=\(summary)"
+            + (button.map { " button=\($0.title)\($0.enabled ? "" : " (off)")" } ?? "")
+    }
+
+    /// Why Start browsing restarts OpenBrowser first, if it does (ImportOutcome.needsRelaunch).
+    var restartNote: OnboardingImportSummary.Restart {
+        importedExtensionCount > 0 ? .extensions : credentialsStaged ? .credentials : .none
+    }
+
+    /// What Make it yours says about the import behind it: running, or what came over and what didn't.
+    var importSummary: OnboardingImportSummary.State {
+        guard importStarted else { return .none }
+        guard finished else { return .running }
+        let parts = categories.compactMap { c -> String? in
+            switch c.id {
+            case "extensions": return importedExtensionCount > 0 ? count(importedExtensionCount, "extension") : nil
+            case _ where c.state != .done: return nil
+            case "tabs": return c.report.map { count($0.copied, "tab") } ?? c.detail
+            case "favorites": return c.report.map { count($0.copied, "favorite") } ?? c.detail
+            case "archive": return c.report.map { count($0.copied, "archived tab") } ?? c.detail
+            case "cookies": return "your sign-ins"
+            case "settings": return "its settings"
+            default: return c.detail
+            }
+        }
+        return .done(parts: parts, failed: failures + [credentialError].compactMap { $0 })
+    }
 
     /// Restarting is needed for extensions and for staged passwords and cookies.
     var needsRelaunch: Bool { importedExtensionCount > 0 || credentialsStaged }
@@ -738,7 +776,11 @@ extension ImportFlowModel {
         set { store.settings.showToolbar = newValue }
     }
 
-    func continueFromPersonalization() { go(.outro) }
+    /// Make it yours is the last step: Start browsing, once the import behind it is done.
+    func continueFromPersonalization() {
+        guard OnboardingImportSummary.button(importSummary).enabled else { return }
+        finish()
+    }
 }
 
 /// Dia shows the import as its own 928×544 window with no title bar.
@@ -756,7 +798,7 @@ final class ImportWindowController: NSWindowController, NSWindowDelegate {
     /// "read" says which step is up.
     func debugDefaultBrowserStep(_ action: String) -> String {
         switch action {
-        case "show": model.step = .defaultBrowser
+        case "show": model.step = .basics
         case "continue":
             model.setAsDefault = false
             model.launchAtLogin = model.system.launchesAtLogin
@@ -764,6 +806,31 @@ final class ImportWindowController: NSWindowController, NSWindowDelegate {
         default: break
         }
         return "step=\(model.step) applying=\(model.applyingSystemOptions) error=\(model.systemError ?? "none")"
+    }
+    /// For scenarios: the first launch's four steps (see AppDelegate+DebugURL1, onboarding=). "continue" asks macOS
+    /// nothing: the basics leave the default browser and the login item as they are, the unlock screen skips the Keychain.
+    func debugOnboarding(_ action: String, id: String?) -> String {
+        switch action {
+        case "continue":
+            switch model.step {
+            case .cover: model.continueFromCover()
+            case .basics:
+                model.setAsDefault = false
+                model.launchAtLogin = model.system.launchesAtLogin
+                model.continueFromDefaultBrowser()
+            case .source: model.continueFromSource()
+            case .unlock: model.skipCredentials()
+            case .safariExport, .passwordsFile: model.skipExport()
+            case .pinnedTabs:
+                model.selectedPins = []
+                model.continueFromPinnedTabs()
+            default: break
+            }
+        case "source": if let s = model.sources.first(where: { $0.id == id }) { model.select(s) }
+        case "blockAds-on", "blockAds-off": model.blockAdsAndTrackers = action == "blockAds-on"
+        default: break
+        }
+        return model.debugOnboarding
     }
     private let onClosed: () -> Void
 

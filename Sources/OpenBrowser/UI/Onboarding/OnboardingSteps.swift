@@ -2,10 +2,12 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-// The onboarding steps Dia 1.54 shows around the import: a cover page, the
-// privacy (ad blocker) screen, the "Unlock your data" password step and its
-// result, Safari's exported-file drop, pinned tabs, personalization and the
-// outro. See docs/arc-reverse-engineering.md, "Dia onboarding steps".
+// The onboarding screens Dia 1.54 shows around the import: a cover page, the
+// "Unlock your data" password step and its result, Safari's exported-file drop,
+// pinned tabs and personalization, the last of them also summing up the import
+// on the first launch. Dia's privacy screen is a row of the basics, and its outro
+// is gone (Ivan, Dec 2026). See docs/arc-reverse-engineering.md, "Dia onboarding
+// steps".
 
 /// Two lines of Dia's serif title; the import steps use StepHeader (one line).
 struct TwoLineHeader: View {
@@ -64,45 +66,6 @@ struct CoverStep: View {
             PrimaryButton(title: "Get Started", c: c, enabled: true) { model.continueFromCover() }
                 .offset(x: -1, y: ImportMetrics.buttonTop)
                 .coverReveal(reveal.button)
-        }
-    }
-}
-
-// MARK: - Privacy (Dia's DisclosureView)
-
-/// Dia's two checkboxes: the ad blocker, and sharing to help improve the browser, with "Learn more
-/// about our commitment to privacy." under them. OpenBrowser's sharing row is unticked until the user
-/// ticks it, where Dia's is ticked.
-struct PrivacyStep: View {
-    @Bindable var model: ImportFlowModel
-    let c: ImportColors
-    var body: some View {
-        ZStack(alignment: .topLeading) {
-            TwoLineHeader(title: "Privacy in OpenBrowser,\nyou're in control",
-                          subtitle: "OpenBrowser works fully signed out. Your spaces, tabs and archive are plain files on your Mac.", c: c)
-            VStack(alignment: .leading, spacing: 8) {
-                SelectableRow(c: c, checked: model.adAwayEnabled, toggle: { model.adAwayEnabled.toggle() }) {
-                    RowSymbol(name: "hand.raised.fill", c: c)
-                    RowTitle(title: "Enable AdAway",
-                             caption: "Block third-party ad and tracker domains with this offline list.", c: c)
-                }
-                SelectableRow(c: c, checked: model.anudeepEnabled, toggle: { model.anudeepEnabled.toggle() }) {
-                    RowSymbol(name: "hand.raised.fill", c: c)
-                    RowTitle(title: "Enable Anudeep’s Blacklist",
-                             caption: "Block additional advertising and tracking servers.", c: c)
-                }
-                Link(destination: URL(string: SiteLinks.privacy)!) {
-                    (Text("Learn more").underline() + Text(" about OpenBrowser privacy."))
-                        .font(.system(size: 12))
-                        .foregroundStyle(c.body)
-                }
-                .padding(.top, 4)
-                .padding(.leading, 2)
-            }
-            .frame(width: ImportMetrics.columnWidth, alignment: .leading)
-            .offset(y: ImportMetrics.listTop)
-            PrimaryButton(title: "Continue", c: c, enabled: true) { model.continueFromPrivacy() }
-                .offset(x: -1, y: ImportMetrics.buttonTop)
         }
     }
 }
@@ -378,11 +341,17 @@ private struct PinCard: View {
 /// Dia 1.54's PersonalizationView: the colour swatches in one row, then "Choose how you would like
 /// to view your tabs:" over two PersonalizationTabLayoutButtons (window illustrations, Dia's
 /// TabLayout/* artwork, with a ring around the picked one and its name underneath). Dia picks a
-/// tab layout; OpenBrowser's two layouts place the address bar (Arc's View ▸ Show Toolbar).
+/// tab layout; OpenBrowser's two layouts place the address bar (Arc's View ▸ Show Toolbar). The first launch's last
+/// screen: under the layouts it says what the import behind it brought, and Start browsing waits for it (Dia's outro is
+/// gone).
 struct PersonalizationStep: View {
     @Bindable var model: ImportFlowModel
     let c: ImportColors
     var body: some View {
+        let summary = model.importSummary
+        let button = OnboardingImportSummary.button(summary)
+        // The layouts shrink to leave the summary its three lines above the button.
+        let tileWidth: CGFloat = summary == .none ? (ImportMetrics.columnWidth - 12) / 2 : 168
         ZStack(alignment: .topLeading) {
             StepHeader(title: "Make it yours",
                        subtitle: "Pick the theme color and layout that feel right for you.", c: c)
@@ -399,12 +368,45 @@ struct PersonalizationStep: View {
                 .offset(y: 228)
             HStack(spacing: 12) {
                 // Settings ▸ Tabs ▸ Address Bar offers the same two (#305).
-                ForEach(AddressBarPlacement.allCases, id: \.self) { LayoutTile(placement: $0, model: model, c: c) }
+                ForEach(AddressBarPlacement.allCases, id: \.self) { LayoutTile(placement: $0, model: model, c: c, width: tileWidth) }
             }
             .offset(y: 252)
-            PrimaryButton(title: "Continue", c: c, enabled: true) { model.continueFromPersonalization() }
+            if let line = OnboardingImportSummary.line(summary, source: model.source?.name ?? "browser", restart: model.restartNote) {
+                ImportSummaryLine(summary: summary, line: line, c: c)
+                    .frame(width: ImportMetrics.columnWidth, height: 48, alignment: .leading)
+                    .offset(y: ImportMetrics.buttonTop - 55)
+            }
+            PrimaryButton(title: button.title, c: c, enabled: button.enabled) { model.continueFromPersonalization() }
                 .offset(x: -1, y: ImportMetrics.buttonTop)
         }
+    }
+}
+
+/// What the import behind Make it yours is doing: a spinner while it runs, then what came over or what didn't.
+private struct ImportSummaryLine: View {
+    let summary: OnboardingImportSummary.State
+    let line: String
+    let c: ImportColors
+    var body: some View {
+        let failed: Bool = if case .done(_, let f) = summary { !f.isEmpty } else { false }
+        HStack(alignment: .center, spacing: 10) {
+            Group {
+                if summary == .running {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Image(systemName: failed ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                        .font(.system(size: 15))
+                        .foregroundStyle(failed ? AnyShapeStyle(.orange) : AnyShapeStyle(c.ink.opacity(0.8)))
+                }
+            }
+            .frame(width: 20)
+            Text(line)
+                .font(.system(size: 12))
+                .foregroundStyle(c.body)
+                .lineLimit(3)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -414,13 +416,12 @@ private struct LayoutTile: View {
     let placement: AddressBarPlacement
     @Bindable var model: ImportFlowModel
     let c: ImportColors
-
-    private static let width: CGFloat = (ImportMetrics.columnWidth - 12) / 2
+    let width: CGFloat
 
     var body: some View {
         let toolbar = placement == .toolbar
         let selected = model.classicLayout == toolbar
-        let k = Self.width / 230
+        let k = width / 230
         VStack(spacing: 7) {
             LayoutArt(toolbar: toolbar, selected: selected, dark: c.dark)
                 .frame(width: 230, height: 180)
@@ -505,34 +506,5 @@ private struct ThemeSwatch: View {
             .overlay(on ? Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(.white).shadow(radius: 1) : nil)
             .contentShape(Circle())
             .onTapGesture { withAnimation(.easeOut(duration: 0.12)) { tap() } }
-    }
-}
-
-
-// MARK: - Outro (Dia's RebrandOutroView)
-
-struct OutroStep: View {
-    let model: ImportFlowModel
-    let c: ImportColors
-    @State private var shown = false
-    var body: some View {
-        VStack(spacing: 22) {
-            BrandMark(size: 76)
-                .scaleEffect(shown ? 1 : 0.8)
-                .opacity(shown ? 1 : 0)
-            Text("Welcome to your new\nhome on the internet")
-                .font(.system(size: 34, weight: .regular, design: .serif))
-                .tracking(-0.6)
-                .multilineTextAlignment(.center)
-                .lineSpacing(3)
-                .foregroundStyle(c.title)
-                .opacity(shown ? 1 : 0)
-                .offset(y: shown ? 0 : 12)
-            PrimaryButton(title: "Start browsing", c: c, enabled: true, width: 260) { model.finish() }
-                .opacity(shown ? 1 : 0)
-                .padding(.top, 8)
-        }
-        .frame(width: ImportWindowController.size.width, height: ImportWindowController.size.height)
-        .onAppear { withAnimation(.spring(response: 0.6, dampingFraction: 0.7).delay(0.15)) { shown = true } }
     }
 }

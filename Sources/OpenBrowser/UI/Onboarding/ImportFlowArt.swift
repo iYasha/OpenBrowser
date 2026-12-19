@@ -11,15 +11,15 @@ struct ImportArtPanel: View {
     let colors: ImportColors
 
     var body: some View {
-        // Dia paints the default browser step warm (RebrandDefaultBrowserScreenshot).
-        let theme = model.step == .defaultBrowser
+        // Dia paints the default browser step warm (RebrandDefaultBrowserScreenshot); the basics hold that step's rows.
+        let theme = model.step == .basics
             ? SpaceTheme(colors: colors.dark ? ["#8A5038", "#5C2A1C"] : ["#E2A585", "#F1D9C8"], intensity: 1, noise: 0.2, appearance: colors.dark ? "dark" : "light")
             : model.previewTheme ?? SpaceTheme(colors: colors.dark ? ["#2A3440", "#151A20"] : ["#DCE6F0", "#C4D3E2"],
                                                intensity: 1, noise: 0.2, appearance: colors.dark ? "dark" : "light")
         ZStack(alignment: .topLeading) {
             ArtBackdrop(theme: theme, dark: colors.dark)
             switch model.step {
-            case .defaultBrowser:
+            case .basics:
                 DockArt(model: model, colors: colors)
             case .source:
                 BadgeRing(model: model, colors: colors, accent: accent(model.previewTheme))
@@ -38,8 +38,8 @@ struct ImportArtPanel: View {
                 }
             case .progress:
                 BadgeRing(model: model, colors: colors, accent: accent(model.previewTheme))
-            case .cover, .privacy:
-                // Cover and privacy show only the painted backdrop.
+            case .cover:
+                // The cover shows only the painted backdrop.
                 EmptyView()
             case .personalization:
                 // A live preview of an OpenBrowser window in the picked theme colour and layout.
@@ -68,8 +68,6 @@ struct ImportArtPanel: View {
                 WindowMock(theme: theme, colors: colors) {
                     PlaceholderSidebar(theme: theme)
                 } pane: { EmptyView() }
-            case .outro:
-                EmptyView()
             }
         }
         .frame(width: 477, height: 544, alignment: .topLeading)

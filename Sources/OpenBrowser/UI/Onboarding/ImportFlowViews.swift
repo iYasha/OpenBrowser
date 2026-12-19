@@ -35,37 +35,33 @@ struct ImportFlowView: View {
     private func flow(_ c: ImportColors) -> some View {
         ZStack(alignment: .topLeading) {
             c.background
-            if model.step == .outro {
-                // Dia's RebrandOutroView fills the window: logo, then the welcome line.
-                OutroStep(model: model, c: c)
-                    .transition(.opacity)
-            } else {
-                ImportArtPanel(model: model, colors: c)
-                    .frame(width: ImportWindowController.size.width - ImportMetrics.artX, height: ImportWindowController.size.height)
-                    .offset(x: ImportMetrics.artX)
-                    .transition(.opacity)
-                Group {
-                    switch model.step {
-                    case .cover: CoverStep(model: model, c: c)
-                    case .defaultBrowser: DefaultBrowserStep(model: model, c: c)
-                    case .privacy: PrivacyStep(model: model, c: c)
-                    case .source: SourceStep(model: model, c: c)
-                    case .safariExport, .passwordsFile: ExportedFileStep(model: model, c: c)
-                    case .unlock: UnlockStep(model: model, c: c)
-                    case .spaces: SpacesStep(model: model, c: c)
-                    case .extensions: ExtensionsStep(model: model, c: c)
-                    case .progress: ProgressStep(model: model, c: c)
-                    case .credentialsResult: CredentialsResultStep(model: model, c: c)
-                    case .pinnedTabs: PinnedTabsStep(model: model, c: c)
-                    case .personalization: PersonalizationStep(model: model, c: c)
-                    case .outro: EmptyView()
-                    }
+            ImportArtPanel(model: model, colors: c)
+                .frame(width: ImportWindowController.size.width - ImportMetrics.artX, height: ImportWindowController.size.height)
+                .offset(x: ImportMetrics.artX)
+                .transition(.opacity)
+            Group {
+                switch model.step {
+                case .cover: CoverStep(model: model, c: c)
+                case .basics: BasicsStep(model: model, c: c)
+                case .source: SourceStep(model: model, c: c)
+                case .safariExport, .passwordsFile: ExportedFileStep(model: model, c: c)
+                case .unlock: UnlockStep(model: model, c: c)
+                case .spaces: SpacesStep(model: model, c: c)
+                case .extensions: ExtensionsStep(model: model, c: c)
+                case .progress: ProgressStep(model: model, c: c)
+                case .credentialsResult: CredentialsResultStep(model: model, c: c)
+                case .pinnedTabs: PinnedTabsStep(model: model, c: c)
+                case .personalization: PersonalizationStep(model: model, c: c)
                 }
-                .frame(width: ImportMetrics.columnWidth + 2, height: ImportWindowController.size.height, alignment: .topLeading)
-                .offset(x: ImportMetrics.inset)
-                .id(model.step)
-                .transition(.asymmetric(insertion: .opacity.combined(with: .offset(x: model.forward ? 16 : -16)),
-                                        removal: .opacity.combined(with: .offset(x: model.forward ? -16 : 16))))
+            }
+            .frame(width: ImportMetrics.columnWidth + 2, height: ImportWindowController.size.height, alignment: .topLeading)
+            .offset(x: ImportMetrics.inset)
+            .id(model.step)
+            .transition(Self.transition(model.motion, forward: model.forward))
+            // The first launch's four steps under one bar (OnboardingStep).
+            if model.firstRun, let step = model.step.onboardingStep {
+                OnboardingProgressBar(step: step, crossFade: model.motion == .crossFade, c: c)
+                    .offset(x: ImportMetrics.inset, y: ImportMetrics.progressBarTop)
             }
             if !model.firstRun && (model.step != .progress || model.finished) {
                 CloseButton(c: c) { model.onClose() }
@@ -73,6 +69,38 @@ struct ImportFlowView: View {
             }
         }
         .frame(width: ImportWindowController.size.width, height: ImportWindowController.size.height)
+    }
+
+    /// A 0.35 s slide the way the flow goes, or a cross-fade of the same length with Reduce Motion on (OnboardingMotion).
+    private static func transition(_ motion: OnboardingMotion.Kind, forward: Bool) -> AnyTransition {
+        guard motion == .slide else { return .opacity }
+        let d = OnboardingMotion.slideDistance
+        return .asymmetric(insertion: .opacity.combined(with: .offset(x: forward ? d : -d)),
+                           removal: .opacity.combined(with: .offset(x: forward ? -d : d)))
+    }
+}
+
+/// The first launch's one progress bar, under the buttons: a quarter more for each of the four steps. On the cover it
+/// comes in with the Get Started button, after the intro (#1877).
+struct OnboardingProgressBar: View {
+    let step: OnboardingStep
+    let crossFade: Bool
+    let c: ImportColors
+    @Environment(\.coverReveal) private var reveal
+
+    var body: some View {
+        let width = ImportMetrics.columnWidth
+        ZStack(alignment: .leading) {
+            Capsule().fill(c.ink.opacity(c.dark ? 0.14 : 0.08))
+            Capsule().fill(c.ink.opacity(c.dark ? 0.8 : 0.7))
+                .frame(width: width * step.progress)
+                .animation(crossFade ? nil : .easeInOut(duration: OnboardingMotion.duration), value: step)
+        }
+        .frame(width: width, height: 4)
+        .opacity(step == .welcome ? reveal.button : 1)
+        .accessibilityElement()
+        .accessibilityLabel(step.progressLabel)
+        .accessibilityValue("\(Int(step.progress * 100)) percent")
     }
 }
 
@@ -100,15 +128,16 @@ struct StepHeader: View {
     }
 }
 
-/// Dia's NewDefaultBrowserView: its DefaultBrowserCheckboxRows (title and subtitle over the rebrand row background)
-/// under a two-line title, without Dia's Add to Dock row, which restarted the Dock (#1962).
-private struct DefaultBrowserStep: View {
+/// The onboarding's basics: Dia's NewDefaultBrowserView (its DefaultBrowserCheckboxRows, title and subtitle over the
+/// rebrand row background) without its Add to Dock row, which restarted the Dock (#1962), and with Dia's DisclosureView
+/// ad blocker row under them, one row for both of OpenBrowser's built-in lists.
+private struct BasicsStep: View {
     @Bindable var model: ImportFlowModel
     let c: ImportColors
     var body: some View {
         let system = model.system
         ZStack(alignment: .topLeading) {
-            Text("Fast, secure, and packed with all your browser essentials")
+            Text(OnboardingBasics.title)
                 .font(.system(size: 29, weight: .regular, design: .serif))
                 .tracking(-0.6)
                 .foregroundStyle(c.title)
@@ -126,6 +155,17 @@ private struct DefaultBrowserStep: View {
                 SelectableRow(c: c, checked: model.launchAtLogin, toggle: { model.launchAtLogin.toggle() }) {
                     RowTitle(title: "Open OpenBrowser at login", caption: "Automatically open OpenBrowser when you sign in", c: c)
                 }
+                // Settings ▸ Privacy names the two lists and turns them on one by one.
+                SelectableRow(c: c, checked: model.blockAdsAndTrackers, toggle: { model.blockAdsAndTrackers.toggle() }) {
+                    RowTitle(title: OnboardingBasics.blockAdsTitle, caption: OnboardingBasics.blockAdsCaption, c: c)
+                }
+                Link(destination: URL(string: SiteLinks.privacy)!) {
+                    (Text("Learn more").underline() + Text(" about OpenBrowser privacy."))
+                        .font(.system(size: 12))
+                        .foregroundStyle(c.body)
+                }
+                .padding(.top, 4)
+                .padding(.leading, 2)
             }
             .frame(width: ImportMetrics.columnWidth)
             .offset(y: ImportMetrics.listTop)
@@ -151,8 +191,10 @@ private struct SourceStep: View {
     let c: ImportColors
     var body: some View {
         ZStack(alignment: .topLeading) {
-            StepHeader(title: "Import now to get connected",
-                       subtitle: "Import once and stay in your flow. Your spaces, tabs, folders and extensions come with you.", c: c)
+            // The first launch brings everything over while the last step is up; Import from Arc or Dia… lets you choose.
+            StepHeader(title: model.firstRun ? "Bring over your browser" : "Import now to get connected",
+                       subtitle: model.firstRun ? "Its spaces, tabs, passwords and extensions come over while you finish setting up."
+                           : "Import once and stay in your flow. Your spaces, tabs, folders and extensions come with you.", c: c)
             let cols = [GridItem(.fixed(ImportMetrics.card.width), spacing: ImportMetrics.gap),
                         GridItem(.fixed(ImportMetrics.card.width))]
             // Three rows of cards fit, and a fourth shows its top past the soft edge, so the list reads as one that

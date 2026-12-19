@@ -1,0 +1,43 @@
+# The first launch in four steps under one bar (Ivan, Dec 2026), where Dia's order ran to fourteen screens: Welcome;
+# Basics (default browser, open at login, and one row that turns both built-in block lists on or off); Your browser (the
+# fixture Arc, OPENBROWSER_ARC_DIR = Tests/Fixtures/Arc, whose passwords screen stays under it); Make it yours, which the
+# import runs behind and sums up, its Start browsing waiting for it and saying OpenBrowser restarts once for the
+# fixture's extensions, as the progress tiles did. A 0.35 s slide between screens, a cross-fade with Reduce Motion on
+# (OnboardingTests in OpenBrowserCore).
+fresh
+budget rss=700 stalls50=10
+wait 3
+openbrowser://debug?reduceMotion=off
+openbrowser://debug?intro=skip
+wait 1
+openbrowser://debug?onboarding=read
+expect-log onboarding read: screen=cover step=1/4 Welcome bar=0\.25 motion=slide ads=both summary=none$
+openbrowser://debug?onboarding=continue
+wait 1
+openbrowser://debug?onboarding=read
+expect-log onboarding read: screen=basics step=2/4 Basics bar=0\.50 motion=slide ads=both summary=none$
+openbrowser://debug?onboarding=blockAds-off
+expect-log onboarding blockAds-off: screen=basics .* ads=none summary=none$
+openbrowser://debug?onboarding=blockAds-on
+expect-log onboarding blockAds-on: screen=basics .* ads=both summary=none$
+openbrowser://debug?onboarding=continue
+wait 1
+openbrowser://debug?onboarding=read
+expect-log onboarding read: screen=source step=3/4 Your browser bar=0\.75 motion=slide
+openbrowser://debug?onboarding=source&id=arc
+wait 2
+openbrowser://debug?onboarding=continue
+wait 1
+openbrowser://debug?onboarding=read
+expect-log onboarding read: screen=unlock step=3/4 Your browser bar=0\.75
+# No space or extension picker and no progress tiles: skipping the passwords starts the import and goes on to Make it
+# yours at once.
+openbrowser://debug?onboarding=continue
+expect-log onboarding continue: screen=(pinnedTabs|personalization) step=4/4 Make it yours bar=1\.00
+openbrowser://debug?reduceMotion=on
+openbrowser://debug?onboarding=continue
+wait 3
+openbrowser://debug?onboarding=read
+expect-log onboarding read: screen=personalization step=4/4 Make it yours bar=1\.00 motion=crossFade ads=both summary=Your Arc data is here: 2 spaces, [0-9]+ tabs.*\. OpenBrowser restarts once to load the extensions\. button=Start browsing$
+openbrowser://debug?reduceMotion=system
+reject-log fault:
