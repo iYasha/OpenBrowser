@@ -5,7 +5,8 @@ with the tab it is on, read from the panes' Swift and written to OpenBrowserCore
     scripts/settings-index.py           write the index
     scripts/settings-index.py --check   fail if the index is out of date (scripts/test.sh runs this)
 
-A row's title and detail are the string literals a SettingsKit row is made with; `\\(…)` in them becomes "…".
+A row's title and detail are the string literals a SettingsKit row is made with; a `\\(…)` in them becomes its
+fallback when it has one (a shortcut's default: `?? "⌘L"`), else "…".
 Buttons, switches and pickers outside the kit rows count by their label, under the section they are in.
 """
 import os
@@ -43,7 +44,11 @@ FILES = [
     ("extensions", ["Sources/OpenBrowser/UI/Settings/ExtensionsPane.swift", "Sources/OpenBrowser/UI/Settings/PluginsPane.swift"]),
 ]
 
-LIT = r'"((?:[^"\\\n]|\\.)*)"'
+# A Swift string literal. A spliced value `\\(…)` is read whole, string literals inside it and one level of parentheses
+# included: `\\(KeyBindingRegistry.shared.action("editURL")?.primary?.display ?? "⌘L")` ended the literal at its first
+# inner quote, and Settings search showed the Swift.
+SPLICE = r'\\\((?:[^()"\n]|"[^"\\\n]*"|\((?:[^()"\n]|"[^"\\\n]*")*\))*\)'
+LIT = r'"((?:' + SPLICE + r'|[^"\\\n]|\\.)*)"'
 # Rows that carry a title (and often a detail) and mark themselves for a search (SettingsSearchTarget).
 ROW = re.compile(r"\bSettings(?:SwitchRow|ToggleRow|PlainRow|FeatureRow|SwitchLine|TileRow)\(\s*" + LIT)
 HEADER = re.compile(r"\bSettingsHeader\(\s*" + LIT)
@@ -55,8 +60,14 @@ DETAIL = re.compile(r"\bdetail:\s*(?:Text\(\s*)?(" + LIT + r"(?:\s*\+\s*" + LIT 
 PLAIN = {"done", "remove", "remove…", "forget", "cancel", "ok", "add", "edit", "clear", "close", "delete", "reset"}
 
 
+def spliced(m: re.Match) -> str:
+    """A spliced value: its fallback when it has one (a shortcut's default, `?? "⌘L"`), else "…"."""
+    fallback = re.search(r'\?\?\s*"([^"\\\n]*)"\s*\)$', m.group(0))
+    return fallback.group(1) if fallback else "…"
+
+
 def text(literal: str) -> str:
-    s = re.sub(r"\\\((?:[^()]|\([^()]*\))*\)", "…", literal)
+    s = re.sub(SPLICE, spliced, literal)
     s = s.replace('\\"', '"').replace("\\n", " ").replace("\\\\", "\\")
     return re.sub(r"\s+", " ", s).strip()
 

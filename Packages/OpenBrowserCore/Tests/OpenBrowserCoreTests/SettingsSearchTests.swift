@@ -97,6 +97,22 @@ import Testing
         #expect(SettingsSearch.results(for: "plugin").contains { $0.tab == .extensions })
     }
 
+    /// The index is read from the panes' Swift, and a row's detail with a shortcut spliced in
+    /// (`"… \(KeyBindingRegistry.shared.action("editURL")?.primary?.display ?? "⌘L") …"`) came out cut at the inner
+    /// quote: three results under Design ▸ Address bar read "Click the address to edit it in place.
+    /// \(KeyBindingRegistry.shared.action(". No result shows Swift.
+    @Test func noEntryShowsSwiftSource() {
+        for entry in SettingsIndex.entries {
+            for text in [entry.title, entry.section, entry.detail] {
+                #expect(!text.contains("\\("), "\(entry.title): \(text)")
+                #expect(!text.contains("KeyBindingRegistry"), "\(entry.title): \(text)")
+            }
+        }
+        // The spliced shortcut reads as its default.
+        let edit = SettingsIndex.entries.first { $0.page == .addressBar && $0.title == "Edit the address in place" }
+        #expect(edit?.detail == "Click the address to edit it in place. ⌘L still opens the command bar.")
+    }
+
     /// Top-of-pane card entries and the bottom guide link sit outside any SettingsHeader section,
     /// card subview buttons carry their section header, and the JavaScript switch indexes its gated capabilities.
     @Test func agentsEntriesKeepAccurateSectionsAndKeywords() {
