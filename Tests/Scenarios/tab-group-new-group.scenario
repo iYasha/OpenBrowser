@@ -1,8 +1,8 @@
 # Settings ▸ Tabs ▸ "Open folders on cards" (after Dia 1.58): a person makes a group from a tab. Off, the tab menu is Arc's,
-# from Duplicate to Move to Folder. On, it has Dia's New Group with Tab and Move to Group ▸ after Duplicate, and no Move to
-# Folder ▸: New Group with Tab on Beta puts Group 1 in Beta's place, holding it, its name open for typing; Escape keeps the
-# name, and the group stays with one tab through a later change, which would take a ⌘-click group away. Move to Group ▸
-# lists Project, then Group 1, and moves Gamma to Group 1's end. Group 1, below the line, shows ✕ under the pointer and its
+# Duplicate then Move to ▸, whose Folder section lists the folders. On, that section is Group, Dia's Move to Group ▸ and
+# New Group with Tab (TabMoveMenu, UI audit A2): New Group with Tab on Beta puts Group 1 in Beta's place, holding it, its
+# name open for typing; Escape keeps the name, and the group stays with one tab through a later change, which would take a
+# ⌘-click group away. The Group section lists Project, then Group 1, and moves Gamma to Group 1's end. Group 1, below the line, shows ✕ under the pointer and its
 # menu ends in Close; the pinned folder Project shows no ✕ and its menu ends in Delete. Group 1's ✕ archives Beta and
 # Gamma and removes Group 1, and one ⇧⌘T brings Group 1 back in its place with both, as after a ⌘-click group's ✕
 # (#1207). The ✕ asks a page with unsaved work first, as ⌘W does (#944): Cancel keeps Group 1, Leave removes it.
@@ -16,14 +16,16 @@ wait 3
 # Cards off: Arc's menus, as before. Listed: Overview, then Today's Alpha, Beta and Gamma. The tabs are fixture pages
 # that load, so the tab that ⇧⌘T opens keeps its name.
 openbrowser://debug?tabMenu=2&label=off
-expect-log tab menu off: .*\|Duplicate\|Move to ▸\|Move to Container ▸\|Move to Folder ▸\|──\|Unload Tab( \(off\))?\|Archive Tab
+expect-log tab menu off: .*\|Duplicate\|Move to ▸\|──\|Unload Tab( \(off\))?\|Archive Tab
+expect-log tab menu off Move to: .*\|──\|Folder:\|Project\|New Folder\|──
 
 openbrowser://debug?folderCardsOn=1
 wait 1
 
 # New Group with Tab on Beta: Group 1 in its place in Today, its name in the field, which has the keys.
 openbrowser://debug?tabMenu=3&label=new&run=New Group with Tab
-expect-log tab menu new: .*\|Duplicate\|New Group with Tab\|Move to Group ▸\|Move to ▸\|Move to Container ▸\|──\|Unload Tab( \(off\))?\|Archive Tab
+expect-log tab menu new: .*\|Duplicate\|Move to ▸\|──\|Unload Tab( \(off\))?\|Archive Tab
+expect-log tab menu new Move to: .*\|──\|Group:\|Project\|New Group with Tab\|──
 expect-log tab menu new ran New Group with Tab: pinned: - today: n=alpha - n=gamma open: \S+$
 expect-log tab menu new renaming: Group 1$
 wait 1
@@ -39,9 +41,9 @@ wait 1
 openbrowser://debug?groupRows=kept
 expect-log group rows kept: Project d0, Fixture overview d1, Fixture alpha d0, Fixture alpha d0, Group 1 d0, Fixture beta d1, Fixture gamma d0$
 
-# Move to Group ▸ on Gamma: Project, then Group 1; Gamma goes to Group 1's end.
+# Move to ▸ Group on Gamma: Project, then Group 1; Gamma goes to Group 1's end.
 openbrowser://debug?tabMenu=5&label=move&run=Group 1
-expect-log tab menu move Move to Group: Project\|Group 1$
+expect-log tab menu move Move to: .*\|──\|Group:\|Project\|Group 1\|New Group with Tab\|──
 expect-log tab menu move ran Group 1: pinned: - today: n=alpha n=alpha - open: \S+$
 wait 1
 openbrowser://debug?groupRows=moved
