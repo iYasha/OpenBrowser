@@ -1,0 +1,36 @@
+# UI audit D3: the toast settles in and VoiceOver hears it. "Copied Current URL" drops 8 pt into place as it fades in
+# (0.2 s) and fades out where it stands (0.15 s); with Reduce motion on it only fades, 0.12 s each way. VoiceOver finds a
+# group labelled with its words, hears them with the actions it offers when it shows, and can run each button, the ✕
+# included, as a custom action. Before, the toast was layers VoiceOver never saw: no confirmation and no way to its buttons.
+budget rss=700 stalls50=12
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
+
+openbrowser://open?url=${PAGE}?n=toast
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+openbrowser://debug?reduceMotion=off
+openbrowser://action/copyURL
+wait 0.6
+openbrowser://debug?toastMotion=in
+expect-log toast motion in: drop 8 0\.20/fade 0\.15$
+openbrowser://debug?toastAccessibility=copy
+expect-log toast accessibility copy: AXGroup 'Copied Current URL' actions Share; announced 'Copied Current URL\. Actions available: Share\.'$
+
+# A toast that stays until its ✕, with a button: both are VoiceOver actions, and Close closes it.
+openbrowser://debug?stickyToast=Allow%20pop-ups%3F&toastAction=Once
+expect-log sticky toast shown: Allow pop-ups\?$
+openbrowser://debug?toastAccessibility=sticky
+expect-log toast accessibility sticky: AXGroup 'Allow pop-ups\?' actions Once, Close; announced 'Allow pop-ups\? Actions available: Once, Close\.'$
+openbrowser://debug?toastAccessibility=closing&voiceOverAction=Close
+expect-log toast action Close: 1$
+wait 0.6
+openbrowser://debug?toastShown=closed
+expect-log toast shown closed: no$
+
+# Reduce motion: a fade in place each way.
+openbrowser://debug?reduceMotion=on
+openbrowser://action/copyURL
+wait 0.6
+openbrowser://debug?toastMotion=calm
+expect-log toast motion calm: fade 0\.12/fade 0\.12$
+openbrowser://debug?reduceMotion=system
+reject-log fault:

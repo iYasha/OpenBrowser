@@ -5,11 +5,16 @@ import QuartzCore
 /// (⌘Return in the command bar with the sidebar hidden, GitHub #85), "Copied Current URL",
 /// "Cannot Add New Pane" and the rest (`backgroundTabCreated`, `copyTabURL`, `maxNumberPanes`…), so
 /// OpenBrowser shows all of its confirmations with this. Arc 1.171, measured 2 Nov 2026 at 1x: a 42 pt pill 8 pt below the top of the
-/// page and 9 pt in from its right edge, 14 pt text with 12 pt either side. It springs in from its top centre
+/// page and 9 pt in from its right edge, 14 pt text with 12 pt either side. Arc's springs in from its top centre
 /// (≈0.3 s response, 4 % overshoot), stays 4.85 s after the last tab it announced (another one
-/// bumps it by 4 %) and shrinks back into its top in 80 ms. Some of Arc's carry a button
+/// bumps it by 4 %) and shrinks back into its top in 80 ms. OpenBrowser's settles 8 pt into place as it fades in and fades
+/// out where it stands (OpenBrowserCore `ToastMotion`, UI audit D3), a calmer confirmation than Arc's pop; it stays and
+/// bumps as Arc's. Some of Arc's carry a button
 /// ("Screenshot Copied to Clipboard" offers Save): a capsule after the text, and the toast stays
 /// up while the pointer is on it.
+///
+/// VoiceOver hears it (UI audit D3): the toast is a group labelled with its words, announced at medium priority when it
+/// shows, and its buttons (Share, Once, Always, the link under it, Open, Close) are the group's actions.
 ///
 /// Its look is Arc 1.177's (read from its binary, 14 Dec 2026, #1531; OpenBrowserCore `ToastTones`): 12 pt continuous corners,
 /// the theme's colours averaged at 80 % over the page, a black (dark) or white (light) sheen top to bottom, a one-pixel
@@ -189,6 +194,8 @@ final class ShinyToast {
         view.onHover = { [weak self] inside in self?.hovered(inside) }
         view.onClick = { [weak self] point in self?.clicked(at: point) }
         view.onMove = { [weak self] point in self?.moved(to: point) }
+        view.setAccessibilityElement(true)
+        view.setAccessibilityRole(.group)
     }
 
     var isShown: Bool { panel.parent != nil }
@@ -258,6 +265,7 @@ final class ShinyToast {
         self.keyCap = keyCap
         self.colors = colors
         layOut(page: page, in: window, colors: colors)
+        updateAccessibility(announcingIn: window)
         if !isShown {
             // Opening the tab's page holds the main thread for ~0.1 s, so the toast waits for the
             // next turn, invisible: started now, its first frame showed it most of the way in.
@@ -267,8 +275,9 @@ final class ShinyToast {
         } else {
             if panel.parent !== window { window.addChildWindow(panel, ordered: .above) }
             setOpacity(1)
-            // Another message while it is up: Arc bumps it (1 → 1.044 → 1 in ~0.2 s) and restarts its time.
-            DispatchQueue.main.async { [weak self] in self?.pulse() }
+            // Another message while it is up: Arc bumps it (1 → 1.044 → 1 in ~0.2 s) and restarts its time; with Reduce
+            // motion on the new words just take the old ones' place.
+            if ToastMotion.bumps(reduceMotion: ReduceMotion.isOn) { DispatchQueue.main.async { [weak self] in self?.pulse() } }
         }
         scheduleHide()
     }
@@ -531,7 +540,11 @@ final class ShinyToast {
     }
 
     /// A scenario presses the button with that title ("✕" for the close button), as a click would.
-    func debugPress(_ title: String) -> Bool {
+    func debugPress(_ title: String) -> Bool { press(title) }
+
+    /// Presses the button with that title ("✕" for the close button) as a click on it would: a scenario's press and
+    /// VoiceOver's actions.
+    private func press(_ title: String) -> Bool {
         guard isShown else { return false }
         let frame = title == "✕" && persistent ? closeButton.frame : title == action?.title ? button.frame
             : title == second?.title ? secondButton.frame : title == accessory?.title ? accessoryPill.frame : nil
@@ -540,22 +553,32 @@ final class ShinyToast {
         return true
     }
 
+    /// The toast settles 8 pt down into place as it fades in, 0.2 s eased out (OpenBrowserCore `ToastMotion`, UI audit D3);
+    /// with Reduce motion on it only fades in, 0.12 s.
     private func springIn() {
         guard isShown else { return }
-        let spring = CASpringAnimation(keyPath: "transform.scale")
-        spring.fromValue = 0.4
-        spring.toValue = 1
-        // ω = 2π / 0.3 s, damping ratio 0.67: Arc's 4 % overshoot ~0.2 s in, settled by 0.4 s.
-        spring.mass = 1
-        spring.stiffness = 440
-        spring.damping = 28
-        spring.duration = spring.settlingDuration
+        let entrance = ToastMotion.entrance(reduceMotion: ReduceMotion.isOn)
+        let fade = CABasicAnimation(keyPath: "opacity")
+        fade.fromValue = 0
+        fade.toValue = 1
+        var parts: [CAAnimation] = [fade]
+        if entrance.drop > 0 {
+            // A layer's y runs up: it starts `drop` points above its place. The panel's margin leaves room for it.
+            let drop = CABasicAnimation(keyPath: "transform.translation.y")
+            drop.fromValue = entrance.drop
+            drop.toValue = 0
+            parts.append(drop)
+        }
+        let group = CAAnimationGroup()
+        group.animations = parts
+        group.duration = entrance.duration
+        group.timingFunction = CAMediaTimingFunction(name: .easeOut)
         // A new child window reaches the screen a frame or two late; hold the start until then.
-        // No fade: Arc's first frame is the small pill at full colour (0.41 of its width).
-        spring.beginTime = CACurrentMediaTime() + 0.03
-        spring.fillMode = .backwards
-        pill.add(spring, forKey: "appear")
+        group.beginTime = CACurrentMediaTime() + 0.03
+        group.fillMode = .backwards
+        pill.add(group, forKey: "appear")
         setOpacity(1)
+        entered = entrance
     }
 
     private func pulse() {
@@ -565,6 +588,63 @@ final class ShinyToast {
         bump.duration = 0.21
         bump.timingFunctions = [CAMediaTimingFunction(name: .easeOut), CAMediaTimingFunction(name: .easeInEaseOut)]
         pill.add(bump, forKey: "appear")
+    }
+
+    /// How the toast up now came in, for its readout.
+    private var entered: ToastMotion.Entrance?
+
+    /// openbrowser://debug?toastMotion: how the toast came in and how it goes, "drop 8 0.20/fade 0.15", or with Reduce
+    /// motion on "fade 0.12/fade 0.12".
+    var debugMotion: String {
+        let exit = String(format: "fade %.2f", ToastMotion.exit(reduceMotion: ReduceMotion.isOn))
+        guard let e = entered else { return "none/\(exit)" }
+        return (e.drop > 0 ? String(format: "drop %g %.2f", e.drop, e.duration) : String(format: "fade %.2f", e.duration)) + "/" + exit
+    }
+
+    /// VoiceOver's actions on the toast up now, in the order its buttons show.
+    private var accessibilityActions: [(name: String, run: () -> Bool)] {
+        var all: [(String, () -> Bool)] = []
+        for title in [action?.title, second?.title, accessory?.title].compactMap({ $0 }) {
+            all.append((title, { [weak self] in self?.press(title) ?? false }))
+        }
+        if action == nil, onTap != nil {
+            all.append(("Open", { [weak self] in
+                guard let self, self.isShown, let tap = self.onTap else { return false }
+                tap()
+                return true
+            }))
+        }
+        if persistent { all.append(("Close", { [weak self] in self?.press("✕") ?? false })) }
+        // Their names come from OpenBrowserCore, so the announcement and the actions agree.
+        let names = ToastMotion.actions(action: action?.title, second: second?.title, accessory: accessory?.title,
+                                        opens: action == nil && onTap != nil, closes: persistent)
+        return zip(names, all).map { (name: $0, run: $1.1) }
+    }
+
+    /// What VoiceOver last heard, for openbrowser://debug?toastAccessibility.
+    private(set) var announced = ""
+
+    /// The toast as a group labelled with its words, its buttons as actions; announced in `window` at medium priority.
+    private func updateAccessibility(announcingIn window: NSWindow) {
+        let words = ToastMotion.words(text, keyCap: keyCap)
+        let actions = accessibilityActions
+        view.setAccessibilityLabel(words)
+        view.setAccessibilityCustomActions(actions.map { a in NSAccessibilityCustomAction(name: a.name) { a.run() } })
+        announced = ToastMotion.announcement(words, actions: actions.map(\.name))
+        NSAccessibility.post(element: window, notification: .announcementRequested,
+                             userInfo: [.announcement: announced, .priority: NSAccessibilityPriorityLevel.medium.rawValue])
+    }
+
+    /// openbrowser://debug?toastAccessibility: "group 'Copied Current URL' actions Share; announced '…'".
+    var debugAccessibility: String {
+        let names = (view.accessibilityCustomActions() ?? []).map(\.name)
+        return "\(view.accessibilityRole()?.rawValue ?? "none") '\(view.accessibilityLabel() ?? "")' actions "
+            + (names.isEmpty ? "none" : names.joined(separator: ", ")) + "; announced '\(announced)'"
+    }
+
+    /// VoiceOver's action with that name, as VoiceOver runs it (a scenario's and the harness's stand-in).
+    func debugAccessibilityAction(_ name: String) -> Bool {
+        (view.accessibilityCustomActions() ?? []).first { $0.name == name }?.handler?() ?? false
     }
 
     /// The model value only; the explicit animations above are the ones that show.
@@ -591,16 +671,13 @@ final class ShinyToast {
                 self.panel.orderOut(nil)
             }
         }
-        let shrink = CABasicAnimation(keyPath: "transform.scale")
-        shrink.fromValue = 1
-        shrink.toValue = 0.4
+        // A fade where it stands, 0.15 s (0.12 s with Reduce motion on), instead of Arc's 80 ms shrink into its top (UI audit D3).
         let fade = CABasicAnimation(keyPath: "opacity")
         fade.fromValue = 1
         fade.toValue = 0
-        let group = CAAnimationGroup()
-        group.animations = [shrink, fade]
-        group.duration = 0.08
-        pill.add(group, forKey: "fade")
+        fade.duration = ToastMotion.exit(reduceMotion: ReduceMotion.isOn)
+        fade.timingFunction = CAMediaTimingFunction(name: .easeIn)
+        pill.add(fade, forKey: "fade")
         setOpacity(0)
         CATransaction.commit()
     }

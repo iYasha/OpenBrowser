@@ -512,6 +512,16 @@ extension AppDelegate {
             OpenBrowserLog.note("toast buttons \(label): \(main.toast.isShown && !main.toast.debugButtons.isEmpty ? main.toast.debugButtons : "none")")
             return true
         }
+        // toastMotion=<label>: how the toast up now came in and goes, "drop 8 0.20/fade 0.15", or "fade 0.12/fade 0.12" with
+        // Reduce motion on (UI audit D3).
+        if let label = dict["toastMotion"] { OpenBrowserLog.note("toast motion \(label): \(main.toast.isShown ? main.toast.debugMotion : "none")"); return true }
+        // toastAccessibility=<label>: what VoiceOver finds on the toast up now and what it heard (UI audit D3).
+        // voiceOverAction=<name> (with toastAccessibility): runs that VoiceOver action first.
+        if let label = dict["toastAccessibility"] {
+            if let name = dict["voiceOverAction"] { OpenBrowserLog.note("toast action \(name): \(main.toast.debugAccessibilityAction(name) ? 1 : 0)") }
+            OpenBrowserLog.note("toast accessibility \(label): \(main.toast.isShown ? main.toast.debugAccessibility : "none")")
+            return true
+        }
         if let title = dict["toastPress"] { OpenBrowserLog.note("toast press \(title): \(main.toast.debugPress(title) ? 1 : 0)"); return true }
         // toastShown=<label>: whether a toast is up in the front window (#543: a click leaves it up): "yes" or "no",
         // then, when up, a second line with its words ("yes '110%'", #856). Two lines, so both `yes$` and the words match.
