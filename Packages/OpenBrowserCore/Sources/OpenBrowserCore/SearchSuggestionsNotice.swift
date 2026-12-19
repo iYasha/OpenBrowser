@@ -36,4 +36,25 @@ public extension CommandBarTones {
     /// (focus (70,77,219)) fills them (48,47,99) inside a (99,98,174) outline.
     var noticeButtonFill: RGB { RGB.black.mixed(with: selection.rgb, 0.377).mixed(with: .white, 0.094) }
     var noticeButtonOutline: RGB { RGB.black.mixed(with: selection.rgb, 0.67).mixed(with: .white, 0.25) }
+
+    /// The banner's colours, opaque sRGB.
+    struct Notice: Equatable, Sendable {
+        public var background, title, body, icon, buttonLabel, buttonFill, buttonOutline: RGB
+    }
+
+    /// The banner in the bar's appearance (UX audit K4). Dark is Arc's, measured on its dark bar: black, (237) title,
+    /// (126) body, (115) icon, the buttons in the space's focus colour. Arc's light banner wasn't measured, and
+    /// OpenBrowser dropped the same black slab into the white bar, where it read as an error or an ad. In Light it
+    /// takes the bar's tones instead.
+    func notice(dark: Bool) -> Notice {
+        guard dark else {
+            // A band a step darker than the light bar, the bar's own black inks on it, white buttons in a hairline.
+            return Notice(background: RGB(0xF2 / 255, 0xF2 / 255, 0xF4 / 255), title: RGB(0x1C / 255, 0x1C / 255, 0x1E / 255),
+                          body: RGB(0x6E / 255, 0x6E / 255, 0x73 / 255), icon: RGB(0x8E / 255, 0x8E / 255, 0x93 / 255),
+                          buttonLabel: RGB(0x1C / 255, 0x1C / 255, 0x1E / 255), buttonFill: .white, buttonOutline: RGB(0.85, 0.85, 0.85))
+        }
+        return Notice(background: .black, title: RGB(237 / 255, 237 / 255, 237 / 255), body: RGB(126 / 255, 126 / 255, 126 / 255),
+                      icon: RGB(115 / 255, 115 / 255, 115 / 255), buttonLabel: RGB(235 / 255, 235 / 255, 239 / 255),
+                      buttonFill: noticeButtonFill, buttonOutline: noticeButtonOutline)
+    }
 }

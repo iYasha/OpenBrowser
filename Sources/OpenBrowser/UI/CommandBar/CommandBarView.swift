@@ -217,6 +217,9 @@ final class CommandBarView: NSView {
         return String(format: "#%02X%02X%02X", Int((c.redComponent * 255).rounded()), Int((c.greenComponent * 255).rounded()), Int((c.blueComponent * 255).rounded()))
     }
 
+    /// The banner's colours as drawn: "bg=#RRGGBB title=#RRGGBB body=#RRGGBB button=#RRGGBB/#RRGGBB label=#RRGGBB".
+    var debugNoticeLook: String { notice.debugLook }
+
     /// "#RRGGBB" for the site's fill (#457), "default" for the bar's own.
     /// The line under the scope's fallback rows as drawn, "-" while none shows.
     var debugNote: String { note.isHidden ? "-" : note.stringValue }
@@ -385,7 +388,7 @@ final class CommandBarView: NSView {
         // Arc's developer panel has no ⓘ at the field's end.
         if developer != nil { info.isHidden = true }
         notice.isHidden = !c.showsNoticeBanner
-        if !notice.isHidden { notice.apply(tones: tones) }
+        if !notice.isHidden { notice.apply(tones: tones, dark: dark) }
         note.isHidden = c.scopeNote == nil
         if let line = c.scopeNote {
             note.stringValue = line
@@ -1248,17 +1251,9 @@ final class SearchSuggestionsBannerView: NSView {
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
-        layer?.backgroundColor = NSColor.black.cgColor
         icon.image = SidebarSymbols.image("info.circle", size: 13, weight: .regular)
         icon.imageScaling = .scaleNone
-        icon.contentTintColor = NSColor(white: 115 / 255, alpha: 1)
         title.stringValue = "We talk to your search engine to help us suggest results."
-        title.textColor = NSColor(white: 237 / 255, alpha: 1)
-        let ink = NSColor(white: 126 / 255, alpha: 1), font = NSFont.systemFont(ofSize: 12)
-        let text = NSMutableAttributedString(string: Self.lead, attributes: [.font: font, .foregroundColor: ink])
-        text.append(NSAttributedString(string: "here", attributes: [.font: font, .foregroundColor: ink, .underlineStyle: NSUnderlineStyle.single.rawValue]))
-        text.append(NSAttributedString(string: ".", attributes: [.font: font, .foregroundColor: ink]))
-        subtitle.attributedStringValue = text
         link.onClick = { [weak self] in self?.onLearnMore() }
         settings.onClick = { [weak self] in self?.onSettings() }
         dismiss.onClick = { [weak self] in self?.onDismiss() }
@@ -1272,8 +1267,31 @@ final class SearchSuggestionsBannerView: NSView {
 
     override var isFlipped: Bool { true }
 
-    func apply(tones: CommandBarTones) {
-        for b in [settings, dismiss] { b.set(fill: CommandBarView.ink(tones.noticeButtonFill), outline: CommandBarView.ink(tones.noticeButtonOutline)) }
+    private var shown: CommandBarTones.Notice?
+
+    /// The bar's appearance (OpenBrowserCore CommandBarTones.notice): Arc's black banner on the dark bar, a band a step
+    /// darker than the light bar with its own inks on the light one (UX audit K4).
+    func apply(tones: CommandBarTones, dark: Bool) {
+        let n = tones.notice(dark: dark)
+        guard n != shown else { return }
+        shown = n
+        layer?.backgroundColor = CommandBarView.ink(n.background).cgColor
+        icon.contentTintColor = CommandBarView.ink(n.icon)
+        title.textColor = CommandBarView.ink(n.title)
+        let ink = CommandBarView.ink(n.body), font = NSFont.systemFont(ofSize: 12)
+        let text = NSMutableAttributedString(string: Self.lead, attributes: [.font: font, .foregroundColor: ink])
+        text.append(NSAttributedString(string: "here", attributes: [.font: font, .foregroundColor: ink, .underlineStyle: NSUnderlineStyle.single.rawValue]))
+        text.append(NSAttributedString(string: ".", attributes: [.font: font, .foregroundColor: ink]))
+        subtitle.attributedStringValue = text
+        for b in [settings, dismiss] {
+            b.set(fill: CommandBarView.ink(n.buttonFill), outline: CommandBarView.ink(n.buttonOutline), label: CommandBarView.ink(n.buttonLabel))
+        }
+    }
+
+    var debugLook: String {
+        guard let n = shown else { return "none" }
+        func hex(_ c: RGB) -> String { String(format: "#%02X%02X%02X", Int((c.r * 255).rounded()), Int((c.g * 255).rounded()), Int((c.b * 255).rounded())) }
+        return "bg=\(hex(n.background)) title=\(hex(n.title)) body=\(hex(n.body)) button=\(hex(n.buttonFill))/\(hex(n.buttonOutline)) label=\(hex(n.buttonLabel))"
     }
 
     private static let lead = "Learn more about your data on OpenBrowser "
@@ -1326,7 +1344,8 @@ private final class NoticeLinkLabel: NSView {
     }
 }
 
-/// The banner's buttons: the space's focus colour over black, a 1 pt outline, 5 pt corners, 13 pt white.
+/// The banner's buttons: a 1 pt outline, 5 pt corners, 13 pt labels, in the colours CommandBarTones.notice gives (the space's
+/// focus colour over black in Dark, white in a hairline in Light).
 private final class NoticeButton: NSView {
     var onClick: () -> Void = {}
     private let label = NSTextField.sidebarLabel(size: 13, weight: .medium)
@@ -1338,16 +1357,16 @@ private final class NoticeButton: NSView {
         layer?.cornerCurve = .continuous
         layer?.borderWidth = 1
         label.stringValue = title
-        label.textColor = NSColor(srgbRed: 235 / 255, green: 235 / 255, blue: 239 / 255, alpha: 1)
         label.alignment = .center
         addSubview(label)
     }
 
     required init?(coder: NSCoder) { fatalError() }
 
-    func set(fill: NSColor, outline: NSColor) {
+    func set(fill: NSColor, outline: NSColor, label ink: NSColor) {
         layer?.backgroundColor = fill.cgColor
         layer?.borderColor = outline.cgColor
+        label.textColor = ink
     }
 
     override func layout() {

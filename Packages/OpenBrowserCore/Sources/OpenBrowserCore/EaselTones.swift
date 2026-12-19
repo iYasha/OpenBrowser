@@ -27,6 +27,17 @@ public struct EaselTones: Equatable, Sendable {
     public var toolPicked: Ink
     public var toolHover: Ink
     public var toolLine: Ink
+    /// A link's and a capture's card (EaselCards): its fill, border, the picture's place before one loads, the link's
+    /// title, secondary text, and the link's ↗ chip and its glyph. Dark is Arc's dark export look, as before. Light is
+    /// OpenBrowser's own (UX audit K4; Arc's light card wasn't measured): a white card in a 12 % hairline, so a light
+    /// Easel no longer holds black cards.
+    public var cardFill: Ink
+    public var cardBorder: Ink
+    public var cardFiller: Ink
+    public var cardTitle: Ink
+    public var cardSecondary: Ink
+    public var cardChip: Ink
+    public var cardChipGlyph: Ink
 
     public init(dark: Bool) {
         if dark {
@@ -39,6 +50,13 @@ public struct EaselTones: Equatable, Sendable {
             toolPicked = Ink(1, 1, 1, 0.22)
             toolHover = Ink(1, 1, 1, 0.145)
             toolLine = Ink(1, 1, 1, 0.1)
+            cardFill = Ink(0, 0, 0)
+            cardBorder = Ink(0x68 / 255, 0x6A / 255, 0x6B / 255)
+            cardFiller = cardBorder
+            cardTitle = Ink(0xD8 / 255, 0xD8 / 255, 0xD8 / 255)
+            cardSecondary = Ink(1, 1, 1, 0.5)
+            cardChip = Ink(0x1B / 255, 0x1B / 255, 0x1B / 255)
+            cardChipGlyph = Ink(0.55, 0.55, 0.55)
         } else {
             canvas = Ink(1, 1, 1)
             peekCanvas = Ink(1, 1, 1)
@@ -49,6 +67,13 @@ public struct EaselTones: Equatable, Sendable {
             toolPicked = Ink(0.89, 0.902, 0.906)
             toolHover = Ink(0.943, 0.947, 0.952)
             toolLine = Ink(0, 0, 0, 0.1)
+            cardFill = Ink(1, 1, 1)
+            cardBorder = Ink(0, 0, 0, 0.12)
+            cardFiller = Ink(0xE4 / 255, 0xE4 / 255, 0xE7 / 255)
+            cardTitle = Ink(0x1C / 255, 0x1C / 255, 0x1E / 255)
+            cardSecondary = Ink(0, 0, 0, 0.5)
+            cardChip = Ink(0xF0 / 255, 0xF0 / 255, 0xF2 / 255)
+            cardChipGlyph = Ink(0, 0, 0, 0.45)
         }
     }
 }

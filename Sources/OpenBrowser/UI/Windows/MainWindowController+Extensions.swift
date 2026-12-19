@@ -631,6 +631,11 @@ extension MainWindowController {
     /// "learnMore") pressed as a click would, then the bar as it stands:
     /// "command bar notice badge: pressed true, badge false, banner true, rows 4, bar open, dismissed false".
     func debugCommandBarNotice(_ step: String) {
+        // look: the banner's colours as drawn (UX audit K4).
+        if step == "look" {
+            OpenBrowserLog.note("command bar notice look: \(commandHost.debugNoticeLook)")
+            return
+        }
         let pressed = step == "badge" ? commandHost.debugPressBadge() : step == "state" ? true : commandHost.debugPressNotice(step)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
             guard let self else { return }

@@ -1,14 +1,16 @@
 import AppKit
 
-/// How Arc draws a link and a capture on an Easel (EaselLinkView, EaselWebCardView), in its dark
-/// look (its export viewer's dark values: card black, border #686A6B, filler #686A6B, secondary text
-/// at 50 %, the capture's hover bar #252832 with a 23 pt chip).
+/// How Arc draws a link and a capture on an Easel (EaselLinkView, EaselWebCardView). In Dark, Arc's dark look (its
+/// export viewer's dark values: card black, border #686A6B, filler #686A6B, secondary text at 50 %); in Light a white
+/// card in a hairline (OpenBrowserCore EaselTones, UX audit K4), where every card was black on the white canvas. The
+/// capture's hover bar stays #252832 with a 23 pt chip in both, a dark bar over the picture.
 @MainActor
 enum EaselCards {
-    static let cardFill = NSColor.black
-    static let cardBorder = NSColor(srgbRed: 0x68 / 255.0, green: 0x6A / 255.0, blue: 0x6B / 255.0, alpha: 1)
-    static let filler = cardBorder
-    static let secondary = NSColor(white: 1, alpha: 0.5)
+    private static var tones: EaselTones { EaselLook.tones }
+    static var cardFill: NSColor { EaselLook.color(tones.cardFill) }
+    static var cardBorder: NSColor { EaselLook.color(tones.cardBorder) }
+    static var filler: NSColor { EaselLook.color(tones.cardFiller) }
+    static var secondary: NSColor { EaselLook.color(tones.cardSecondary) }
     static let barFill = NSColor(srgbRed: 0x25 / 255.0, green: 0x28 / 255.0, blue: 0x32 / 255.0, alpha: 1)
     static let chipFill = NSColor(srgbRed: 246 / 255.0, green: 246 / 255.0, blue: 246 / 255.0, alpha: 0.11)
 
@@ -19,13 +21,14 @@ enum EaselCards {
     /// bar: the site's icon (26 pt, 17 pt in), the title (21 pt medium, #D8D8D8, one line) and a
     /// 36 pt ↗ chip (#1B1B1B, 8 pt corners) 17.5 pt from the right. A video gets ▶ over its picture.
     static func drawLink(_ link: Easel.Link, in r: NSRect, picture: NSImage?, favicon: NSImage?) {
+        let t = tones
         let card = NSBezierPath(roundedRect: r.insetBy(dx: 0.75, dy: 0.75), xRadius: 10, yRadius: 10)
-        cardFill.setFill(); card.fill()
+        EaselLook.color(t.cardFill).setFill(); card.fill()
         let barHeight = min(CGFloat(Easel.linkBarHeight), r.height)
         let top = NSRect(x: r.minX, y: r.minY, width: r.width, height: r.height - barHeight)
         NSGraphicsContext.saveGraphicsState()
         card.addClip()
-        filler.setFill(); top.fill()
+        EaselLook.color(t.cardFiller).setFill(); top.fill()
         if let picture { drawCovering(picture, in: top) }
         NSGraphicsContext.restoreGraphicsState()
         if Easel.isVideo(link.url), top.height > 60 {
@@ -36,7 +39,7 @@ enum EaselCards {
             play.line(to: NSPoint(x: disc.maxX - 16, y: disc.midY)); play.close()
             NSColor.white.setFill(); play.fill()
         }
-        cardBorder.setStroke(); card.lineWidth = 1.5; card.stroke()
+        EaselLook.color(t.cardBorder).setStroke(); card.lineWidth = 1.5; card.stroke()
 
         let bar = NSRect(x: r.minX, y: r.maxY - barHeight, width: r.width, height: barHeight)
         var x = bar.minX + 17
@@ -45,16 +48,16 @@ enum EaselCards {
         }
         x += 26 + 15
         let chip = NSRect(x: bar.maxX - 17.5 - 36, y: bar.midY - 18, width: 36, height: 36)
-        NSColor(white: 0x1B / 255.0, alpha: 1).setFill()
+        EaselLook.color(t.cardChip).setFill()
         NSBezierPath(roundedRect: chip, xRadius: 8, yRadius: 8).fill()
-        let config = NSImage.SymbolConfiguration(pointSize: 17, weight: .semibold).applying(.init(paletteColors: [NSColor(white: 0.55, alpha: 1)]))
+        let config = NSImage.SymbolConfiguration(pointSize: 17, weight: .semibold).applying(.init(paletteColors: [EaselLook.color(t.cardChipGlyph)]))
         if let glyph = NSImage(systemSymbolName: "arrow.up.forward", accessibilityDescription: "Open")?.withSymbolConfiguration(config) {
             glyph.draw(in: NSRect(x: chip.midX - glyph.size.width / 2, y: chip.midY - glyph.size.height / 2, width: glyph.size.width, height: glyph.size.height))
         }
         let style = NSMutableParagraphStyle()
         style.lineBreakMode = .byTruncatingTail
         let font = NSFont.systemFont(ofSize: 21, weight: .medium)
-        let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor(white: 0xD8 / 255.0, alpha: 1), .paragraphStyle: style]
+        let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: EaselLook.color(t.cardTitle), .paragraphStyle: style]
         let h = ceil(font.ascender - font.descender)
         ((link.title ?? link.host) as NSString).draw(with: NSRect(x: x, y: bar.midY - h / 2, width: max(0, chip.minX - 12 - x), height: h),
                                                       options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], attributes: attrs)
@@ -72,13 +75,14 @@ enum EaselCards {
     /// a bar 6 pt in from the bottom (36 pt, 8 pt corners) with the site's icon, the page's title, a
     /// ▶/⏸ chip that flips it between screenshot and live website (#1168) and an ↗ chip that opens the page.
     static func drawCapture(_ capture: Easel.Capture, in r: NSRect, picture: NSImage?, live: Bool, hovered: Bool, favicon: NSImage?) {
+        let t = tones
         let card = NSBezierPath(roundedRect: r.insetBy(dx: 0.5, dy: 0.5), xRadius: 10, yRadius: 10)
-        cardFill.setFill(); card.fill()
+        EaselLook.color(t.cardFill).setFill(); card.fill()
         NSGraphicsContext.saveGraphicsState()
         card.addClip()
         if let picture { drawFitting(picture, in: r) }
         NSGraphicsContext.restoreGraphicsState()
-        cardBorder.setStroke(); card.lineWidth = 1; card.stroke()
+        EaselLook.color(t.cardBorder).setStroke(); card.lineWidth = 1; card.stroke()
         guard hovered, Easel.showsCaptureBar(card: easelRect(r)) else { return }
         let bar = barRect(in: r)
         let shadow = NSShadow()
@@ -127,6 +131,16 @@ enum EaselCards {
     }
     private static func easelRect(_ r: NSRect) -> Easel.Rect { Easel.Rect(x: r.minX, y: r.minY, width: r.width, height: r.height) }
     private static func nsRect(_ r: Easel.Rect) -> NSRect { NSRect(x: r.x, y: r.y, width: r.width, height: r.height) }
+
+    /// openbrowser://debug?easelCards: the cards' colours now, "fill=#RRGGBB border=#RRGGBB[@alpha] filler=… title=… chip=…".
+    static var debugLook: String {
+        let t = tones
+        func hex(_ i: EaselTones.Ink) -> String {
+            String(format: "#%02X%02X%02X", Int((i.r * 255).rounded()), Int((i.g * 255).rounded()), Int((i.b * 255).rounded()))
+                + (i.alpha < 1 ? String(format: "@%.2f", i.alpha) : "")
+        }
+        return "fill=\(hex(t.cardFill)) border=\(hex(t.cardBorder)) filler=\(hex(t.cardFiller)) title=\(hex(t.cardTitle)) chip=\(hex(t.cardChip))"
+    }
 
     // MARK: Pictures
 
