@@ -200,6 +200,16 @@ extension AppDelegate {
             OpenBrowserLog.note("library restore \(text): " + ((main.shell.sidebarHost as? SidebarView)?.debugLibraryRestore(text) ?? "no sidebar"))
             return true
         }
+        // libraryEmpty=<label>[&search=<text>][&chip=<id>][&press=1] (UI audit A4): "library empty <label>: title=<…> |
+        // detail=<…> | button=<…> rows=<n>", or "hidden rows=<n>" while the page lists something: the shown Library page's
+        // empty message after typing that search into its field, flipping that Filter chip (auto, manual, little,
+        // space:<id>, a profile's folder name) and pressing the message's button, each when given.
+        if let label = dict["libraryEmpty"] {
+            let line = (main.shell.sidebarHost as? SidebarView)?.debugLibraryEmpty(search: dict["search"], chip: dict["chip"],
+                                                                                    press: dict["press"] == "1") ?? "no sidebar"
+            OpenBrowserLog.note("library empty \(label): \(line)")
+            return true
+        }
         if let name = dict["libraryRail"] {
             guard let page = LibraryPage(rawValue: name), let sidebar = main.shell.sidebarHost as? SidebarView else {
                 OpenBrowserLog.note("library rail: none"); return true

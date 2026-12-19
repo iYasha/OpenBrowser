@@ -1,0 +1,29 @@
+# A Library page that a search or a filter empties says why and offers a way out (the UI audit's A4, Ivan, 19 Dec 2026;
+# not in Arc). Arc and OpenBrowser said only "No matches", so a filter left on with the search field empty looked like
+# lost tabs. Archived Tabs with two closed tabs: a search that finds nothing names itself, says how many it looked
+# through and offers Clear Search; the Auto-Closed filter alone says it hides them all and offers Clear Filter; both
+# say the filter is also on and Clear Search & Filter puts every tab back (LibraryEmptyState).
+budget rss=700 stalls50=15
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
+openbrowser://open?url=${PAGE}?n=one
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+openbrowser://open?url=${PAGE}?n=two
+wait 2
+openbrowser://action/closeTab
+wait 1
+openbrowser://action/closeTab
+wait 1
+openbrowser://action/showArchive
+wait 2
+openbrowser://debug?libraryEmpty=start
+expect-log library empty start: hidden rows=[1-9]
+openbrowser://debug?libraryEmpty=search&search=zzzz
+expect-log library empty search: title=No results for “zzzz” \| detail=None of the [0-9]+ archived tabs match\. \| button=Clear Search rows=0$
+openbrowser://debug?libraryEmpty=cleared&press=1
+expect-log library empty cleared: hidden rows=[1-9]
+openbrowser://debug?libraryEmpty=filter&chip=auto
+expect-log library empty filter: title=Filter hides all [0-9]+ archived tabs \| detail=Nothing matches “Auto-Closed”\. \| button=Clear Filter rows=0$
+openbrowser://debug?libraryEmpty=both&search=zzzz
+expect-log library empty both: title=No results for “zzzz” \| detail=The “Auto-Closed” filter is also on\. Clear both to see all [0-9]+ archived tabs\. \| button=Clear Search & Filter rows=0$
+openbrowser://debug?libraryEmpty=reset&press=1
+expect-log library empty reset: hidden rows=[1-9]
