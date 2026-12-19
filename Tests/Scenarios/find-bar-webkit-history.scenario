@@ -13,11 +13,40 @@ expect-log "value":"line-at-640"
 openbrowser://debug?findBarParts=line
 expect-log findBarParts line: count=2/3
 
+# Stepping after a line change still starts from the existing selection.
+openbrowser://debug?findStep=next
+until-log openbrowser://debug?findBarParts=continued findBarParts continued: count=3/3
+openbrowser://debug?findStep=previous
+until-log openbrowser://debug?findBarParts=returned findBarParts returned: count=2/3
+
+# Replacing the rows loses the selection. Check both the native match and the bar.
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(document.body.innerHTML='<p>cobalt A</p><p>cobalt B</p><p>cobalt C</p><p>cobalt D</p>',history.pushState(null,'','/results'),document.querySelectorAll('p').length)"}
+expect-log "value":4
+openbrowser://debug?findStep=next
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'first: '+getSelection().anchorNode.textContent"}
+expect-log "value":"first: cobalt A"
+openbrowser://debug?findBarParts=replaced
+expect-log findBarParts replaced: count=1/4
+openbrowser://debug?findStep=next
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'second: '+getSelection().anchorNode.textContent"}
+expect-log "value":"second: cobalt B"
+openbrowser://debug?findBarParts=following
+expect-log findBarParts following: count=2/4
+
+# A new row before the selection changes its position without removing it.
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(document.body.insertAdjacentHTML('afterbegin','<p>cobalt Z</p>'),history.replaceState(null,'','?more'),document.querySelectorAll('p').length)"}
+expect-log "value":5
+openbrowser://debug?findStep=previous
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'back: '+getSelection().anchorNode.textContent"}
+expect-log "value":"back: cobalt A"
+openbrowser://debug?findBarParts=prepended
+expect-log findBarParts prepended: count=2/5
+
 # A different view in the same document leaves just one match. Next must recount.
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(document.body.innerHTML='<p>one cobalt</p>',history.pushState(null,'','/inbox'),document.body.innerText)"}
 expect-log "value":"one cobalt"
 openbrowser://debug?findBarParts=inbox
-expect-log findBarParts inbox: count=2/3
+expect-log findBarParts inbox: count=2/5
 openbrowser://debug?findStep=next
 until-log openbrowser://debug?findBarParts=single findBarParts single: count=1/1
 

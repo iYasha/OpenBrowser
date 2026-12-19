@@ -738,22 +738,31 @@ final class WebKitBrowser: OpenBrowserPage, WKNavigationDelegate, WKUIDelegate, 
                                                 quote: quote, identifier: -1, finalUpdate: true)
                         return
                     }
-                    let step = { [weak self, weak web] (count: Int) in
+                    let step = { [weak self, weak web] (count: Int, selected: Int?) in
                         guard let self, let web, self.webView === web, self.findGeneration == generation,
                               self.findQuery == text, self.findQuote == quote else { return }
                         let total = max(count, 1)
                         // A count already in flight can finish this step, but cannot refill a cleared cache.
                         if self.findAddressRevision == addressRevision { self.findCount = total }
-                        if fresh { self.findIndex = forward ? 1 : total } else {
+                        if let selected, (1...total).contains(selected) {
+                            self.findIndex = selected
+                        } else if fresh {
+                            self.findIndex = forward ? 1 : total
+                        } else {
                             self.findIndex = forward ? self.findIndex % total + 1 : (self.findIndex + total - 2) % total + 1
                         }
                         self.delegate?.browser?(self, didFindMatches: total, activeMatch: self.findIndex,
                                                 generation: generation, quote: quote, identifier: -1, finalUpdate: true)
                     }
-                    if !fresh, self.findCount > 0 { return step(self.findCount) }
-                    // WebKit's find doesn't count: the page's text does, the way find sees it.
-                    web.callAsyncJavaScript(Self.countMatches, arguments: ["q": text, "cs": matchCase], in: nil, in: Self.world) { r in
-                        MainActor.assumeIsolated { step((try? r.get()) as? Int ?? 1) }
+                    if !fresh, self.findCount > 0 { return step(self.findCount, nil) }
+                    // After a history change, WebKit may have lost the old match or moved it among new ones.
+                    // Read the selected position in the same round trip as the recount.
+                    let arguments: [String: Any] = ["q": text, "cs": matchCase, "recount": !fresh]
+                    web.callAsyncJavaScript(Self.countMatches, arguments: arguments, in: nil, in: Self.world) { r in
+                        MainActor.assumeIsolated {
+                            let matches = (try? r.get()) as? [String: Int]
+                            step(matches?["count"] ?? 1, matches?["selected"])
+                        }
                     }
                 }
             }
@@ -761,11 +770,30 @@ final class WebKitBrowser: OpenBrowserPage, WKNavigationDelegate, WKUIDelegate, 
     }
 
     private static let countMatches = """
-    const t = document.body ? document.body.innerText : '';
-    const a = cs ? t : t.toLowerCase(), b = cs ? q : q.toLowerCase();
-    let n = 0, i = 0;
-    while (b && (i = a.indexOf(b, i)) !== -1) { n++; i += b.length; }
-    return n;
+    const body = document.body;
+    const fold = text => cs ? text : text.toLowerCase();
+    const needle = fold(q);
+    function count(text) {
+        const haystack = fold(text);
+        let n = 0, i = 0;
+        while (needle && (i = haystack.indexOf(needle, i)) !== -1) { n++; i += needle.length; }
+        return n;
+    }
+    const result = {count: body ? count(body.innerText) : 0};
+    if (!recount || result.count < 2) return result;
+    const selection = getSelection();
+    if (!selection?.rangeCount || fold(selection.toString()) !== needle) return result;
+    const match = selection.getRangeAt(0);
+    if (!body.contains(match.commonAncestorContainer)) return result;
+    const range = document.createRange();
+    range.selectNodeContents(body);
+    range.setEnd(match.startContainer, match.startOffset);
+    const index = count(range.toString()) + 1;
+    // DOM ranges can include hidden text. Use the position only if it agrees with the rendered total.
+    range.selectNodeContents(body);
+    range.setStart(match.endContainer, match.endOffset);
+    if (index + count(range.toString()) === result.count) result.selected = index;
+    return result;
     """
 
     override func stopFinding(_ clearSelection: Bool) {
