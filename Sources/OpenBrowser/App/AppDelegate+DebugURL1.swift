@@ -330,6 +330,16 @@ extension AppDelegate {
         if let label = dict["toolbarSiteControls"] { OpenBrowserLog.note(main.shell.toolbarSiteControlsReadout(label)); return true }
         // toolbarButtons=<label>: the first pane's buttons, as VoiceOver names each, with its glyph's weight and symbol.
         if let label = dict["toolbarButtons"] { OpenBrowserLog.note(main.shell.toolbarButtonsReadout(label)); return true }
+        // axAudit=<label>[&window=little]: the browser window's (or the newest Little Window's) accessibility tree as
+        // VoiceOver walks it, the page left out (AccessibilityAudit): "ax audit <label>: buttons=<n> unnamed=… bare=…",
+        // then "ax buttons <label>: <every button's name>".
+        if let label = dict["axAudit"] {
+            let w = dict["window"] == "little" ? littleWindows.last(where: { !$0.isPeek })?.window : main.window
+            guard let w else { OpenBrowserLog.note("ax audit \(label): no window"); return true }
+            AccessibilityAudit.readout(w, label: label).forEach { OpenBrowserLog.note($0) }
+            if dict["all"] == "1" { OpenBrowserLog.note(AccessibilityAudit.tree(w, label: label)) }
+            return true
+        }
         // findBar=<label>[&window=<n>]: that browser window's find bar (debugWindow), else the one in use's.
         if let label = dict["findBar"] { OpenBrowserLog.note(debugWindow(dict).debugFindBar(label)); return true }
         // findBarHit=<label>&dx=<pt>&dy=<pt>[&press=1]: what a click that far from the ✕'s centre (y down) hits in the bar,

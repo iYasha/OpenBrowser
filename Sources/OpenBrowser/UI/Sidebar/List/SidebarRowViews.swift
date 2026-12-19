@@ -336,8 +336,9 @@ final class SidebarLabel: NSTextField {
     }
 }
 
-/// SidebarIconButton for AppKit rows: a glyph with a rounded hover fill and an Arc tooltip.
-final class SidebarGlyphButton: NSView {
+/// SidebarIconButton for AppKit rows: a glyph with a rounded hover fill and an Arc tooltip. A button to VoiceOver, named
+/// for its tip (AccessibleControlView).
+final class SidebarGlyphButton: AccessibleControlView {
     var action: () -> Void
     let size: NSSize
     private let glyph = NSImageView()
@@ -358,7 +359,7 @@ final class SidebarGlyphButton: NSView {
 
     /// Header buttons follow the app's active state (nil: the plain sidebar tone).
     var active: Bool? { didSet { if active != oldValue { refresh() } } }
-    var enabled = true { didSet { if enabled != oldValue { refresh() } } }
+    var enabled = true { didSet { if enabled != oldValue { axEnabled = enabled; refresh() } } }
     /// Drawn in this colour instead of the sidebar's glyph tone.
     var tint: NSColor? { didSet { if tint != oldValue { refresh() } } }
     /// A tab row's speaker: drawn in the row glyph tone (SidebarTones.rowGlyph), as the row's ✕ is (#1790).
@@ -397,14 +398,42 @@ final class SidebarGlyphButton: NSView {
         glyph.frame = bounds
         glyph.autoresizingMask = [.width, .height]
         addSubview(glyph)
+        Self.hideFromAccessibility(glyph)
         if !help.isEmpty {
             tip = ArcTooltipAnchorView.attach(to: self, help: help)
             tip?.optionText = optionHelp
+        }
+        setAXName(help: help)
+        axPress = { [weak self] in
+            guard let self, self.enabled else { return false }
+            self.action()
+            return true
         }
         refresh()
     }
 
     required init?(coder: NSCoder) { fatalError() }
+
+    /// The glyph's tone follows OpenBrowser coming to the front or going behind, and Increase Contrast (SidebarTones.glyph).
+    private var toneObservers: [(NotificationCenter, NSObjectProtocol)] = []
+    /// Scenarios and pictures (openbrowser://debug?appActive=1|0): the tone as with OpenBrowser in front or behind.
+    static var debugActive: Bool? { didSet { NotificationCenter.default.post(name: toneChanged, object: nil) } }
+    private static let toneChanged = Notification.Name("OpenBrowserSidebarGlyphToneChanged")
+    /// Scenarios (openbrowser://debug?glyphTone=): the glyph's ink alpha as drawn.
+    var debugTintAlpha: CGFloat { glyph.contentTintColor?.alphaComponent ?? 0 }
+    private func watchTone() {
+        toneObservers.forEach { $0.0.removeObserver($0.1) }
+        toneObservers = []
+        guard window != nil, active == nil else { return }
+        let app = NotificationCenter.default, workspace = NSWorkspace.shared.notificationCenter
+        for (center, name) in [(app, NSApplication.didBecomeActiveNotification), (app, NSApplication.didResignActiveNotification),
+                               (workspace, NSWorkspace.accessibilityDisplayOptionsDidChangeNotification), (app, Self.toneChanged)] {
+            toneObservers.append((center, center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.refresh() }
+            }))
+        }
+        refresh()
+    }
 
     /// Shows Arc's 14 × 14 pt menu + in place of the image; `open` turns it into an × on a spring.
     func setMenuOpen(_ open: Bool, animated: Bool = true) {
@@ -519,6 +548,7 @@ final class SidebarGlyphButton: NSView {
 
     func setHelp(_ help: String) {
         if let tip { (tip.text, tip.keys) = ArcTooltipLabel.split(help) } else if !help.isEmpty { tip = ArcTooltipAnchorView.attach(to: self, help: help) }
+        setAXName(help: help)
     }
 
     /// Scenarios (#1769): the tooltip's text, "-" without one.
@@ -574,8 +604,13 @@ final class SidebarGlyphButton: NSView {
                 : colors.textTertiary.withAlphaComponent(colors.textTertiary.alphaComponent * 0.55)
         } else if let active {
             tint = NSColor.black.withAlphaComponent(enabled && active ? 0.59 : 0.24)
+        } else if enabled {
+            // OpenBrowserCore SidebarTones.glyph: Arc's background tone only while OpenBrowser is in the background (F4).
+            let t = SidebarTones.glyph(dark: colors.isDark, active: Self.debugActive ?? NSApp.isActive,
+                                       increaseContrast: NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast)
+            tint = (t.white ? NSColor.white : NSColor.black).withAlphaComponent(t.alpha)
         } else {
-            tint = enabled ? colors.glyph : colors.textTertiary.withAlphaComponent(colors.textTertiary.alphaComponent * 0.55)
+            tint = colors.textTertiary.withAlphaComponent(colors.textTertiary.alphaComponent * 0.55)
         }
         glyph.contentTintColor = self.tint ?? tint
         plusMark?.strokeColor = (self.tint ?? tint).cgColor
@@ -706,6 +741,7 @@ final class SidebarGlyphButton: NSView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        watchTone()
         // A button that appears under a resting pointer (a row's hover buttons) is hovered at once.
         if let w = window { hovering = hitArea.contains(convert(PointerHover.pointer(w), from: nil)) }
     }
@@ -1729,6 +1765,7 @@ final class TabRowView: SidebarRowView, ArcTooltipTarget, NSTextFieldDelegate {
         setAccessibilityLabel(m.title)
         // The open tab's row reads as selected, as Arc's does (#1085).
         setAccessibilitySelected(SidebarRowAccessibility.selected(openInWindow: m.selected))
+        refreshAccessibilityActions(m)
         if m.editing != (renameField != nil) {
             m.editing ? beginRename(m.renameText) : endRename()
             // The tab's card on hover is asked again: a rename from the keyboard leaves the pointer resting on the row.
@@ -2138,10 +2175,47 @@ final class TabRowView: SidebarRowView, ArcTooltipTarget, NSTextFieldDelegate {
     /// (31 Oct 2026, issue #28).
     private lazy var soundButton = SidebarGlyphButton(symbol: Self.soundSymbol, size: Self.closeSize, iconSize: 13,
                                                      help: "Mute Tab", colors: colors, hoverFade: .tabRowButton) { [weak self] in
-        guard let self, let m = self.model, let list = self.list else { return }
+        self?.toggleMuted()
+    }
+
+    private func toggleMuted() {
+        guard let m = model, let list else { return }
         list.store.setMuted(m.id, !m.muted)
         list.actions.performAction("muteTab:\(m.id)")
     }
+
+    /// What the row's ✕ or − does (SidebarClose): unload and keep it pinned, or archive it.
+    private func close(_ id: UUID, as button: SidebarClose.Button) {
+        guard let list else { return }
+        if button.minus {
+            bounce()
+            list.actions.closeTab(id)
+        } else {
+            list.actions.archiveTab(id)
+        }
+        list.ui.multiSelection.remove(id)
+    }
+
+    /// The row's buttons show only under the pointer: VoiceOver gets what they do as the row's actions, the close as
+    /// its button's tip names it, and Mute or Unmute while the tab plays or is muted (F4).
+    private func refreshAccessibilityActions(_ m: TabRowModel) {
+        let button = m.editing ? nil : SidebarClose.tab(pinned: m.pinned, current: m.selected, navigatedAway: m.navigatedAway, peeked: m.peeked)
+        let names = SidebarRowAccessibility.tabActions(close: button, muted: m.muted, audible: m.audible)
+        guard names != shownAccessibilityActions else { return }
+        shownAccessibilityActions = names
+        let sound = Set(SidebarRowAccessibility.tabActions(close: nil, muted: true, audible: false)
+                        + SidebarRowAccessibility.tabActions(close: nil, muted: false, audible: true))
+        setAccessibilityCustomActions(names.map { name in
+            NSAccessibilityCustomAction(name: name) { [weak self] in
+                // Asked of the row as it is when the action runs.
+                guard let self, let m = self.model else { return false }
+                if sound.contains(name) { self.toggleMuted(); return true }
+                self.close(m.id, as: SidebarClose.tab(pinned: m.pinned, current: m.selected, navigatedAway: m.navigatedAway, peeked: m.peeked))
+                return true
+            }
+        })
+    }
+    private var shownAccessibilityActions: [String]?
     private static let soundSymbol = "speaker.wave.3"
     private static let soundGlyphWidth: CGFloat = 17.5
     private var showsSound = false
@@ -2269,16 +2343,7 @@ final class TabRowView: SidebarRowView, ArcTooltipTarget, NSTextFieldDelegate {
             if button != closeKind {
                 closeKind = button
                 closeButton.setCloseMark(minus: button.minus, help: button.help)
-                closeButton.action = { [weak self] in
-                    guard let self, let list = self.list else { return }
-                    if button.minus {
-                        self.bounce()
-                        list.actions.closeTab(id)
-                    } else {
-                        list.actions.archiveTab(id)
-                    }
-                    list.ui.multiSelection.remove(id)
-                }
+                closeButton.action = { [weak self] in self?.close(id, as: button) }
             }
             closeButton.colors = colors
             shown.append(closeButton)

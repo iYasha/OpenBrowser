@@ -563,7 +563,7 @@ final class AskPillButton: NSButton {
             .font: NSFont.systemFont(ofSize: 11, weight: .semibold), .foregroundColor: NSColor.white])
         target = self
         action = #selector(fire)
-        setAccessibilityLabel("Ask")
+        setAccessibilityLabel(ControlAccessibility.askButtonName)
         setAccessibilityIdentifier("askOnPageAsk")
     }
 

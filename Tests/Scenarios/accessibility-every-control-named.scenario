@@ -1,0 +1,23 @@
+# Every control in a browser window and a Little Window is a button VoiceOver can name and press (F4). The sidebar's
+# glyph buttons (Hide Sidebar, Back, Forward, Refresh, the dock's +), the Library, the address field and the Little
+# Window's address, Copy Link and "Open in" were plain views: VoiceOver read their glyph as an image ("Left",
+# "refresh", "link"), their text as text, or nothing, and couldn't press them. The dock's open space reads as selected.
+# axAudit walks the window's tree as VoiceOver does (the page and Chrome's own hidden window left out) and lists a
+# button without a name, or an image outside any button, as a finding.
+budget rss=900 stalls50=40
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "defaultLinkDestination": {"littleWindow": {}}}
+openbrowser://debug?windowSize=1200x760
+openbrowser://open?url=${PAGE}?n=named
+expect-log GET /page.html\?n=named
+wait 2
+openbrowser://debug?axAudit=sidebar&all=1
+expect-log ax audit sidebar: buttons=[0-9]+ unnamed=none bare=none$
+expect-log ax buttons sidebar: "Address, http://127\.0\.0\.1:[0-9]+/page\.html\?n=named", "Hide Sidebar", "Go Back", "Go Forward", "Refresh",
+expect-log ax buttons sidebar: .*"View Library", "New…", "Personal" selected
+
+openbrowser://debug?externalURL=${PAGE}?e=little
+wait 2
+openbrowser://debug?axAudit=little&window=little&all=1
+expect-log ax audit little: buttons=[0-9]+ unnamed=none bare=none$
+expect-log ax buttons little: "Address, 127\.0\.0\.1, Not Secure", "Copy Link", "Open in Personal"
+reject-log fault:
