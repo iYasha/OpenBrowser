@@ -31,6 +31,8 @@ final class CommandBarView: NSView {
     private let keycap = NSView()
     private let keycapLabel = NSTextField.sidebarLabel(size: 13, weight: .semibold)
     private let divider = NSView()
+    /// Under the ⌘T bar's rows: the three Returns (OpenBrowserCore CommandBarModifierVerb).
+    private let footer = CommandBarReturnHints()
     private var rows: [CommandBarRowView] = []
     /// The rows' clip: five in view (four over the banner), the rest scroll behind them (#805).
     private let list = CommandBarList()
@@ -171,7 +173,7 @@ final class CommandBarView: NSView {
         keycap.addSubview(keycapLabel)
         list.wantsLayer = true
         list.layer?.masksToBounds = true
-        for v in [material, tint, leadingIcon, text.field, info, closeTile, pill, hint, keycap, divider, list, notice] as [NSView] { addSubview(v) }
+        for v in [material, tint, leadingIcon, text.field, info, closeTile, pill, hint, keycap, divider, list, notice, footer] as [NSView] { addSubview(v) }
         layer?.addSublayer(border)
         border.zPosition = 10
         shadowLayer.shadowColor = NSColor.black.cgColor
@@ -335,6 +337,8 @@ final class CommandBarView: NSView {
         let highlight: NSColor
         if case .site(let site) = scope, let hex = site.color { highlight = NSColor(hex: hex) } else { highlight = Self.ink(tones.selection.rgb, tones.selection.alpha) }
         shownHighlight = highlight
+        footer.isHidden = !c.showsReturnHints
+        if !footer.isHidden { footer.show(CommandBarModifierVerb.hints(host: c.modifierHost()), held: c.held, highlight: highlight, dark: dark) }
         text.setSelectionFill(highlight)
         // Not in Arc (#457, off by default): the site's colour fills the bar until its search ends. The wash
         // still plays on Tab and fades into it.
@@ -456,7 +460,7 @@ final class CommandBarView: NSView {
             }
             r.show(s, icon: icon, selected: i == c.selectedIndex, highlight: highlight,
                    space: space,
-                   dark: dark, compact: compact, deletable: c.canDelete(row: i))
+                   dark: dark, compact: compact, deletable: c.canDelete(row: i), verb: c.modifierVerb(for: s))
         }
         needsLayout = true
     }
@@ -547,9 +551,28 @@ final class CommandBarView: NSView {
         // slide left the selected row below the clip while it ran, and ↓ held kept it there.
         list.frame = NSRect(x: 0, y: fh + 6, width: b.width, height: CGFloat(shownRows) * Self.pitch)
         layoutRows()
+        // The footer takes the points the panel added under the rows; the banner sits above it.
+        let hintsHeight = footer.isHidden ? 0 : CGFloat(CommandBarModifierVerb.footerHeight)
+        footer.frame = NSRect(x: 0, y: b.height - hintsHeight, width: b.width, height: hintsHeight)
         // Arc: 60 pt at the bottom, edge to edge under the outline, in the last row's place.
         let nh = CGFloat(SearchSuggestionsNotice.bannerHeight)
-        notice.frame = NSRect(x: 0, y: b.height - nh, width: b.width, height: nh)
+        notice.frame = NSRect(x: 0, y: b.height - hintsHeight - nh, width: b.width, height: nh)
+    }
+
+    /// openbrowser://debug?commandBarModifiers: the key held, the footer, and each row's trailing words as drawn.
+    var debugVerbs: String {
+        let shown = rows.prefix(controller.result.items.count).filter { !$0.isHidden }
+        let rowsText = zip(controller.result.items, shown).map { s, r -> String in
+            let kind: String
+            switch s.kind {
+            case .switchToTab: kind = "tab"
+            case .search: kind = "search"
+            case .navigate, .history, .topDomain, .archived: kind = "page"
+            default: kind = "other"
+            }
+            return "\(kind):\(r.debugTrailing)"
+        }
+        return "held=\(controller.held.rawValue) footer=\(footer.isHidden ? "-" : footer.debugText) rows=\(rowsText.joined(separator: " | "))"
     }
 
     // MARK: Shadow (Arc 1.175, #1049)
@@ -866,7 +889,7 @@ final class CommandBarRowView: NSView {
     private let pill = NSView()
     private let spaceIcon = NSImageView()
     private let pillName = NSTextField.sidebarLabel(size: 14, weight: .semibold)
-    private var shown: (Suggestion, NSImage?, Bool, NSColor, Space?, Bool, Bool, Bool)?
+    private var shown: (Suggestion, NSImage?, Bool, NSColor, Space?, Bool, Bool, Bool, String?)?
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -928,15 +951,24 @@ final class CommandBarRowView: NSView {
         return "title=\(title) trailing=\(end) arrow=\(tile)"
     }
 
+    /// The trailing words as drawn, "-" for none.
+    var debugTrailing: String { trailing.stringValue.isEmpty ? "-" : trailing.stringValue }
+
     var debugIcon: String { "tile=\(iconBox.isHidden || icon.isHidden ? 0 : 1) tinted=\(icon.contentTintColor != nil && icon.image?.isTemplate == true ? 1 : 0)" }
 
     /// `compact`: Arc's address panel from the sidebar (#663), 13 pt titles without their address.
     /// `deletable`: a visited page's or an archived tab's row, which shows Arc's ✕ while selected (#779).
     func show(_ s: Suggestion, icon image: NSImage?, selected: Bool, highlight: NSColor, space: Space?, dark: Bool, compact: Bool = false,
               deletable: Bool = false) {
+        show(s, icon: image, selected: selected, highlight: highlight, space: space, dark: dark, compact: compact, deletable: deletable, verb: nil)
+    }
+
+    /// `verb`: what Return does with ⌘ or ⌥ held, in the trailing words' place (OpenBrowserCore CommandBarModifierVerb).
+    func show(_ s: Suggestion, icon image: NSImage?, selected: Bool, highlight: NSColor, space: Space?, dark: Bool, compact: Bool,
+              deletable: Bool, verb: String?) {
         if let o = shown, o.0 == s, o.1 === image, o.2 == selected, o.3 == highlight, o.4 == space, o.5 == dark, o.6 == compact,
-           o.7 == deletable { return }
-        shown = (s, image, selected, highlight, space, dark, compact, deletable)
+           o.7 == deletable, o.8 == verb { return }
+        shown = (s, image, selected, highlight, space, dark, compact, deletable, verb)
         layer?.backgroundColor = (selected ? highlight : .clear).cgColor
         // Selection changes all foregrounds too, including when reusable rows keep their content.
         // Arc 1.172.1 live (dark): titles (214,214,214), "Switch to Tab" and URLs (117,117,117), white when selected.
@@ -1020,8 +1052,13 @@ final class CommandBarRowView: NSView {
         // "Switch to Tab" was 14 pt semibold, a tab's space too; Arc's is 13 pt medium as a command's shortcut (#1759).
         trailing.font = .systemFont(ofSize: CommandBarType.trailingSize, weight: NSFont.Weight(CommandBarType.trailingWeight))
         trailing.stringValue = isTab ? space?.title ?? s.trailing ?? "Switch to Tab" : spaceName == nil ? s.trailing ?? "" : ""
+        // ⌘ or ⌥ held: the words say what Return does then, without the tab's space or its switch arrow.
+        if let verb {
+            trailing.stringValue = verb
+            if spaceName == nil { spaceIcon.image = nil }
+        }
         // Arc's "Ask ChatGPT" row has the arrow tile too (#828).
-        let arrowed = isTab || s.id == "askChatGPT"
+        let arrowed = (isTab || s.id == "askChatGPT") && verb == nil
         arrowBox.isHidden = !arrowed
         arrow.isHidden = !arrowed
         trailing.textColor = selected ? .white : secondaryInk
@@ -1297,4 +1334,80 @@ private final class NoticeButton: NSView {
 /// The command bar's rows, top down, clipped to the ones in view (#805).
 private final class CommandBarList: NSView {
     override var isFlipped: Bool { true }
+}
+
+/// Under the ⌘T bar's rows: "↩ Open  ⌘↩ Background tab  ⌥↩ Split View" (UX audit K3, not in Arc), in the rows' secondary
+/// ink, a hairline above it. Its key caps are the bar's own Tab cap's look; the held key's cap takes the row's colour.
+@MainActor
+final class CommandBarReturnHints: NSView {
+    private let line = NSView()
+    /// The caps and labels left to right, and the room after each.
+    private var parts: [(view: NSView, after: CGFloat)] = []
+    private var shown: ([CommandBarModifierVerb.Hint], CommandBarModifierVerb.Held, NSColor, Bool)?
+    private(set) var debugText = ""
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        line.wantsLayer = true
+        addSubview(line)
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    override var isFlipped: Bool { true }
+
+    func show(_ hints: [CommandBarModifierVerb.Hint], held: CommandBarModifierVerb.Held, highlight: NSColor, dark: Bool) {
+        if let o = shown, o.0 == hints, o.1 == held, o.2 == highlight, o.3 == dark { return }
+        shown = (hints, held, highlight, dark)
+        parts.forEach { $0.view.removeFromSuperview() }
+        parts = []
+        line.layer?.backgroundColor = NSColor.labelColor.withAlphaComponent(0.08).cgColor
+        let ink = dark ? NSColor(white: 0.46, alpha: 1) : NSColor.black.withAlphaComponent(0.45)
+        var lit = "-"
+        for (i, hint) in hints.enumerated() {
+            for (k, key) in hint.keys.enumerated() {
+                let on = held != .none && hint.held == held && k < hint.keys.count - 1
+                if on { lit = key }
+                let cap = NSView()
+                cap.wantsLayer = true
+                cap.layer?.cornerRadius = 5
+                cap.layer?.cornerCurve = .continuous
+                cap.layer?.backgroundColor = (on ? highlight.withAlphaComponent(1) : NSColor.labelColor.withAlphaComponent(dark ? 0.10 : 0.06)).cgColor
+                let glyph = NSTextField.sidebarLabel(size: 11, weight: .semibold)
+                glyph.stringValue = key
+                glyph.alignment = .center
+                glyph.textColor = on ? .white : NSColor.labelColor.withAlphaComponent(0.67)
+                cap.addSubview(glyph)
+                addSubview(cap)
+                parts.append((cap, k == hint.keys.count - 1 ? 5 : 3))
+            }
+            let label = NSTextField.sidebarLabel(size: CGFloat(CommandBarModifierVerb.footerSize), weight: .regular)
+            label.stringValue = hint.label
+            label.textColor = ink
+            addSubview(label)
+            parts.append((label, i == hints.count - 1 ? 0 : 14))
+        }
+        debugText = hints.map { "\($0.keys.joined())\($0.label)" }.joined(separator: ",") + " lit=\(lit)"
+        needsLayout = true
+    }
+
+    override func layout() {
+        super.layout()
+        let b = bounds
+        line.frame = NSRect(x: 16, y: 0, width: max(0, b.width - 32), height: 1)
+        var x: CGFloat = 18
+        for (view, after) in parts {
+            if let label = view as? NSTextField {
+                let w = ceil(label.attributedStringValue.size().width), h = label.intrinsicContentSize.height
+                label.frame = NSRect(x: x - SidebarText.inset, y: (b.height - h) / 2, width: w + 2 * SidebarText.inset, height: h)
+                x += w + after
+            } else if let glyph = view.subviews.first as? NSTextField {
+                let gw = ceil(glyph.attributedStringValue.size().width), gh = glyph.intrinsicContentSize.height
+                let w = max(20, gw + 10)
+                view.frame = NSRect(x: x, y: (b.height - 20) / 2, width: w, height: 20)
+                glyph.frame = NSRect(x: -SidebarText.inset, y: (20 - gh) / 2, width: w + 2 * SidebarText.inset, height: gh)
+                x += w + after
+            }
+        }
+    }
 }

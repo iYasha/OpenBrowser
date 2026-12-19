@@ -95,6 +95,17 @@ final class CommandBarController {
     /// Opens the row as a split pane beside the current tab; false when it can't go there.
     var onOpenInSplit: (Suggestion?, String) -> Bool = { _, _ in false }
 
+    /// What this window opens a row as with ⌘ or ⌥ held (OpenBrowserCore CommandBarModifierVerb): a Little Window, neither.
+    var modifierHost: () -> CommandBarModifierVerb.Host = { .none }
+
+    /// ⌘ or ⌥ held while the bar is open: every row's trailing words say what Return does then, and the footer lights
+    /// the key (UX audit K3). None while the bar opens, so ⌘T's own ⌘ shows nothing until it is pressed again.
+    private(set) var held: CommandBarModifierVerb.Held = .none
+
+    /// openbrowser://debug?commandBarModifiers: the keys held, whatever the keyboard does, until the bar closes.
+    @ObservationIgnored private var heldOverride: CommandBarModifierVerb.Held?
+    @ObservationIgnored private var flagsMonitor: Any?
+
     /// Shift-Return on a search (Instant Links, #407): the phrase and the engine the bar searched with.
     /// Nil where the host has no space to open results in (a Little Window).
     var onInstantLinks: ((String, ChromiumSearchEngine) -> Void)?
@@ -162,6 +173,9 @@ extension CommandBarController {
         arrowed = false
         previewText = nil
         noticePressed = false
+        held = .none
+        heldOverride = nil
+        watchModifiers()
         result = listed(engine.suggestions(for: query, mode: mode, currentTabID: store.selectedTabID, spaceShown: spaceShown, folderSpace: window == .browser ? focusedSpaceID : nil))
         isOpen = true
         if onInstantLinks != nil { InstantLinksService.shared.prewarm(store) }
@@ -428,6 +442,54 @@ extension CommandBarController {
         if !onOpenInSplit(selected, typed) { onCommit(selected, typed, mode) }
     }
 
+    /// ⌘ or ⌥ pressed or let go while the bar is open.
+    private func watchModifiers() {
+        guard flagsMonitor == nil else { return }
+        flagsMonitor = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
+            self?.modifiersChanged(event.modifierFlags)
+            return event
+        }
+    }
+
+    private func modifiersChanged(_ flags: NSEvent.ModifierFlags) {
+        guard isOpen, heldOverride == nil else { return }
+        let now = CommandBarModifierVerb.held(command: flags.contains(.command), option: flags.contains(.option),
+                                              shift: flags.contains(.shift), control: flags.contains(.control))
+        if now != held { held = now }
+    }
+
+    /// openbrowser://debug?commandBarModifiers=command|option|none: the bar as it is with the key held.
+    func holdForTest(_ keys: CommandBarModifierVerb.Held) {
+        heldOverride = keys
+        held = keys
+    }
+
+    /// The row's trailing words with the held key down, nil for its own.
+    func modifierVerb(for s: Suggestion) -> String? {
+        guard held != .none else { return nil }
+        return CommandBarModifierVerb.verb(for: modifierRow(s), held: held, host: modifierHost())
+    }
+
+    private func modifierRow(_ s: Suggestion) -> CommandBarModifierVerb.Row {
+        switch s.kind {
+        case .switchToTab(let id):
+            // ⌥Return splits only with another tab of the front tab's space (MainWindowController.openInSplit).
+            let front = store.selectedTabID
+            return .openTab(sameSpace: id != front && front.flatMap { store.spaceID(ofItem: $0) } == store.spaceID(ofItem: id))
+        case .navigate, .history, .topDomain, .archived: return .page
+        case .search: return .search
+        default: return .other
+        }
+    }
+
+    /// The footer naming the three Returns, under the ⌘T bar's rows where the window can do a variant.
+    var showsReturnHints: Bool {
+        isOpen && CommandBarModifierVerb.showsFooter(rows: result.items.count, compact: compact || developer != nil, host: modifierHost())
+    }
+
+    /// Points the panel adds under its rows: the footer.
+    var extraHeight: CGFloat { showsReturnHints ? CGFloat(CommandBarModifierVerb.footerHeight) : 0 }
+
     private func committed() -> (Suggestion?, String)? {
         // The selected row's tab closed while the arrows held the list: the row leaves, and Return runs nothing.
         if arrowed, result.items.indices.contains(selectedIndex), isGone(result.items[selectedIndex]) {
@@ -593,6 +655,10 @@ extension CommandBarController {
         defer { closing = .dismissed }
         isOpen = false
         scope = nil
+        held = .none
+        heldOverride = nil
+        if let flagsMonitor { NSEvent.removeMonitor(flagsMonitor) }
+        flagsMonitor = nil
         searchEngineWatcher?.cancel()
         searchEngineWatcher = nil
         engine.resetIndex()
