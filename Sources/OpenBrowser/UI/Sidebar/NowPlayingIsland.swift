@@ -6,7 +6,7 @@ import AppKit
 /// the space's colour" also sets, its title and glyph colours) where Yab tints glass with the cover, and with the
 /// sidebar's own corners: a tab
 /// row's 10 pt (OpenBrowserMetrics.rowCorner) where Yab's is a capsule, the artwork's 6 pt inside it, and the sidebar's
-/// 7 pt hover squares on the buttons (Victor, 26 Nov 2026). At rest, 30 pt tall: the artwork, 22 pt, 4 pt in, the title and artist on one line from 34 pt, fading out where they don't fit, and four
+/// hover squares on the buttons (Victor, 26 Nov 2026; Arc's 6 pt since the sidebar has one, SidebarCorners.button). At rest, 30 pt tall: the artwork, 22 pt, 4 pt in, the title and artist on one line from 34 pt, fading out where they don't fit, and four
 /// level bars in the player's glyph colour 6 pt from the right end (a play glyph while paused; pause on hover). Hovering
 /// opens it upward to 144 pt with Arc's own motion (0.2 s, its ease-out, no spring): 48 pt artwork 12 pt in, the title (13.5 pt
 /// semibold) and artist, a 5 pt progress bar to drag with the times under it, and previous · play · next (15-second
@@ -550,7 +550,8 @@ final class NowPlayingIslandEndButton: NSView {
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
-        layer?.cornerRadius = 6
+        // The sidebar's hover square (SidebarCorners.button), scaled by Corners.
+        SidebarCornerShapes.round(layer, .button, continuous: false)
         tip = ArcTooltipAnchorView.attach(to: self, help: "Play")
         glyph.imageScaling = .scaleNone
         addSubview(bars)

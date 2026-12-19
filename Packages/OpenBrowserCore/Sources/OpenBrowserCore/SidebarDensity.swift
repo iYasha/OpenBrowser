@@ -89,6 +89,9 @@ public struct TabSize: Equatable, Sendable {
     /// A favorite tile's continuous corner: Arc 1.177's 12 pt on every tile (FavoriteTileMetrics), times the roundness,
     /// never past half the tile.
     public var tileCorner: CGFloat { roundness.radius(arc: Self.arcTileCorner, side: tileHeight) }
+    /// The sidebar's other shapes (the space's name, its buttons, the URL field's accessories, the player, the drop strip and
+    /// badge, the empty favorites card, the Library's field) at the same roundness (`SidebarCorners`).
+    public var sidebarCorners: SidebarCorners { SidebarCorners(roundness: roundness) }
     /// Arc 1.177's favorite tile corner.
     public static let arcTileCorner: CGFloat = 12
     /// A favorite tile's height: Arc's 47 at 40, 36 at 32 (Yab's Compact takes its pins from 45 to 34), on the

@@ -389,8 +389,8 @@ final class SidebarGlyphButton: AccessibleControlView {
         self.action = action
         super.init(frame: NSRect(origin: .zero, size: self.size))
         wantsLayer = true
-        layer?.cornerRadius = 7
-        layer?.cornerCurve = .continuous
+        // Arc's 6 pt hover square, as the header's and dock's (SidebarCorners.button), scaled by Corners.
+        SidebarCornerShapes.round(layer, .button)
         pressFill = SidebarPressFill(in: self)
         glyph.image = SidebarSymbols.image(symbol, size: iconSize, weight: weight)
         shownSymbol = symbol
@@ -675,7 +675,7 @@ final class SidebarGlyphButton: AccessibleControlView {
     override func layout() {
         super.layout()
         // The fill takes the corners the button is given (7 pt, or the dock's 6).
-        pressFill.place(in: hoverFillFrame ?? bounds, corner: layer?.cornerRadius ?? 7)
+        pressFill.place(in: hoverFillFrame ?? bounds, corner: layer?.cornerRadius ?? 6)
         glyph.frame = bounds.offsetBy(dx: 0, dy: isFlipped ? glyphDrop : -glyphDrop)
         // The centre on a whole point of the window: a dragged sidebar width is fractional.
         let mid = convert(CGPoint(x: bounds.midX, y: bounds.midY - (isFlipped ? -glyphDrop : glyphDrop)), to: nil)
@@ -1591,7 +1591,7 @@ private final class DropBadgeView: NSView {
         layer?.cornerCurve = .continuous
         layer?.borderWidth = 1.5
         pill.wantsLayer = true
-        pill.layer?.cornerRadius = 11
+        SidebarCornerShapes.round(pill.layer, .dropBadge, side: 22, continuous: false)
         pill.shadow = NSShadow()
         pill.layer?.shadowOpacity = 0.08
         pill.layer?.shadowRadius = 2
@@ -3317,7 +3317,6 @@ enum SplitRowMetrics {
     /// The row's button ends this far before the fill's end; a pane's 2 pt before the pane's.
     static let buttonInset: CGFloat = 6
     static let paneButtonInset: CGFloat = 2
-    static let paneButtonRadius: CGFloat = 6
     static let cellToButton: CGFloat = 5
     /// An open split's pane pill: 4 pt inside the fill top and bottom.
     static let pillInset: CGFloat = 4
@@ -3418,7 +3417,6 @@ final class SplitCellView: NSView, ArcTooltipTarget {
             // The keys held through the click, as the row's own clicks read them.
             self?.pressButton(option: (NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags).contains(.option))
         }
-        b.layer?.cornerRadius = SplitRowMetrics.paneButtonRadius
         addSubview(b)
         close = b
         b.alignCloseMarkWithFill()
