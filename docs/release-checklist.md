@@ -12,7 +12,7 @@ built release app with a test profile. Note anything that fails in the release's
 
 ### Themes and window chrome
 
-- **Clear glass favorites (Ideas #290):** on macOS 26, Settings ▸ Design ▸ Sidebar ▸ Liquid Glass sidebar controls with
+- **Clear glass favorites (Ideas #290):** on macOS 26, Settings ▸ Appearance ▸ Sidebar ▸ Liquid Glass sidebar controls with
   Glass style ▸ Clear, pin three tabs, drag a fourth over the tiles and away, drag one tile to another place, and narrow
   and widen the sidebar: each tile's glass covers the whole tile every time, never part of it, and the open tile's ring
   (a colourful icon's own colours, soft white otherwise) follows its edge. The `clear-glass-tile-sizes` scenario pins the
@@ -60,7 +60,7 @@ built release app with a test profile. Note anything that fails in the release's
   below the find and status bars.
 - **#24:** edge to edge, there is no margin and the card is square, with the sidebar shown and
   hidden.
-- **#464:** with Settings ▸ Design ▸ Sidebar ▸ Sidebar on the right, the sidebar and its traffic lights sit on the
+- **#464:** with Settings ▸ Appearance ▸ Sidebar ▸ Sidebar on the right, the sidebar and its traffic lights sit on the
   right, ⌘S slides it out to the right and back, and dragging its left edge resizes it (snap and
   drag-to-hide too). Hidden, the right edge brings it out on Arc's spring with its shadow and the
   window's rounded corners clipping it; folder, pinned-tab and favorite previews open to its left.
@@ -147,7 +147,7 @@ built release app with a test profile. Note anything that fails in the release's
 
 ### Sidebar, tabs and the command bar
 
-- **Discussions #637:** with Settings ▸ Design ▸ Sidebar ▸ Tab size at a height of 28 pt and text sizes of 11 and 14, a busy sidebar (favorites,
+- **Discussions #637:** with Settings ▸ Appearance ▸ Sidebar ▸ Tab size at a height of 28 pt and text sizes of 11 and 14, a busy sidebar (favorites,
   pinned folders, a split, a tab playing sound, developer-mode rows with their host line) looks tidy: titles, favicons, the
   close button and the speaker are centred and not clipped, and dragging either slider changes every open window at once.
 - **#794:** with Japanese (Romaji) input on, the Kana key (or Karabiner's ⌘ tap that sends it) switches to Japanese and Eisu back,
@@ -273,7 +273,7 @@ built release app with a test profile. Note anything that fails in the release's
   forward, which proves Options+ posts them from its own process (an event from the keyboard has source process 0).
   If Options+ types them as a keyboard does, they reach the page instead and #233's keystroke assignment needs
   another tell.
-- **Trackpad feedback** is off by default in Settings ▸ System ▸ Environment. On a fresh profile,
+- **Trackpad feedback** is off by default in Settings ▸ Advanced ▸ Environment. On a fresh profile,
   swipe between spaces, reorder a tab, resize the sidebar and a split until they snap, and adjust
   the theme slider and dial. All should work without a tick. Turn on each switch separately and
   check that only the corresponding actions tick.

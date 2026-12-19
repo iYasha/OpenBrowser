@@ -20,7 +20,8 @@ OUT = os.path.join(ROOT, "Packages/OpenBrowserCore/Sources/OpenBrowserCore/Setti
 # (SettingsPage's order, as "tab/page").
 FILES = [
     ("sync", ["Sources/OpenBrowser/UI/Settings/MemberCardView.swift", "Sources/OpenBrowser/UI/Settings/SyncSection.swift"]),
-    ("general", ["Sources/OpenBrowser/UI/Settings/GeneralPage.swift"]),
+    ("general/basics", [("Sources/OpenBrowser/UI/Settings/GeneralPage.swift", "", "struct GeneralPage")]),
+    ("general/startup", [("Sources/OpenBrowser/UI/Settings/GeneralPage.swift", "", "struct StartupPage")]),
     ("profiles", ["Sources/OpenBrowser/UI/Settings/ProfilesPane.swift"]),
     ("design/addressBar", [("Sources/OpenBrowser/UI/Settings/DesignPages.swift", "", "struct DesignAddressBarPage")]),
     ("design/sidebar", [("Sources/OpenBrowser/UI/Settings/DesignPages.swift", "", "struct DesignSidebarPage")]),
@@ -31,7 +32,8 @@ FILES = [
     ("tabs/behavior", [("Sources/OpenBrowser/UI/Settings/TabsLinksPages.swift", "", "struct BehaviorPage"),
                        "Sources/OpenBrowser/UI/Settings/AirTrafficControlView.swift"]),
     ("tabs/newTabs", [("Sources/OpenBrowser/UI/Settings/TabsLinksPages.swift", "", "struct NewTabsPage")]),
-    ("tabs/views", ["Sources/OpenBrowser/UI/Settings/LinksPane.swift"]),
+    ("tabs/views", [("Sources/OpenBrowser/UI/Settings/LinksPane.swift", "", "struct LinksPane")]),
+    ("tabs/splitView", [("Sources/OpenBrowser/UI/Settings/LinksPane.swift", "", "struct SplitViewPage")]),
     ("tabs/containers", ["Sources/OpenBrowser/UI/Settings/ContainersPage.swift"]),
     ("ai/max", ["Sources/OpenBrowser/UI/Settings/MaxPane.swift"]),
     ("ai/agents", ["Sources/OpenBrowser/UI/Settings/AgentsPane.swift", ("Sources/OpenBrowser/UI/Settings/AnsweredAgentRow.swift", "Agents that asked"), ("Sources/OpenBrowser/UI/Settings/MCPAgentTiles.swift", "Connect an agent"), ("Sources/OpenBrowser/UI/Settings/CommandLineRow.swift", "Command line")]),

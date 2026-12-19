@@ -64,6 +64,7 @@ struct WordingTests {
     /// Arc's Settings labels, word for word.
     private static let arcSettings: [String: String] = [
         "Your Data and Settings": "Arc's Settings ▸ Profiles header",
+        "Reset Translated-site Prompts": "Arc's Settings ▸ Advanced button (TranslateReset), on Privacy ▸ Translation since UI/UX audit S1",
         "Enable Boosts on websites you visit": "Arc's Settings ▸ Boosts switch (docs/arc-parity.md)",
         "Enable Picture in Picture when you leave a video tab": "Arc's Settings ▸ Links switch",
         "Open Little Window when I press … in any app": "Arc's \"Open Little Arc when I press ⌥⌘N in any app\"",

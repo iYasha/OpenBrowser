@@ -1,14 +1,15 @@
 import SwiftUI
 
-// Settings ▸ General: the big choices, on one short page (Victor, 11 Dec 2026: "the default settings out in a general
-// tab, like the engine, address bar"): where the address bar goes, OpenBrowser as the default browser, the web and search
-// engines, what ⌘T opens, and how OpenBrowser opens. Everything past them sits on the page of what it changes.
+// Settings ▸ General: the big choices (Victor, 11 Dec 2026: "the default settings out in a general tab, like the engine,
+// address bar"): where the address bar goes, OpenBrowser as the default browser, the web and search engines and what ⌘T
+// opens, on Basics; how OpenBrowser starts and quits on Startup & quitting (UI/UX audit S1: those rows were on General,
+// Tabs & Links ▸ Behavior and System ▸ About). Everything past them sits on the page of what it changes.
 
-/// Settings ▸ General.
+/// General ▸ Basics.
 struct GeneralPage: View {
     @Environment(SidebarStore.self) private var store
-    @State private var error: String?
     @State private var webEngine = PageEngines.defaultEngine
+    @State private var showsSiteEngines = false
     private let system = SystemIntegration.shared
 
     var body: some View {
@@ -74,9 +75,31 @@ struct GeneralPage: View {
                     WebEngineMenu(engine: Binding(get: { webEngine }, set: { webEngine = $0; PageEngines.setDefaultEngine($0) }))
                         .fixedSize()
                 })
+                SettingsCardDivider()
+                // GitHub #1203, not in Arc: Chromium or Safari's engine for any site, set in its Site Control Center. Beside
+                // the Web engine menu since UI/UX audit S1 (it was on System ▸ Environment).
+                SettingsPlainRow("Sites with their own engine",
+                                 detail: "Sites you moved to Safari’s engine or back.",
+                                 trailing: { Button("Sites…") { showsSiteEngines = true } })
             }
+        }
+        .sheet(isPresented: $showsSiteEngines) { SiteEnginesView() }
+        .onAppear { system.refresh() }
+    }
+}
 
-            SettingsHeader("When OpenBrowser opens").padding(.top, 20)
+/// General ▸ Startup & quitting: how OpenBrowser opens, its pinned tabs then, the Dock, and what ⌘Q does. Arc keeps these
+/// on General and Advanced; OpenBrowser had them on General, Tabs & Links ▸ Behavior and System ▸ About until UI/UX audit S1.
+struct StartupPage: View {
+    @Environment(SidebarStore.self) private var store
+    @State private var error: String?
+    private let system = SystemIntegration.shared
+
+    var body: some View {
+        @Bindable var store = store
+        let newLittleWindow = KeyBindingRegistry.shared.action("newLittleWindow")?.primary?.display ?? "⌥⌘N"
+        SettingsCardPane {
+            SettingsHeader("When OpenBrowser opens")
             SettingsFeatureCard {
                 SettingsToggleRow("Open OpenBrowser at login",
                                   detail: "OpenBrowser opens by itself when you log in to your Mac.",
@@ -91,8 +114,45 @@ struct GeneralPage: View {
                 SettingsToggleRow("Start on a new tab",
                                   detail: "When OpenBrowser opens, it starts on a new tab instead of the tab you used last.",
                                   isOn: $store.settings.startOnNewTab)
+                SettingsCardDivider()
+                // Not in Arc (Zen's; asked on X, Victor 5 Dec 2026): Arc keeps each pinned tab where it was (PinnedLaunchReset).
+                SettingsToggleRow("Reset pinned tabs when OpenBrowser opens",
+                                  detail: "",
+                                  isOn: $store.settings.resetPinnedTabsOnLaunch)
+                SettingsCardDivider()
+                // Not in Arc (asked by a Zen user, GitHub #1283): Arc loads a pinned tab when it's first opened (PinnedLaunchLoad).
+                SettingsToggleRow("Load pinned tabs when OpenBrowser opens",
+                                  detail: "In the background.",
+                                  isOn: $store.settings.loadPinnedTabsOnLaunch)
             }
             if let error { SettingsFootnote(error).foregroundStyle(.red) }
+
+            // Arc's General ▸ Warn before quitting with Dia's onboarding Dock question, on System ▸ About until UI/UX audit S1.
+            SettingsHeader("Dock and quitting").padding(.top, 20)
+            SettingsFeatureCard {
+                // Read only: OpenBrowser never rewrites or restarts the Dock (#1962), so the Dock's own Keep in Dock adds it.
+                SettingsPlainRow("Dock",
+                                 detail: system.isInDock ? "OpenBrowser is in the Dock." : DockTiles.keepInDockHint,
+                                 trailing: {
+                    if system.isInDock {
+                        Label("In the Dock", systemImage: "checkmark.circle.fill").font(.system(size: 13)).foregroundStyle(.secondary)
+                    }
+                })
+                SettingsCardDivider()
+                // Arc's General ▸ "Warn before quitting". Off while Keep OpenBrowser in the menu bar is on: say so rather than
+                // leave a greyed switch to puzzle over.
+                SettingsToggleRow("Warn before quitting",
+                                  detail: store.settings.keepInMenuBar
+                                      ? "Off while OpenBrowser stays in the menu bar, where ⌘Q leaves it."
+                                      : "⌘Q asks “Quit OpenBrowser?” first.",
+                                  isOn: $store.settings.warnBeforeQuitting)
+                    .disabled(store.settings.keepInMenuBar).opacity(store.settings.keepInMenuBar ? 0.5 : 1)
+                SettingsCardDivider()
+                // GitHub #231, not in Arc: ⌘Q puts OpenBrowser in the menu bar instead of quitting.
+                SettingsToggleRow("Keep OpenBrowser in the menu bar",
+                                  detail: "⌘Q keeps OpenBrowser in the menu bar, so \(newLittleWindow) opens at once.",
+                                  isOn: $store.settings.keepInMenuBar)
+            }
         }
         .onAppear { system.refresh() }
     }

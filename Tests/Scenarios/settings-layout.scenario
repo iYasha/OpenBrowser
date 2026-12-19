@@ -28,6 +28,10 @@ openbrowser://debug?settingsPane=general
 wait 1
 openbrowser://debug?settingsLayout=general
 expect-log settings layout general: ok
+openbrowser://debug?settingsPane=general/startup
+wait 1
+openbrowser://debug?settingsLayout=general/startup
+expect-log settings layout general/startup: ok
 openbrowser://debug?settingsPane=sync
 wait 1
 openbrowser://debug?settingsLayout=sync
@@ -76,6 +80,10 @@ openbrowser://debug?settingsRows=peek&find=Peek at links to other sites in every
 expect-log settings rows peek: Peek at links to other sites in every tab=shown$
 openbrowser://debug?settingsLayout=tabs/views
 expect-log settings layout tabs/views: ok
+openbrowser://debug?settingsPane=tabs/splitView
+wait 1
+openbrowser://debug?settingsLayout=tabs/splitView
+expect-log settings layout tabs/splitView: ok
 openbrowser://debug?settingsPane=ai/max
 wait 1
 openbrowser://debug?settingsLayout=ai/max

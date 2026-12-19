@@ -178,11 +178,7 @@ struct DesignSidebarPage: View {
                                        }
                                        .labelsHidden().fixedSize()
                                    })
-                SettingsCardDivider()
-                // Not in Arc (Dia has it): a card beside a resting tab (TabHoverCard).
-                SettingsSwitchRow("Tab card on hover",
-                                  detail: "Hover a tab for a card with its name and quick actions.",
-                                  isOn: $store.settings.tabHoverCard) { SettingsArt.tabHoverCard }
+                // Tab card on hover is on Tabs & Links ▸ Hover previews, with every other preview (UI/UX audit S1).
             }
 
             SettingsHeader("Favorites").padding(.top, 20)

@@ -3,7 +3,7 @@
 # 180 pt sideways and back. Every tab has the list now, and Arc's 684 pt page beside it with the cards 556 pt wide at
 # x 244 (SettingsColumns). The first tab keeps the whole window: its rows beside the member card ran to two lines in
 # Arc's page. A tab of one page lists its sections, by its headers: a click scrolls the page to one, and the one being
-# read is lit.
+# read is lit. General has pages since S1 (Basics, Startup & quitting), so Privacy is the one-page tab clicked through.
 budget rss=700 stalls50=20
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
 openbrowser://open?url=${PAGE}?n=columns
@@ -17,20 +17,7 @@ expect-log settings list account: sync rows none lit none list none content 34\+
 openbrowser://debug?settingsPane=general
 wait 1
 openbrowser://debug?settingsList=general
-expect-log settings list general: general rows Address bar\|New tab opens\|Browsing\|When OpenBrowser opens lit Address bar list 179 content 244\+556$
-# A click on a section scrolls to it and lights it, the last one too, which can't reach the top.
-openbrowser://debug?settingsSection=Browsing
-wait 1
-openbrowser://debug?settingsList=browsing
-expect-log settings list browsing: general rows .* lit Browsing list 179 content 244\+556$
-openbrowser://debug?settingsSection=When OpenBrowser opens
-wait 1
-openbrowser://debug?settingsList=when
-expect-log settings list when: general rows .* lit When OpenBrowser opens list 179 content 244\+556$
-openbrowser://debug?settingsSection=Address bar
-wait 1
-openbrowser://debug?settingsList=back
-expect-log settings list back: general rows .* lit Address bar list 179 content 244\+556$
+expect-log settings list general: general/basics rows Basics\|Startup & quitting lit Basics list 179 content 244\+556$
 
 openbrowser://debug?settingsPane=profiles
 wait 1
@@ -57,6 +44,19 @@ openbrowser://debug?settingsPane=privacy
 wait 1
 openbrowser://debug?settingsList=privacy
 expect-log settings list privacy: privacy rows Content blocking\|Connection security\|Passkeys\|Translation\|Data lit Content blocking list 179 content 244\+556$
+# A click on a section scrolls to it and lights it, the last one too, which can't reach the top.
+openbrowser://debug?settingsSection=Translation
+wait 1
+openbrowser://debug?settingsList=translation
+expect-log settings list translation: privacy rows .* lit Translation list 179 content 244\+556$
+openbrowser://debug?settingsSection=Data
+wait 1
+openbrowser://debug?settingsList=data
+expect-log settings list data: privacy rows .* lit Data list 179 content 244\+556$
+openbrowser://debug?settingsSection=Content blocking
+wait 1
+openbrowser://debug?settingsList=back
+expect-log settings list back: privacy rows .* lit Content blocking list 179 content 244\+556$
 openbrowser://debug?settingsPane=extensions
 wait 1
 openbrowser://debug?settingsList=extensions

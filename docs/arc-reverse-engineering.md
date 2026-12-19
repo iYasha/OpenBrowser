@@ -4992,7 +4992,7 @@ Apple Intelligence is on, so it's free and nothing leaves the Mac).
   that group where new tabs go, its top, while "Open background tabs below the current tab" is off; it went to the top
   of Today before, out of the group. Arc opens a link's tab right below its source (#532), so it stays in the group
   there too. `LinkTabPlacement.inTabGroup`, scenario `tidy-group-links`.
-  With Settings ▸ Design ▸ Sidebar ▸ "Open folders on cards" on (OpenBrowser's own, after Dia, 2 Dec 2026) a link behind the page goes into
+  With Settings ▸ Appearance ▸ Sidebar ▸ "Open folders on cards" on (OpenBrowser's own, after Dia, 2 Dec 2026) a link behind the page goes into
   any group in Today it came from, a group a person made or a ⌘-click group too, at any depth, as Dia opens it: its top
   or its end, as "New tabs at the top" says; `LinkTabPlacement.inGroup`, scenario `tab-group-link-end`.
 - [?] Not seen: Arc's real grouping (the server is gone), what Arc does with a model answer naming an existing
