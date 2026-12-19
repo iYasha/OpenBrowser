@@ -35,43 +35,38 @@ enum PolicyTests {
         print("Policies: \(checks) checks passed")
     }
 
+    private static func wheelEvent(_ unit: CGScrollEventUnit, x: Int32, y: Int32 = 0,
+                                   phase: NSEvent.Phase = [], momentum: Int64 = 0) -> NSEvent {
+        let wheel = CGEvent(scrollWheelEvent2Source: nil, units: unit, wheelCount: 2, wheel1: y, wheel2: x, wheel3: 0)!
+        wheel.flags = [] // A held Shift key would turn a vertical pan into a page switch.
+        wheel.setIntegerValueField(.scrollWheelEventScrollPhase, value: Int64(phase.rawValue))
+        wheel.setIntegerValueField(.scrollWheelEventMomentumPhase, value: momentum)
+        return NSEvent(cgEvent: wheel)!
+    }
+
     // promise: #746
     private static func sidebarWheel() {
-        func event(_ unit: CGScrollEventUnit, x: Int32, y: Int32 = 0, phase: NSEvent.Phase = [],
-                   momentum: Int64 = 0) -> NSEvent {
-            let wheel = CGEvent(scrollWheelEvent2Source: nil, units: unit, wheelCount: 2, wheel1: y, wheel2: x, wheel3: 0)!
-            wheel.setIntegerValueField(.scrollWheelEventScrollPhase, value: Int64(phase.rawValue))
-            wheel.setIntegerValueField(.scrollWheelEventMomentumPhase, value: momentum)
-            return NSEvent(cgEvent: wheel)!
-        }
-
         var wheel = WheelSpaceSwitch()
         // Smoothing divides a side-wheel flick into small, phase-less pixel events.
-        let flick = event(.pixel, x: -5)
+        let flick = wheelEvent(.pixel, x: -5)
         let steps = (0..<3).compactMap { frame in
             flick.sidebarWheelLines.map { wheel.step(dx: $0, inverted: false, at: 1 + Double(frame) * 0.01) }
         }
         expect(steps == [0, 0, 1], "a smoothed sideways flick accumulates in lines and switches one space")
-        expect(event(.line, x: 2).sidebarWheelLines == 2, "a line wheel keeps its distance and direction")
-        expect(event(.pixel, x: 0, y: 5).sidebarWheelLines == nil, "vertical smoothing scrolls the list")
-        expect(event(.pixel, x: 5, phase: .changed).sidebarWheelLines == nil, "the trackpad swipe owns its phases")
-        expect(event(.pixel, x: 5, momentum: 1).sidebarWheelLines == nil, "momentum cannot start a wheel switch")
+        expect(wheelEvent(.line, x: 2).sidebarWheelLines == 2, "a line wheel keeps its distance and direction")
+        expect(wheelEvent(.pixel, x: 0, y: 5).sidebarWheelLines == nil, "vertical smoothing scrolls the list")
+        expect(wheelEvent(.pixel, x: 5, phase: .changed).sidebarWheelLines == nil, "the trackpad swipe owns its phases")
+        expect(wheelEvent(.pixel, x: 5, momentum: 1).sidebarWheelLines == nil, "momentum cannot start a wheel switch")
     }
 
     // promise: #1083
     /// A Wacom pen's Pan/Scroll: line-unit wheel events with a gesture phase page over the sidebar like a wheel,
     /// as they did up to 0.1.59; pixel events with a phase stay the trackpad swipe's.
     private static func sidebarPenPan() {
-        func event(_ unit: CGScrollEventUnit, _ x: Int32, _ y: Int32, _ phase: NSEvent.Phase, _ momentum: Int64) -> NSEvent {
-            let wheel = CGEvent(scrollWheelEvent2Source: nil, units: unit, wheelCount: 2, wheel1: y, wheel2: x, wheel3: 0)!
-            wheel.setIntegerValueField(.scrollWheelEventScrollPhase, value: Int64(phase.rawValue))
-            wheel.setIntegerValueField(.scrollWheelEventMomentumPhase, value: momentum)
-            return NSEvent(cgEvent: wheel)!
-        }
-        expect(event(.line, -3, 0, .began, 0).sidebarWheelLines == -3, "a pen pan's first event pages")
-        expect(event(.line, 2, 0, .changed, 0).sidebarWheelLines == 2, "a pen pan's sideways drag pages")
-        expect(event(.line, 0, 3, .changed, 0).sidebarWheelLines == nil, "a pen pan's vertical drag scrolls the list")
-        expect(event(.pixel, 5, 0, .began, 0).sidebarWheelLines == nil, "a trackpad swipe keeps its phases")
+        expect(wheelEvent(.line, x: -3, phase: .began).sidebarWheelLines == -3, "a pen pan's first event pages")
+        expect(wheelEvent(.line, x: 2, phase: .changed).sidebarWheelLines == 2, "a pen pan's sideways drag pages")
+        expect(wheelEvent(.line, x: 0, y: 3, phase: .changed).sidebarWheelLines == nil, "a pen pan's vertical drag scrolls the list")
+        expect(wheelEvent(.pixel, x: 5, phase: .began).sidebarWheelLines == nil, "a trackpad swipe keeps its phases")
     }
 
     // promise: #925

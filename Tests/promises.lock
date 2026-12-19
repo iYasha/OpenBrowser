@@ -1745,7 +1745,7 @@
 #745   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HandoffPageTests.swift::pagesAnIPhoneCantOpenAndIncognitoOnesStayOnTheMac  ae2313e88f2b
 #745   Tests/Scenarios/handoff-offers-page.scenario  cd6bb8b4a1bf
 #746   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WheelSpaceSwitchTests.swift::aSmoothedSideWheelPagesInLines  be4df623bd5f
-#746   Tests/PolicyTests.swift::sidebarWheel  7e3c139a8484
+#746   Tests/PolicyTests.swift::sidebarWheel  09f15599caa2
 #749   Tests/Scenarios/arc-import-stub-container.scenario  d2c3ed3c94ed
 #749   Tests/StoreTests.swift::arcStubContainerBeforeTheSpaces  bd333dcabb79
 #751   Tests/Scenarios/dark-websites-mac-appearance.scenario  d25c4221f31f
@@ -2460,7 +2460,7 @@
 #1082  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WheelSpaceSwitchTests.swift::nextSpaceOnTheLastSpaceWrapsToTheFirst  bb71a0e016e5
 #1082  Tests/Scenarios/next-space-wraps.scenario  fb6e2da05d39
 #1083  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WheelSpaceSwitchTests.swift::aPhasedLineWheelPagesLikeAWheel  1ba71a2616ab
-#1083  Tests/PolicyTests.swift::sidebarPenPan  2f0364290cce
+#1083  Tests/PolicyTests.swift::sidebarPenPan  92c21cb2cdfd
 #1084  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowAccessibilityTests.swift::aFolderOffersTheActionThatTurnsIt  cbaa77a67301
 #1084  Tests/Scenarios/sidebar-row-accessibility.scenario  c09155a1825a
 #1085  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowAccessibilityTests.swift::theOpenTabsRowIsSelected  0b8a28132888
