@@ -843,6 +843,8 @@ extension AppDelegate {
         }
         // reduceMotion=on|off|system: stands in for System Settings ▸ Accessibility ▸ Display ▸ Reduce motion.
         if let v = dict["reduceMotion"] { ReduceMotion.force(v == "system" ? nil : v == "on"); return true }
+        // loadingBar=<label>: the front window's loading bar, its phase, width and whether it moves (UI audit F2).
+        if let label = dict["loadingBar"] { OpenBrowserLog.note("loading bar \(label): \(main.shell.loadingIndicator.debugReadout)"); return true }
         // nowPlayingTint=arc|theme: Settings ▸ Tabs ▸ "Player in the space’s color" switched (Ideas #366).
         if let v = dict["nowPlayingTint"].flatMap(NowPlayingTint.init(rawValue:)) { store.settings.nowPlayingTint = v; return true }
         // sidebarPlayer=on|off: Settings ▸ Tabs ▸ "Sidebar player" switched (#1317).

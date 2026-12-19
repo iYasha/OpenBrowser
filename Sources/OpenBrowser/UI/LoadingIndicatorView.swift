@@ -2,8 +2,9 @@ import AppKit
 
 /// Arc's loading bar at the top middle of the window chrome (LoadingIndicator has Arc's
 /// numbers): a pill that pulses while the server hasn't answered, widening into a track that a
-/// segment sweeps until the page has loaded, then a flash that shrinks away. Like Arc, it moves
-/// whatever Reduce Motion says. The mouse goes through it to the window behind.
+/// segment sweeps until the page has loaded, then a flash that shrinks away. With Reduce motion on it stands still
+/// instead (UI audit F2; Arc moves it whatever the switch says): the pill, lit, for the whole load, then a fade.
+/// The mouse goes through it to the window behind.
 final class LoadingIndicatorView: NSView {
     private let track = CALayer()
     private let segment = CALayer()
@@ -63,7 +64,7 @@ final class LoadingIndicatorView: NSView {
         let now = window.map { LoadingIndicator.animates(isKey: $0.isKeyWindow, isMain: $0.isMainWindow, powerSaving: powerSaving) } ?? false
         guard now != moves else { return }
         moves = now
-        guard phase != .hidden else { return }
+        guard phase != .hidden, ReduceMotion.calm(.loop) != .still else { return }
         generation &+= 1
         CATransaction.begin(); CATransaction.setDisableActions(true)
         phase == .waiting ? pulse() : sweep(from: 0, fadeIn: false)
@@ -96,12 +97,41 @@ final class LoadingIndicatorView: NSView {
         generation &+= 1
         CATransaction.begin(); CATransaction.setDisableActions(true)
         defer { CATransaction.commit() }
+        if ReduceMotion.calm(.loop) == .still { return showStill(fadingOut: animated && old != .hidden) }
         switch new {
         case .hidden: animated ? finish(from: old) : stop()
         case .waiting: pulse()
         case .loading:
             if old == .waiting, animated { expand() } else { sweep(from: 0, fadeIn: animated && old == .hidden) }
         }
+    }
+
+    /// Reduce motion (OpenBrowserCore Motion, LoadingIndicator.still): the pill at its width, lit and still, while the
+    /// page loads; done (`fadingOut`), it fades out where it is, without the flash's shrink.
+    private func showStill(fadingOut: Bool) {
+        guard let pill = LoadingIndicator.still(phase) else {
+            let opacity = track.presentation()?.opacity ?? track.opacity
+            stop()
+            guard fadingOut else { return }
+            let fade = CABasicAnimation(keyPath: "opacity")
+            fade.fromValue = opacity
+            fade.toValue = 0
+            fade.duration = LoadingIndicator.stillFinishDuration
+            fade.timingFunction = CAMediaTimingFunction(name: .easeIn)
+            track.add(fade, forKey: "fade")
+            return
+        }
+        stop()
+        setWidth(CGFloat(pill.width))
+        setLit(true)
+        track.opacity = 1
+    }
+
+    /// openbrowser://debug?loadingBar: "waiting 48 pt still", "loading 130 pt moving", "hidden".
+    var debugReadout: String {
+        guard phase != .hidden else { return "hidden" }
+        let moving = !(track.animationKeys() ?? []).isEmpty || !(segment.animationKeys() ?? []).isEmpty
+        return "\(phase) \(Int(width)) pt \(moving ? "moving" : "still")"
     }
 
     private func stop() {

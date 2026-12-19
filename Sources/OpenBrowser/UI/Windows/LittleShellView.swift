@@ -78,6 +78,24 @@ final class LittleShellView: NSView {
         guard animated, window != nil else { syncBarVisibility(); needsLayout = true; layoutSubtreeIfNeeded(); return }
         if revealed { toolbarHost.isHidden = false }
         let target = barFrame(in: layoutBounds)
+        if let fade = ReduceMotion.calm(.slide).fadeDuration {
+            // Reduce motion (OpenBrowserCore Motion, UI audit F2): no slide down over the page; the bar fades in where it
+            // lands, or out where it stands and then goes up out of the window.
+            if revealed { toolbarHost.frame = target; toolbarHost.alphaValue = 0 }
+            NSAnimationContext.runAnimationGroup({ ctx in
+                ctx.duration = fade
+                toolbarHost.animator().alphaValue = revealed ? 1 : 0
+            }, completionHandler: { [weak self] in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    if !self.barRevealed { self.toolbarHost.frame = self.barFrame(in: self.layoutBounds) }
+                    self.toolbarHost.alphaValue = 1
+                    self.syncBarVisibility()
+                    self.needsLayout = true
+                }
+            })
+            return
+        }
         NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = revealed ? ToolbarAutoHide.revealDuration : ToolbarAutoHide.hideDuration
             ctx.timingFunction = CAMediaTimingFunction(name: revealed ? .easeOut : .easeIn)

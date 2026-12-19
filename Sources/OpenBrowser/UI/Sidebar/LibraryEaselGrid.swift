@@ -122,7 +122,8 @@ final class EaselTile: NSView {
         // AppKit owns a layer-backed view's anchor and transform, so the growth is an animation
         // that stays while the pointer is over the tile, carrying the centre itself.
         var to = CATransform3DIdentity
-        if hovering {
+        // Reduce motion (OpenBrowserCore Motion, UI audit F2): the backing brightens, the tile keeps its size.
+        if hovering, ReduceMotion.calm(.scale).moves {
             let s = EaselTileHover.scale, a = layer.anchorPoint
             let c = CGPoint(x: bounds.width * (0.5 - a.x), y: bounds.height * (0.5 - a.y))
             to = CATransform3DTranslate(CATransform3DScale(CATransform3DMakeTranslation(c.x, c.y, 0), s, s, 1), -c.x, -c.y, 0)

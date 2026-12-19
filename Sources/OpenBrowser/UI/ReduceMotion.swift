@@ -16,5 +16,8 @@ enum ReduceMotion {
 
     static var isOn: Bool { forced ?? NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 
+    /// The form a motion of `kind` takes now: as designed, or its calm form with the switch on (OpenBrowserCore Motion).
+    static func calm(_ kind: Motion.Kind) -> Motion.Calm { Motion.calm(kind, reduceMotion: isOn) }
+
     @MainActor static func force(_ on: Bool?) { forced = on }
 }
