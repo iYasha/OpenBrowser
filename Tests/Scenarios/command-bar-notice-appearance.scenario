@@ -1,0 +1,30 @@
+# The search-suggestions notice in ⌘T follows the bar's appearance (UX audit K4). It was Arc's black banner, measured
+# on Arc's dark bar, in every appearance: in Light a black slab across the bottom of a white bar, which read as an error
+# or an ad. In Light it is now a band a step darker than the bar with the bar's own inks and white buttons in a
+# hairline; in Dark it is Arc's, as before (OpenBrowserCore CommandBarTones.notice). Readout and pictures in both.
+budget rss=700 stalls50=10
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "searchSuggestions": true}
+openbrowser://debug?windowSize=1280x800
+openbrowser://open?url=${PAGE}?n=notice-look
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+openbrowser://debug?systemAppearance=light
+wait 1
+openbrowser://commandbar
+wait 1
+openbrowser://debug?commandBarNotice=badge
+expect-log command bar notice badge: pressed true, badge false, banner true
+openbrowser://debug?commandBarNotice=look
+expect-log command bar notice look: bg=#F2F2F4 title=#1C1C1E body=#6E6E73 button=#FFFFFF/#D9D9D9 label=#1C1C1E$
+snapshot SearchSuggestionsBannerView command-bar-notice-light
+openbrowser://dismiss
+wait 1
+openbrowser://debug?systemAppearance=dark
+wait 1
+openbrowser://commandbar
+wait 1
+openbrowser://debug?commandBarNotice=badge
+wait 1
+openbrowser://debug?commandBarNotice=look
+expect-log command bar notice look: bg=#000000 title=#EDEDED body=#7E7E7E button=#[0-9A-F]{6}/#[0-9A-F]{6} label=#EBEBEF$
+snapshot SearchSuggestionsBannerView command-bar-notice-dark
+openbrowser://dismiss

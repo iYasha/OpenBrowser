@@ -1,0 +1,22 @@
+# An Easel's link and capture cards follow its appearance (UX audit K4). They kept Arc's dark export look (a black card
+# in a #686A6B border) in every appearance, so a light Easel, white since #1042, held black cards. In Light a card is now
+# white in a 12 % hairline with a light grey place for its picture, black title and a light ↗ chip; in Dark it is Arc's,
+# as before (OpenBrowserCore EaselTones). Switching while the Easel is open redraws them. View ▸ Appearance stands in for
+# the Mac's setting. Readout: the colours a card is drawn in.
+budget rss=700 stalls50=10
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
+openbrowser://action/appearanceLight
+wait 1
+openbrowser://action/newEasel
+wait 2
+openbrowser://debug?easelCards=light
+expect-log easel cards light: fill=#FFFFFF border=#000000@0\.12 filler=#E4E4E7 title=#1C1C1E chip=#F0F0F2$
+openbrowser://action/appearanceDark
+wait 1.5
+openbrowser://debug?easelCards=dark
+expect-log easel cards dark: fill=#000000 border=#686A6B filler=#686A6B title=#D8D8D8 chip=#1B1B1B$
+openbrowser://action/appearanceLight
+wait 1.5
+openbrowser://debug?easelCards=back
+expect-log easel cards back: fill=#FFFFFF border=#000000@0\.12
+openbrowser://action/appearanceAutomatic
