@@ -85,6 +85,7 @@ final class WebKitBrowser: OpenBrowserPage, WKNavigationDelegate, WKUIDelegate, 
     private var findQuery = ""
     private var findGeneration: UUID?
     private var findQuote = false
+    private var findAddressRevision: UInt = 0
     private var findCount = 0
     private var findIndex = 0
     private var messages: ScriptMessageProxy?
@@ -285,6 +286,10 @@ final class WebKitBrowser: OpenBrowserPage, WKNavigationDelegate, WKUIDelegate, 
             web.observe(\.url, options: [.new]) { [weak self] web, _ in
                 MainActor.assumeIsolated {
                     guard let self, !self.closed, let url = web.url?.absoluteString else { return }
+                    // History can change the text under Find. Recount on the next step without
+                    // moving the current match or scrolling the page during a drag.
+                    self.findAddressRevision &+= 1
+                    self.findCount = 0
                     self.delegate?.browser(self, didChangeURL: url)
                 }
             },
@@ -721,6 +726,7 @@ final class WebKitBrowser: OpenBrowserPage, WKNavigationDelegate, WKUIDelegate, 
             config.wraps = true
             let fresh = newGeneration || !findNext || text != findQuery
             findQuery = text
+            let addressRevision = findAddressRevision
             web.find(text, configuration: config) { [weak self, weak web] result in
                 MainActor.assumeIsolated {
                     guard let self, let web, self.webView === web, self.findGeneration == generation,
@@ -735,11 +741,13 @@ final class WebKitBrowser: OpenBrowserPage, WKNavigationDelegate, WKUIDelegate, 
                     let step = { [weak self, weak web] (count: Int) in
                         guard let self, let web, self.webView === web, self.findGeneration == generation,
                               self.findQuery == text, self.findQuote == quote else { return }
-                        self.findCount = max(count, 1)
-                        if fresh { self.findIndex = forward ? 1 : self.findCount } else {
-                            self.findIndex = forward ? self.findIndex % self.findCount + 1 : (self.findIndex + self.findCount - 2) % self.findCount + 1
+                        let total = max(count, 1)
+                        // A count already in flight can finish this step, but cannot refill a cleared cache.
+                        if self.findAddressRevision == addressRevision { self.findCount = total }
+                        if fresh { self.findIndex = forward ? 1 : total } else {
+                            self.findIndex = forward ? self.findIndex % total + 1 : (self.findIndex + total - 2) % total + 1
                         }
-                        self.delegate?.browser?(self, didFindMatches: self.findCount, activeMatch: self.findIndex,
+                        self.delegate?.browser?(self, didFindMatches: total, activeMatch: self.findIndex,
                                                 generation: generation, quote: quote, identifier: -1, finalUpdate: true)
                     }
                     if !fresh, self.findCount > 0 { return step(self.findCount) }
