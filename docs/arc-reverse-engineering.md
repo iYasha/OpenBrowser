@@ -5530,7 +5530,11 @@ Read from the arm64 slice's Swift field metadata (`__swift5_fieldmd`, case and f
   and don't ask again" #FFFFFF with a 1 pt #DBDBDB edge and a 1.5 pt #E2E2E2 lip; ESC key #E5E5E5, letters #727272; Quit
   unchanged (#3239FB, key #464DFB edged #6B71FE) on a #3438B2 lip. OpenBrowser: `DialogPalette` (OpenBrowserCore) for the app's appearance
   on AppDialog's sheets; body text, disabled buttons, Delete's lip, the name field and the older sheet's checkbox are
-  derived there (no capture). The profile dialogs and Edit Pinned URL stay dark until measured.
+  derived there (no capture). The profile dialogs and Edit Pinned URL take the same palette (Dec 2026, Ivan's call, not
+  measured in Arc): `DialogPanel.present` gives every sheet drawn outside AppDialog `DialogPalette.forApp`, each asks in
+  AppDialog's 37 pt field (`DialogTextField`; Arc's profile field is 49 pt and Edit Pinned URL's 5.5 pt corners), every
+  card has AppDialog's 16 pt corners (they had ~24), and Create a new Profile's Next, Change Profile's tile and pill are
+  the sheet's one blue, #3239FB (Arc: Next #3B3C8F navy, tile #4049DC, pill #2E36E7): `scripts/test-dialog-palette.sh`.
 
 ## Extension install dialog (Arc 1.176.0 and Dia, 30 Nov 2026, #998, 2x screenshots of each, Dark mode)
 - [O] Arc asks in its own Dialogs card, not Chromium's prompt: "Add the “Snake” extension to Arc?", then "This extension

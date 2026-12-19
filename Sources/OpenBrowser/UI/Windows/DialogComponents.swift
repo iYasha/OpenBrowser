@@ -1,23 +1,23 @@
 import AppKit
 import SwiftUI
 
-/// Arc's dialog card (measured against Arc 1.172.1's Quit and Delete Space sheets, 7 Nov 2026: #161C2F).
-/// The profile dialogs and Edit Pinned URL still draw on it in both appearances; AppDialog's sheets take
-/// `DialogPalette` for the app's appearance (#990).
-enum DialogTheme {
-    static let card = Color(DialogPalette.dark.card)
-    static let body = Color(DialogPalette.dark.body)
-}
-
 extension EnvironmentValues {
-    /// The colours a dialog's card and buttons draw in: Arc's dark sheet unless the dialog sets the light one (#990).
+    /// The colours a dialog's card, text, field and buttons draw in: Arc's dark sheet unless the dialog sets the light one (#990).
     @Entry var dialogPalette = DialogPalette.dark
 }
 
+extension DialogPalette {
+    /// Arc's sheet in the app's appearance, read when a sheet is made: dark in Dark mode, light in Light (#990). AppDialog's
+    /// sheets and the ones drawn on their own (the profile dialogs, Edit Pinned URL) take it alike.
+    @MainActor static var forApp: DialogPalette {
+        DialogPalette(dark: NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) != .aqua)
+    }
+}
+
 /// The card a dialog draws on. The sheet it sits in already has macOS's 1 pt light edge, as Arc's does,
-/// so the card draws none of its own.
+/// so the card draws none of its own. Every dialog's card has the same corners: AppDialog's 16 pt.
 struct DialogSurface: ViewModifier {
-    var cornerRadius: CGFloat = 24
+    var cornerRadius: CGFloat = 16
     @Environment(\.dialogPalette) private var palette
 
     func body(content: Content) -> some View {
@@ -30,9 +30,126 @@ struct DialogSurface: ViewModifier {
     }
 }
 
+/// The one field a dialog asks for text in (a name, a URL): 37 pt tall, 6 pt continuous corners, the palette's field fill
+/// and 1 pt edge, its ink, and the placeholder at 45 % of that ink. An AppKit field inside, so typing, a click anywhere in
+/// the box and the Edit menu's ⌘V, ⌘A, ⌘C and ⌘Z work in a sheet's panel. It takes the keys when its sheet shows, with
+/// its text selected; Return runs `onSubmit` when there is one (AppDialog's panel answers Return itself).
+struct DialogTextField: View {
+    @Binding var text: String
+    var placeholder = ""
+    var onSubmit: (() -> Void)?
+    @Environment(\.dialogPalette) private var palette
+
+    static let height: CGFloat = 37
+    static let cornerRadius: CGFloat = 6
+
+    var body: some View {
+        DialogInputField(text: $text, placeholder: placeholder, ink: NSColor(palette.fieldText), onSubmit: onSubmit)
+            .frame(height: Self.height)
+            .background(RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous).fill(Color(palette.fieldFill)))
+            .overlay(RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous).strokeBorder(Color(palette.fieldEdge), lineWidth: 1))
+    }
+}
+
+private struct DialogInputField: NSViewRepresentable {
+    @Binding var text: String
+    let placeholder: String
+    let ink: NSColor
+    let onSubmit: (() -> Void)?
+
+    func makeCoordinator() -> Coordinator { Coordinator(text: $text, onSubmit: onSubmit) }
+
+    func makeNSView(context: Context) -> DialogInputContainer {
+        let container = DialogInputContainer(placeholder: placeholder, ink: ink)
+        container.field.delegate = context.coordinator
+        container.field.stringValue = text
+        return container
+    }
+
+    func updateNSView(_ container: DialogInputContainer, context: Context) {
+        context.coordinator.text = $text
+        context.coordinator.onSubmit = onSubmit
+        if container.field.stringValue != text {
+            container.field.stringValue = text
+        }
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, NSTextFieldDelegate {
+        var text: Binding<String>
+        var onSubmit: (() -> Void)?
+        init(text: Binding<String>, onSubmit: (() -> Void)?) {
+            self.text = text
+            self.onSubmit = onSubmit
+        }
+
+        func controlTextDidChange(_ obj: Notification) {
+            guard let field = obj.object as? NSTextField else { return }
+            if text.wrappedValue != field.stringValue {
+                text.wrappedValue = field.stringValue
+            }
+        }
+
+        func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+            guard selector == #selector(NSResponder.insertNewline(_:)), let onSubmit else { return false }
+            onSubmit()
+            return true
+        }
+    }
+}
+
+@MainActor
+final class DialogInputContainer: NSView {
+    let field = NSTextField()
+    private var didAutoFocus = false
+
+    init(placeholder: String, ink: NSColor = .white) {
+        super.init(frame: NSRect(x: 0, y: 0, width: 200, height: DialogTextField.height))
+        field.isBordered = false
+        field.drawsBackground = false
+        field.focusRingType = .none
+        field.font = .systemFont(ofSize: 14)
+        field.textColor = ink
+        field.usesSingleLineMode = true
+        field.cell?.isScrollable = true
+        field.cell?.wraps = false
+        field.placeholderAttributedString = NSAttributedString(
+            string: placeholder,
+            attributes: [.font: NSFont.systemFont(ofSize: 14), .foregroundColor: ink.withAlphaComponent(0.45)]
+        )
+        addSubview(field)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func layout() {
+        super.layout()
+        let lineHeight = ceil(field.fittingSize.height)
+        let insetX: CGFloat = 12
+        field.frame = NSRect(x: insetX, y: floor((bounds.height - lineHeight) / 2),
+                             width: max(0, bounds.width - insetX * 2), height: lineHeight)
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard let window, !didAutoFocus else { return }
+        didAutoFocus = true
+        DispatchQueue.main.async { [weak self, weak window] in
+            guard let self, let window, window.isVisible else { return }
+            window.makeFirstResponder(self.field)
+        }
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        window?.makeFirstResponder(field)
+        field.currentEditor()?.mouseDown(with: event)
+    }
+}
+
 struct DialogButton: View {
     enum Style {
-        case secondary, primary, accent, destructive
+        case secondary, accent, destructive
 
         /// Arc 1.172.1's Quit sheet under the pointer: 10 % white over Cancel (#302F60 → #454470, its key
         /// badge too), 10 % black over Quit (#3339F1 → #2D33D9).
@@ -63,10 +180,6 @@ struct DialogButton: View {
     @Environment(\.displayScale) private var displayScale
     @Environment(\.dialogPalette) private var palette
 
-    init(title: String, key: String, enabled: Bool, primary: Bool, action: @escaping () -> Void) {
-        self.init(title: title, key: key, enabled: enabled, style: primary ? .primary : .secondary, action: action)
-    }
-
     init(title: String, key: String, enabled: Bool, style: Style, badge: CGSize? = nil, colors: Colors? = nil, symbol: String? = nil,
          height: CGFloat = 37, action: @escaping () -> Void) {
         self.title = title
@@ -85,7 +198,8 @@ struct DialogButton: View {
     // On Arc's dark sheet a disabled default button turns navy; on the light one it keeps its colours, faded (#990).
     private var accent: Bool { style == .accent && (enabled || !palette.isDark) }
     private var destructive: Bool { style == .destructive && (enabled || !palette.isDark) }
-    private var primary: Bool { style != .secondary }
+    /// A default button that is off on Arc's dark sheet: navy, its title and key dimmed.
+    private var navyOff: Bool { style != .secondary && !accent && !destructive }
     /// A secondary button brightens on Arc's dark sheet and darkens on its light one (#990); the others darken.
     private var hoverTint: Color { style == .secondary ? Color(palette.secondaryHover) : style.hoverTint }
 
@@ -94,28 +208,28 @@ struct DialogButton: View {
     private var bareKey: Bool { colors?.badge == .clear }
 
     private var labelColor: Color {
-        colors?.label ?? (accent || destructive ? .white : primary ? (enabled ? Color(hex: "#EBEBEF") : Color(hex: "#5B5C7F"))
+        colors?.label ?? (accent || destructive ? .white : navyOff ? Color(hex: "#5B5C7F")
                           : Color(enabled ? palette.label : palette.labelDisabled))
     }
     private var keyColor: Color {
         colors?.key ?? (destructive ? .white : accent ? Color(hex: "#EDEDFF")
-                        : primary ? (enabled ? Color(hex: "#B7B7DD") : Color(hex: "#5F6193"))
+                        : navyOff ? Color(hex: "#5F6193")
                         : Color(enabled ? palette.secondaryKey : palette.secondaryKeyDisabled))
     }
     private var badgeFill: Color {
         colors?.badge ?? (destructive ? Color(hex: "#F74C31") : accent ? Color(palette.accentBadge)
-                          : primary ? Color(hex: enabled ? "#4E4C9A" : "#222469") : Color(palette.secondaryBadge))
+                          : navyOff ? Color(hex: "#222469") : Color(palette.secondaryBadge))
     }
     private var badgeEdge: Color {
         colors != nil ? .clear : destructive ? Color(hex: "#FA624C") : accent ? Color(hex: "#6B71FE") : .clear
     }
     private var fillColor: Color {
         colors?.fill ?? (destructive ? Color(palette.destructiveFill) : accent ? Color(palette.accentFill)
-                         : primary ? Color(hex: enabled ? "#3B3C8F" : "#1C1D4C") : Color(palette.secondaryFill))
+                         : navyOff ? Color(hex: "#1C1D4C") : Color(palette.secondaryFill))
     }
     private var edgeColor: Color {
         colors?.edge ?? (destructive ? Color(palette.destructiveFill) : accent ? Color(palette.accentEdge)
-                         : primary ? (enabled ? Color(hex: "#6362A9") : .clear) : Color(palette.secondaryEdge))
+                         : navyOff ? .clear : Color(palette.secondaryEdge))
     }
     // Arc's default buttons sit on a darker lip, ~1.5 pt below: blue for Quit and Save, a dark red for Delete (#41232A in
     // Arc 1.172.1's Delete Space sheet). In Light mode the white ones have a grey lip too (#E2E2E2, #990).
@@ -334,11 +448,12 @@ final class DialogPanel: NSPanel, SidebarAskedSheet {
         dismissed?()
     }
 
+    /// A sheet of its own (the profile dialogs, Edit Pinned URL) over `parent`, drawn in the app's appearance as AppDialog's are.
     @discardableResult
     static func present<Content: View>(over parent: NSWindow, _ content: (@escaping () -> Void) -> Content) -> Bool {
         guard host(for: parent).attachedSheet == nil else { return false }
         var panel: DialogPanel?
-        let window = DialogPanel(over: parent, content: content { panel?.close() })
+        let window = DialogPanel(over: parent, content: content { panel?.close() }.environment(\.dialogPalette, .forApp))
         panel = window
         window.onDismiss = { panel = nil }
         window.show()

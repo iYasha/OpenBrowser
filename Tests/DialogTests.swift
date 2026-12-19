@@ -12,10 +12,10 @@ enum DialogTests {
         // The sheets take the app's appearance (#990): the checks below were measured on Arc's dark one, so they run
         // in Dark mode whatever the Mac (or CI's runner) is set to; checkLightSheet switches to Light itself.
         NSApp.appearance = NSAppearance(named: .darkAqua)
-        for style in [DialogButton.Style.primary, .accent, .destructive] {
+        for style in [DialogButton.Style.accent, .destructive] {
             let tint = NSColor(style.hoverTint).usingColorSpace(.sRGB)!
             expect(tint.redComponent == 0 && tint.greenComponent == 0 && tint.blueComponent == 0,
-                   "primary and destructive buttons darken on hover: \(style)")
+                   "accent and destructive buttons darken on hover: \(style)")
         }
         let secondaryHover = NSColor(DialogButton.Style.secondary.hoverTint).usingColorSpace(.sRGB)!
         expect(secondaryHover.redComponent == 1 && secondaryHover.greenComponent == 1 && secondaryHover.blueComponent == 1,
