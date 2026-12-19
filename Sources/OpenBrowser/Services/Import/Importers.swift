@@ -892,7 +892,7 @@ extension SidebarStore {
         guard !sources.isEmpty else { done?(0); return }
         Self.wholeHistory.copying += 1
         DispatchQueue.global(qos: .utility).async { [weak self] in
-            let rows = sources.map { (source: $0, rows: kind.history(dataDir: userData, folder: $0.folder)) }
+            let rows = sources.map { (profile: $0.profile, rows: kind.history(dataDir: userData, folder: $0.folder)) }
             defer {
                 // Then the whole history, for the profiles' Chromium history (#1726): after `done`, so nothing about the
                 // import waits for it, a file per source profile that the engine takes in on its history thread.
@@ -908,19 +908,7 @@ extension SidebarStore {
             }
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
-                var changed = 0, visited = 0
-                for (source, rows) in rows {
-                    let entries = ImportedTypedHistory.merging(rows.typed, into: self.history, profile: source.profile)
-                    self.adoptHistory(entries)
-                    changed += entries.count
-                    // After the typed ones, so a page both typed and visited keeps its typed count.
-                    let pages = ImportedVisitHistory.merging(rows.visited, into: self.history, profile: source.profile)
-                    self.adoptHistory(pages)
-                    visited += pages.count
-                }
-                if changed > 0 { OpenBrowserLog.note("import: \(changed) typed addresses into history") }
-                if visited > 0 { OpenBrowserLog.note("import: \(visited) visited pages into history") }
-                changed += visited
+                let changed = self.adoptHistory(rows)
                 done?(changed)
             }
         }

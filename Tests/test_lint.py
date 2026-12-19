@@ -3,6 +3,7 @@
 then type-checks the whole body on every build), and string braces or short functions don't confuse it. And
 debug-url-part-not-called: every part of openbrowser://debug's case is called, in order. And observable-long-body: an
 @Observable class keeps its body short. And ui-ascii-ellipsis: a string says "…", not three periods, unless Arc's does."""
+from functools import lru_cache
 import importlib.util
 from pathlib import Path
 import unittest
@@ -12,17 +13,18 @@ spec = importlib.util.spec_from_file_location("lint", ROOT / "scripts/lint.py")
 lint = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(lint)
 
+findings = lru_cache(maxsize=1)(lint.findings)
 
 
-_findings = None
+def violations(rule, *, allow_baseline=False):
+    counts, where = findings()
+    baseline = lint.load_baseline() if allow_baseline else {}
+    return {key: where[key] for key, count in counts.items() if key[0] == rule and count > baseline.get(key, 0)}
 
 
-def findings():
-    """scripts/lint.py's findings on the whole tree, run once for the tests that read them (each run reads every file)."""
-    global _findings
-    if _findings is None:
-        _findings = lint.findings()
-    return _findings
+def colour_spellings(line):
+    return [text for rule, _, text in lint.copy_findings([line]) if rule == "ui-colour-spelling"]
+
 
 def function(body_lines, local=None, name="handle"):
     lines = [f"    func {name}(_ u: URL) {{"]
@@ -56,9 +58,8 @@ class LocalTypeTests(unittest.TestCase):
         self.assertEqual([start for start, _ in lint.long_functions_with_local_types(lines)], [1])
 
     def test_the_app_has_none(self):
-        found, where = findings()
-        hits = {k: where[k] for k in found if k[0] == "local-type-in-long-function"}
-        self.assertEqual(hits, {}, "a long function declares a type inside it (scripts/lint.py local-type-in-long-function)")
+        self.assertEqual(violations("local-type-in-long-function"), {},
+                         "a long function declares a type inside it (scripts/lint.py local-type-in-long-function)")
 
 
 def part(n):
@@ -79,9 +80,8 @@ class DebugURLPartTests(unittest.TestCase):
         self.assertEqual(lint.debug_url_parts_not_called({f"p{n}": part(n) for n in (1, 2)}, app), ["debugURL1", "debugURL2"])
 
     def test_the_app_calls_every_part(self):
-        found, where = findings()
-        hits = {k: where[k] for k in found if k[0] == "debug-url-part-not-called"}
-        self.assertEqual(hits, {}, "a openbrowser://debug part isn't called (scripts/lint.py debug-url-part-not-called)")
+        self.assertEqual(violations("debug-url-part-not-called"), {},
+                         "a openbrowser://debug part isn't called (scripts/lint.py debug-url-part-not-called)")
 
 
 
@@ -105,15 +105,18 @@ class ObservableBodyTests(unittest.TestCase):
         self.assertEqual(lint.observable_long_bodies(lines), [])
 
     def test_the_app_has_none(self):
-        found, where = findings()
-        hits = {k: where[k] for k in found if k[0] == "observable-long-body"}
-        self.assertEqual(hits, {}, "an @Observable class has a long body (scripts/lint.py observable-long-body)")
+        self.assertEqual(violations("observable-long-body"), {},
+                         "an @Observable class has a long body (scripts/lint.py observable-long-body)")
 
 class UIColourSpellingTests(unittest.TestCase):
+    def test_interpolated_code_is_skipped_and_visible_words_are_checked(self):
+        self.assertEqual(colour_spellings(r'Text("Use \(choice("Colour"))")'), [])
+        self.assertEqual(colour_spellings(r'Text("Set \(name) colour")'), ["Set  colour"])
+
     def test_words_the_app_shows_are_found(self):
-        self.assertEqual(lint.colour_spellings('                .help("Colour")\n'), ["Colour"])
-        self.assertEqual(lint.colour_spellings('        SettingsSwitchRow("Player in the space’s colour",\n'), ["Player in the space’s colour"])
-        self.assertEqual(lint.colour_spellings('        Text("Shown in full colour when the space is open.")\n'), ["Shown in full colour when the space is open."])
+        self.assertEqual(colour_spellings('                .help("Colour")\n'), ["Colour"])
+        self.assertEqual(colour_spellings('        SettingsSwitchRow("Player in the space’s colour",\n'), ["Player in the space’s colour"])
+        self.assertEqual(colour_spellings('        Text("Shown in full colour when the space is open.")\n'), ["Shown in full colour when the space is open."])
 
     def test_readouts_keys_comments_and_us_spelling_are_not(self):
         for line in ('        .help("Color")\n',
@@ -122,20 +125,17 @@ class UIColourSpellingTests(unittest.TestCase):
                      '        if let label = dict["floatingSidebarColour"] {\n',
                      '        // the swatch said "Colour" here\n',
                      '        .help("Color") // not "Colour"\n'):
-            self.assertEqual(lint.colour_spellings(line), [], line)
+            self.assertEqual(colour_spellings(line), [], line)
 
     def test_new_ones_fail_the_lint(self):
-        found, where = findings()
-        base = lint.load_baseline()
-        new = {k: where[k] for k, n in found.items() if k[0] == "ui-colour-spelling" and n > base.get(k, 0)}
-        self.assertEqual(new, {}, 'the app spells "colour" where it writes "color" (scripts/lint.py ui-colour-spelling)')
+        self.assertEqual(violations("ui-colour-spelling", allow_baseline=True), {},
+                         'the app spells "colour" where it writes "color" (scripts/lint.py ui-colour-spelling)')
 
 
 class WaitUntilExitTests(unittest.TestCase):
     def test_the_app_and_openbrowsercore_have_none(self):
-        found, where = findings()
-        hits = {k: where[k] for k in found if k[0] == "wait-until-exit"}
-        self.assertEqual(hits, {}, "Process.waitUntilExit() returns 70 ms late: use OpenBrowserCore's ProcessExit")
+        self.assertEqual(violations("wait-until-exit"), {},
+                         "Process.waitUntilExit() returns 70 ms late: use OpenBrowserCore's ProcessExit")
 
     def test_a_call_is_found_and_a_comment_is_not(self):
         self.assertTrue(lint.waits_until_exit("        process.waitUntilExit()\n"))
@@ -144,9 +144,8 @@ class WaitUntilExitTests(unittest.TestCase):
 
 class NoescapeBlockInCTypeTests(unittest.TestCase):
     def test_the_app_has_none(self):
-        found, where = findings()
-        hits = {k: where[k] for k in found if k[0] == "noescape-block-in-c-type"}
-        self.assertEqual(hits, {}, "a @convention(c) type takes a block that isn't @escaping (noescape-block-in-c-type)")
+        self.assertEqual(violations("noescape-block-in-c-type"), {},
+                         "a @convention(c) type takes a block that isn't @escaping (noescape-block-in-c-type)")
 
     def test_a_block_without_escaping_is_found(self):
         self.assertTrue(lint.noescape_block_in_c_type(
@@ -158,9 +157,8 @@ class NoescapeBlockInCTypeTests(unittest.TestCase):
 
 class LegacyNotificationsInAppTests(unittest.TestCase):
     def test_the_app_has_none(self):
-        found, where = findings()
-        hits = {k: where[k] for k in found if k[0] == "legacy-notifications-in-app"}
-        self.assertEqual(hits, {}, "NSUserNotificationCenter in OpenBrowser's process: macOS refuses it once OpenBrowser is a modern client (#1310)")
+        self.assertEqual(violations("legacy-notifications-in-app"), {},
+                         "NSUserNotificationCenter in OpenBrowser's process: macOS refuses it once OpenBrowser is a modern client (#1310)")
 
     def test_the_types_are_found_and_comments_are_not(self):
         found = lambda line: bool(lint.LEGACY_NOTIFICATIONS.search(lint.code(line)))
@@ -173,7 +171,7 @@ class LegacyNotificationsInAppTests(unittest.TestCase):
 
 class UIAsciiEllipsisTests(unittest.TestCase):
     def found(self, *lines):
-        return [literal for _, literal in lint.ascii_ellipses([line + "\n" for line in lines])]
+        return [text for rule, _, text in lint.copy_findings(lines) if rule == "ui-ascii-ellipsis"]
 
     def test_three_periods_after_a_word_are_found(self):
         self.assertEqual(self.found('        field.placeholderString = "Search Spaces..."'), ["Search Spaces..."])
@@ -201,9 +199,10 @@ class UIAsciiEllipsisTests(unittest.TestCase):
                                     '        Row(.save, "Save..."), Row(.message, "Send via iMessage...")'), [])
 
     def test_the_apps_have_none(self):
-        found, where = findings()
-        hits = {k: where[k] for k in found if k[0] == "ui-ascii-ellipsis"}
-        self.assertEqual(hits, {}, 'a string says "..." where it means "…" (scripts/lint.py ui-ascii-ellipsis)')
+        self.assertEqual(violations("ui-ascii-ellipsis"), {},
+                         'a string says "..." where it means "…" (scripts/lint.py ui-ascii-ellipsis)')
+
+
 def settings_card(rows, header=None, kind="SettingsFeatureCard", between=()):
     lines = ["        SettingsCardPane {"]
     if header:
@@ -240,10 +239,10 @@ class SettingsCardWithoutHeaderTests(unittest.TestCase):
         self.assertEqual(lint.settings_cards_without_header(gated), [(1, 7)])
 
     def test_the_app_has_none_past_the_baseline(self):
-        found, where = findings()
-        base = lint.load_baseline()
-        hits = {k: where[k] for k in found if k[0] == "settings-card-without-header" and found[k] > base.get(k, 0)}
-        self.assertEqual(hits, {}, "a Settings card has more than 6 rows and no header (scripts/lint.py settings-card-without-header)")
+        self.assertEqual(violations("settings-card-without-header", allow_baseline=True), {},
+                         "a Settings card has more than 6 rows and no header (scripts/lint.py settings-card-without-header)")
+
+
 class SystemTooltipTests(unittest.TestCase):
     """One hover tip in the browser window (UI audit C4): ArcTooltip, not AppKit's toolTip or SwiftUI's .help."""
 
@@ -268,12 +267,10 @@ class SystemTooltipTests(unittest.TestCase):
 
     def test_the_browser_window_has_none_past_the_baseline(self):
         # Two lines are left for the PRs that rewrite them (the Reader's Aa popover, #31; the find bar's count, #23).
-        found, where = findings()
-        hits = {k: n for k, n in found.items() if k[0] == "system-tooltip"}
-        base = {k: n for k, n in lint.load_baseline().items() if k[0] == "system-tooltip"}
-        over = {k: where[k] for k, n in hits.items() if n > base.get(k, 0)}
-        self.assertEqual(over, {}, "an AppKit toolTip or SwiftUI .help in the browser window: use arcHelp or .arcTooltip")
-        self.assertLessEqual({rel for _, rel in base}, {"UI/Reader/ReaderOverlayView.swift", "UI/AskOnPageCard.swift"})
+        self.assertEqual(violations("system-tooltip", allow_baseline=True), {},
+                         "an AppKit toolTip or SwiftUI .help in the browser window: use arcHelp or .arcTooltip")
+        allowed = {rel for rule, rel in lint.load_baseline() if rule == "system-tooltip"}
+        self.assertLessEqual(allowed, {"UI/Reader/ReaderOverlayView.swift", "UI/AskOnPageCard.swift"})
 
 
 if __name__ == "__main__":

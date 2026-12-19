@@ -54,32 +54,20 @@ public final class ObservationGate {
         }
         guard let generation else { return read() }
         return withObservationTracking(read) { [weak self] in
-            guard let self else { return }
-            let token: UInt64? = self.state.withLock { s in
-                guard s.generation == generation else { return nil }
-                s.observing = false
-                guard !s.queued else { return nil }
-                s.queued = true
-                s.dispatchToken &+= 1
-                return s.dispatchToken
-            }
-            guard let token else { return }
-            DispatchQueue.main.async { [weak self] in
-                MainActor.assumeIsolated {
-                    guard let self else { return }
-                    let run = self.state.withLock { s -> Bool in
-                        guard s.queued, s.dispatchToken == token else { return false }
-                        s.queued = false
-                        return true
-                    }
-                    if run { onChange() }
-                }
-            }
+            self?.enqueue(generation: generation, onChange)
         }
     }
 
     public func schedule(_ run: @escaping @MainActor () -> Void) {
+        enqueue(generation: nil, run)
+    }
+
+    nonisolated private func enqueue(generation: UInt64?, _ run: @escaping @MainActor () -> Void) {
         let token: UInt64? = state.withLock { s in
+            if let generation {
+                guard s.generation == generation else { return nil }
+                s.observing = false
+            }
             guard !s.queued else { return nil }
             s.queued = true
             s.dispatchToken &+= 1

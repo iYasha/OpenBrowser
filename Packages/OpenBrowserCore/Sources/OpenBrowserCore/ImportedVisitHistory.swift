@@ -32,33 +32,7 @@ public enum ImportedVisitHistory {
     /// under one address (a bare host and its "/") add up.
     public static func merging(_ rows: [ImportedTypedHistory.Row], into history: [String: HistoryEntry],
                                profile: UUID?) -> [HistoryEntry] {
-        var imported: [String: ImportedTypedHistory.Row] = [:]
-        var order: [String] = []
-        for r in rows.sorted(by: { $0.lastVisit > $1.lastVisit }) where r.visitCount > 0 {
-            guard let scheme = URLComponents(string: r.url)?.scheme?.lowercased(), scheme == "http" || scheme == "https" else { continue }
-            let key = TypedCompletion.key(r.url)
-            if var known = imported[key] {
-                known.visitCount += r.visitCount
-                known.lastVisit = max(known.lastVisit, r.lastVisit)
-                if known.title.isEmpty { known.title = r.title }
-                imported[key] = known
-            } else {
-                guard order.count < limit else { continue }
-                imported[key] = r
-                order.append(key)
-            }
-        }
-        var changed: [HistoryEntry] = []
-        for key in order {
-            guard let r = imported[key] else { continue }
-            let before = history[key]
-            var e = before ?? HistoryEntry(url: key, title: r.title, lastVisit: r.lastVisit, visitCount: 0)
-            e.visited(in: profile)
-            e.visitCount = max(e.visitCount, r.visitCount)
-            e.lastVisit = max(e.lastVisit, r.lastVisit)
-            if e.title.isEmpty { e.title = r.title }
-            if e != before { changed.append(e) }
-        }
-        return changed
+        let recent = rows.filter { $0.visitCount > 0 }.sorted { $0.lastVisit > $1.lastVisit }
+        return ImportedTypedHistory.merge(recent, into: history, profile: profile, typed: false, limit: limit)
     }
 }

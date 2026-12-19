@@ -116,6 +116,7 @@ gains a finding fails, one that loses one is reported so the baseline can come d
       Chromium (OpenBrowserCEF), so the facade and recorder compile in the test harnesses.
 """
 import collections
+from pathlib import Path
 import os
 import re
 import sys
@@ -300,14 +301,20 @@ def string_literals(line, state):
 ASCII_ELLIPSIS = re.compile(r"\w\.\.\.(?!\.)")
 
 
-def ascii_ellipses(lines):
-    """(line, literal) for each string literal that ends a word with three periods and isn't Arc's (ui-ascii-ellipsis)."""
-    state, out = {"multi": False}, []
+COLOUR = re.compile(r"\bcolour(?:s|ed)?\b", re.I)
+
+
+def copy_findings(lines):
+    """Check both wording rules in one pass over the same Swift literals."""
+    state = {"multi": False}
     for i, line in enumerate(lines, 1):
         for literal in string_literals(line, state):
             if ASCII_ELLIPSIS.search(literal) and literal not in ARC_ELLIPSES:
-                out.append((i, literal))
-    return out
+                yield "ui-ascii-ellipsis", i, literal
+            if literal[:1].isupper() and COLOUR.search(literal) and "OpenBrowserLog" not in line and "NSLog(" not in line:
+                yield "ui-colour-spelling", i, literal
+
+
 SETTINGS_CARD = re.compile(r"\bSettings(?:Feature)?Card\s*\{")
 SETTINGS_CARD_MOST_ROWS = 6
 
@@ -359,20 +366,6 @@ def code(line):
     return line.split("//", 1)[0]
 
 
-COPY_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
-COLOUR = re.compile(r"\bcolour(?:s|ed)?\b", re.I)
-
-
-def colour_spellings(line):
-    """The literals on this line that read as words the app shows and spell "colour" (ui-colour-spelling)."""
-    if "OpenBrowserLog" in line or "NSLog(" in line:
-        return []
-    blanked = COPY_LITERAL.sub(lambda m: '"' + " " * len(m.group(1)) + '"', line)
-    cut = blanked.find("//")
-    return [m.group(1) for m in COPY_LITERAL.finditer(line[:cut] if cut >= 0 else line)
-            if m.group(1)[:1].isupper() and COLOUR.search(m.group(1))]
-
-
 def findings():
     out = collections.Counter()
     where = collections.defaultdict(list)
@@ -381,20 +374,23 @@ def findings():
         out[(rule, rel)] += 1
         where[(rule, rel)].append(lineno)
 
-    for rel, full in swift_files():
-        with open(full, encoding="utf-8") as f:
-            lines = f.readlines()
-        depth, in_init = 0, False
-        top = rel.split("/", 1)[0]
-        # Layers with the animation turned off for good: fillLayer.actions = ["backgroundColor": NSNull(), …]
-        quiet = {(name, prop) for name, body in re.findall(r"\b(\w+)\.actions\s*=\s*\[([^\]]*)\]", "".join(lines))
-                 for prop in re.findall(r'"(\w+)"\s*:\s*NSNull\(\)', body)}
+    def check_swift(rel, lines):
         for start, _ in long_functions_with_local_types(lines):
             hit("local-type-in-long-function", rel, start)
         for start, _ in observable_long_bodies(lines):
             hit("observable-long-body", rel, start)
-        for start, _ in ascii_ellipses(lines):
-            hit("ui-ascii-ellipsis", rel, start)
+        for rule, start, _ in copy_findings(lines):
+            hit(rule, rel, start)
+
+    for rel, full in swift_files():
+        with open(full, encoding="utf-8") as f:
+            lines = f.readlines()
+        check_swift(rel, lines)
+        depth, in_init = 0, False
+        top = rel.split("/", 1)[0]
+        # Layers with the animation turned off for good.
+        quiet = {(name, prop) for name, body in re.findall(r"\b(\w+)\.actions\s*=\s*\[([^\]]*)\]", "".join(lines))
+                 for prop in re.findall(r'"(\w+)"\s*:\s*NSNull\(\)', body)}
         if rel.startswith("UI/Settings/") or rel == "Perf/PerformancePane.swift":
             for start, _ in settings_cards_without_header(lines):
                 hit("settings-card-without-header", rel, start)
@@ -432,8 +428,6 @@ def findings():
                 hit("system-tooltip", rel, i)
             if rel.startswith("UI/Sidebar/") and re.search(r"\bNSScrollView\(\)", line):
                 hit("sidebar-responsive-scrolling", rel, i)
-            for _ in colour_spellings(raw):
-                hit("ui-colour-spelling", rel, i)
             for name in re.findall(r"\benum (\w+)Importer\b", line):
                 if not os.path.isdir(os.path.join(ROOT, "Tests", "Fixtures", name)):
                     hit("importer-without-fixture", f"{rel}:{name}", i)
@@ -447,7 +441,7 @@ def findings():
                     if not os.path.isfile(os.path.join(ROOT, "resources", "app-icons", f"{icon}.png")):
                         hit("app-icon-without-png", f"{rel}:{icon}", i)
     app_dir = os.path.join(SOURCES, "App")
-    parts = {n: open(os.path.join(app_dir, n), encoding="utf-8").read()
+    parts = {n: Path(app_dir, n).read_text(encoding="utf-8")
              for n in sorted(os.listdir(app_dir)) if re.fullmatch(r"AppDelegate\+DebugURL\d+\.swift", n)}
     if parts:
         with open(os.path.join(app_dir, "AppDelegate.swift"), encoding="utf-8") as f:
@@ -467,29 +461,24 @@ def findings():
                 full = os.path.join(dirpath, n)
                 with open(full, encoding="utf-8") as f:
                     core_lines = f.readlines()
-                for start, _ in long_functions_with_local_types(core_lines):
-                    hit("local-type-in-long-function", os.path.relpath(full, ROOT), start)
-                for start, _ in observable_long_bodies(core_lines):
-                    hit("observable-long-body", os.path.relpath(full, ROOT), start)
-                for start, _ in ascii_ellipses(core_lines):
-                    hit("ui-ascii-ellipsis", os.path.relpath(full, ROOT), start)
+                rel = os.path.relpath(full, ROOT)
+                check_swift(rel, core_lines)
                 for i, line in enumerate(core_lines, 1):
                     if CORE_IMPORT.match(code(line)):
-                        hit("core-platform-import", os.path.relpath(full, ROOT), i)
+                        hit("core-platform-import", rel, i)
                     if waits_until_exit(line):
-                        hit("wait-until-exit", os.path.relpath(full, ROOT), i)
-                    if os.path.relpath(full, ROOT).startswith(PERF_CORE) and NETWORK.search(code(line)):
-                        hit("perf-no-network", os.path.relpath(full, ROOT), i)
-                    for _ in colour_spellings(line):
-                        hit("ui-colour-spelling", os.path.relpath(full, ROOT), i)
+                        hit("wait-until-exit", rel, i)
+                    if rel.startswith(PERF_CORE) and NETWORK.search(code(line)):
+                        hit("perf-no-network", rel, i)
     for app in IOS_APP_DIRS:
         for dirpath, _, names in os.walk(os.path.join(ROOT, app)):
             for n in sorted(names):
                 if n.endswith(".swift"):
                     full = os.path.join(dirpath, n)
                     with open(full, encoding="utf-8") as f:
-                        for start, _ in ascii_ellipses(f.readlines()):
-                            hit("ui-ascii-ellipsis", os.path.relpath(full, ROOT), start)
+                        for rule, start, _ in copy_findings(f):
+                            if rule == "ui-ascii-ellipsis":
+                                hit(rule, os.path.relpath(full, ROOT), start)
     for folder in ("scripts", "Tests"):
         for n in sorted(os.listdir(os.path.join(ROOT, folder))):
             if n.endswith(".sh"):

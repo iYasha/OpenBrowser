@@ -22,7 +22,7 @@ public enum FindBarLayout {
     public static let textGap: CGFloat = 8
 
     /// What the bar shows after the field.
-    public enum Trailing: Equatable {
+    public enum Trailing: Equatable, Sendable {
         /// An empty field, or a page that hasn't answered: only the ✕.
         case nothing
         /// The page has none of the words: red "NOT FOUND", no arrows.

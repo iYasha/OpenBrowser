@@ -35,8 +35,9 @@ final class ExtensionStore {
 
     private(set) var entries: [Entry] = []
 
-    /// Set once the folder changed in this session; a restart loads the change.
-    private(set) var needsRestart = false
+    // Undo cancels just its own removal, even if another extension changed in the meantime.
+    private var pendingChanges = 0
+    var needsRestart: Bool { pendingChanges > 0 }
 
     init() {
         reload()
@@ -1189,7 +1190,7 @@ extension ExtensionStore {
             try fm.createDirectory(at: ExtensionStore.directory, withIntermediateDirectories: true)
             let key = Self.manifest(in: folder)?["key"] as? String
             try Self.place(folder, at: ExtensionStore.directory.appendingPathComponent(Self.chromiumID(key: key, folder: folder), isDirectory: true))
-            needsRestart = true
+            pendingChanges += 1
             reload()
             return
         }
@@ -1200,47 +1201,39 @@ extension ExtensionStore {
             n += 1
         }
         try fm.copyItem(at: folder, to: dest)
-        needsRestart = true
+        pendingChanges += 1
         reload()
     }
 
-    /// What `remove` put in the Trash, for the toast's Undo (SettingsDeletion.extensionCopy).
     struct Removal {
         let entry: Entry
-        /// Where the folder is in the Trash.
         let trashed: URL
-        /// The profiles it loaded in (extension-profiles.json); nil for every profile.
         let profiles: [String]?
-        let neededRestart: Bool
     }
 
-    /// Removes the folder. `toTrash` (Settings' Remove, Ivan, Dec 2026; it was deleted for good before): to the Trash, so
-    /// Undo (`restore`) can bring it back; nil when the Trash couldn't take it (a volume without one) and it was deleted.
-    /// Without it, as after Chromium's own Remove dialog (ExtensionsMenu), it is deleted.
+    /// Settings can only move a copy to the Trash. Permanent removal requires Chromium's confirmation.
     @discardableResult
     func remove(_ entry: Entry, toTrash: Bool = false) -> Removal? {
-        let fm = FileManager.default
-        var trashedURL: NSURL?
-        var trashed: URL?
-        if toTrash {
-            do {
-                try fm.trashItem(at: entry.url, resultingItemURL: &trashedURL)
-                trashed = trashedURL as URL?
-            } catch {
-                OpenBrowserLog.note("extension folder \(entry.id): not moved to the Trash (\(error.localizedDescription)), deleted")
+        var trashed: NSURL?
+        do {
+            if toTrash {
+                try FileManager.default.trashItem(at: entry.url, resultingItemURL: &trashed)
+            } else {
+                try FileManager.default.removeItem(at: entry.url)
             }
+        } catch {
+            OpenBrowserLog.note("extension \(entry.id): removal failed (\(error.localizedDescription))")
+            return nil
         }
-        if trashed == nil { try? fm.removeItem(at: entry.url) }
-        let profiles = Self.loadProfiles().folders[entry.id]
+        var profiles: [String]?
         if !entry.managedByChrome {
             var scopes = Self.loadProfiles()
-            scopes.remove(folder: entry.id)
-            try? Self.saveProfiles(scopes)
+            profiles = scopes.folders.removeValue(forKey: entry.id)
+            if profiles != nil { try? Self.saveProfiles(scopes) }
         }
-        let neededRestart = needsRestart
-        needsRestart = true
+        pendingChanges += 1
         reload()
-        return trashed.map { Removal(entry: entry, trashed: $0, profiles: entry.managedByChrome ? nil : profiles, neededRestart: neededRestart) }
+        return trashed.map { Removal(entry: entry, trashed: $0 as URL, profiles: profiles) }
     }
 
     /// Undo for `remove`: the folder back from the Trash where it was, loading in the profiles it did. False when it is
@@ -1261,8 +1254,7 @@ extension ExtensionStore {
             scopes.folders[removal.entry.id] = profiles
             try? Self.saveProfiles(scopes)
         }
-        // Chromium still has it loaded from this session, so it is as it was: a restart only if one was due before.
-        needsRestart = removal.neededRestart
+        pendingChanges -= 1
         reload()
         return true
     }

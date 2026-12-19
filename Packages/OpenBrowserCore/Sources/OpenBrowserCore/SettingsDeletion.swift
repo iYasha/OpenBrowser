@@ -42,10 +42,8 @@ public enum SettingsDeletion: String, CaseIterable, Sendable {
     /// The toast's button that puts back what went.
     public static let undo = "Undo"
 
-    /// The toast once an unpacked copy is removed: where its folder went. `inTrash` false: the Trash couldn't take it
-    /// (a volume without one), so it was deleted and the toast offers no Undo.
     public static func extensionCopyRemoved(_ name: String, inTrash: Bool) -> String {
-        inTrash ? "Moved “\(name)” to the Trash" : "Removed “\(name)”"
+        inTrash ? "Moved “\(name)” to the Trash" : "Couldn’t move “\(name)” to the Trash"
     }
 
     /// The toast once Undo brought the copy back.

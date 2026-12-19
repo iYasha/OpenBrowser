@@ -3038,9 +3038,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         settingsController?.showToast("OpenBrowser version copied to clipboard", colors: ShinyToast.colors(main.focusedSpace.theme))
     }
 
-    /// Settings ▸ Extensions ▸ Remove on OpenBrowser's copy of an unpacked extension (SettingsDeletion.extensionCopy): its
-    /// folder to the Trash at once, and a toast whose Undo puts it back. Without the Trash it is deleted, and the toast
-    /// says so with no Undo.
     func removeExtensionCopy(_ e: ExtensionStore.Entry) {
         let colors = ShinyToast.colors(main.focusedSpace.theme)
         let removal = ExtensionStore.shared.remove(e, toTrash: true)

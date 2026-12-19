@@ -235,7 +235,7 @@ enum SidebarMenus {
     /// Move to ▸'s group section on Open folders on cards (Dia's Move to Group ▸ and New Group with Tab): the space's groups
     /// with ✓ on the tab's own (TabGroupEdits), then New Group with Tab, a group in the tab's place holding it, with its
     /// name ready to type. New Group with Tab has no key unless a person gives it one in Settings ▸ Shortcuts.
-    private static func groupRows(_ sub: NSMenu, _ id: UUID, separated: Bool, list: SpaceListView) {
+    private static func groupRows(_ sub: NSMenu, _ id: UUID, list: SpaceListView) {
         let store = list.store, ui = list.ui
         let groups = store.groupsToMoveTo(id)
         let own = store.item(id)?.parentID
@@ -248,7 +248,6 @@ enum SidebarMenus {
                 store.moveTabToGroup(id, group: group)
             }
         }
-        if separated, !groups.isEmpty { sub.addItem(.separator()) }
         add(sub, action: "newGroupWithTab", TabMoveMenu.newGroupRow(cards: true), enabled: store.newGroupPlace(with: id) != nil) {
             if let group = store.newGroup(with: id) { ui.renamingID = group }
         }
@@ -260,7 +259,6 @@ enum SidebarMenus {
     /// (Discussion #1749), and incognito none either; and only once a container is made (TabMoveMenu.sections).
     private static func containerItems(_ menu: NSMenu, _ ids: [UUID], list: SpaceListView) {
         let store = list.store
-        guard ids.contains(where: { store.offersContainers(item: $0) }) else { return }
         let sub = submenu(menu, TabMoveMenu.containerTitle)
         let own = ids.first.flatMap { store.container(ofItem: $0)?.id }
         let offered = store.containersForMenu
@@ -316,7 +314,7 @@ enum SidebarMenus {
                 add(sub, "New Space…") { actions.newSpaceWith(ids) }
             case .group:
                 guard let id = ids.first else { continue }
-                if cards { groupRows(sub, id, separated: separated, list: list) } else { folderRows(sub, id, separated: separated, list: list) }
+                if cards { groupRows(sub, id, list: list) } else { folderRows(sub, id, list: list) }
             case .container:
                 containerItems(sub, tabIDs, list: list)
             }
@@ -327,8 +325,8 @@ enum SidebarMenus {
     /// Arc's tab menu only had Move to for spaces, Zen's has this): the folders of the tab's space, each nested one indented
     /// under its parent (FolderMoveTarget.menu), the one it's in ticked, then New Folder with the tab in it, named in place.
     /// On cards the group section (groupRows) takes its place.
-    private static func folderRows(_ sub: NSMenu, _ id: UUID, separated: Bool, list: SpaceListView) {
-        let store = list.store, ui = list.ui, cards = store.settings.folderCards
+    private static func folderRows(_ sub: NSMenu, _ id: UUID, list: SpaceListView) {
+        let store = list.store, ui = list.ui
         guard let space = store.spaceID(ofItem: id).flatMap(store.space) else { return }
         let moving = store.splitContaining(id)?.id ?? id
         let current = store.item(moving)?.parentID
@@ -339,8 +337,7 @@ enum SidebarMenus {
             }
             row.indentationLevel = target.depth
         }
-        if separated, sub.items.last.map({ !$0.isSeparatorItem && !$0.isSectionHeader }) == true { sub.addItem(.separator()) }
-        add(sub, TabGroupEdits.moveToNewRow(cards: cards)) { ui.renamingID = store.createFolder(with: [moving]).id }
+        add(sub, TabMoveMenu.newGroupRow(cards: false)) { ui.renamingID = store.createFolder(with: [moving]).id }
     }
 
     /// The menu on a tab that is one of several picked with ⌘/⇧-click (#356): Arc's rows for every

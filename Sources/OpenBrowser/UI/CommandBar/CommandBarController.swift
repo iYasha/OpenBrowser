@@ -357,7 +357,7 @@ extension CommandBarController {
     /// query for searches, the name for commands.
     private func fillText(for s: Suggestion) -> String {
         // The scope's fallback rows search what was typed; their titles only say where.
-        if s.id == "typed" || s.id == ScopedSearchFallback.everywhereID || s.id == ScopedSearchFallback.engineID { return query }
+        if s.id == "typed" || s.leavesScope || s.id == ScopedSearchFallback.engineID { return query }
         switch s.kind {
         case .search, .command, .switchSpace, .moveToSpace, .moveToFolder, .revealFolder:
             return s.title
@@ -520,7 +520,7 @@ extension CommandBarController {
             let front = store.selectedTabID
             return .openTab(sameSpace: id != front && front.flatMap { store.spaceID(ofItem: $0) } == store.spaceID(ofItem: id))
         case .navigate, .history, .topDomain, .archived: return .page
-        case .search: return .search
+        case .search: return s.leavesScope ? .other : .search
         default: return .other
         }
     }
@@ -544,7 +544,7 @@ extension CommandBarController {
             return nil
         }
         // "Search everywhere for “…”", with or without ⌘ or ⌥: the bar stays open, unscoped, with the text.
-        if let (selected, _) = target, selected?.id == ScopedSearchFallback.everywhereID {
+        if let (selected, _) = target, selected?.leavesScope == true {
             searchEverywhere()
             return nil
         }
@@ -574,7 +574,7 @@ extension CommandBarController {
     /// A row clicked (or picked by openbrowser://debug?commandBarPick): a pick like Return, so Add Split View's empty pane
     /// takes it instead of closing with the bar (#645, #1226).
     func commit(_ suggestion: Suggestion) {
-        if suggestion.id == ScopedSearchFallback.everywhereID { return searchEverywhere() }
+        if suggestion.leavesScope { return searchEverywhere() }
         close(for: .pick)
         onCommit(suggestion, query, mode)
     }

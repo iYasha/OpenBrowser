@@ -9,7 +9,7 @@ enum SettingsMetrics {
     /// Arc's width and every pane is laid out as in Arc's window (Pacct's mockups, 11 Dec 2026; SettingsColumns).
     static let pageWidth = CGFloat(SettingsColumns.pageWidth)
     static let pageListWidth = CGFloat(SettingsColumns.listWidth)
-    static let windowSize = CGSize(width: pageListWidth + 1 + pageWidth, height: 650)
+    static let windowSize = CGSize(width: SettingsColumns.windowWidth, height: 650)
     /// The tabs sit 32 pt down (under the title bar); the selected one's pill is 47 pt tall and the bar ends,
     /// with its hairline, at y 88.
     static let tabBarTop: CGFloat = 32
@@ -20,7 +20,7 @@ enum SettingsMetrics {
     /// The tabs’ symbols: 19 pt, off DesignScale’s steps, kept with the rest of the toolbar measured from Arc (#372).
     static let tabSymbolSize: CGFloat = 19
     /// Cards sit 64 pt from the window's sides, 20 pt below the bar.
-    static let paneInset: CGFloat = 64
+    static let paneInset = CGFloat(SettingsColumns.inset)
     static let paneTop: CGFloat = 20
     static let paneBottom: CGFloat = 20
     static let cardCorner: CGFloat = 5.5
@@ -145,12 +145,7 @@ struct SettingsFootnote: View {
     }
 }
 
-/// The card around rows with a picture (Arc's Max card); the same look as every card.
-struct SettingsFeatureCard<Content: View>: View {
-    @ViewBuilder let content: Content
-    @State private var id = UUID()
-    var body: some View { VStack(spacing: 0) { content }.settingsCardLook().environment(\.settingsCardID, id) }
-}
+typealias SettingsFeatureCard = SettingsCard
 
 /// Arc frames each Max picture in white: 3 pt round an 88×56 tile with 5 pt corners.
 struct SettingsPictureFrame<Content: View>: View {
@@ -702,8 +697,8 @@ private struct SettingsRowLayoutProbe: ViewModifier {
 
 extension View {
     /// Records the row for `SettingsRowLayout`: where it starts on the page and whether it has a picture.
-    func settingsRowLayout(_ title: String?, pictured: Bool) -> some View {
-        modifier(SettingsRowLayoutProbe(title: title, pictured: pictured))
+    @ViewBuilder func settingsRowLayout(_ title: String?, pictured: Bool) -> some View {
+        if SettingsRowSizes.measuring { modifier(SettingsRowLayoutProbe(title: title, pictured: pictured)) } else { self }
     }
 }
 
@@ -716,24 +711,15 @@ enum SettingsLabelLines {
     static func remove(_ name: String) { lines[name] = nil }
 }
 
-private struct SettingsLabelLinesProbe: ViewModifier {
-    let name: String
-    let fontSize: CGFloat
-
-    func body(content: Content) -> some View {
-        content
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+extension View {
+    @ViewBuilder func settingsLabelLines(_ name: String, fontSize: CGFloat) -> some View {
+        if SettingsRowSizes.measuring {
+            onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                 let line = NSLayoutManager().defaultLineHeight(for: .systemFont(ofSize: fontSize))
                 SettingsLabelLines.set(name, max(1, Int((height / line).rounded())))
             }
             .onDisappear { SettingsLabelLines.remove(name) }
-    }
-}
-
-extension View {
-    /// Records how many lines this label takes, set in the system font at `fontSize`, for `SettingsLabelLines`.
-    func settingsLabelLines(_ name: String, fontSize: CGFloat) -> some View {
-        modifier(SettingsLabelLinesProbe(name: name, fontSize: fontSize))
+        } else { self }
     }
 }
 
@@ -819,7 +805,7 @@ struct SettingsJump: Equatable {
 /// Where the headers of a tab's one page are, as it scrolls, for the list down the left (SettingsSections).
 @MainActor
 final class SettingsSectionSpy {
-    static let space = "settings-page"
+    nonisolated static let space = "settings-page"
     static let top = "settings-page-top"
     private var report: (([SettingsHeaderMark], Double, Bool) -> Void)?
     var height: Double = 0 { didSet { if height != oldValue { publish() } } }
@@ -922,5 +908,7 @@ private struct SettingsContentFrameProbe: ViewModifier {
 
 extension View {
     /// This is the page's content, measured for `SettingsContentFrame`.
-    func settingsContentFrame() -> some View { modifier(SettingsContentFrameProbe()) }
+    @ViewBuilder func settingsContentFrame() -> some View {
+        if SettingsRowSizes.measuring { modifier(SettingsContentFrameProbe()) } else { self }
+    }
 }

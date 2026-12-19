@@ -52,7 +52,7 @@ FILES = [
 SPLICE = r'\\\((?:[^()"\n]|"[^"\\\n]*"|\((?:[^()"\n]|"[^"\\\n]*")*\))*\)'
 LIT = r'"((?:' + SPLICE + r'|[^"\\\n]|\\.)*)"'
 # Rows that carry a title (and often a detail) and mark themselves for a search (SettingsSearchTarget).
-ROW = re.compile(r"\bSettings(?:SwitchRow|ToggleRow|PlainRow|FeatureRow|SwitchLine|TileRow)\(\s*" + LIT)
+ROW = re.compile(r"\bSettings(?:SwitchRow|ToggleRow|PlainRow|FeatureRow|SwitchLine|TileRow)\(\s*(?:" + LIT + r"|(\w+\.settingsTitle)\b)")
 HEADER = re.compile(r"\bSettingsHeader\(\s*" + LIT)
 # A row with no title of its own to read (a line in a card) names itself for search: .settingsSearchTarget("…").
 TARGET = re.compile(r"\.settingsSearchTarget\(\s*" + LIT)
@@ -96,10 +96,9 @@ def entries():
             marks = []
             for m in HEADER.finditer(src):
                 marks.append((m.start(), "header", text(m.group(1)), m.end()))
-            for m in ROW.finditer(src):
-                marks.append((m.start(), "row", text(m.group(1)), m.end()))
-            for m in TARGET.finditer(src):
-                marks.append((m.start(), "row", text(m.group(1)), m.end()))
+            for pattern in (ROW, TARGET):
+                for m in pattern.finditer(src):
+                    marks.append((m.start(), "row", text(m.group(1)) if m.group(1) is not None else m.group(2), m.end()))
             for m in LABEL.finditer(src):
                 marks.append((m.start(), "label", text(m.group(1)), m.end()))
             marks.sort()
@@ -145,7 +144,9 @@ def render(rows) -> str:
     for place, section, title, detail, marked in rows:
         tab, _, page = place.partition("/")
         where = f"tab: .{tab}, page: .{page}" if page else f"tab: .{tab}"
-        lines.append(f"        SettingsEntry({where}, section: {swift(section)}, title: {swift(title)}, "
+        # Keep references to named Swift titles so the index follows their definitions.
+        title = title if re.fullmatch(r"\w+\.settingsTitle", title) else swift(title)
+        lines.append(f"        SettingsEntry({where}, section: {swift(section)}, title: {title}, "
                      f"detail: {swift(detail)}, marked: {'true' if marked else 'false'}),")
     lines += ["    ]", "}", ""]
     return "\n".join(lines)

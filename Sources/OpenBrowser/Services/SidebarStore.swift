@@ -4392,13 +4392,25 @@ extension SidebarStore {
         for d in drop { history[d.url] = nil }
     }
 
-    /// Entries an import brought from another browser (ImportedTypedHistory, #809), saved at once.
-    func adoptHistory(_ entries: [HistoryEntry]) {
-        guard !entries.isEmpty else { return }
-        for e in entries { history[e.url] = e }
-        trimHistory()
+    /// Merge in source order so visited pages retain typed counts. Save and reindex once per import.
+    func adoptHistory(_ sources: [(profile: UUID?, rows: (typed: [ImportedTypedHistory.Row], visited: [ImportedTypedHistory.Row]))]) -> Int {
+        var typed = 0, visited = 0
+        func merge(_ entries: [HistoryEntry]) -> Int {
+            guard !entries.isEmpty else { return 0 }
+            for e in entries { history[e.url] = e }
+            trimHistory()
+            return entries.count
+        }
+        for (profile, rows) in sources {
+            typed += merge(ImportedTypedHistory.merging(rows.typed, into: history, profile: profile))
+            visited += merge(ImportedVisitHistory.merging(rows.visited, into: history, profile: profile))
+        }
+        guard typed + visited > 0 else { return 0 }
+        if typed > 0 { OpenBrowserLog.note("import: \(typed) typed addresses into history") }
+        if visited > 0 { OpenBrowserLog.note("import: \(visited) visited pages into history") }
         historyFile.saveNow(Array(history.values))
         semanticHistoryChanged(.imported)
+        return typed + visited
     }
 
     /// The page set a title history takes (HistoryTitle): its visit's entry gets it, if it has one.

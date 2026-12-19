@@ -896,36 +896,6 @@ public enum MCPCommandLine {
         return String(decoding: data, as: UTF8.self)
     }
 
-    /// Each `command …` line of the skill's code blocks, as the words after the command.
-    public static func examples(in skill: String, command: String) -> [[String]] {
-        var inBlock = false, found: [[String]] = []
-        for line in skill.components(separatedBy: "\n") {
-            if line.hasPrefix("```") { inBlock.toggle(); continue }
-            guard inBlock, line.hasPrefix(command + " ") else { continue }
-            found.append(Array(shellWords(line).dropFirst()))
-        }
-        return found
-    }
-
-    /// A line split as sh splits it, for quotes ('…', "…") and spaces only.
-    static func shellWords(_ line: String) -> [String] {
-        var words: [String] = [], current = "", quote: Character?, started = false
-        for character in line {
-            if let open = quote {
-                if character == open { quote = nil } else { current.append(character) }
-            } else if character == "'" || character == "\"" {
-                quote = character; started = true
-            } else if character == " " {
-                if started || !current.isEmpty { words.append(current) }
-                current = ""; started = false
-            } else {
-                current.append(character)
-            }
-        }
-        if started || !current.isEmpty { words.append(current) }
-        return words
-    }
-
     // MARK: Who runs the command
 
     /// A process above the command: its executable and its arguments (argv[0] first).
