@@ -71,6 +71,13 @@ final class CommandBarController {
     /// What was typed when Tab entered the scope; Backspace puts it back.
     private var scopeTyped = ""
 
+    /// The line under a Tabs or Actions scope's fallback rows ("No open tab matches."), nil while the scope lists
+    /// its own rows (OpenBrowserCore ScopedSearchFallback).
+    private(set) var scopeNote: String?
+
+    /// Points the panel adds under its rows: the scope's note line.
+    var extraHeight: CGFloat { scopeNote == nil ? 0 : CGFloat(ScopedSearchFallback.noteHeight) }
+
     /// The URL ⌘L opened with (the page's), nil for ⌘T.
     private(set) var openedPrefill: String?
 
@@ -152,6 +159,7 @@ extension CommandBarController {
         self.mode = mode
         self.group = group
         scope = nil
+        scopeNote = nil
         openedPrefill = prefill
         query = prefill ?? ""
         fieldText = query
@@ -204,14 +212,18 @@ extension CommandBarController {
         query = newQuery
         self.allowCompletion = allowCompletion
         arrowed = false
+        var note: String?
+        defer { if scopeNote != note { scopeNote = note } }
         if let scope {
             switch scope {
             case .site(let site):
                 result = listed(engine.suggestions(for: newQuery, in: site))
             case .tabs:
-                result = listed(engine.suggestions(for: newQuery, inTabsOf: focusedSpaceID ?? store.focusedSpaceID, currentTabID: store.selectedTabID))
+                result = listed(fallback(engine.suggestions(for: newQuery, inTabsOf: focusedSpaceID ?? store.focusedSpaceID, currentTabID: store.selectedTabID),
+                                         .tabs, query: newQuery, note: &note))
             case .actions:
-                result = listed(engine.suggestions(forActionsMatching: newQuery, currentTabID: store.selectedTabID, spaceShown: spaceShown))
+                result = listed(fallback(engine.suggestions(forActionsMatching: newQuery, currentTabID: store.selectedTabID, spaceShown: spaceShown),
+                                         .actions, query: newQuery, note: &note))
             }
             selectedIndex = 0
             previewText = nil
@@ -231,6 +243,39 @@ extension CommandBarController {
         if !allowCompletion { result.inlineCompletion = nil }
         selectedIndex = 0
         previewText = nil
+    }
+
+    /// A Tabs or Actions scope that matched nothing: "Search everywhere for “…”" (Return's, it leaves the scope and keeps
+    /// the text) and "Search <engine> for “…”" take the empty list's place, and `note` the line under them, so the bar
+    /// doesn't shrink to its field with nowhere to go (OpenBrowserCore ScopedSearchFallback).
+    private func fallback(_ r: SuggestionResult, _ scope: ScopedSearchFallback.Scope, query: String, note: inout String?) -> SuggestionResult {
+        let rows = ScopedSearchFallback.rows(scope: scope, query: query, listed: r.items.count)
+        guard !rows.isEmpty else { return r }
+        let search = engine.searchEngine
+        var r = r
+        r.items = rows.map { row in
+            let title = ScopedSearchFallback.title(row, query: query, engine: search.name)
+            switch row {
+            case .everywhere:
+                return Suggestion(id: ScopedSearchFallback.everywhereID, kind: .search, title: title, subtitle: "", url: nil,
+                                  faviconKey: nil, symbol: "magnifyingglass", trailing: nil, score: 0)
+            case .engine:
+                return Suggestion(id: ScopedSearchFallback.engineID, kind: .search, title: title, subtitle: "",
+                                  url: search.searchURL(query.trimmingCharacters(in: .whitespaces)), faviconKey: nil, symbol: "globe",
+                                  trailing: nil, score: 0)
+            }
+        }
+        note = ScopedSearchFallback.note(scope)
+        return r
+    }
+
+    /// "Search everywhere for “…”": the scope goes and the text stays, listed as the plain bar lists it.
+    func searchEverywhere() {
+        guard scope != nil else { return }
+        let text = query
+        scope = nil
+        scopeTyped = ""
+        pushFieldText(text)
     }
 
     /// Search suggestions, history or engines changed: list again, keeping the selection on its row while that is
@@ -300,7 +345,8 @@ extension CommandBarController {
     /// What the field shows for a selected row: the address for pages, the
     /// query for searches, the name for commands.
     private func fillText(for s: Suggestion) -> String {
-        if s.id == "typed" { return query }
+        // The scope's fallback rows search what was typed; their titles only say where.
+        if s.id == "typed" || s.id == ScopedSearchFallback.everywhereID || s.id == ScopedSearchFallback.engineID { return query }
         switch s.kind {
         case .search, .command, .switchSpace, .moveToSpace, .moveToFolder, .revealFolder:
             return s.title
@@ -434,6 +480,11 @@ extension CommandBarController {
             dropGoneRows()
             return nil
         }
+        // "Search everywhere for “…”", with or without ⌘ or ⌥: the bar stays open, unscoped, with the text.
+        if let (selected, _) = target, selected?.id == ScopedSearchFallback.everywhereID {
+            searchEverywhere()
+            return nil
+        }
         return target
     }
 
@@ -441,7 +492,8 @@ extension CommandBarController {
     private var target: (Suggestion?, String)? {
         if quiet { return nil }
         let selected = result.items.indices.contains(selectedIndex) ? result.items[selectedIndex] : nil
-        // No tab or action matched: Return has nowhere to go, and neither scope searches the web.
+        // Nothing typed in a Tabs or Actions scope with nothing to list: Return has nowhere to go. Typed text that
+        // matches nothing lists the scope's fallback rows instead (ScopedSearchFallback).
         if scope == .tabs || scope == .actions, selected == nil { return nil }
         var typed = query
         // Enter on the typed row with an inline completion goes to the completion.
@@ -459,6 +511,7 @@ extension CommandBarController {
     /// A row clicked (or picked by openbrowser://debug?commandBarPick): a pick like Return, so Add Split View's empty pane
     /// takes it instead of closing with the bar (#645, #1226).
     func commit(_ suggestion: Suggestion) {
+        if suggestion.id == ScopedSearchFallback.everywhereID { return searchEverywhere() }
         close(for: .pick)
         onCommit(suggestion, query, mode)
     }

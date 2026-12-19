@@ -125,6 +125,7 @@ extension MainWindowController {
         commandObserving = true
         withObservationTracking {
             _ = commandBar.rowPlaces
+            _ = commandBar.extraHeight
             _ = commandBar.isOpen
         } onChange: { [weak self] in
             Task { @MainActor in
@@ -140,24 +141,24 @@ extension MainWindowController {
         guard let window else { return }
         if commandBarOverDeveloperBar, let bar = (shell.focusedCard?.toolbarHost as? PaneToolbarView)?.addressBarOnScreen?.bar {
             // Its top on the bar's, the card's width; the rows drop across the page (#663 follow-up, ToolbarAddressPanel).
-            let h = CGFloat(ToolbarAddressPanel.height(rows: commandBar.rowPlaces, barHeight: Double(bar.height)))
+            let h = CGFloat(ToolbarAddressPanel.height(rows: commandBar.rowPlaces, barHeight: Double(bar.height))) + commandBar.extraHeight
             commandPanel.setFrame(NSRect(x: bar.minX, y: bar.maxY - h, width: bar.width, height: h), display: true)
             return
         }
         if let opened = commandBarAnchor {
             // Its top left on the address field's, where the field is now; the rows hang below (#663).
             let anchor = (shell.sidebarHost as? SidebarView)?.addressFrameOnScreen ?? opened
-            let h = CGFloat(SidebarAddressPanel.height(rows: commandBar.rowPlaces))
+            let h = CGFloat(SidebarAddressPanel.height(rows: commandBar.rowPlaces)) + commandBar.extraHeight
             commandPanel.setFrame(NSRect(x: anchor.minX, y: anchor.maxY - h, width: commandBar.panelWidth, height: h), display: true)
             return
         }
         if commandBarOnHome, let box = homePage.boxOnScreen {
             // Its field on the home page's box; the rows hang below it, over the row of sites.
-            let h = CommandBarView.height(forRows: commandBar.rowPlaces)
+            let h = CommandBarView.height(forRows: commandBar.rowPlaces) + commandBar.extraHeight
             commandPanel.setFrame(NSRect(x: box.minX, y: box.maxY - h, width: box.width, height: h), display: true)
             return
         }
-        let h = CommandBarView.height(forRows: commandBar.rowPlaces)
+        let h = CommandBarView.height(forRows: commandBar.rowPlaces) + commandBar.extraHeight
         let w = commandBar.panelWidth
         let wf = window.frame
         // The field stays put and rows hang below it, its top where Arc's is (OpenBrowserCore CommandBarPlacement, #2006),

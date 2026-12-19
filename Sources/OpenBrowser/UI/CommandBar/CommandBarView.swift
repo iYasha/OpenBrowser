@@ -31,6 +31,8 @@ final class CommandBarView: NSView {
     private let keycap = NSView()
     private let keycapLabel = NSTextField.sidebarLabel(size: 13, weight: .semibold)
     private let divider = NSView()
+    /// Under a Tabs or Actions scope's fallback rows: "No open tab matches." (OpenBrowserCore ScopedSearchFallback).
+    private let note = NSTextField.sidebarLabel(size: CGFloat(ScopedSearchFallback.noteSize), weight: .regular)
     private var rows: [CommandBarRowView] = []
     /// The rows' clip: five in view (four over the banner), the rest scroll behind them (#805).
     private let list = CommandBarList()
@@ -170,7 +172,7 @@ final class CommandBarView: NSView {
         keycap.addSubview(keycapLabel)
         list.wantsLayer = true
         list.layer?.masksToBounds = true
-        for v in [material, tint, leadingIcon, text.field, info, closeTile, pill, hint, keycap, divider, list, notice] as [NSView] { addSubview(v) }
+        for v in [material, tint, leadingIcon, text.field, info, closeTile, pill, hint, keycap, divider, list, notice, note] as [NSView] { addSubview(v) }
         layer?.addSublayer(border)
         border.zPosition = 10
         shadowLayer.shadowColor = NSColor.black.cgColor
@@ -218,6 +220,8 @@ final class CommandBarView: NSView {
     }
 
     /// "#RRGGBB" for the site's fill (#457), "default" for the bar's own.
+    /// The line under the scope's fallback rows as drawn, "-" while none shows.
+    var debugNote: String { note.isHidden ? "-" : note.stringValue }
     var debugFill: String {
         guard let f = shownFill else { return "default" }
         return String(format: "#%02X%02X%02X", Int((f.r * 255).rounded()), Int((f.g * 255).rounded()), Int((f.b * 255).rounded()))
@@ -382,6 +386,12 @@ final class CommandBarView: NSView {
         if developer != nil { info.isHidden = true }
         notice.isHidden = !c.showsNoticeBanner
         if !notice.isHidden { notice.apply(tones: tones) }
+        note.isHidden = c.scopeNote == nil
+        if let line = c.scopeNote {
+            note.stringValue = line
+            // The rows' own secondary ink: Arc's URLs, (117,117,117) on the dark bar.
+            note.textColor = dark ? NSColor(white: 0.46, alpha: 1) : NSColor.black.withAlphaComponent(0.40)
+        }
         keycap.isHidden = offered == nil
         if let offered {
             hint.stringValue = offered.hint
@@ -571,6 +581,12 @@ final class CommandBarView: NSView {
         // Arc: 60 pt at the bottom, edge to edge under the outline, in the last row's place.
         let nh = CGFloat(SearchSuggestionsNotice.bannerHeight)
         notice.frame = NSRect(x: 0, y: b.height - nh, width: b.width, height: nh)
+        if !note.isHidden {
+            // In the points the panel added under the rows, its text where the rows' titles start.
+            let lh = ceil(note.intrinsicContentSize.height)
+            let x = (compact ? 10 : 20) - SidebarText.inset
+            note.frame = NSRect(x: x, y: b.height - 12 - lh, width: max(0, b.width - 2 * x), height: lh)
+        }
     }
 
     // MARK: Shadow (Arc 1.175, #1049)
