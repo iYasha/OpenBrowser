@@ -362,6 +362,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
     /// Pages' permission requests that haven't asked yet: their tab is behind, or another
     /// request's card is up (PermissionAsk, #286).
     private var waitingPermissions: [PermissionRequest] = []
+    var captureAccess = CaptureAccess()
     /// The request whose card is up.
     private var permissionSheet: (request: PermissionRequest, dialog: PermissionPopover)?
     /// CEF's client holds its owner weakly; keep retired browsers alive until teardown finishes.
@@ -3502,7 +3503,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
         let shown = visibleTabIDs.contains(id)
         let waits = PermissionAsk.waits(tabShown: shown, sheetUp: permissionSheet != nil)
         OpenBrowserLog.note(PermissionAsk.requestLine(origin: logName, kinds: kinds, tab: String(id.uuidString.prefix(8)), shown: shown, waits: waits,
-                                              camera: CaptureAccess.camera, microphone: CaptureAccess.microphone))
+                                              camera: captureAccess.camera, microphone: captureAccess.microphone))
         let blockerToken = MCPPage.noteBlocker(
             MCPBlocker(kind: .permission, state: .waiting,
                        origin: browser.isIncognito ? nil : PermissionPrompt.host(origin),
@@ -3558,11 +3559,9 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
                 return
             }
             let allowed = resp == .alertFirstButtonReturn
-            let systemDenied = allowed && ((request.kinds & 1 != 0 && CaptureAccess.camera == .denied)
-                                           || (request.kinds & 2 != 0 && CaptureAccess.microphone == .denied))
-            if systemDenied {
-                MCPPage.finishBlocker(for: request.browser, token: request.blockerToken, state: .denied)
-            } else if allowed {
+            let systemDenied = allowed && ((request.kinds & 1 != 0 && self.captureAccess.camera == .denied)
+                                           || (request.kinds & 2 != 0 && self.captureAccess.microphone == .denied))
+            if allowed && !systemDenied {
                 MCPPage.clearBlocker(for: request.browser, token: request.blockerToken)
             } else {
                 MCPPage.finishBlocker(for: request.browser, token: request.blockerToken, state: .denied)
