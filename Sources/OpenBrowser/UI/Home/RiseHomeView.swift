@@ -29,7 +29,12 @@ final class RiseHomeView: HomeDesignView {
     private let scopeKey = KeyCapView(.field)
     private let infoBadge = CommandBarBadge()
     private let mic = RiseCapsule()
-    private let go = HomeDialogButton(.go)
+    /// Where the Go button was (UI audit X1): Return's key cap once there is something to open, as the ⌘T bar, which has no
+    /// button, opens it on Return; the site's name before it when Return searches one (HomeReturnHint). The field's own
+    /// key cap (HomeKeycap, as its "Search YouTube [Tab]" hint has); a click on it opens too.
+    private let returnHint = NSTextField(labelWithString: "")
+    private let returnKey = HomeKeycap()
+    private var returns = HomeReturnHint(shown: false, site: nil)
     private var listView: HomeSuggestionList?
     private var rows = 0
     private var tiles: [RiseSiteTile] = []
@@ -135,10 +140,17 @@ final class RiseHomeView: HomeDesignView {
         mic.arcHelp = "Dictate"
         mic.onPress = { [weak self] in self?.dictate() }
         bar.addSubview(mic)
-        go.title = "Go"
-        go.onPress = { [weak self] in self?.goPressed() }
+        returnHint.font = .systemFont(ofSize: DesignScale.Text.body, weight: .semibold)
+        returnKey.text = "↩"
+        returnKey.addGestureRecognizer(NSClickGestureRecognizer(target: self, action: #selector(returnKeyClicked)))
+        returnKey.setAccessibilityElement(true)
+        returnKey.setAccessibilityRole(.button)
+        returnKey.setAccessibilityLabel("Open")
         mic.squared = true
-        bar.addSubview(go)
+        for v in [returnHint, returnKey] as [NSView] {
+            v.isHidden = true
+            bar.addSubview(v)
+        }
         border.wantsLayer = true
         border.layer?.cornerRadius = RiseLayout.barRadius
         border.layer?.cornerCurve = .continuous
@@ -214,17 +226,25 @@ final class RiseHomeView: HomeDesignView {
         let bh = HomeDialogButton.height
         let cy = f.height - 0.5 - RiseLayout.dividerGap - bh
         // What fits this bar (OpenBrowserCore RiseLayout.buttonRow): on a narrow one the chip keeps its arrow and the mic goes, in
-        // that order; a button that doesn't fit has no frame. Go keeps its own width, as a DialogButton does.
+        // that order; a button that doesn't fit has no frame. Return's hint, where Go was, keeps its own width.
         chip.compact = false
         let full = chip.fittingWidth
-        let fit = RiseLayout.buttonRow(barWidth: bw, chip: full, scopes: [], mic: 30, go: go.fittingWidth,
+        // The mic keeps the row's end; Return's cap and the site's name sit before it, in Go's room.
+        let kw = returnKey.isHidden ? 0 : returnKey.fittingWidth
+        let hw = returnHint.isHidden ? 0 : ceil(returnHint.attributedStringValue.size().width) + 4
+        let hintWidth = kw + (hw > 0 ? 8 + hw : 0)
+        let fit = RiseLayout.buttonRow(barWidth: bw, chip: full, scopes: [], mic: 30, go: hintWidth,
                                        goMinimum: 0, compactChip: HomeDialogButton.compactWidth)
         chip.compact = fit.chipCompact
         // On whole pixels, so their 1 pt edges are sharp on a 1x screen too (the insets are half points).
         func onPixels(_ r: NSRect) -> NSRect { bar.backingAlignedRect(r, options: .alignAllEdgesNearest) }
         chip.frame = onPixels(NSRect(x: RiseLayout.buttonInsets.left, y: cy, width: fit.chipCompact ? HomeDialogButton.compactWidth : full, height: bh))
-        go.frame = onPixels(NSRect(x: bw - RiseLayout.buttonInsets.right - fit.goWidth, y: cy, width: fit.goWidth, height: bh))
-        mic.frame = fit.mic ? onPixels(NSRect(x: go.frame.minX - 8 - 30, y: cy + (bh - 30) / 2, width: 30, height: 30)) : .zero
+        let end = bw - RiseLayout.buttonInsets.right
+        mic.frame = fit.mic ? onPixels(NSRect(x: end - 30, y: cy + (bh - 30) / 2, width: 30, height: 30)) : .zero
+        let keyEnd = fit.mic ? mic.frame.minX - 8 : end
+        returnKey.frame = NSRect(x: keyEnd - kw, y: cy + (bh - HomeKeycap.height) / 2, width: kw, height: HomeKeycap.height)
+        let hh = ceil(returnHint.intrinsicContentSize.height)
+        returnHint.frame = NSRect(x: returnKey.frame.minX - 8 - hw, y: cy + (bh - hh) / 2, width: hw, height: hh)
         // The sites: one row under the bar's resting bottom (OpenBrowserCore RiseLayout), as many as fit.
         let sitesAt = RiseLayout.siteFrames(cardWidth: w, cardHeight: h, count: tiles.count)
         for (i, t) in tiles.enumerated() where drag == nil {
@@ -249,7 +269,8 @@ final class RiseHomeView: HomeDesignView {
         if let text = search?.text.placeholderOverride?.string { setPlaceholder(text, force: true) }
         chip.light = light
         mic.light = light
-        go.light = light
+        returnKey.light = light
+        returnHint.textColor = light ? NSColor(white: 0, alpha: 0.35) : NSColor(white: 1, alpha: 0.4)
         listView?.selection = rowSelection
         mark.tint = power
         for t in tiles { t.light = light }
@@ -383,8 +404,7 @@ final class RiseHomeView: HomeDesignView {
     private func syncGo() {
         setPlaceholder(search?.controller.scope == nil ? "Search or enter address" : search?.controller.placeholder ?? "")
         guard let c = search?.controller, c.isOpen else {
-            go.title = "Go"
-            go.enabled = false
+            showReturn(HomeReturnHint(shown: false, site: nil))
             setGlyph(.symbol("magnifyingglass"))
             for v in [scopePill, scopeHint, scopeKey, infoBadge] as [NSView] { v.isHidden = true }
             needsLayout = true
@@ -392,12 +412,9 @@ final class RiseHomeView: HomeDesignView {
         }
         let items = c.result.items
         let row = items.indices.contains(c.selectedIndex) ? items[c.selectedIndex] : nil
-        if let row, case .search = row.kind, let host = row.url.flatMap({ URL(string: $0)?.host }) {
-            go.title = FrequentSites.title(host: FrequentSites.hostKey("https://\(host)/") ?? host, frontPageTitle: nil)
-        } else {
-            go.title = "Go"
-        }
-        go.enabled = !c.query.trimmingCharacters(in: .whitespaces).isEmpty || c.selectedIndex > 0
+        var searchHost: String?
+        if let row, case .search = row.kind { searchHost = row.url.flatMap { URL(string: $0)?.host } }
+        showReturn(HomeReturnHint(query: c.query, selectedIndex: c.selectedIndex, searchHost: searchHost))
         // The glyph before the text, by the ⌘T bar's rule (CommandBarGlyph): the row Return runs says what it does.
         let previewing = c.previewText != nil && items.indices.contains(c.selectedIndex)
         let shown = previewing ? row : items.first
@@ -454,9 +471,27 @@ final class RiseHomeView: HomeDesignView {
         return "first=\(list.debugScroll(deltaY: points))"
     }
 
+    private func showReturn(_ hint: HomeReturnHint) {
+        guard hint != returns else { return }
+        returns = hint
+        returnKey.isHidden = !hint.shown
+        returnHint.isHidden = hint.site == nil
+        returnHint.stringValue = hint.site ?? ""
+        needsLayout = true
+    }
+
+    @objc private func returnKeyClicked() { goPressed() }
+
+    /// openbrowser://debug?homePageReturn= (scenario home-page-return): the bar's button row, and what it says Return does.
+    var debugReturn: String {
+        let buttons = bar.subviews.compactMap { $0 as? HomeDialogButton }.filter { !$0.isHidden && $0.frame.width > 0 }
+        return "buttons=\(buttons.map(\.title).joined(separator: ",")) "
+            + "hint=\(returnHint.isHidden ? "-" : returnHint.stringValue) key=\(returnKey.isHidden ? "-" : returnKey.text)"
+    }
+
     private func goPressed() {
         guard let c = search?.controller, c.isOpen else { host?.designSearch(); return }
-        guard go.enabled else { return }
+        guard returns.shown else { return }
         c.commit()
     }
 
@@ -833,7 +868,7 @@ final class RiseHomeView: HomeDesignView {
         let faded = shown.filter { ($0.layer?.opacity ?? 1) < 0.5 && $0.layer?.animationKeys()?.isEmpty != false }.count
         let row = shown.map(\.frame).reduce(NSRect.null) { $0.union($1) }
         let offset = row.isNull ? 0 : Int((row.midX - bar.frame.midX).rounded())
-        return ["rows": rows, "go": go.title, "goEnabled": go.enabled, "cardsShown": shown.count, "cardsFaded": faded,
+        return ["rows": rows, "returnHint": returns.site ?? "-", "returnKey": returns.shown, "cardsShown": shown.count, "cardsFaded": faded,
                 "cardsOffset": offset, "defaultBar": defaultBar.isHidden ? "none" : { if case .trialEnded = extras.defaultBar { return "trialEnded" }; return "ask" }(),
                 "defaultButtons": defaultBar.isHidden ? "none" : defaultBar.debugButtons,
                 "greeting": greetingLabel.isHidden ? 0 : 1, "tip": tipLabel.isHidden ? 0 : 1, "tipText": extras.tip?.text ?? "-",
