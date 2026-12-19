@@ -19,6 +19,10 @@ extension EaselBrowser {
         EaselHooks.favicon = { [weak app] url in app?.favicons.image(for: url) }
         EaselHooks.live = { capture, profile in EaselLivePage(capture: capture, profilePath: profile) }
         EaselHooks.askLive = { window, done in AppDialog.easelLive().present(over: window) { done($0 == .alertFirstButtonReturn) } }
+        EaselHooks.askAltText = { window, current, done in
+            let dialog = AppDialog.altText(current)
+            dialog.present(over: window) { done($0 == .alertFirstButtonReturn ? dialog.input ?? "" : nil) }
+        }
     }
 }
 

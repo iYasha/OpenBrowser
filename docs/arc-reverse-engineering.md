@@ -5540,6 +5540,12 @@ Read from the arm64 slice's Swift field metadata (`__swift5_fieldmd`, case and f
 - OpenBrowser (#224, STRENCH0): `AppDialog` + `DialogPanel` (a real sheet via beginSheet) replace NSAlert and the
   borderless DialogOverlayWindow; checked against these captures on the same display, within ~1 pt and a few
   levels of colour. Arc's quit capture was taken with its command bar open; that doesn't change the sheet.
+- OpenBrowser's own (Dec 2026, Ivan): the last NSAlerts of Arc's flows ask in `AppDialog` too, Rename this Boost…
+  (`boostRename`), Delete this Boost (`boostDeletion(host:)`), an Easel picture's Alt Text (`altText`) and Install Page as
+  App… (`installApp`, the site's icon over the name). Deleting an Easel asks as deleting a Boost does: "Delete this
+  Easel?" and one line on what goes (Arc: "Are you sure you want to delete this Easel?" / "Doing so will delete the Easel
+  permanently."). The New Space sheet of a Blank or Incognito window is the Create a Space page's parts on the dialog
+  card, Cancel `ESC` / Create Space `↩` at its right, the icon picker only in its popover.
 - [O] Light mode (#990, 30 Nov 2026, the reporter's 2x capture of Arc's Quit sheet with the Mac in Light mode): the sheet is
   light, so the 7 Nov captures were Dark mode only. Card #FAFBFF (= `PopoverBackground`'s light value, whose dark value is
   the dark card's #161C2F, in ARCUI and ARCClients_BaseAssets), title #191B1F, button titles #171717; Cancel and "Quit,

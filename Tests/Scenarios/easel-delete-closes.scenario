@@ -14,7 +14,7 @@ expect-log OpenBrowser peeks open: shown easel://[0-9A-F-]{36}$
 openbrowser://debug?easelTile=delete
 wait 0.5
 openbrowser://debug?answerDialog=Delete
-expect-log dialog Are you sure you want to delete this Easel\? answered Delete
+expect-log dialog Delete this Easel\? answered Delete
 wait 1.5
 openbrowser://debug?peeks=deleted
 expect-log OpenBrowser peeks deleted: none$

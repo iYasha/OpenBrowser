@@ -24,7 +24,6 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
     var commandHost: CommandBarView!
     let tabSwitcher = TabSwitcher()
     let tabSwitcherPanel = TabSwitcherPanel()
-    private var spaceEditor: NSWindow?
     private var importWindow: ImportWindowController?
     var scrollMonitor: Any?
     var childClickMonitor: Any?
@@ -2112,33 +2111,39 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
     // MARK: Sheets
 
     /// The New Space sheet, for a window with no spaces of its own to put Arc's Create a Space page in (an
-    /// incognito or Blank Window). An existing space is edited from its menu, as in Arc. `created` runs with the
-    /// new space's id once Create Space made it (Move to ▸ New Space…, #356).
+    /// incognito or Blank Window): that page's parts on OpenBrowser's dialog card (SpaceEditorView). An existing space is
+    /// edited from its menu, as in Arc. `created` runs with the new space's id once Create Space made it (Move to ▸ New
+    /// Space…, #356).
     func showSpaceEditor(created: ((UUID) -> Void)? = nil) {
         guard let window else { return }
-        let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 651, height: 600), styleMask: [.titled], backing: .buffered, defer: false)
         // Arc's New Space starts on the profile of the space it was opened from.
         let initialProfile = !isStandalone ? SpaceProfiles.forNewSpace(from: store.focusedSpace, profiles: store.profiles) : nil
         let store = self.store
         let profilePath = store.profilePath(profile: initialProfile)
         let defaultEngine = SearchEngines.shared.defaultEngine(profilePath: profilePath, legacy: store.settings.searchEngine)
         let engines = ChromiumSearchEngine.spaceChoices(among: SearchEngines.shared.keywords(profilePath: profilePath))
-        let view = SpaceEditorView(profiles: store.profiles, defaultProfileName: store.profileName(nil), initialProfile: initialProfile, searchEngines: engines,
-                                   defaultEngineName: defaultEngine.name, onSave: { [weak panel] title, icon, theme, profile, newName, searchEngine in
-            let id = store.createSpace(title: title, emoji: icon.emoji, symbol: icon.symbol, iconImage: icon.image,
-                                       tintsIconImage: icon.image.map(SpaceIconImage.tintsByDefault) ?? false, theme: theme).id
-            switch profile {
-            case .existing(let p): store.setProfile(p, forSpace: id)
-            case .new: store.setProfile(store.createProfile(name: newName).id, forSpace: id)
-            }
-            store.setSearchEngine(searchEngine, forSpace: id)
-            if let panel { window.endSheet(panel) }
-            created?(id)
-        }, onCancel: { [weak panel] in if let panel { window.endSheet(panel) } })
-        panel.contentView = NSHostingView(rootView: view.environment(store))
-        spaceEditor = panel
-        OpenBrowserLog.note("space editor opens: a new space")
-        window.beginSheet(panel) { [weak self] _ in self?.spaceEditor = nil }
+        // The card in the app's appearance, as AppDialog's (#990).
+        let palette = DialogPalette(dark: NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) != .aqua)
+        // The sheet takes the keys: the command bar a Blank Window opens with goes, as it does for the Create a Space page.
+        commandBar.close()
+        let shown = DialogPanel.present(over: window) { close in
+            SpaceEditorView(profiles: store.profiles, defaultProfileName: store.profileName(nil), initialProfile: initialProfile, searchEngines: engines,
+                            defaultEngineName: defaultEngine.name, onSave: { title, icon, theme, profile, newName, searchEngine in
+                let id = store.createSpace(title: title, emoji: icon.emoji, symbol: icon.symbol, iconImage: icon.image,
+                                           tintsIconImage: icon.image.map(SpaceIconImage.tintsByDefault) ?? false, theme: theme).id
+                switch profile {
+                case .existing(let p): store.setProfile(p, forSpace: id)
+                case .new: store.setProfile(store.createProfile(name: newName).id, forSpace: id)
+                }
+                store.setSearchEngine(searchEngine, forSpace: id)
+                OpenBrowserLog.note("space editor creates \"\(title)\"")
+                close()
+                created?(id)
+            }, onCancel: close)
+            .environment(store)
+            .environment(\.dialogPalette, palette)
+        }
+        OpenBrowserLog.note(shown ? "space editor opens: a new space" : "space editor not shown, a sheet is already up")
     }
 
     /// Dia-style import window (UI/Onboarding): browser, spaces, extensions, progress.

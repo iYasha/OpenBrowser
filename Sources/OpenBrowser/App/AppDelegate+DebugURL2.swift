@@ -21,6 +21,8 @@ extension AppDelegate {
         }
         // boostHeader=<name>: the boost renamed, then where the header's Done and Undo sit in the panel.
         if let n = dict["boostHeader"] { BoostEditorController.shared.debugHeader(name: n); return true }
+        // boostAsk=rename|delete: the editor's Rename this Boost… or Delete this Boost; answerDialog= answers it.
+        if let what = dict["boostAsk"] { BoostEditorController.shared.debugAsk(what); return true }
         // boostsOn=1|0: every boost of the user's switched on or off, as Library ▸ Boosts' switch does.
         if let on = dict["boostsOn"] {
             for var b in BoostStore.shared.boosts where !BuiltInBoosts.isBuiltIn(b.id) { b.enabled = on == "1"; BoostStore.shared.update(b) }

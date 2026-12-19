@@ -6,9 +6,11 @@ enum SpaceProfileChoice: Hashable {
     case new
 }
 
-/// A new space in a window with no spaces of its own (incognito, Blank): name, icon, profile and, beside them,
-/// Arc's theme editor (the same card Edit Theme Color… opens: pad, presets, intensity, grain, Auto / Light /
-/// Dark). Other windows make a space on Arc's Create a Space page, and edit one from its menu.
+/// A new space in a window with no spaces of its own (incognito, Blank), which has no sidebar page to put Arc's
+/// Create a Space in: that page's parts on OpenBrowser's dialog card (DialogSurface, the app's appearance). The title and
+/// line, the name field with its icon button (Arc's icon picker in a popover), a row of the themes a new space starts on
+/// with the theme editor one click further, the profile and search engine, and Cancel `ESC` / Create Space `↩` at the
+/// right as on every dialog. Other windows make a space on the Create a Space page, and edit one from its menu.
 struct SpaceEditorView: View {
     let profiles: [BrowserProfile]
     /// The Default profile's name (#666).
@@ -20,18 +22,20 @@ struct SpaceEditorView: View {
     let onSave: (String, SpaceIcon, SpaceTheme, SpaceProfileChoice, String, String?) -> Void
     let onCancel: () -> Void
 
+    @Environment(\.dialogPalette) private var palette
     @State private var title: String
     /// Saved as it is: an untouched symbol or empty icon stays what it was (#205).
     @State private var icon: SpaceIcon
     @State private var pickingIcon = false
     @State private var theme: SpaceTheme
+    @State private var editingTheme = false
     @State private var profile: SpaceProfileChoice
     @State private var newProfileName = ""
     /// The engine's keyword; empty is the default.
     @State private var searchEngine: String
+    @FocusState private var nameFocused: Bool
 
-    private static let emojis = ["🌱", "💼", "🏠", "🎨", "🧪", "📚", "🎮", "🎵", "🛒", "✈️", "💡", "🔥", "🌊", "🍕", "🐦", "🧑‍💻",
-                                 "📈", "🧠", "❤️", "⭐️", "🌙", "☕️", "🏃", "📷", "🎬", "🧩", "🪴", "🏔️", "🛠️", "💰", "📝", "🎯"]
+    static let width: CGFloat = 450
 
     /// `initialProfile` is the space's starting profile (Arc: the focused space's).
     init(profiles: [BrowserProfile], defaultProfileName: String = ProfileNames.defaultName, initialProfile: UUID? = nil,
@@ -50,93 +54,107 @@ struct SpaceEditorView: View {
         _theme = State(initialValue: SpaceColorPresets.newSpaceTheme())
     }
 
+    private var trimmedTitle: String { title.trimmingCharacters(in: .whitespaces) }
+    private var trimmedProfileName: String { newProfileName.trimmingCharacters(in: .whitespaces) }
+    private var canCreate: Bool { !trimmedTitle.isEmpty && (profile != .new || !trimmedProfileName.isEmpty) }
+
     var body: some View {
-        VStack(spacing: 16) {
-            Text("New Space").font(.system(size: 16, weight: .semibold))
-            HStack(alignment: .top, spacing: 16) {
-                VStack(alignment: .leading, spacing: 12) {
-                    preview
-                    HStack(spacing: 6) {
-                        iconButton
-                        TextField("Name", text: $title).textFieldStyle(.roundedBorder)
-                            .onChange(of: title) { _, value in title = Space.limitedTitle(value) }
-                    }
-                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(28), spacing: 4), count: 8), spacing: 4) {
-                        ForEach(Self.emojis, id: \.self) { e in
-                            Text(e).font(.system(size: 16)).frame(width: 28, height: 28)
-                                .background(RoundedRectangle(cornerRadius: 6).fill(icon == .emoji(e) ? Color.accentColor.opacity(0.25) : .clear))
-                                .onTapGesture { icon = .emoji(e) }
-                        }
-                    }
-                    Divider()
-                    profileSection
-                    searchEngineSection
-                    Spacer(minLength: 0)
-                }
-                .frame(width: 260)
-                SpaceStyleEditor(theme: theme) { theme = $0 }
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Create a Space")
+                .font(.system(size: 17.5, weight: .semibold))
+                .foregroundStyle(Color(palette.title))
+            Text("Separate your tabs for life, work, projects, and more.")
+                .font(.system(size: 14))
+                .foregroundStyle(Color(palette.body))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
+            nameField.padding(.top, 18)
+            themeRow.padding(.top, 16)
+            choices.padding(.top, 14)
+            if profile == .new {
+                field(text: $newProfileName, placeholder: "Profile name")
+                    .padding(.top, 10)
+                Text("This Space will start fresh in your brand new Profile, signed out of every website.")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Color(palette.body))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
             }
-            HStack {
-                Button("Cancel") { onCancel() }.keyboardShortcut(.cancelAction)
+            HStack(spacing: 7) {
                 Spacer()
-                Button("Create Space") {
-                    onSave(title.isEmpty ? "Space" : title, icon, theme, profile, trimmedProfileName, searchEngine.isEmpty ? nil : searchEngine)
-                }
-                .keyboardShortcut(.defaultAction)
-                .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty || (profile == .new && trimmedProfileName.isEmpty))
+                DialogButton(title: "Cancel", key: "ESC", enabled: true, style: .secondary, action: onCancel)
+                    .keyboardShortcut(.cancelAction)
+                DialogButton(title: "Create Space", key: "↩", enabled: canCreate, style: .accent, action: create)
+                    .keyboardShortcut(.defaultAction)
             }
+            .padding(.horizontal, -10.5)
+            .padding(.top, 30)
         }
-        .padding(20)
-        .frame(width: 651)
+        .padding(.horizontal, 38.5)
+        .padding(.top, 38.5)
+        .padding(.bottom, 28)
+        .frame(width: Self.width)
+        .fixedSize(horizontal: false, vertical: true)
+        .modifier(DialogSurface(cornerRadius: 16))
+        .onAppear { nameFocused = true }
     }
 
-    /// The space as the sidebar draws it, with the theme being edited.
-    private var preview: some View {
-        ZStack {
-            SpaceBackground(palette: theme.palette)
-            VStack(spacing: 6) {
-                HStack(spacing: 6) {
-                    glyph(size: 15, color: theme.palette.textPrimary)
-                    Text(title.isEmpty ? "Space" : title).font(.system(size: 13, weight: .semibold)).foregroundStyle(theme.palette.textPrimary)
-                    Spacer(minLength: 0)
-                }
-                RoundedRectangle(cornerRadius: 6).fill(theme.palette.selectedFill).frame(height: 24)
-                RoundedRectangle(cornerRadius: 6).fill(theme.palette.hoverFill).frame(height: 24)
-            }
-            .padding(12)
-        }
-        .frame(width: 260, height: 104)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    private func create() {
+        guard canCreate else { return }
+        onSave(Space.limitedTitle(trimmedTitle), icon, theme, profile, trimmedProfileName, searchEngine.isEmpty ? nil : searchEngine)
     }
 
-    /// Arc's icon picker (Emoji / Icon / Remove Icon) in a popover, as Change Space Icon… opens
-    /// it; the grid below keeps a few emoji one click away.
-    private var iconButton: some View {
-        Button { pickingIcon = true } label: {
-            Group {
-                if icon == .none {
-                    Image(systemName: "face.dashed").font(.system(size: 14)).foregroundStyle(.secondary)
-                } else {
-                    glyph(size: 16, color: .primary)
+    // MARK: The name
+
+    /// AppDialog's field with the space's icon at its start: a click opens Arc's icon picker (Emoji / Icon / Remove Icon).
+    private var nameField: some View {
+        HStack(spacing: 4) {
+            Button { pickingIcon = true } label: {
+                Group {
+                    if icon == .none {
+                        Image(systemName: "face.dashed").font(.system(size: 14)).foregroundStyle(Color(palette.body))
+                    } else {
+                        glyph(size: 16, color: Color(palette.fieldText))
+                    }
                 }
+                .frame(width: 28, height: 24)
+                .background(RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    .fill(Color(palette.fieldText).opacity(pickingIcon ? 0.14 : 0.07)))
+                .contentShape(Rectangle())
             }
-            .frame(width: 28, height: 22)
-            .background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(pickingIcon ? 0.14 : 0.07)))
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .help("Change Icon")
+            .accessibilityLabel("Change Icon")
+            .popover(isPresented: $pickingIcon, arrowEdge: .bottom) {
+                SpaceIconPicker(current: icon.emoji, currentSymbol: icon.symbol, currentImage: icon.image,
+                                onPick: { icon = .emoji($0); pickingIcon = false },
+                                onPickSymbol: { icon = .symbol($0); pickingIcon = false },
+                                onPickImage: { icon = .image($0); pickingIcon = false },
+                                onRemove: { icon = .none; pickingIcon = false })
+            }
+            TextField("", text: $title, prompt: Text("Space name…").foregroundStyle(Color(palette.fieldText).opacity(0.45)))
+                .textFieldStyle(.plain)
+                .font(.system(size: 14))
+                .foregroundStyle(Color(palette.fieldText))
+                .focused($nameFocused)
+                // Return is Create Space's (its default-button shortcut), not the field's as well.
+                .onChange(of: title) { _, value in title = Space.limitedTitle(value) }
         }
-        .buttonStyle(.plain)
-        .help("Change Icon")
-        .accessibilityLabel("Change Icon")
-        .popover(isPresented: $pickingIcon, arrowEdge: .bottom) {
-            SpaceIconPicker(current: icon.emoji, currentSymbol: icon.symbol, currentImage: icon.image,
-                            onPick: { icon = .emoji($0); pickingIcon = false },
-                            onPickSymbol: { icon = .symbol($0); pickingIcon = false },
-                            onPickImage: { icon = .image($0); pickingIcon = false },
-                            onRemove: { icon = .none; pickingIcon = false })
-        }
+        .padding(.leading, 5)
+        .padding(.trailing, 12)
+        .modifier(DialogFieldBox(palette: palette))
     }
 
-    /// The icon as the sidebar draws it: an emoji, a symbol in the space's text colour, or the user's picture in its own colours.
+    private func field(text: Binding<String>, placeholder: String) -> some View {
+        TextField("", text: text, prompt: Text(placeholder).foregroundStyle(Color(palette.fieldText).opacity(0.45)))
+            .textFieldStyle(.plain)
+            .font(.system(size: 14))
+            .foregroundStyle(Color(palette.fieldText))
+            .padding(.horizontal, 12)
+            .modifier(DialogFieldBox(palette: palette))
+    }
+
+    /// The icon as the sidebar draws it: an emoji, a symbol in the given colour, or the user's picture in its own colours.
     @ViewBuilder
     private func glyph(size: CGFloat, color: Color) -> some View {
         switch icon {
@@ -148,48 +166,114 @@ struct SpaceEditorView: View {
         }
     }
 
-    private var trimmedProfileName: String { newProfileName.trimmingCharacters(in: .whitespaces) }
+    // MARK: The theme
 
-    /// Arc's copy: "Profiles make your Spaces truly separate…", or for a new profile "This Space will start fresh…".
-    private var profileSection: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            VStack(alignment: .leading, spacing: 6) {
-                Picker("Profile", selection: $profile) {
-                    Text(defaultProfileName).tag(SpaceProfileChoice.existing(nil))
-                    ForEach(profiles) { p in Text(p.name).tag(SpaceProfileChoice.existing(p.id)) }
-                    Divider()
-                    Text("New Profile…").tag(SpaceProfileChoice.new)
+    /// The nine themes a new space starts on, the one it has ringed, and the theme editor (Edit Theme Color…'s card:
+    /// pad, presets, intensity, grain, Auto / Light / Dark) behind the brush, drawn in the theme as it is now.
+    private var themeRow: some View {
+        HStack(spacing: 8) {
+            ForEach(Array(SpaceColorPresets.newSpaceThemes.enumerated()), id: \.offset) { index, preset in
+                let picked = preset == theme
+                Button { theme = preset } label: {
+                    Circle()
+                        .fill(Color(hex: SpaceColorPresets.brand[index]))
+                        .frame(width: 22, height: 22)
+                        .overlay(Circle().strokeBorder(Color(palette.title).opacity(0.12), lineWidth: 1))
+                        .padding(3)
+                        .overlay(Circle().strokeBorder(picked ? Color(palette.accentFill) : .clear, lineWidth: 2))
+                        .contentShape(Circle())
                 }
-                if profile == .new {
-                    TextField("Profile name", text: $newProfileName).textFieldStyle(.roundedBorder)
-                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(SpaceColorPresets.pages[0].name(index))
+                .accessibilityAddTraits(picked ? [.isSelected] : [])
             }
-            Text(profileNote).font(.system(size: 11)).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Button { editingTheme = true } label: {
+                ZStack {
+                    SpaceBackground(palette: theme.palette)
+                    Image(systemName: "paintbrush.fill").font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(theme.palette.textPrimary)
+                }
+                .frame(width: 28, height: 28)
+                .clipShape(Circle())
+                .overlay(Circle().strokeBorder(Color(palette.title).opacity(0.12), lineWidth: 1))
+                .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .help("Choose a Theme")
+            .accessibilityLabel("Choose a Theme")
+            .popover(isPresented: $editingTheme, arrowEdge: .trailing) {
+                SpaceStyleEditor(theme: theme) { theme = $0 }
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// GitHub #306, not in Arc: the engine the command bar searches in this space.
-    private var searchEngineSection: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Picker("Search Engine", selection: $searchEngine) {
-                Text("Default (\(defaultEngineName))").tag("")
+    // MARK: Profile and search engine
+
+    /// The Create a Space page's Profile row and OpenBrowser's Search Engine row (#306), as two menus on one line.
+    private var choices: some View {
+        HStack(spacing: 16) {
+            choice("Profile", value: profileName) {
+                Button(defaultProfileName) { profile = .existing(nil) }
+                ForEach(profiles) { p in Button(p.name) { profile = .existing(p.id) } }
                 Divider()
-                ForEach(searchEngines, id: \.keyword) { e in Text(e.name).tag(e.keyword) }
+                Button("New Profile…") { profile = .new }
             }
-            Text("Searches from the command bar in this space go here. Default follows Settings.")
-                .font(.system(size: 11)).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            .help(SpaceCreationView.profileNote)
+            choice("Search", value: engineName) {
+                Button("Default (\(defaultEngineName))") { searchEngine = "" }
+                Divider()
+                ForEach(searchEngines, id: \.keyword) { e in Button(e.name) { searchEngine = e.keyword } }
+            }
+            .help(SpaceCreationView.searchNote)
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var profileNote: String {
-        if profile == .new {
-            return "This Space will start fresh in your brand new Profile, signed out of every website."
+    private var profileName: String {
+        switch profile {
+        case .new: return "New Profile"
+        case .existing(let id): return id.flatMap { id in profiles.first { $0.id == id }?.name } ?? defaultProfileName
         }
-        return "Profiles make your Spaces truly separate with their own logins, cookies and site data. Spaces with the same Profile share them."
+    }
+
+    private var engineName: String {
+        searchEngine.isEmpty ? "Default" : searchEngines.first { $0.keyword == searchEngine }?.name ?? searchEngine
+    }
+
+    private func choice<Items: View>(_ label: String, value: String, @ViewBuilder items: () -> Items) -> some View {
+        HStack(spacing: 6) {
+            Text(label).font(.system(size: 13)).foregroundStyle(Color(palette.body))
+            Menu { items() } label: {
+                HStack(spacing: 4) {
+                    Text(value).lineLimit(1)
+                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold))
+                }
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Color(palette.label))
+                .padding(.horizontal, 8)
+                .frame(height: 24)
+                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color(palette.secondaryFill)))
+                .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Color(palette.secondaryEdge), lineWidth: 1))
+            }
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .accessibilityLabel("\(label): \(value)")
+        }
+    }
+}
+
+/// AppDialog's field box: 37 pt, 6 pt corners, the palette's fill and 1 pt edge.
+private struct DialogFieldBox: ViewModifier {
+    let palette: DialogPalette
+
+    func body(content: Content) -> some View {
+        content
+            .frame(height: 37)
+            .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color(palette.fieldFill)))
+            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Color(palette.fieldEdge), lineWidth: 1))
     }
 }
 

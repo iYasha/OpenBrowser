@@ -68,6 +68,10 @@ public enum SpaceColorPresets {
     public static func newSpaceTheme(index: Int = Int.random(in: 0..<9)) -> SpaceTheme {
         SpaceThemeVariants.theme(key: [brand[index % brand.count]], intensity: 0.8, noise: 0, appearance: "auto")
     }
+
+    /// Every theme a new space can start on, in Brand order: the swatches of the New Space sheet in a window with no Create
+    /// a Space page (Blank, Incognito), the theme editor one click further.
+    public static var newSpaceThemes: [SpaceTheme] { brand.indices.map { newSpaceTheme(index: $0) } }
 }
 
 /// The editor pad's colour wheel, measured in Arc 1.174 (offline, 20 Nov 2026, #632: swatches, + and −

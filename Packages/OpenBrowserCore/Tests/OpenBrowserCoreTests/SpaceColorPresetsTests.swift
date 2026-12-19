@@ -17,6 +17,15 @@ struct SpaceColorPresetsTests {
         #expect(SpaceColorPresets.greyscale.first == "#FFFFFF" && SpaceColorPresets.greyscale.last == "#000000")
     }
 
+    /// The New Space sheet's row of swatches (a Blank or Incognito window, which has no Create a Space page): the
+    /// nine themes a new space starts on, in Arc's Brand order, so the theme it opened with is one of them.
+    @Test func theNewSpaceSheetOffersTheNewSpaceThemes() {
+        let themes = SpaceColorPresets.newSpaceThemes
+        #expect(themes.count == 9)
+        #expect(themes.map(\.key) == SpaceColorPresets.brand.map { [$0] })
+        for index in 0..<9 { #expect(themes.contains(SpaceColorPresets.newSpaceTheme(index: index))) }
+    }
+
     /// Five pages of nine as in Arc: Brand, Brand sets, Pastel, Drab, Greyscale. A page-2 swatch is
     /// three colours, as Arc saves it (#632; before, OpenBrowser's had two).
     @Test(Upstream.issue(170))

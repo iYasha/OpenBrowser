@@ -637,6 +637,21 @@ enum EaselCanvasTests {
                      "the capture stands for the easel, and can stop")
         let picture = shapes[4]
         precondition(sheet.objectMenu(for: picture).items.contains { $0.title == "Add Alt Text…" }, "a picture can be described")
+        // Add Alt Text… asks on the canvas's window (AppDialog.altText in the app), with what the picture holds in the field:
+        // Save keeps the description trimmed, an empty one takes it off, Cancel changes nothing.
+        var asked: [String?] = []
+        func described() -> Easel.Item { sheet.document.items.first { $0.id == picture.id }! }
+        func altText() -> String? { described().altText }
+        EaselHooks.askAltText = { shown, current, done in precondition(shown === window); asked.append(current); done("  A red bicycle ") }
+        run(sheet.objectMenu(for: picture), "Add Alt Text…")
+        precondition(asked == [nil] && altText() == "A red bicycle", "Save keeps the description: \(asked) \(altText() ?? "nil")")
+        EaselHooks.askAltText = { _, current, done in asked.append(current); done(nil) }
+        run(sheet.objectMenu(for: described()), "Edit Alt Text…")
+        precondition(asked == [nil, "A red bicycle"] && altText() == "A red bicycle", "Cancel keeps it, and the field held it")
+        EaselHooks.askAltText = { _, _, done in done("") }
+        run(sheet.objectMenu(for: described()), "Edit Alt Text…")
+        precondition(altText() == nil, "Save with the field empty takes the description off")
+        EaselHooks.askAltText = nil
 
         // Cut on a link card: its address for other apps, and it's gone.
         _ = sheet.pick(index: 5)

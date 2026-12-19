@@ -1,0 +1,30 @@
+# The Boost editor's Rename this Boost… and Delete this Boost ask in OpenBrowser's dialog (AppDialog.boostRename and
+# boostDeletion), as deleting an Easel does, not in a stock NSAlert: Rename keeps the typed name, Cancel keeps the boost,
+# Delete takes it away. The dialogs' words are DialogTests' checkDeletionVoice and checkNamingSheets.
+budget rss=700 stalls50=10
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
+openbrowser://open?url=${PAGE}?n=boost-dialogs
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+wait 1
+openbrowser://action/newBoost
+wait 1
+openbrowser://debug?boostAsk=rename
+wait 1
+openbrowser://debug?dialogField=rename
+expect-log dialog field rename: Rename this Boost input=My Boost selected=all
+openbrowser://debug?answerDialog=Rename&input=Quiet%20news
+expect-log dialog Rename this Boost answered Rename
+openbrowser://debug?boostsRead=1
+expect-log boosts: Quiet news@127\.0\.0\.1=on$
+openbrowser://debug?boostAsk=delete
+wait 1
+openbrowser://debug?answerDialog=Cancel
+expect-log dialog Delete this Boost\? answered Cancel
+openbrowser://debug?boostsRead=1
+expect-log boosts: Quiet news@127\.0\.0\.1=on$
+openbrowser://debug?boostAsk=delete
+wait 1
+openbrowser://debug?answerDialog=Delete
+expect-log dialog Delete this Boost\? answered Delete
+openbrowser://debug?boostsRead=1
+expect-log boosts: $
