@@ -188,7 +188,7 @@ final class MediaTile: NSView, NSDraggingSource {
 
     func show(_ file: MediaLibrary.File, ink: NSColor) {
         self.ink = ink
-        toolTip = file.name
+        arcHelp = file.name
         guard file != self.file else { refresh(); return }
         self.file = file
         play.isHidden = !MediaLibrary.isVideo(file.path)

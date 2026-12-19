@@ -148,5 +148,37 @@ class LegacyNotificationsInAppTests(unittest.TestCase):
         self.assertFalse(found("    let center = UNUserNotificationCenter.current()  // not NSUserNotificationCenter (#1310)\n"))
         self.assertFalse(found("@preconcurrency import UserNotifications\n"))
 
+class SystemTooltipTests(unittest.TestCase):
+    """One hover tip in the browser window (UI audit C4): ArcTooltip, not AppKit's toolTip or SwiftUI's .help."""
+
+    def test_appkit_and_swiftui_tips_are_found(self):
+        found = lambda line, rel="UI/Reader/ReaderOverlayView.swift": lint.system_tooltip(rel, line)
+        self.assertTrue(found("        toolTip = help\n"))
+        self.assertTrue(found("        remove.toolTip = \"Hide\"\n"))
+        self.assertTrue(found("            if toolTip != tip { toolTip = tip }\n"))
+        self.assertTrue(found("            .buttonStyle(.plain).help(\"Done\").clickTarget(\"Boost Done\")\n"))
+        self.assertTrue(found("                .help(\"Remove Icon\")\n"))
+
+    def test_reads_clearing_methods_settings_and_said_exceptions_are_not(self):
+        found = lambda line, rel="UI/Home/HomeKit.swift": lint.system_tooltip(rel, line)
+        self.assertFalse(found("        toolTip = nil\n"))
+        self.assertFalse(found("        if toolTip != tip {\n"))
+        self.assertFalse(found("                row.setAccessibilityHelp(row.toolTip)\n"))
+        self.assertFalse(found("        let text = engineRow.help(site: siteName)\n"))
+        self.assertFalse(found("            b.setSymbol(call.symbol(which), iconSize: size, help: call.help(which))\n"))
+        self.assertFalse(found("        // toolTip = \"old\"\n"))
+        self.assertFalse(found("            .help(\"Let it ask again\")\n", rel="UI/Settings/LinkHandlersView.swift"))
+        self.assertFalse(found("        item.toolTip = value.toolTip  // keeps AppKit's tooltip: a menu item\n"))
+
+    def test_the_browser_window_has_none_past_the_baseline(self):
+        # Two lines are left for the PRs that rewrite them (the Reader's Aa popover, #31; the find bar's count, #23).
+        found, where = findings()
+        hits = {k: n for k, n in found.items() if k[0] == "system-tooltip"}
+        base = {k: n for k, n in lint.load_baseline().items() if k[0] == "system-tooltip"}
+        over = {k: where[k] for k, n in hits.items() if n > base.get(k, 0)}
+        self.assertEqual(over, {}, "an AppKit toolTip or SwiftUI .help in the browser window: use arcHelp or .arcTooltip")
+        self.assertLessEqual({rel for _, rel in base}, {"UI/Reader/ReaderOverlayView.swift", "UI/AskOnPageCard.swift"})
+
+
 if __name__ == "__main__":
     unittest.main()

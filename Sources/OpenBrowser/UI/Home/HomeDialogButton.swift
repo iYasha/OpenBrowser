@@ -18,7 +18,7 @@ final class HomeDialogButton: NSView {
     var compact = false {
         didSet {
             guard compact != oldValue else { return }
-            toolTip = compact ? title : nil
+            arcHelp = compact ? title : nil
             update()
         }
     }

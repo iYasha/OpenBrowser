@@ -53,7 +53,8 @@ final class HeaderOverrideBannerView: NSView {
             addSubview(btn)
         }
         abortButton.hasDestructiveAction = true
-        abortButton.toolTip = "Clear header overrides for this session immediately"
+        abortButton.arcHelp = "Clear Overrides"
+        abortButton.setAccessibilityHelp("Clear header overrides for this session immediately")
 
         // Measure both Pause and Resume once so toggling never causes horizontal shift.
         pauseButton.title = "Pause"
@@ -90,7 +91,7 @@ final class HeaderOverrideBannerView: NSView {
 
     func configure(with summary: BrowserHeaders.BannerSummary) {
         self.summary = summary
-        toolTip = summary.bannerToolTip
+        toolTip = summary.bannerToolTip  // keeps AppKit's tooltip: a list of the headers, past ArcTooltip's three lines
         updateControlsForCurrentWidth(force: true)
         applyColors()
         needsLayout = true
@@ -117,7 +118,8 @@ final class HeaderOverrideBannerView: NSView {
         }
 
         // Pause / Resume button
-        pauseButton.toolTip = isPaused ? "Resume header overrides" : "Pause header overrides (keep rules)"
+        pauseButton.arcHelp = isPaused ? "Resume Overrides" : "Pause Overrides"
+        pauseButton.setAccessibilityHelp(isPaused ? "Resume header overrides" : "Pause header overrides (keep rules)")
         if tier == .compactAll {
             pauseButton.title = ""
             pauseButton.image = NSImage(
@@ -132,7 +134,8 @@ final class HeaderOverrideBannerView: NSView {
         }
 
         // Dismiss button
-        dismissButton.toolTip = "Collapse banner to slim strip"
+        dismissButton.arcHelp = "Collapse Banner"
+        dismissButton.setAccessibilityHelp("Collapse banner to slim strip")
         if tier == .full {
             dismissButton.isBordered = true
             dismissButton.bezelStyle = .rounded
@@ -324,7 +327,7 @@ final class HeaderOverrideStripView: NSView {
 
     func configure(with summary: BrowserHeaders.BannerSummary) {
         self.summary = summary
-        toolTip = summary.stripToolTip
+        toolTip = summary.stripToolTip  // keeps AppKit's tooltip: a list of the headers, past ArcTooltip's three lines
         applyColors()
     }
 

@@ -233,7 +233,8 @@ final class HomeNoteLine: NSView {
 }
 
 /// One key cap in the page's greys, the tooltips' design (ArcTooltipLabel): a face over a darker edge 2.5 pt deeper at
-/// the bottom, 19 pt tall; wider for a word (tab). The shortcut tip's keys and the search's "Search YouTube  tab" hint.
+/// the bottom, 19 pt tall; wider for a word (tab). The shortcut tip's keys, drawn as a tooltip's are. The search field's
+/// "Search YouTube [Tab]" hint is ⌘T's flat cap (KeyCapView, KeyCapSpec.field).
 final class HomeKeycap: NSView {
     var light = true { didSet { restyle() } }
     var text = "" {

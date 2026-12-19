@@ -1,0 +1,48 @@
+# The browser window has one hover tip and one key cap (UI audit C4). Reader's ✕ and Aa, the split grip and Home's
+# buttons show ArcTooltip's capsule, its keys as caps, as the toolbar's Reader button beside them does, and no AppKit
+# tooltip is left under them: the ✕ showed "Hide Reader (⌥⌘R)" as macOS' yellow text after macOS' wait. A tip is a few
+# words: the split grip's how-to is VoiceOver's help. ⌘T's "Search YouTube [Tab]" and Home's search field draw the
+# same flat cap (KeyCapSpec.field), where Home had a raised 19 pt one. scripts/lint.py system-tooltip keeps AppKit's
+# toolTip and SwiftUI's .help out of the window.
+budget rss=900 stalls50=30
+pace 0.5
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "searchSuggestions": false, "newTabOpens": "homePage"}
+openbrowser://debug?windowSize=1280x800
+wait 2
+# Home's search field offers YouTube with the ⌘T bar's cap.
+openbrowser://debug?homePage=empty
+expect-log home page empty: shown=1
+openbrowser://debug?homePageType=youtu
+wait 1
+openbrowser://debug?homePageScope=offered
+expect-log home page scope offered: pill=- hint=.*YouTube.* key=1
+openbrowser://debug?keyCaps=home
+expect-log key caps home: Tab 31x23 r6\.0$
+openbrowser://debug?homePageEscape=1
+wait 1
+# Reader's ✕ and Aa: the toolbar's tip, keys as caps.
+openbrowser://open?url=${ORIGIN}/reader-article.html
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+wait 1
+openbrowser://debug?key=r,15,1572864
+wait 1
+openbrowser://debug?reader=open
+expect-log reader open: offered=1 open=1
+openbrowser://debug?hoverTip=Hide Reader&label=close
+expect-log hover tip close: "Hide Reader" keys=⌥⌘R shown=1 appkit=-$
+openbrowser://debug?hoverTip=Reader Settings&label=aa
+expect-log hover tip aa: "Reader Settings" keys= shown=1 appkit=-$
+openbrowser://debug?key=r,15,1572864
+wait 1
+# The split grip: two words, the how-to for VoiceOver.
+openbrowser://action/addSplitView
+openbrowser://navigate?url=${PAGE}?n=right
+expect-log GET /page.html\?n=right
+wait 1
+openbrowser://debug?hoverTip=Move split pane&label=grip
+expect-log hover tip grip: "Move Pane" keys= shown=1 appkit=-$
+# The ⌘T bar's site search hint.
+openbrowser://commandbar?query=youtube
+wait 1
+openbrowser://debug?keyCaps=commandBar
+expect-log key caps commandBar: Tab 31x23 r6\.0$

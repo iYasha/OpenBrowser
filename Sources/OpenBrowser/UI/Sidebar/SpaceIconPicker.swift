@@ -58,7 +58,8 @@ struct SpaceIconPicker: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.primary)
-                .help("Remove Icon")
+                .arcTooltip("Remove Icon")
+                .accessibilityLabel("Remove Icon")
             }
             .padding(.top, 13.5)
             if tab == 0 {
@@ -133,7 +134,8 @@ struct SpaceIconPicker: View {
             .contentShape(Rectangle())
             .onHover { hovered = $0 ? e.emoji : (hovered == e.emoji ? nil : hovered) }
             .onTapGesture { onPick(e.emoji) }
-            .help(e.name)
+            .arcTooltip(e.name)
+            .accessibilityLabel(e.name)
     }
 
     /// The grid opens with the current emoji's row at the top; rows are 8 wide, so that is the
@@ -383,7 +385,8 @@ struct SpaceSymbolGrid: View {
         .fixedSize()
         .frame(width: 27, height: 27)
         .foregroundStyle(.secondary)
-        .help("Symbol Category")
+        .arcTooltip("Symbol Category")
+        .accessibilityLabel("Symbol Category")
     }
 
     private var scopeIcon: String {
@@ -447,7 +450,7 @@ private struct SpaceSymbolCell: View {
             .contentShape(Rectangle())
             .onHover { hovered = $0 }
             .onTapGesture(perform: pick)
-            .help(artwork?.title ?? name)
+            .arcTooltip(artwork?.title ?? name)
             .accessibilityElement()
             .accessibilityLabel(artwork?.title ?? name)
             .accessibilityAddTraits(isCurrent ? [.isButton, .isSelected] : .isButton)

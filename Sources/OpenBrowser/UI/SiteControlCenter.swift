@@ -292,7 +292,7 @@ final class SiteControlCenterView: NSView {
         for (i, r) in rowsSpec.enumerated() {
             let row = SiteSettingRow(symbol: r.0, title: r.1, subtitle: r.2, active: r.3, colors: colors, action: r.4)
             if r.0 == "safari", let engineRow = safariEngine {
-                row.toolTip = engineRow.help(site: siteName)
+                row.toolTip = engineRow.help(site: siteName)  // keeps AppKit's tooltip: a paragraph (#1203), past ArcTooltip's three lines
                 row.setAccessibilityHelp(row.toolTip)
             }
             row.frame = NSRect(x: 0, y: 27 + CGFloat(i) * 43, width: 208, height: 33)

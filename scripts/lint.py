@@ -90,6 +90,12 @@ gains a finding fails, one that loses one is reported so the baseline can come d
       An AppDelegate+DebugURL<n>.swift part that AppDelegate.handleInternalURL's openbrowser://debug case doesn't call, or
       calls out of order. The case was split into parts so that an edit compiles one of them, not 4,000 lines; a part
       it forgets would compile, and its commands would never run.
+  system-tooltip
+      An AppKit `toolTip` or a SwiftUI `.help(…)` outside Settings. The browser window has one hover tip, ArcTooltip
+      (`NSView.arcHelp` for AppKit, `.arcTooltip(_:)` for SwiftUI): the Reader's ✕ showed "Hide Reader (⌥⌘R)" as
+      macOS' yellow text after its own wait while the toolbar button beside it drew the keys as caps (UI audit C4).
+      A tip is a few words, "Title (⇧⌘X)"; how-to text goes to the accessibility help or a menu. Menus, the menu
+      bar's item and a tip that has to stay AppKit's say so on the line: `// keeps AppKit's tooltip: <why>`.
   perf-boundary
       The performance recorder stays removable (#91, docs/performance.md): outside its two folders
       only the files in PERF_CALLERS reach it, and inside Sources/OpenBrowser/Perf only PerfCEF.swift sees
@@ -117,6 +123,8 @@ PERF_CALLERS = {"App/main.swift", "App/AppDelegate.swift", *(f"App/AppDelegate+D
 PERF_NAME = re.compile(r"\b(?:Perf(?:[A-Z]\w*)?|PerformancePane)\b")
 LEGACY_NOTIFICATIONS = re.compile(r"\bNSUserNotification\w*\b")
 NETWORK = re.compile(r"\bURLSession\b|\bCFNetwork\b|\bNWConnection\b|\bNWPathMonitor\b|^\s*import\s+Network\b|\bCFSocket\w*|\bCFStream\w*|\bsocket\(")
+SYSTEM_TIP = re.compile(r"\btoolTip\s*=(?!=)(?!\s*nil\b)|(?:^\s*|\))\.help\(")
+KEEPS_SYSTEM_TIP = "keeps AppKit's tooltip:"
 CLOCK_FILES = {"Services/SidebarStore.swift", "Services/BrowserManager.swift", "Services/LiveFolderManager.swift",
                "Services/SidebarIntegrity.swift", "App/AppComposition.swift"}
 
@@ -222,6 +230,14 @@ def noescape_block_in_c_type(line):
     return bool(NOESCAPE_BLOCK.search(code(line)))
 
 
+def system_tooltip(rel, raw):
+    """An AppKit tooltip or a SwiftUI .help(…) set in the browser window: not in Settings, not on a line that says why
+    it keeps AppKit's."""
+    if rel.startswith("UI/Settings/") or KEEPS_SYSTEM_TIP in raw:
+        return False
+    return bool(SYSTEM_TIP.search(code(raw)))
+
+
 def swift_files():
     for dirpath, _, names in os.walk(SOURCES):
         for n in sorted(names):
@@ -285,6 +301,8 @@ def findings():
                     hit("perf-boundary", rel, i)
             elif rel not in PERF_CALLERS and PERF_NAME.search(line):
                 hit("perf-boundary", rel, i)
+            if system_tooltip(rel, raw):
+                hit("system-tooltip", rel, i)
             if rel.startswith("UI/Sidebar/") and re.search(r"\bNSScrollView\(\)", line):
                 hit("sidebar-responsive-scrolling", rel, i)
             for name in re.findall(r"\benum (\w+)Importer\b", line):
