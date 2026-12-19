@@ -32,7 +32,7 @@ enum SpaceMenuTitle {
 
     static func apply(_ value: Value, to item: NSMenuItem) {
         item.title = value.title
-        item.toolTip = value.toolTip
+        item.toolTip = value.toolTip  // keeps AppKit's tooltip: a menu item
     }
 
     private static func clipped(_ name: String) -> String {

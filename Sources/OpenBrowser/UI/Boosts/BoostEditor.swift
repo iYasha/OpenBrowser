@@ -406,7 +406,7 @@ private struct BoostEditorView: View {
                         .frame(width: 40, height: 40).contentShape(Rectangle())
                 }
             }
-            .buttonStyle(.plain).help("Done").clickTarget("Boost Done")
+            .buttonStyle(.plain).arcTooltip("Done").clickTarget("Boost Done")
             Spacer(minLength: 0)
             Menu {
                 Button("Rename this Boost…") { rename() }
@@ -430,7 +430,7 @@ private struct BoostEditorView: View {
             Button { model.undo() } label: {
                 Image(systemName: "arrow.counterclockwise").font(.system(size: 14, weight: .semibold)).frame(width: 40, height: 40)
             }
-            .buttonStyle(.plain).foregroundStyle(model.history.isEmpty ? Color(white: 0.75) : BoostStyle.ink).disabled(model.history.isEmpty).help("Undo")
+            .buttonStyle(.plain).foregroundStyle(model.history.isEmpty ? Color(white: 0.75) : BoostStyle.ink).disabled(model.history.isEmpty).arcTooltip("Undo").accessibilityLabel("Undo")
             .clickTarget("Boost Undo")
         }
         .frame(height: 40)
@@ -463,11 +463,11 @@ private struct BoostEditorView: View {
                         Button(s == 1 ? "Original" : "\(Int(s * 100)) %") { model.change { $0.textScale = s } }
                     }
                 } label: { wide("Size", trailing: nil) }
-                .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).help("Change text size")
+                .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).arcTooltip("Text Size")
                 Menu {
                     ForEach(Boost.TextCase.allCases, id: \.self) { c in Button(c.title) { model.change { $0.textCase = c } } }
                 } label: { wide("Case", trailing: nil) }
-                .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).help("Change text case")
+                .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).arcTooltip("Text Case")
             }
             .frame(width: 147)
             // Arc 1.172.2: with something zapped the bolt gives way to the count.
@@ -475,7 +475,7 @@ private struct BoostEditorView: View {
                 wide("Zap", trailing: "bolt.fill", count: model.boost.zapped.count, on: model.zapping)
             }
             .buttonStyle(.plain).accessibilityLabel(model.boost.zapped.isEmpty ? "Zap" : "Zap, \(model.boost.zapped.count)")
-                .help("Click things on the page to hide them")
+                .arcTooltip("Hide Elements").accessibilityHint("Click things on the page to hide them")
             Button { model.setCode(true) } label: { wide("Code", trailing: "curlybraces") }.buttonStyle(.plain)
             Spacer(minLength: 0)
         }
@@ -511,7 +511,7 @@ private struct BoostEditorView: View {
                 Button { model.change { $0.font = $0.font == i ? nil : i } } label: {
                     Hovering { hovered in BoostFontCell(index: i, selected: model.boost.font == i, hovered: hovered) }
                 }
-                .buttonStyle(.plain).help(BoostFontCell.name(i))
+                .buttonStyle(.plain).arcTooltip(BoostFontCell.name(i))
             }
         }
         .padding(.vertical, 8).padding(.horizontal, 5)
@@ -529,7 +529,7 @@ private struct BoostEditorView: View {
                         .fill(on ? BoostStyle.ink : BoostStyle.color(BoostEditorLook.buttonFill(hovered: hovered))))
             }
         }
-        .buttonStyle(.plain).help(help).accessibilityLabel(help)
+        .buttonStyle(.plain).arcTooltip(help).accessibilityLabel(help)
     }
 
     private func wide(_ title: String, trailing: String?, count: Int = 0, on: Bool = false) -> some View {

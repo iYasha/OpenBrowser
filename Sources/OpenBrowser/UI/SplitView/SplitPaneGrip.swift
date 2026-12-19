@@ -5,14 +5,17 @@ import AppKit
 final class SplitPaneGrip: NSControl {
     private var ink = NSColor.secondaryLabelColor
     private var bar: PaneToolbarView? { superview as? PaneToolbarView }
+    static let tip = "Move Pane"
+    static let howTo = "Drag to a pane’s edge to split it, its center to reorder, or the sidebar to separate. Right-click for more options."
 
     override init(frame: NSRect) {
         super.init(frame: frame)
-        toolTip = "Drag to a pane’s edge to split it, its center to reorder, or the sidebar to separate. Right-click for more options."
+        // A tip names the control; how to use it is VoiceOver's help, and the right-click menu lists the rest (UI audit C4).
+        arcHelp = Self.tip
         setAccessibilityElement(true)
         setAccessibilityRole(.handle)
         setAccessibilityLabel("Move split pane")
-        setAccessibilityHelp(toolTip)
+        setAccessibilityHelp(Self.howTo)
     }
 
     required init?(coder: NSCoder) { fatalError() }

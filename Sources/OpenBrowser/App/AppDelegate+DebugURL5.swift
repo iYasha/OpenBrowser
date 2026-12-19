@@ -1231,6 +1231,14 @@ extension AppDelegate {
             }
             return true
         }
+        // hoverTip=<VoiceOver name>&label=<label>: the tip of the control VoiceOver names so (its name's start), as a
+        // resting pointer shows it, and any AppKit tooltip left under it: the browser window has one tip (UI audit C4).
+        if let name = dict["hoverTip"], let w = main.window {
+            OpenBrowserLog.note("hover tip \(dict["label"] ?? name): \(ArcTooltipController.shared.debugTip(named: name, in: w))")
+            return true
+        }
+        // keyCaps=<label>: the key caps on screen (KeyCapView), one spec wherever a hint names a key (UI audit C4).
+        if let label = dict["keyCaps"] { OpenBrowserLog.note("key caps \(label): \(KeyCapView.debugOnScreen())"); return true }
         if let t = dict["tooltip"], let content = main.window?.contentView {
             ArcTooltipController.shared.debugShow(t, in: content, at: NSRect(x: 380, y: content.bounds.height - 120, width: 28, height: 28))
             return true

@@ -31,11 +31,12 @@ final class AgentPill {
     static let faceGap: CGFloat = 11
     static let textGap: CGFloat = 14
     static let font = NSFont.systemFont(ofSize: 14.5)
-    static let capFont = NSFont.systemFont(ofSize: 13, weight: .medium)
+    static let capFont = NSFont.systemFont(ofSize: KeyCapSpec.large.textSize, weight: .semibold)
     /// The button sits 5 pt in from the capsule's top, bottom and end.
     static let buttonInset: CGFloat = 5
     static let buttonPadding: CGFloat = 12
-    static let capSide: CGFloat = 26
+    /// Its ⌘ . caps: the large key cap (KeyCapSpec.large, UI audit C4) in white on the dark capsule.
+    static let capSide = KeyCapSpec.large.height
     static let capGap: CGFloat = 4
     static let capsLead: CGFloat = 9
     /// The face alone: the capsule shrunk to the face with the same room on both sides.
@@ -123,14 +124,14 @@ final class AgentPill {
         buttonLabel.foregroundColor = NSColor.white.cgColor
         button.addSublayer(buttonLabel)
         for (cap, (capLabel, key)) in zip(caps, zip(capLabels, ["⌘", "."])) {
-            cap.cornerRadius = 7
+            cap.cornerRadius = KeyCapSpec.large.radius
             cap.cornerCurve = .continuous
-            cap.backgroundColor = NSColor.white.withAlphaComponent(0.12).cgColor
+            cap.backgroundColor = NSColor.white.withAlphaComponent(KeyCapSpec.large.fill).cgColor
             capLabel.string = key
             capLabel.font = Self.capFont
             capLabel.fontSize = Self.capFont.pointSize
             capLabel.alignmentMode = .center
-            capLabel.foregroundColor = NSColor.white.withAlphaComponent(0.9).cgColor
+            capLabel.foregroundColor = NSColor.white.withAlphaComponent(KeyCapSpec.large.glyph).cgColor
             cap.addSublayer(capLabel)
             button.addSublayer(cap)
         }

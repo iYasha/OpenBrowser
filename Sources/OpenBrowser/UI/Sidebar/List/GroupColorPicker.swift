@@ -51,7 +51,7 @@ final class GroupColorPicker: NSView, NSTextFieldDelegate {
 
         backButton.frame = NSRect(x: 6, y: 8, width: 24, height: 24)
         backButton.setAccessibilityLabel("Back")
-        backButton.toolTip = "Back"
+        backButton.arcHelp = "Back"
         addSubview(backButton)
 
         let title = NSTextField(labelWithString: "Custom Color")

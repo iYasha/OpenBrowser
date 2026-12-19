@@ -11,7 +11,7 @@ jobs="${OPENBROWSER_SWIFTC_JOBS:-$(sysctl -n hw.ncpu)}"
 xcrun swiftc -swift-version 5 -parse-as-library ${OPENBROWSER_TEST_SWIFTC_FLAGS:-} \
   "${OPENBROWSERCORE[@]}" Sources/OpenBrowser/UI/Easel/EaselCanvasView.swift Sources/OpenBrowser/UI/Easel/EaselCards.swift \
   Sources/OpenBrowser/UI/Windows/CaptureEditing.swift Sources/OpenBrowser/UI/Windows/CaptureEditor.swift \
-  Tests/EaselCanvasSupport/AppServices.swift Tests/EaselCanvasTests.swift -o "$TEST_DIR/easel-tests"
+  Tests/EaselCanvasSupport/AppServices.swift Tests/EaselCanvasSupport/TooltipServices.swift Tests/EaselCanvasTests.swift -o "$TEST_DIR/easel-tests"
 "$TEST_DIR/easel-tests"
 [ -z "${OPENBROWSER_TEST_KEEP:-}" ] || cp "$TEST_DIR/easel-tests" "$OPENBROWSER_TEST_KEEP/"
 
@@ -24,7 +24,7 @@ xcrun clang -fobjc-arc -Wno-incomplete-implementation -Wno-protocol -Wno-objc-pr
 xcrun swiftc -swift-version 5 -parse-as-library ${OPENBROWSER_TEST_SWIFTC_FLAGS:-} -j "$jobs" -module-cache-path "$TEST_DIR/cache" -I "$TEST_DIR/bridge" \
   Packages/OpenBrowserCore/Sources/OpenBrowserCore/Easel.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/EaselResize.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/EaselObjects.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/EaselHistory.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/EaselSnap.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/EaselLinkMetadata.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/EaselToolbar.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/EaselTextBox.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/EaselSelection.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/EaselCanvas.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/EaselMakeSpace.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/EaselCaptureBar.swift \
   Packages/OpenBrowserCore/Sources/OpenBrowserCore/SpaceTheme.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/ThemeOverlay.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/EaselTones.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/CleanURL.swift Sources/OpenBrowser/UI/Easel/EaselCanvasView.swift Sources/OpenBrowser/UI/Easel/EaselCards.swift \
-  Sources/OpenBrowser/UI/Easel/EaselBrowser.swift Tests/EaselCanvasSupport/BrowserServices.swift \
+  Sources/OpenBrowser/UI/Easel/EaselBrowser.swift Tests/EaselCanvasSupport/BrowserServices.swift Tests/EaselCanvasSupport/TooltipServices.swift \
   Tests/EaselBrowserTests.swift "$TEST_DIR/bridge.o" -o "$TEST_DIR/easel-browser-tests"
 OPENBROWSER_DATA_DIR="$TEST_DIR/data" "$TEST_DIR/easel-browser-tests"
 [ -z "${OPENBROWSER_TEST_KEEP:-}" ] || cp "$TEST_DIR/easel-browser-tests" "$OPENBROWSER_TEST_KEEP/"

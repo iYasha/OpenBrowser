@@ -125,7 +125,7 @@ struct SpaceEditorView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("Change Icon")
+        .arcTooltip("Change Icon")
         .accessibilityLabel("Change Icon")
         .popover(isPresented: $pickingIcon, arrowEdge: .bottom) {
             SpaceIconPicker(current: icon.emoji, currentSymbol: icon.symbol, currentImage: icon.image,
