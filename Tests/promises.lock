@@ -55,7 +55,7 @@
 #66    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ProtectedMediaTests.swift::handoffRules  504b3de268be
 #66    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ProtectedMediaTests.swift::servicesOpenInWebKit  9dbeee8a40cb
 #66    Tests/Scenarios/webkit-drm-tabs.scenario  21827511a498
-#76    Tests/Scenarios/pinned-url-rows.scenario  65acb17b49ec
+#76    Tests/Scenarios/pinned-url-rows.scenario  7bbbadcf7e9f
 #80    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DisplayDiagnosticsTests.swift::differentTopRatesAreMixed  f07f91878493
 #80    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DisplayDiagnosticsTests.swift::fixedRateDisplayShowsOneRate  70d475c76388
 #80    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DisplayDiagnosticsTests.swift::intervalsBecomeWholeHertz  21ed6e781830
@@ -1341,9 +1341,9 @@
 #599   Tests/Scenarios/little-window-stays.scenario  61ddc6bd8969
 #600   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarModelTests.swift::splitIcon  533bf0ee28ba
 #600   Tests/Scenarios/favorite-duplicate.scenario  7e660905f96a
-#600   Tests/Scenarios/pinned-url-rows.scenario  65acb17b49ec
+#600   Tests/Scenarios/pinned-url-rows.scenario  7bbbadcf7e9f
 #600   Tests/Scenarios/split-menu-arc.scenario  be9effc03d73
-#600   Tests/Scenarios/tab-menu-arc.scenario  9b57acd5e308
+#600   Tests/Scenarios/tab-menu-arc.scenario  589f4a794b22
 #600   Tests/StoreTests.swift::archiveTabsAboveAndOthers  ba0f7add3191
 #600   Tests/StoreTests.swift::duplicateFavoritesAndSplits  63a22561dc03
 #600   Tests/StoreTests.swift::splitIconAndReset  e6b28707383e
@@ -4281,4 +4281,4 @@ web-page-share-tab Tests/Scenarios/page-share-tab.scenario  77a9cdf06c79
 web-page-shared-tab-marks Tests/Scenarios/page-shared-tab-marks.scenario  83a43c17fff0
 web-page-webauthn Tests/Scenarios/page-webauthn.scenario  29065ffbb8b7
 web-recording-dot Tests/Scenarios/recording-dot.scenario  36a2227f0ea7
-web-tab-menu-cast Tests/Scenarios/tab-menu-cast.scenario  75f5d38f5340
+web-tab-menu-cast Tests/Scenarios/tab-menu-cast.scenario  2ce717395449
