@@ -69,13 +69,14 @@ final class ShinyToast {
     private let label = CATextLayer()
     /// A key cap inside the text and the words after it (Arc's tip after hiding the sidebar by
     /// dragging: "You can use [⌘S] to easily show and hide your Sidebar!", #287; 1x capture, cap
-    /// about 36 × 25 pt, radius 6, 8 pt either side, a wash of the text colour).
+    /// about 36 × 25 pt, radius 6, 8 pt either side, a wash of the text colour). Drawn as the large
+    /// key cap everywhere else is (KeyCapSpec.large, UI audit C4): 26 pt, 6.5 pt corners.
     private let cap = CALayer()
     private let capLabel = CATextLayer()
     private let labelAfter = CATextLayer()
-    static let capFont = NSFont.systemFont(ofSize: 13, weight: .semibold)
-    static let capHeight: CGFloat = 25
-    static let capPadding: CGFloat = 8
+    static let capFont = NSFont.systemFont(ofSize: KeyCapSpec.large.textSize, weight: .semibold)
+    static let capHeight = KeyCapSpec.large.height
+    static let capPadding = KeyCapSpec.large.padding
     static let capGap: CGFloat = 8
     private let button = CALayer()
     private let buttonLabel = CATextLayer()
@@ -156,7 +157,7 @@ final class ShinyToast {
         capLabel.font = Self.capFont
         capLabel.fontSize = Self.capFont.pointSize
         capLabel.alignmentMode = .center
-        cap.cornerRadius = 6
+        cap.cornerRadius = KeyCapSpec.large.radius
         cap.cornerCurve = .continuous
         pill.insertSublayer(cap, below: capLabel)
         button.cornerRadius = Self.buttonHeight / 2
@@ -342,11 +343,11 @@ final class ShinyToast {
             label.alignmentMode = .left
             label.frame = CGRect(x: Self.padding, y: (height - lineHeight) / 2, width: kept[0], height: lineHeight)
             cap.frame = CGRect(x: Self.padding + capLead - (lead - kept[0]), y: (height - Self.capHeight) / 2, width: capWidth, height: Self.capHeight)
-            cap.backgroundColor = colors.text.withAlphaComponent(0.1).cgColor
+            cap.backgroundColor = colors.text.withAlphaComponent(KeyCapSpec.large.fill).cgColor
             let capLine = ceil(Self.capFont.ascender - Self.capFont.descender)
             capLabel.frame = CGRect(x: cap.frame.minX, y: (height - capLine) / 2, width: capWidth, height: capLine)
             capLabel.string = keyCap.keys
-            capLabel.foregroundColor = colors.text.cgColor
+            capLabel.foregroundColor = colors.text.withAlphaComponent(KeyCapSpec.large.glyph).cgColor
             capLabel.contentsScale = scale
             labelAfter.frame = CGRect(x: cap.frame.maxX + Self.capGap, y: (height - lineHeight) / 2, width: kept[1], height: lineHeight)
             labelAfter.string = keyCap.after

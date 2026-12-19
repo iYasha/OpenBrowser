@@ -226,7 +226,7 @@ final class PageBannerButton: NSButton {
 
     func setUp(name: String, symbol: String?, toolTip: String?) {
         self.name = name
-        self.toolTip = toolTip
+        arcHelp = toolTip
         setAccessibilityLabel(name)
         if let symbol {
             image = NSImage(systemSymbolName: symbol, accessibilityDescription: name)?
@@ -288,7 +288,7 @@ final class LittleHandoffBannerView: PageBannerView {
 
     init(agentName: String, reason: String?) {
         super.init(frame: .zero)
-        toolTip = "\(agentName) controlled this page before handing it to you, and it isn't isolated from the agent"
+        toolTip = "\(agentName) controlled this page before handing it to you, and it isn't isolated from the agent"  // keeps AppKit's tooltip: a paragraph on the handoff
             + (reason.map { " (\($0))" } ?? "") + ". Avoid entering passwords here."
         show(symbol: "exclamationmark.shield", text: PageBanner.handoffText(agent: agentName), buttons: [
             Button(title: PageBanner.handoffButton(agent: agentName), run: { [weak self] in self?.onReturn?() }),

@@ -97,7 +97,7 @@ extension MainWindowController {
         menu.addItem(heading)
         for p in popups {
             let item = BlockMenuItem(title: BlockedPopups.menuTitle(url: p.url)) { [weak self] in self?.browsers.openBlockedPopups(id, popup: p.id) }
-            item.toolTip = p.url
+            item.toolTip = p.url  // keeps AppKit's tooltip: a menu item
             menu.addItem(item)
         }
         if popups.count > 1 {

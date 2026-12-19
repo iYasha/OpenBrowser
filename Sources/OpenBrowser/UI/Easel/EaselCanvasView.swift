@@ -817,11 +817,28 @@ final class EaselSheetView: NSView, NSTextFieldDelegate, NSMenuItemValidation {
         if let hit, case .capture = hit.kind { hovered = hit.id } else { hovered = nil }
         // Arc's tooltip over a link card: its whole title and its address.
         if let hit, case .link(let l) = hit.kind {
-            let tip = [l.title, l.url].compactMap { $0 }.joined(separator: "\n")
-            if toolTip != tip { toolTip = tip }
-        } else if toolTip != nil {
-            toolTip = nil
+            let lines = [l.title, l.url].compactMap { $0 }
+            setLinkTip(lines.first ?? "", subtitle: lines.dropFirst().first)
+        } else {
+            setLinkTip("", subtitle: nil)
         }
+    }
+
+    /// The link card's tip, by the pointer: the browser window's ArcTooltip, its title over its address (UI audit C4).
+    private(set) lazy var linkTip: ArcTooltipAnchorView = {
+        let a = ArcTooltipAnchorView(frame: bounds)
+        a.autoresizingMask = [.width, .height]
+        a.followsCursor = true
+        addSubview(a, positioned: .below, relativeTo: nil)
+        return a
+    }()
+
+    private func setLinkTip(_ text: String, subtitle: String?) {
+        guard text != linkTip.text || subtitle != linkTip.subtitle else { return }
+        // Another card's words: the tip up for the last one goes, and the new one waits as any tip does.
+        linkTip.withdrawTip()
+        (linkTip.text, linkTip.subtitle) = (text, subtitle)
+        if !text.isEmpty { MainActor.assumeIsolated { ArcTooltipController.shared.mouseMoved(in: linkTip) } }
     }
 
     override func mouseExited(with event: NSEvent) {

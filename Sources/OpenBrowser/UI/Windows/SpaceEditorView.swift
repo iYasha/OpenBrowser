@@ -123,7 +123,7 @@ struct SpaceEditorView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("Change Icon")
+            .arcTooltip("Change Icon")
             .accessibilityLabel("Change Icon")
             .popover(isPresented: $pickingIcon, arrowEdge: .bottom) {
                 SpaceIconPicker(current: icon.emoji, currentSymbol: icon.symbol, currentImage: icon.image,
@@ -200,7 +200,7 @@ struct SpaceEditorView: View {
                 .contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .help("Choose a Theme")
+            .arcTooltip("Choose a Theme")
             .accessibilityLabel("Choose a Theme")
             .popover(isPresented: $editingTheme, arrowEdge: .trailing) {
                 SpaceStyleEditor(theme: theme) { theme = $0 }
@@ -219,13 +219,13 @@ struct SpaceEditorView: View {
                 Divider()
                 Button("New Profile…") { profile = .new }
             }
-            .help(SpaceCreationView.profileNote)
+            .arcTooltip(SpaceCreationView.profileNote)
             choice("Search", value: engineName) {
                 Button("Default (\(defaultEngineName))") { searchEngine = "" }
                 Divider()
                 ForEach(searchEngines, id: \.keyword) { e in Button(e.name) { searchEngine = e.keyword } }
             }
-            .help(SpaceCreationView.searchNote)
+            .arcTooltip(SpaceCreationView.searchNote)
             Spacer(minLength: 0)
         }
     }

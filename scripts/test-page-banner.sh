@@ -8,6 +8,6 @@ trap 'rm -rf "$TEST_DIR"' EXIT
 source scripts/harness-openbrowsercore.sh
 xcrun swiftc -swift-version 5 -parse-as-library ${OPENBROWSER_TEST_SWIFTC_FLAGS:-} \
   "${OPENBROWSERCORE[@]}" Sources/OpenBrowser/UI/Windows/PageBannerView.swift Sources/OpenBrowser/UI/Windows/HeaderOverrideBanner.swift \
-  Sources/OpenBrowser/UI/ReduceTransparency.swift Tests/PageBannerViewTests.swift -o "$TEST_DIR/page-banner-tests"
+  Sources/OpenBrowser/UI/ReduceTransparency.swift Tests/PageBannerSupport/TooltipServices.swift Tests/PageBannerViewTests.swift -o "$TEST_DIR/page-banner-tests"
 "$TEST_DIR/page-banner-tests"
 [ -z "${OPENBROWSER_TEST_KEEP:-}" ] || cp "$TEST_DIR/page-banner-tests" "$OPENBROWSER_TEST_KEEP/"

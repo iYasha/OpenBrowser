@@ -38,7 +38,7 @@ final class SpacesManagerView: NSView {
         b.layer?.cornerRadius = SpacesManagerMetrics.plus / 2
         b.layer?.backgroundColor = accent.fill.cgColor
         b.contentTintColor = accent.ink
-        b.toolTip = "New Space"
+        b.arcHelp = "New Space"
         b.setAccessibilityLabel("New Space")
         return b
     }()

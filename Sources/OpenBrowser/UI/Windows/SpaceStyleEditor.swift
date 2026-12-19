@@ -241,7 +241,8 @@ private struct HexField: View {
             .frame(width: 66, height: 24)
             .padding(.horizontal, 7)
             .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(ink.opacity(focused ? 0.12 : 0.06)))
-            .help("Type a hex code and press Return. Two or three codes make a gradient.")
+            .arcTooltip("Hex Color")
+            .accessibilityHint("Type a hex code and press Return. Two or three codes make a gradient.")
             .accessibilityLabel("Hex color")
             .onAppear { show(pad.key) }
             .onChange(of: pad.key) { _, key in if !focused { show(key) } }

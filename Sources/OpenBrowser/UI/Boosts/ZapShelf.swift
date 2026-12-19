@@ -44,7 +44,7 @@ struct ZapShelfView: View {
                         .onHover { on in
                             if on { model.hoveredZap = i } else if model.hoveredZap == i { model.hoveredZap = nil }
                         }
-                        .help(selector)
+                        .arcTooltip(selector)
                         .accessibilityLabel("Restore \(selector)")
                 }
             }
