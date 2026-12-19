@@ -237,7 +237,7 @@ final class HomeSuggestionList: NSView {
             addSubview(r, positioned: .below, relativeTo: notice)
         }
         notice.isHidden = !c.showsNoticeBanner
-        if !notice.isHidden { notice.apply(tones: tones) }
+        if !notice.isHidden { notice.apply(tones: tones, dark: dark) }
         shownRows = CommandBarRowWindow.shown(count: items.count, banner: c.showsNoticeBanner)
         // The bar's: a new selection or list lines the list up on the selected row; otherwise it stays where it was.
         let key = (selected: c.selectedIndex, listed: items.count, query: c.query)
