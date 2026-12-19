@@ -18,6 +18,8 @@ enum ImportMetrics {
     static let gap: CGFloat = 10
     /// The browser step's list starts this much higher than the others (#1917).
     static let sourceListRise: CGFloat = 18
+    /// The first launch's progress bar, under the buttons (OnboardingProgressBar).
+    static let progressBarTop: CGFloat = 527
 }
 
 /// A scrolling list in the import window. Its first row starts at `ImportMetrics.listTop`, below

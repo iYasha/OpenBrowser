@@ -4136,7 +4136,7 @@
 #1955  Tests/Scenarios/window-fullscreen-command-period.scenario  e54791ee4f38
 #1962  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DockTilesTests.swift::openbrowserIsInTheDockWhenATileHasItsBundleID  6add98e18f8b
 #1962  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DockTilesTests.swift::openbrowserNeverRewritesOrRestartsTheDock  9c1b611d45a7
-#1962  Tests/Scenarios/onboarding-no-dock-restart.scenario  a26e561cf77d
+#1962  Tests/Scenarios/onboarding-no-dock-restart.scenario  a282a913a7e6
 #1964  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MaxMasterSwitchTests.swift::enableMaxSaysWhyMaxCantTurnOn  24162dc51003
 #1964  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MaxMasterSwitchTests.swift::withAppleIntelligenceTheFooterSaysWhereItRuns  46843aca2f6f
 #1964  Tests/Scenarios/settings-max-reason.scenario  3cd03eed88d6

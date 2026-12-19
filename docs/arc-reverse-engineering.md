@@ -2038,12 +2038,21 @@ browsers on this Mac read read-only. Dia's onboarding itself was not re-run past
   cover → default browser → privacy (disclosure) → import (source → Safari export / unlock → spaces →
   extensions → progress → passwords result) → pinned tabs → personalization → outro. OpenBrowser drops Dia's
   AI-tied steps (connected apps, Atlassian, ChatGPT memory opt-in, the "try for a week" trial).
+  *Deviation, Ivan (Dec 2026):* the first launch runs four steps under one progress bar instead of up to fourteen
+  screens (`OnboardingStep`, `OnboardingFlow` in OpenBrowserCore): Welcome (the cover) → Basics (the default browser
+  rows, open at login, and Dia's ad-blocker row as one "Block ads and trackers" row for both lists) → Your browser
+  (source, then the Safari export or unlock screen when the browser needs one) → Make it yours (pinned tabs, then
+  personalization). The import brings everything the browser has (no space or extension picker, no progress tiles
+  or passwords result) and runs behind Make it yours, whose last screen sums it up and whose "Start browsing" waits
+  for it; Dia's privacy screen and outro are gone. Screens slide for 0.35 s, cross-fade with Reduce Motion on.
+  Import from Arc or Dia… keeps the whole import part. Scenario onboarding-four-steps; docs/arc-parity.md.
 - [O] Cover (`Auth flow cover page`): wordmark, one-line pitch, "Get Started" + "Sign In". OpenBrowser uses
   its own site tagline ("A calmer way to browse").
 - [O] Privacy (`DisclosureView` / `DisclosureContentView`: `adBlockerRow`, `shareDataRow`): title
   "Privacy in Dia, you're in control"; "Block third-party ads and trackers" / "You won't see them.
   And they won't see you." OpenBrowser keeps the ad-blocker row (see "Third-party ad and tracker blocking")
-  and drops Dia's share-usage-data row.
+  and drops Dia's share-usage-data row. Since Dec 2026 the row is on the basics step, "Block ads and trackers",
+  turning both built-in lists; Settings ▸ Privacy names them.
 - [O] Unlock (`ImportProfilePickerView`): "Unlock your data for import" / "Some data is encrypted, so
   macOS will ask for your computer password …" with a per-profile picker when a browser has several.
   Result screen (`ImportPasswordsAndCookiesResultView`): success "Your passwords and cookies are now
@@ -2061,7 +2070,8 @@ browsers on this Mac read read-only. Dia's onboarding itself was not re-run past
   you.", colour swatches + a tab-layout picker ("Classic"/qualifier). OpenBrowser maps the swatches to
   `SpaceTheme.presets` and the layout to the toolbar setting.
 - [O] Outro (`RebrandOutroView`): "Welcome to your new home on the internet" (older build: "Welcome
-  to a better work day"), animated logo honouring Reduce Motion.
+  to a better work day"), animated logo honouring Reduce Motion. OpenBrowser had it until Dec 2026; the
+  personalization screen's "Start browsing" ends the onboarding now.
 - [O] Importers. Chromium family (Chrome, Brave, Edge, Opera, Opera GX, Vivaldi, Chromium, and Arc's
   and Dia's own Chromium profiles): profiles from `User Data` (+ `Local State` info_cache), bookmarks
   from `Bookmarks`, open tabs from the SNSS `Sessions/Session_*` (command stream, versions 1 and 3;
