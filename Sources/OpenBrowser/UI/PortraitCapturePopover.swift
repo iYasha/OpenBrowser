@@ -31,6 +31,7 @@ final class PortraitCapturePopover: NSObject, NSPopoverDelegate {
         p.delegate = self
         p.appearance = NSAppearance(named: SystemAppearance.shared.isDark ? .darkAqua : .aqua)
         let v = PortraitCaptureView(source: source)
+        v.onCancel = { [weak p] in p?.performClose(nil) }
         v.onCapture = { [weak p] in
             let choices = PortraitCaptureChoices.current
             guard let image = PortraitCaptureRenderer.render(source: source, choices: choices) else { return }
@@ -205,6 +206,21 @@ final class PortraitCaptureView: NSView {
     private typealias L = PortraitCapture.Popover
     let source: Source
     var onCapture: () -> Void = {}
+    /// Esc closes it (F4); Return captures, as its one button does.
+    var onCancel: () -> Void = {}
+    override var acceptsFirstResponder: Bool { true }
+    override func keyDown(with event: NSEvent) {
+        switch event.popoverKey {
+        case .primary: onCapture()
+        case .cancel: onCancel()
+        case nil: super.keyDown(with: event)
+        }
+    }
+    override func cancelOperation(_ sender: Any?) { onCancel() }
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if window != nil { PopoverKeys.takeKeys(self) }
+    }
     private var buttonDown = false
     private var dragging = false
 

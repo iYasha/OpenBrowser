@@ -1,0 +1,34 @@
+# A popover answers the keyboard as a sheet does (F4): Return presses its raised button, Esc closes it. Translate's
+# popover could be tabbed to but Return and Esc did nothing; Capture in Portrait Mode's likewise. Return on Translate's
+# starts the translation as its Translate button does. (Return on Portrait Mode's captures, as its button does: left
+# out here, as it writes the clipboard.)
+env GOOGLE_API_KEY=openbrowser-scenario
+env OPENBROWSER_TEST_CHROMIUM_TRANSLATE=1
+budget rss=700 stalls50=10
+openbrowser://debug?windowSize=1280x800
+openbrowser://open?url=${PAGE}/../translate.html
+expect-log loaded 127.0.0.1
+expect-log translate: offer ru→en
+wait 1
+openbrowser://debug?translate=open
+expect-log translate popover: Translate this page to English\? \| Options, Translate
+openbrowser://debug?translate=key:escape
+expect-log translate key escape: popover closed
+openbrowser://debug?translate=open
+expect-log translate popover: Translate this page to English\? \| Options, Translate
+openbrowser://debug?translate=key:return
+expect-log translate key return: popover closed
+expect-log translate: (translated|error) ru→
+
+openbrowser://open?url=${ORIGIN}/portrait-capture.html
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+wait 2
+openbrowser://action/capturePortrait
+wait 1.5
+openbrowser://debug?portraitCapture=open
+expect-log portrait capture open: shown=1
+openbrowser://debug?portraitCaptureKey=escape
+wait 0.6
+openbrowser://debug?portraitCapture=escaped
+expect-log portrait capture escaped: shown=0
+reject-log fault:

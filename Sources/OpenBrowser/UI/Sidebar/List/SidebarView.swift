@@ -2038,6 +2038,13 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
     var isEditing: Bool { field != nil }
     var editingText: String? { field?.stringValue }
 
+    // VoiceOver: a button that edits the address, named as the toolbar's address is (F4); it read the host and the
+    // title as two pieces of text and couldn't be pressed. While it is edited, the field inside is what VoiceOver gets.
+    override func isAccessibilityElement() -> Bool { field == nil }
+    override func accessibilityRole() -> NSAccessibility.Role? { .button }
+    override func accessibilityLabel() -> String? { ControlAccessibility.addressName(url, notSecure: !lock.isHidden) }
+    override func accessibilityPerformPress() -> Bool { click(); return true }
+
     /// The full URL becomes editable where the host is drawn, all of it selected, as the
     /// developer bar's address does (ToolbarURLButton.beginEditing). The buttons step aside.
     func beginEditing() {
@@ -2303,6 +2310,8 @@ final class SpaceDockView: NSView {
         roundSidebarButton(plus.layer)
         plus.setMenuOpen(false)
         plus.action = { [weak self] in self?.toggleCreationMenu() }
+        // No tip, as Arc's has none, but a name for VoiceOver (F4).
+        plus.axName = ControlAccessibility.dockPlusName
         addSubview(library)
         addSubview(plus)
         ui.observeSpaceSwipe { [weak self] in self?.spaceSwipeChanged() }
@@ -2858,6 +2867,8 @@ final class SpaceCellView: NSView, ArcTooltipTarget {
     func setState(selected: Bool, hovered: Bool, pressed: Bool, wide: Bool, squeezed: Bool, colors: SidebarColors,
                   animated: Bool = false) {
         self.selected = selected
+        // VoiceOver says which space is open (F4).
+        if isAccessibilitySelected() != selected { setAccessibilitySelected(selected) }
         self.colors = colors
         lit = SpaceDock.isLit(isOpen: selected, hovered: hovered, pressed: pressed, isWide: wide, squeezed: squeezed)
         let mark = SpaceDock.mark(for: icon, isOpen: wide, squeezed: squeezed)
@@ -3123,7 +3134,7 @@ final class SpaceCellView: NSView, ArcTooltipTarget {
 /// the file's thumbnail, 32 pt with 8 pt corners, up and to the right of the glyph. It drops in from 6 pt above, overshoots 12 pt
 /// below and settles (Arc 1.170 at 60 fps), and is faint while the window is in the background. While its download runs,
 /// Arc's progress badge stands there instead of the file (#1172), and a click anywhere opens Library ▸ Downloads.
-final class LibraryButtonView: NSView {
+final class LibraryButtonView: AccessibleControlView {
     private let ui: SidebarUIState
     private let actions: SidebarActions
     private let glyph = LibraryGlyphView()
@@ -3154,6 +3165,9 @@ final class LibraryButtonView: NSView {
         glyph.wantsLayer = true
         addSubview(glyph)
         (tip.text, tip.keys) = ArcTooltipLabel.split("View Library (⇧⌘L)")
+        // A button to VoiceOver, named for its tip (F4); it was a plain view VoiceOver didn't see.
+        setAXName(help: "View Library (⇧⌘L)")
+        axPress = { [weak self] in self?.actions.toggleLibrary(); return self != nil }
         tip.placement = .trailing
         addSubview(tip)
         bin.wantsLayer = true
@@ -3198,6 +3212,7 @@ final class LibraryButtonView: NSView {
         }
         // The hover area takes the bin in once it has a file (#1718): new each time the bin comes, goes or gets one.
         defer { if window != nil { updateTrackingAreas() } }
+        glyph.active = active
         guard let download else { bin.isHidden = true; shownDownload = nil; return }
         bin.isHidden = false
         binImage.contents = download.image
@@ -3264,6 +3279,9 @@ final class LibraryButtonView: NSView {
         if binHasFile, bin.frame.contains(p) { return self }
         return bounds.contains(p) ? self : nil
     }
+
+    /// Scenarios (openbrowser://debug?glyphTone=library): the glyph's ink alpha (SidebarTones.glyph, F4).
+    var debugInkAlpha: Double { glyph.tone.alpha }
 
     /// openbrowser://debug?libraryHover=1|0: the pointer on the button, or gone; once the glyph has come to rest,
     /// where it was drawn and in how many frames (#608).
