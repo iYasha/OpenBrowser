@@ -15,9 +15,18 @@ struct ExtensionsPane: View {
     @State private var sharing: (entry: ExtensionStore.Entry, home: String)?
 
     var body: some View {
+        @Bindable var store = store
         SettingsCardPane {
+            // `chromeEngine`: Chrome-style page windows rather than embedded views, which every extension needs. It was on
+            // System ▸ Environment, away from the extensions it turns on, until UI/UX audit S1. Its old name, "Chrome engine
+            // for pages", read as General's Web engine menu; no usage report had it off (10 Dec 2026).
+            SettingsFeatureCard {
+                SettingsToggleRow("Chrome extensions and DevTools",
+                                  detail: "Chrome extensions and DevTools in Chromium pages. Needs a restart.",
+                                  isOn: $store.settings.chromeEngine)
+            }
             if extensions.entries.isEmpty {
-                SettingsHeader("Installed extensions")
+                SettingsHeader("Installed extensions").padding(.top, 20)
                 SettingsCard {
                     SettingsCardRow {
                         Text("No extensions installed. Add one from the Chrome Web Store, a signed .crx file, or an unpacked extension folder (the kind Chrome’s “Load unpacked” takes).")
@@ -27,13 +36,12 @@ struct ExtensionsPane: View {
                 }
             }
             // Shared across Profiles, then each profile's own, then OpenBrowser's own copies (discussion #595's follow-up). Each
-            // title after the first has 20 pt above it, the gap that Side panels and Live folder plugins get further down
-            // the pane; the first has the pane's.
+            // title has 20 pt above it, the gap that Side panels and Live folder plugins get further down the pane.
             ForEach(Array(sections.enumerated()), id: \.offset) { index, section in
                 SettingsHeader(section.title)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { Self.titleFrames[index] = $0 }
                     .onDisappear { Self.titleFrames[index] = nil }
-                    .padding(.top, index == 0 ? 0 : 20)
+                    .padding(.top, 20)
                 SettingsCard {
                     ForEach(Array(section.rows.enumerated()), id: \.offset) { i, row in
                         if i > 0 { SettingsCardDivider() }
@@ -61,7 +69,7 @@ struct ExtensionsPane: View {
             if let error { SettingsFootnote(error).foregroundStyle(.red) }
             SettingsFootnote(store.settings.chromeEngine
                              ? (extensions.needsRestart ? "Restart OpenBrowser to apply the change." : "Extensions load when OpenBrowser starts.")
-                             : "Extensions need System ▸ Environment ▸ Chrome extensions and DevTools.")
+                             : "Extensions need Chrome extensions and DevTools, at the top of this page.")
             popups
             sidePanels
             // Live Folder plugins have no Arc tab either: they sit under the extensions.

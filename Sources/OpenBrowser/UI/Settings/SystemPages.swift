@@ -1,12 +1,12 @@
 import OpenBrowserCEF
 import SwiftUI
 
-// Settings ▸ System: OpenBrowser on this Mac, in pages down the left (Pacct's mockups, Discord #general, 11 Dec 2026): About
-// (the version, updates, and OpenBrowser opening and quitting), Environment (sounds and touch, the page engine, memory and
-// power) and Reports (PerformancePane).
+// Settings ▸ Advanced (System until UI/UX audit S1): OpenBrowser on this Mac, in pages down the left (Pacct's mockups,
+// Discord #general, 11 Dec 2026): About (the version, updates and Chrome's settings), Environment (sounds and touch,
+// windows, memory and power) and Reports (PerformancePane). How OpenBrowser opens and quits is on General ▸ Startup &
+// quitting, the page engine's switches on Extensions and General.
 
-/// System ▸ About: the version, updates, and everything about OpenBrowser opening and quitting, Arc's General and Advanced rows
-/// among them.
+/// Advanced ▸ About: the version, updates and Arc's More Settings….
 struct SystemAboutPage: View {
     let actions: SettingsActions
     @Environment(SidebarStore.self) private var store
@@ -16,7 +16,6 @@ struct SystemAboutPage: View {
     var body: some View {
         @Bindable var store = store
         @Bindable var updater = SoftwareUpdater.shared
-        let newLittleWindow = KeyBindingRegistry.shared.action("newLittleWindow")?.primary?.display ?? "⌥⌘N"
         SettingsCardPane {
             SettingsFeatureCard {
                 HStack(spacing: 14) {
@@ -73,46 +72,13 @@ struct SystemAboutPage: View {
                 .onAppear { updater.lookUpStable() }
             }
 
-            // OpenBrowser opening and quitting, past General's default browser, login and restored windows: Arc's General (Warn
-            // before quitting) and Advanced (window dragging) rows with Dia's onboarding Dock question.
-            SettingsHeader("Opening and quitting").padding(.top, 20)
-            SettingsFeatureCard {
-                // Read only: OpenBrowser never rewrites or restarts the Dock (#1962), so the Dock's own Keep in Dock adds it.
-                SettingsPlainRow("Dock",
-                                 detail: system.isInDock ? "OpenBrowser is in the Dock." : DockTiles.keepInDockHint,
-                                 trailing: {
-                    if system.isInDock {
-                        Label("In the Dock", systemImage: "checkmark.circle.fill").font(.system(size: 13)).foregroundStyle(.secondary)
-                    }
-                })
-                SettingsCardDivider()
-                // Arc's Advanced ▸ "Allow window dragging from the top of webpages".
-                SettingsToggleRow("Allow window dragging from the top of webpages",
-                                  detail: "A drag near the top of a page moves the window.",
-                                  isOn: $store.settings.pageTopWindowDrag)
-                SettingsCardDivider()
-                // Arc's General ▸ "Warn before quitting". Off while Keep OpenBrowser in the menu bar is on: say so rather than
-                // leave a greyed switch to puzzle over.
-                SettingsToggleRow("Warn before quitting",
-                                  detail: store.settings.keepInMenuBar
-                                      ? "Off while OpenBrowser stays in the menu bar, where ⌘Q leaves it."
-                                      : "⌘Q asks “Quit OpenBrowser?” first.",
-                                  isOn: $store.settings.warnBeforeQuitting)
-                    .disabled(store.settings.keepInMenuBar).opacity(store.settings.keepInMenuBar ? 0.5 : 1)
-                SettingsCardDivider()
-                // GitHub #231, not in Arc: ⌘Q puts OpenBrowser in the menu bar instead of quitting.
-                SettingsToggleRow("Keep OpenBrowser in the menu bar",
-                                  detail: "⌘Q keeps OpenBrowser in the menu bar, so \(newLittleWindow) opens at once.",
-                                  isOn: $store.settings.keepInMenuBar)
-            }
-
-            // Arc's Advanced buttons.
+            // Arc's Advanced button; its other one, Reset Translated-site Prompts, is with Translation on Privacy (UI/UX
+            // audit S1).
             HStack(spacing: 16) {
                 Button("More Settings…") { actions.openURL("chrome://settings") }
-                ResetTranslatedSitesButton(reset: actions.resetTranslatedSitePrompts)
                 Spacer(minLength: 0)
             }
-            .padding(.top, 14)
+            .padding(.top, 20)
         }
         .onAppear { system.refresh() }
     }
@@ -155,10 +121,9 @@ private struct SettingsUpdateRow: View {
     }
 }
 
-/// System ▸ Environment: sounds and touch, the page engine, memory and power.
+/// Advanced ▸ Environment: sounds and touch, windows, memory and power.
 struct SystemEnvironmentPage: View {
     @Environment(SidebarStore.self) private var store
-    @State private var showsSiteEngines = false
     @State private var showsKeepActiveSites = false
 
     var body: some View {
@@ -179,19 +144,13 @@ struct SystemEnvironmentPage: View {
                 SettingsTileRow("Swipe between spaces in the sidebar", symbol: "hand.draw.fill", tile: .blue, isOn: $store.settings.swipeBetweenSpaces)
             }
 
-            // The page engines past General's Engine menu.
-            SettingsHeader("Web engine").padding(.top, 20)
+            // Arc's Advanced ▸ "Allow window dragging from the top of webpages" (it was among System ▸ About's opening and
+            // quitting rows until UI/UX audit S1). The Web engine card's rows went to Extensions and General.
+            SettingsHeader("Windows").padding(.top, 20)
             SettingsFeatureCard {
-                // `chromeEngine`: Chrome-style page windows rather than embedded views. Its old name, "Chrome engine for
-                // pages", read as the Engine menu above; no usage report had it off (10 Dec 2026).
-                SettingsToggleRow("Chrome extensions and DevTools",
-                                  detail: "Chrome extensions and DevTools in Chromium pages. Needs a restart.",
-                                  isOn: $store.settings.chromeEngine)
-                SettingsCardDivider()
-                // GitHub #1203, not in Arc: Chromium or Safari's engine for any site, set in its Site Control Center.
-                SettingsPlainRow("Sites with their own engine",
-                                 detail: "Sites you moved to Safari’s engine or back.",
-                                 trailing: { Button("Sites…") { showsSiteEngines = true } })
+                SettingsToggleRow("Allow window dragging from the top of webpages",
+                                  detail: "A drag near the top of a page moves the window.",
+                                  isOn: $store.settings.pageTopWindowDrag)
             }
 
             SettingsHeader("Memory").padding(.top, 20)
@@ -229,7 +188,6 @@ struct SystemEnvironmentPage: View {
                                  })
             }
         }
-        .sheet(isPresented: $showsSiteEngines) { SiteEnginesView() }
         .sheet(isPresented: $showsKeepActiveSites) { KeepActiveSitesView().environment(store) }
     }
 
@@ -258,8 +216,8 @@ struct SystemEnvironmentPage: View {
 }
 
 /// Arc's "Reset Translated-site Prompts", which says nothing when it is done: the label turns to "Done"
-/// for two seconds instead.
-private struct ResetTranslatedSitesButton: View {
+/// for two seconds instead. On Privacy ▸ Translation (UI/UX audit S1).
+struct ResetTranslatedSitesButton: View {
     let reset: () -> Void
     @State private var done = false
 

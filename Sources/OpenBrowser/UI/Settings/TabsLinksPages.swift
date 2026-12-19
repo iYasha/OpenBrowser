@@ -11,6 +11,7 @@ struct PreviewsPage: View {
 
     var body: some View {
         @Bindable var store = store
+        let max = TidyTabsService.shared.status == .available
         SettingsCardPane {
             SettingsBlurb("Save a click! Hover your mouse over a Folder, Pinned, or Favorited tab to quickly preview what you need from that site!")
             SettingsCard {
@@ -31,6 +32,22 @@ struct PreviewsPage: View {
             }
             .settingsSearchTarget("Show previews")
             .padding(.top, 16)
+
+            // Every other preview under the pointer, on Design ▸ Sidebar and AI ▸ Max until UI/UX audit S1.
+            SettingsHeader("More previews").padding(.top, 20)
+            SettingsFeatureCard {
+                // Not in Arc (Dia has it): a card beside a resting tab (TabHoverCard).
+                SettingsSwitchRow("Tab card on hover",
+                                  detail: "Hover a tab for a card with its name and quick actions.",
+                                  isOn: $store.settings.tabHoverCard) { SettingsArt.tabHoverCard }
+                SettingsCardDivider()
+                // Arc's Max ▸ 5-Second Previews: it needs Apple Intelligence, as Max's other switches do.
+                SettingsSwitchRow("5-Second Previews",
+                                  detail: "Hover links on Google, X and Hacker News for a summary, or any link with Shift held.",
+                                  isOn: $store.settings.fiveSecondPreviews, enabled: max) {
+                    FiveSecondPreviewsPicture()
+                }
+            }
         }
     }
 }
@@ -85,16 +102,7 @@ struct BehaviorPage: View {
 
             SettingsHeader("Pinned tabs").padding(.top, 20)
             SettingsFeatureCard {
-                // Not in Arc (Zen's; asked on X, Victor 5 Dec 2026): Arc keeps each pinned tab where it was (PinnedLaunchReset).
-                SettingsToggleRow("Reset pinned tabs when OpenBrowser opens",
-                                  detail: "",
-                                  isOn: $store.settings.resetPinnedTabsOnLaunch)
-                SettingsCardDivider()
-                // Not in Arc (asked by a Zen user, GitHub #1283): Arc loads a pinned tab when it's first opened (PinnedLaunchLoad).
-                SettingsToggleRow("Load pinned tabs when OpenBrowser opens",
-                                  detail: "In the background.",
-                                  isOn: $store.settings.loadPinnedTabsOnLaunch)
-                SettingsCardDivider()
+                // Reset and Load pinned tabs when OpenBrowser opens are on General ▸ Startup & quitting (UI/UX audit S1).
                 // Not in Arc (GitHub #1560): Arc's renamed pinned tab keeps its name on every page (RenamedTabTitle).
                 SettingsToggleRow("Renamed pinned tabs show the page you’re on",
                                   detail: "The title changes once you browse away.",

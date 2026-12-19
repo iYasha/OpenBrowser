@@ -2,7 +2,7 @@
 
 OpenBrowser records its own performance on the Mac it runs on (GitHub #91): main-thread stalls with
 what OpenBrowser did just before, CPU and memory per process, tab timings, and how the last session
-ended. Settings ▸ System ▸ Reports shows it; Help ▸ Export Diagnostics adds `perf.json` and the
+ended. Settings ▸ Advanced ▸ Reports shows it; Help ▸ Export Diagnostics adds `perf.json` and the
 hang files to the zip. It is on by default in early releases, off with one switch, and nothing
 leaves the Mac unless the user exports it.
 
@@ -14,7 +14,7 @@ leaves the Mac unless the user exports it.
 | `Sources/OpenBrowser/Perf/Perf.swift` | the facade the rest of the app calls: `time`, `count`, `mark`, `phase`, `begin`/`end` | Foundation |
 | `Sources/OpenBrowser/Perf/` (the rest) | run-loop observer and watchdog, libproc and system samplers, files, the recorder | Foundation, Darwin |
 | `Sources/OpenBrowser/Perf/PerfCEF.swift` | Chromium's process events, the visible page's long tasks, tab counts, the Settings switch | AppKit, OpenBrowserCEF |
-| `Sources/OpenBrowser/Perf/PerformancePane.swift` | Settings ▸ System ▸ Reports | SwiftUI |
+| `Sources/OpenBrowser/Perf/PerformancePane.swift` | Settings ▸ Advanced ▸ Reports | SwiftUI |
 
 `scripts/lint.py` holds the line: `perf-no-network` rejects networking in both Perf folders,
 and `perf-boundary` allows Perf calls only in the files listed under "Removing it" and

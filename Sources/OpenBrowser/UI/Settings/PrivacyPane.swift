@@ -80,6 +80,13 @@ struct PrivacyPane: View {
                                   detail: "Faster, but sends the page’s text to Google.",
                                   isOn: $store.settings.translateWithGoogle)
             }
+            // Arc's Advanced button, on System ▸ About until UI/UX audit S1: with Translation, the prompts it resets.
+            HStack {
+                ResetTranslatedSitesButton(reset: actions.resetTranslatedSitePrompts)
+                Spacer(minLength: 0)
+            }
+            .settingsSearchTarget("Reset Translated-site Prompts")
+            .padding(.top, 10)
 
             SettingsHeader("Data").padding(.top, 20)
             SettingsFeatureCard {

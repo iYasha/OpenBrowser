@@ -136,7 +136,7 @@ import Testing
         #expect(section("Follow sidebar order when closing tabs") == "Closing & reopening")
         #expect(section("Reopen tabs without switching to them") == "Closing & reopening")
         #expect(section("⌃Tab stays in the current Space") == "Switching")
-        #expect(section("Load pinned tabs when OpenBrowser opens") == "Pinned tabs")
+        #expect(section("Renamed pinned tabs show the page you’re on") == "Pinned tabs")
         #expect(section("Share Favorites across Spaces") == "Spaces & archive")
         let headers = Set(behavior.map(\.section))
         #expect(behavior.filter { $0.section.isEmpty && !headers.contains($0.title) }.map(\.title) == [],

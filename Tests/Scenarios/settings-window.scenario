@@ -15,13 +15,15 @@ openbrowser://debug?settingsPane=profiles
 wait 1
 openbrowser://debug?windowState=profiles
 expect-log window state profiles: settings visible=1 front=1 tab=profiles size=864x650 resizable=0
-# General is back as a tab of its own, one page of the big choices (Victor, 11 Dec 2026).
+# General is back as a tab of its own, the big choices (Victor, 11 Dec 2026), on Basics; Startup & quitting is its second
+# page (UI/UX audit S1).
 openbrowser://debug?settingsPane=general
 wait 1
 openbrowser://debug?windowState=general
-expect-log window state general: settings visible=1 front=1 tab=general size=864x650 resizable=0
-# A tab with pages opens on its first; a page by its name opens its tab.
-openbrowser://debug?settingsPane=design
+expect-log window state general: settings visible=1 front=1 tab=general/basics size=864x650 resizable=0
+# A tab with pages opens on its first; a page by its name opens its tab. Appearance was Design until UI/UX audit S1, and
+# either name opens it.
+openbrowser://debug?settingsPane=appearance
 wait 1
 openbrowser://debug?windowState=design
 expect-log window state design: settings visible=1 front=1 tab=design/addressBar size=864x650
@@ -29,7 +31,7 @@ openbrowser://debug?settingsPane=sidebar
 wait 1
 openbrowser://debug?windowState=sidebar
 expect-log window state sidebar: settings visible=1 front=1 tab=design/sidebar size=864x650
-# The old names: Plugins in Extensions, Performance in System ▸ Reports, Advanced's rows in System ▸ About.
+# The old names: Plugins in Extensions, Performance in Advanced ▸ Reports, Arc's Advanced in Advanced ▸ About.
 openbrowser://debug?settingsPane=plugins
 wait 1
 openbrowser://debug?windowState=plugins

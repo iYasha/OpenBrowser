@@ -369,6 +369,8 @@ struct SettingsRoot: View {
 
     @ViewBuilder private var pane: some View {
         switch nav.place.page {
+        case .basics: GeneralPage()
+        case .startup: StartupPage()
         case .addressBar: DesignAddressBarPage()
         case .sidebar: DesignSidebarPage()
         case .pages: DesignPagesPage()
@@ -378,6 +380,7 @@ struct SettingsRoot: View {
         case .behavior: BehaviorPage()
         case .newTabs: NewTabsPage()
         case .views: LinksPane()
+        case .splitView: SplitViewPage()
         case .containers: ContainersPage(actions: actions)
         case .max: MaxPane()
         case .agents: AgentsPane(actions: actions)
@@ -388,12 +391,11 @@ struct SettingsRoot: View {
         case nil:
             switch nav.tab {
             case .sync: SyncPane(nav: nav, actions: actions)
-            case .general: GeneralPage()
             case .profiles: ProfilesPane(nav: nav, actions: actions)
             case .shortcuts: ShortcutsPane(nav: nav, actions: actions)
             case .privacy: PrivacyPane(actions: actions)
             case .extensions: ExtensionsPane(actions: actions)
-            case .design, .tabs, .ai, .system: EmptyView()
+            case .general, .design, .tabs, .ai, .system: EmptyView()
             }
         }
     }
@@ -436,7 +438,8 @@ private struct SettingsPageButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                // A section's header can be longer than a page's name ("When OpenBrowser opens"): it takes two lines.
+                // A section's or a page's name can be longer than the list is wide ("When OpenBrowser opens", "Little Window &
+                // Peek"): it takes two lines.
                 Text(title).font(.system(size: DesignScale.Text.body)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(selected ? Color.primary : Color.secondary)
                 Spacer(minLength: 0)

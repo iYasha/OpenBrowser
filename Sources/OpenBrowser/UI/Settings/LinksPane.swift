@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Settings ▸ Tabs & Links ▸ Views: Arc's Links tab (Arc 1.172.2, GitHub #372) without its last card. A picture band,
-/// a line on Little Windows and the switches that open one, a rule, a line on Peek and its switches, then Split View.
+/// Settings ▸ Tabs & Links ▸ Little Window & Peek: Arc's Links tab (Arc 1.172.2, GitHub #372) without its last card. A
+/// picture band, a line on Little Windows and the switches that open one, a rule, then a line on Peek and its switches.
+/// Split View has a page of its own (SplitViewPage; it was the end of this one, then called Views, until UI/UX audit S1).
 /// Air Traffic Control and the other link rows are on Behavior, where new tabs go on New tabs (Pacct's mockups, 11 Dec
 /// 2026). Every switch has a picture of what it does (Victor, 30 Nov 2026; Pictures/LinksPictures.swift).
 struct LinksPane: View {
@@ -82,30 +83,6 @@ struct LinksPane: View {
                                           isOn: $store.settings.autoHidePeekToolbar) { SettingsArt.autoHidePeekToolbar }
                     }
                     .padding(.top, 20)
-
-                    // Not in Arc (GitHub #498, Discussion #1050): all off by default, a split holds Arc's four panes and a middle
-                    // click opens a tab behind the page.
-                    SettingsHeader("Split View").padding(.top, 20)
-                    SettingsFeatureCard {
-                        SettingsSwitchRow("Middle-click a link in a split to add a pane",
-                                          detail: "Middle-click a link in a split to open a new pane.",
-                                          isOn: $store.settings.splitMiddleClickAddsPane) { SettingsArt.splitMiddleClickAddsPane }
-                        SettingsCardDivider()
-                        SettingsSwitchRow("More than four panes in a split",
-                                          detail: "Up to \(SplitPaneLimit.more) panes in a split instead of four.",
-                                          isOn: $store.settings.splitMorePanes) { SettingsArt.splitMorePanes }
-                        SettingsCardDivider()
-                        // Not in Arc (Discussion #1050), off by default: Arc's splits are one row or one column.
-                        SettingsSwitchRow("Show four panes as a grid",
-                                          detail: "Four panes show two by two, not in one row.",
-                                          isOn: $store.settings.splitGrid) { SettingsArt.splitGrid }
-                        SettingsCardDivider()
-                        // Not in Arc (after a split Joyce sent on X), on by default (Victor, 8 Dec 2026): Arc's splits are one
-                        // row or one column, and a drop on a pane's top or bottom replaces it.
-                        SettingsSwitchRow("Stack panes in a split",
-                                          detail: "Drop a tab on a pane’s top or bottom edge to stack it.",
-                                          isOn: $store.settings.splitStacks) { SettingsArt.splitStacks }
-                    }
                 }
                 .padding(.horizontal, SettingsMetrics.paneInset)
                 .padding(.bottom, SettingsMetrics.paneBottom)
@@ -115,6 +92,40 @@ struct LinksPane: View {
     }
 
     private var shortcut: String { KeyBindingRegistry.shared.action("newLittleWindow")?.primary?.display ?? "⌥⌘N" }
+}
+
+/// Settings ▸ Tabs & Links ▸ Split View: the switches for splits, none of them Arc's. They were the end of Views (now
+/// Little Window & Peek) until UI/UX audit S1 gave each its page.
+struct SplitViewPage: View {
+    @Environment(SidebarStore.self) private var store
+
+    var body: some View {
+        @Bindable var store = store
+        SettingsCardPane {
+            // Not in Arc (GitHub #498, Discussion #1050): all off by default, a split holds Arc's four panes and a middle
+            // click opens a tab behind the page.
+            SettingsFeatureCard {
+                SettingsSwitchRow("Middle-click a link in a split to add a pane",
+                                  detail: "Middle-click a link in a split to open a new pane.",
+                                  isOn: $store.settings.splitMiddleClickAddsPane) { SettingsArt.splitMiddleClickAddsPane }
+                SettingsCardDivider()
+                SettingsSwitchRow("More than four panes in a split",
+                                  detail: "Up to \(SplitPaneLimit.more) panes in a split instead of four.",
+                                  isOn: $store.settings.splitMorePanes) { SettingsArt.splitMorePanes }
+                SettingsCardDivider()
+                // Not in Arc (Discussion #1050), off by default: Arc's splits are one row or one column.
+                SettingsSwitchRow("Show four panes as a grid",
+                                  detail: "Four panes show two by two, not in one row.",
+                                  isOn: $store.settings.splitGrid) { SettingsArt.splitGrid }
+                SettingsCardDivider()
+                // Not in Arc (after a split Joyce sent on X), on by default (Victor, 8 Dec 2026): Arc's splits are one
+                // row or one column, and a drop on a pane's top or bottom replaces it.
+                SettingsSwitchRow("Stack panes in a split",
+                                  detail: "Drop a tab on a pane’s top or bottom edge to stack it.",
+                                  isOn: $store.settings.splitStacks) { SettingsArt.splitStacks }
+            }
+        }
+    }
 }
 
 /// Arc's Links picture (684 × 135, a rose band with a Little Arc in it, ending in a wavy edge), drawn here with a

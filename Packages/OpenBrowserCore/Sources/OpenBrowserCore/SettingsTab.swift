@@ -1,11 +1,14 @@
 import Foundation
 
 /// The tabs of Settings, after Pacct's layout (Discord #general, 11 Dec 2026, a UX designer's mockups Victor asked
-/// for): the user's own tab, General, Profiles, Design, Tabs & Links, AI, Shortcuts, System, Privacy and Extensions.
+/// for): the user's own tab, General, Profiles, Appearance, Tabs & Links, AI, Shortcuts, Advanced, Privacy and Extensions.
+/// Appearance was Design and Advanced was System until the UI/UX audit's map of Settings (S1, Ivan, Dec 2026): the names
+/// people look for in a Mac app's settings. Their raw values stay `design` and `system`, the names `settingsPane=`,
+/// scenarios and search's index use.
 /// The tabs that hold many settings split them into pages, listed down the left of the window as macOS's System
-/// Settings does, so no page is a wall of switches. General is one short page of the big choices (the default
-/// browser, where the address bar goes, the web and search engines, how OpenBrowser opens; Victor, 11 Dec 2026); Advanced is
-/// gone, every other setting sits with what it changes.
+/// Settings does, so no page is a wall of switches. General holds the big choices (the default browser, where the
+/// address bar goes, the web and search engines; Victor, 11 Dec 2026) and, on a page of its own, how OpenBrowser starts
+/// and quits (S1); every other setting sits with what it changes.
 ///
 /// Until then Settings had Arc's tabs (Arc 1.172.2, measured 11 Nov 2026: Account, General, Profiles, Max, Links,
 /// Shortcuts, Icon, Advanced) with Agents, Privacy and Extensions added. OpenBrowser has no account; its first tab (the
@@ -34,11 +37,11 @@ public enum SettingsTab: String, CaseIterable, Identifiable, Sendable {
         case .sync: return fullName.split(whereSeparator: \.isWhitespace).first.map(String.init) ?? "OpenBrowser"
         case .general: return "General"
         case .profiles: return "Profiles"
-        case .design: return "Design"
+        case .design: return "Appearance"
         case .tabs: return "Tabs & Links"
         case .ai: return "AI"
         case .shortcuts: return "Shortcuts"
-        case .system: return "System"
+        case .system: return "Advanced"
         case .privacy: return "Privacy"
         case .extensions: return "Extensions"
         }
@@ -50,21 +53,25 @@ public enum SettingsTab: String, CaseIterable, Identifiable, Sendable {
 
 /// A page of a tab that has several, listed down the left of the window (Pacct's mockups, 11 Dec 2026).
 public enum SettingsPage: String, CaseIterable, Identifiable, Sendable {
-    // Design: how OpenBrowser looks.
+    // General: the big choices, then how OpenBrowser starts and quits (UI/UX audit S1: those rows were on General,
+    // Tabs & Links ▸ Behavior and System ▸ About).
+    case basics, startup
+    // Appearance: how OpenBrowser looks.
     case addressBar, sidebar, pages, appIcon, commandBar
     // Tabs & Links: what tabs and links do.
-    case previews, behavior, newTabs, views, containers
+    case previews, behavior, newTabs, views, splitView, containers
     // AI.
     case max, agents
-    // System: OpenBrowser on this Mac.
+    // Advanced: OpenBrowser on this Mac.
     case about, environment, reports
 
     public var id: String { rawValue }
 
     public var tab: SettingsTab {
         switch self {
+        case .basics, .startup: return .general
         case .addressBar, .sidebar, .pages, .appIcon, .commandBar: return .design
-        case .previews, .behavior, .newTabs, .views, .containers: return .tabs
+        case .previews, .behavior, .newTabs, .views, .splitView, .containers: return .tabs
         case .max, .agents: return .ai
         case .about, .environment, .reports: return .system
         }
@@ -72,15 +79,19 @@ public enum SettingsPage: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
+        case .basics: return "Basics"
+        case .startup: return "Startup & quitting"
         case .addressBar: return "Address bar"
         case .sidebar: return "Sidebar"
         case .pages: return "Pages"
         case .appIcon: return "App icon"
         case .commandBar: return "Command bar"
-        case .previews: return "Previews"
+        // Every preview that comes up under the pointer, Arc's site previews, the tab card and 5-Second Previews (S1).
+        case .previews: return "Hover previews"
         case .behavior: return "Behavior"
         case .newTabs: return "New tabs"
-        case .views: return "Views"
+        case .views: return "Little Window & Peek"
+        case .splitView: return "Split View"
         case .containers: return "Containers"
         case .max: return "Max"
         case .agents: return "Agents"
@@ -125,6 +136,7 @@ public struct SettingsPlace: Hashable, Sendable {
         if let tab = SettingsTab(rawValue: pane) { self.init(tab); return }
         if let page = SettingsPage(rawValue: pane) { self.init(page); return }
         switch pane {
+        case "appearance": self.init(.design)
         case "advanced": self.init(.about)
         case "performance": self.init(.reports)
         case "links": self.init(.views)

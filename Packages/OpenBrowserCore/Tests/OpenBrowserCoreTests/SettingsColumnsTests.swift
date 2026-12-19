@@ -47,12 +47,12 @@ struct SettingsColumnsTests {
     @Test func aTabWithPagesListsItsPages() {
         #expect(SettingsSections.rows(for: .design, headers: ["Tabs", "Favorites"]) == SettingsTab.design.pages.map { .page($0) })
         #expect(SettingsSections.rows(for: .ai, headers: []) == [.page(.max), .page(.agents)])
+        // General has pages since UI/UX audit S1 (Basics, Startup & quitting): they are its list, not its headers.
+        #expect(SettingsSections.rows(for: .general, headers: ["Address bar", "Browsing"]) == [.page(.basics), .page(.startup)])
     }
 
     /// A tab of one page lists its sections, by their headers in order, each once.
     @Test func aTabOfOnePageListsItsSections() {
-        #expect(SettingsSections.rows(for: .general, headers: ["Address bar", "New tab opens", "Browsing", "When OpenBrowser opens"])
-                == [.section("Address bar"), .section("New tab opens"), .section("Browsing"), .section("When OpenBrowser opens")])
         #expect(SettingsSections.rows(for: .extensions, headers: ["Shared", "Default", "Shared", "", "Popups"])
                 == [.section("Shared"), .section("Default"), .section("Popups")])
     }

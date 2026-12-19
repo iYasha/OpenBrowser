@@ -1,8 +1,9 @@
 # Settings in pages (Pacct's mockups, Discord #general, 11 Dec 2026, after Victor's declutter of 10 Dec): General holds
-# only the big choices (Victor, 11 Dec), there is no Advanced, every other setting is on the page of what it changes,
-# and a row that only does something while another setting is on shows only then (SettingsGate). A search that finds a hidden row lights the row it hangs on, on that row's page.
+# the big choices (Victor, 11 Dec) and how OpenBrowser starts and quits (UI/UX audit S1), every other setting is on the
+# page of what it changes, and a row that only does something while another setting is on shows only then
+# (SettingsGate). A search that finds a hidden row lights the row it hangs on, on that row's page.
 # The rules are SettingsGateTests and SettingsTabTests; this checks the rows each page holds (SettingsShownRows).
-budget rss=600 stalls50=10
+budget rss=600 stalls50=14   # it opens six more pages since UI/UX audit S1 (Startup & quitting, Hover previews, Little Window & Peek, Split View, Extensions, Privacy)
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "folderCards": false}
 openbrowser://open?url=${PAGE}?n=declutter
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
@@ -10,15 +11,22 @@ wait 1
 openbrowser://action/settings
 wait 1
 
-# General: where the address bar goes, what ⌘T opens (main's home page, 11 Dec 2026), the default browser, the engines and
-# how OpenBrowser opens.
+# General ▸ Basics: where the address bar goes, what ⌘T opens (main's home page, 11 Dec 2026), the default browser and
+# the engines, the sites with their own beside them (UI/UX audit S1).
 openbrowser://debug?settingsPane=general
 wait 1
-openbrowser://debug?settingsRows=general&find=Address bar|New tab opens|Default browser|Search engine|Web engine|Open OpenBrowser at login|Restore windows from the last session|Start on a new tab|Edit the address in place
-expect-log settings rows general: Address bar=shown, New tab opens=shown, Default browser=shown, Search engine=shown, Web engine=shown, Open OpenBrowser at login=shown, Restore windows from the last session=shown, Start on a new tab=shown, Edit the address in place=hidden$
+openbrowser://debug?settingsRows=general&find=Address bar|New tab opens|Default browser|Search engine|Web engine|Sites with their own engine|Open OpenBrowser at login|Edit the address in place
+expect-log settings rows general: Address bar=shown, New tab opens=shown, Default browser=shown, Search engine=shown, Web engine=shown, Sites with their own engine=shown, Open OpenBrowser at login=hidden, Edit the address in place=hidden$
 # Both picture pairs are Settings' colour pictures, the address bar's too (Victor, 14 Dec 2026: it had onboarding's grey ones).
 openbrowser://debug?settingsPictures=general&find=Address bar ▸ Sidebar|Address bar ▸ Toolbar|New tab opens ▸ Command Bar|New tab opens ▸ Home Page
 expect-log settings pictures general: Address bar ▸ Sidebar=picture, Address bar ▸ Toolbar=picture, New tab opens ▸ Command Bar=picture, New tab opens ▸ Home Page=picture$
+
+# General ▸ Startup & quitting: everything about OpenBrowser opening and quitting, on one page (UI/UX audit S1: it was on
+# General, Tabs & Links ▸ Behavior and System ▸ About).
+openbrowser://debug?settingsPane=general/startup
+wait 1
+openbrowser://debug?settingsRows=startup&find=Open OpenBrowser at login|Restore windows from the last session|Start on a new tab|Reset pinned tabs when OpenBrowser opens|Load pinned tabs when OpenBrowser opens|Dock|Warn before quitting|Keep OpenBrowser in the menu bar|Default browser
+expect-log settings rows startup: Open OpenBrowser at login=shown, Restore windows from the last session=shown, Start on a new tab=shown, Reset pinned tabs when OpenBrowser opens=shown, Load pinned tabs when OpenBrowser opens=shown, Dock=shown, Warn before quitting=shown, Keep OpenBrowser in the menu bar=shown, Default browser=hidden$
 
 # Design ▸ Address bar: the toolbar's rows wait for the toolbar.
 openbrowser://debug?settingsPane=design/addressBar
@@ -29,8 +37,8 @@ expect-log settings rows address: Edit the address in place=shown, Show the Read
 # Design ▸ Sidebar: the combined rows, and Site icons on folders waiting for cards.
 openbrowser://debug?settingsPane=design/sidebar
 wait 1
-openbrowser://debug?settingsRows=sidebar&find=Space header|Tab size|Favorites per row|Open folders on cards|Site icons on folders|Sidebar player|Player with artwork
-expect-log settings rows sidebar: Space header=shown, Tab size=shown, Favorites per row=shown, Open folders on cards=shown, Site icons on folders=hidden, Sidebar player=shown, Player with artwork=shown$
+openbrowser://debug?settingsRows=sidebar&find=Space header|Tab size|Favorites per row|Open folders on cards|Site icons on folders|Sidebar player|Player with artwork|Tab card on hover
+expect-log settings rows sidebar: Space header=shown, Tab size=shown, Favorites per row=shown, Open folders on cards=shown, Site icons on folders=hidden, Sidebar player=shown, Player with artwork=shown, Tab card on hover=hidden$
 # Every row on the page has its picture, the two that sat as text among them too (Victor, 11 Dec 2026).
 openbrowser://debug?settingsPictures=sidebar&find=Translucent sidebar|Show the hidden sidebar without waiting|Click beside the Library closes it
 expect-log settings pictures sidebar: Translucent sidebar=picture, Show the hidden sidebar without waiting=picture, Click beside the Library closes it=picture$
@@ -50,7 +58,7 @@ expect-log settings search: showed design/sidebar, lit Open folders on cards$
 # Hidden with the toolbar off, Hide the toolbar until you need it sends a search to General's address bar pictures, where
 # the toolbar is turned on.
 openbrowser://debug?settingsSearch=hide the toolbar until&pick=1
-expect-log settings search: showed general, lit Address bar$
+expect-log settings search: showed general/basics, lit Address bar$
 
 # The toolbar on: Show full URL joins the address bar, and Pages gets the toolbar's switch.
 openbrowser://action/toggleToolbar
@@ -80,22 +88,46 @@ wait 1
 openbrowser://debug?settingsPictures=commandbar&find=Fill the command bar with the site’s color|Recent tabs|Results|Only this space’s tabs
 expect-log settings pictures commandbar: Fill the command bar with the site’s color=picture, Recent tabs=picture, Results=picture, Only this space’s tabs=picture$
 
-# Tabs & Links: Behavior holds what tabs do and where links go; New tabs where new tabs go.
+# Tabs & Links: Hover previews holds every preview under the pointer (UI/UX audit S1); Behavior what tabs do and where
+# links go; New tabs where new tabs go; Little Window & Peek and Split View a page each.
+openbrowser://debug?settingsPane=tabs/previews
+wait 1
+openbrowser://debug?settingsRows=previews&find=Show previews|Tab card on hover|5-Second Previews
+expect-log settings rows previews: Show previews=shown, Tab card on hover=shown, 5-Second Previews=shown$
 openbrowser://debug?settingsPane=tabs/behavior
 wait 1
 openbrowser://debug?settingsRows=behavior&find=Share Favorites across Spaces|Show a toast when tabs are archived|Fade tabs that aren’t loaded|Reset pinned tabs when OpenBrowser opens|Websites that open links|Full-screen videos in their own Space
-expect-log settings rows behavior: Share Favorites across Spaces=shown, Show a toast when tabs are archived=shown, Fade tabs that aren’t loaded=shown, Reset pinned tabs when OpenBrowser opens=shown, Websites that open links=shown, Full-screen videos in their own Space=shown$
+expect-log settings rows behavior: Share Favorites across Spaces=shown, Show a toast when tabs are archived=shown, Fade tabs that aren’t loaded=shown, Reset pinned tabs when OpenBrowser opens=hidden, Websites that open links=shown, Full-screen videos in their own Space=shown$
+openbrowser://debug?settingsPane=tabs/views
+wait 1
+openbrowser://debug?settingsRows=views&find=Archive Little Windows after|Middle-click a link in a split to add a pane
+expect-log settings rows views: Archive Little Windows after=shown, Middle-click a link in a split to add a pane=hidden$
+openbrowser://debug?settingsPane=tabs/splitView
+wait 1
+openbrowser://debug?settingsRows=split&find=Middle-click a link in a split to add a pane|More than four panes in a split|Show four panes as a grid|Stack panes in a split
+expect-log settings rows split: Middle-click a link in a split to add a pane=shown, More than four panes in a split=shown, Show four panes as a grid=shown, Stack panes in a split=shown$
 openbrowser://debug?settingsPane=tabs/newTabs
 wait 1
 openbrowser://debug?settingsRows=newtabs&find=New tabs at the top|New Tab button above tabs|Open background tabs below the current tab
 expect-log settings rows newtabs: New tabs at the top=shown, New Tab button above tabs=shown, Open background tabs below the current tab=shown$
 
-# System: About holds updates and the rest of OpenBrowser opening and quitting; Environment the page engines past General's, and memory.
-openbrowser://debug?settingsPane=system/about
+# Advanced (System until UI/UX audit S1): About holds the version and updates; Environment sounds, windows, memory and
+# power. Opening and quitting moved to General, the page engine's switches to Extensions and General.
+openbrowser://debug?settingsPane=advanced
 wait 1
 openbrowser://debug?settingsRows=about&find=Automatically update OpenBrowser|Update channel|Dock|Default browser|Restore windows from the last session|Warn before quitting|Keep OpenBrowser in the menu bar
-expect-log settings rows about: Automatically update OpenBrowser=shown, Update channel=shown, Dock=shown, Default browser=hidden, Restore windows from the last session=hidden, Warn before quitting=shown, Keep OpenBrowser in the menu bar=shown$
+expect-log settings rows about: Automatically update OpenBrowser=shown, Update channel=shown, Dock=hidden, Default browser=hidden, Restore windows from the last session=hidden, Warn before quitting=hidden, Keep OpenBrowser in the menu bar=hidden$
 openbrowser://debug?settingsPane=system/environment
 wait 1
-openbrowser://debug?settingsRows=environment&find=Engine|Chrome extensions and DevTools|Sites with their own engine|Free memory from unused tabs|Power saving mode
-expect-log settings rows environment: Engine=hidden, Chrome extensions and DevTools=shown, Sites with their own engine=shown, Free memory from unused tabs=shown, Power saving mode=shown$
+openbrowser://debug?settingsRows=environment&find=Engine|Chrome extensions and DevTools|Sites with their own engine|Allow window dragging from the top of webpages|Free memory from unused tabs|Power saving mode
+expect-log settings rows environment: Engine=hidden, Chrome extensions and DevTools=hidden, Sites with their own engine=hidden, Allow window dragging from the top of webpages=shown, Free memory from unused tabs=shown, Power saving mode=shown$
+
+# Extensions has the switch extensions need; Privacy's Translation the reset of the sites' translate prompts.
+openbrowser://debug?settingsPane=extensions
+wait 1
+openbrowser://debug?settingsRows=extensions&find=Chrome extensions and DevTools
+expect-log settings rows extensions: Chrome extensions and DevTools=shown$
+openbrowser://debug?settingsPane=privacy
+wait 1
+openbrowser://debug?settingsRows=privacy&find=Translate with Google|Reset Translated-site Prompts
+expect-log settings rows privacy: Translate with Google=shown, Reset Translated-site Prompts=shown$
