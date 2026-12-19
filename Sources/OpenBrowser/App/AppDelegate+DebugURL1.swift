@@ -306,6 +306,8 @@ extension AppDelegate {
         // homePageScope=<label>: the scope's pill, the offered hint and the (i) in the page's search, as the ⌘T bar's.
         // homePageScroll=<points>: its list scrolled as the trackpad does (negative: down the list).
         if let label = dict["homePageScope"] { OpenBrowserLog.note("home page scope \(label): \(main.homePage.debugScope)"); return true }
+        // homePageReturn=<label>: the bar's buttons and what it says Return does, Return's key cap where Go was (UI audit X1).
+        if let label = dict["homePageReturn"] { OpenBrowserLog.note("home page return \(label): \(main.homePage.debugReturn)"); return true }
         if let p = dict["homePageScroll"], let points = Int32(p) { OpenBrowserLog.note("home page scroll \(p): \(main.homePage.debugScroll(points))"); return true }
         if let text = dict["homePageType"] { main.homePage.onType?(text); return true }
         if let host = dict["homePageTile"] {
