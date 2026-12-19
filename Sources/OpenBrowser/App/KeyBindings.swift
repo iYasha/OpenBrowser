@@ -114,6 +114,9 @@ extension KeyBindingRegistry {
 
     func isOverridden(_ id: String) -> Bool { overrides.shortcuts[id] != nil || overrides.priorities[id] != nil }
 
+    /// How many actions have a shortcut or priority of the person's own: what Reset All Shortcuts… takes back.
+    var customCount: Int { actions.filter { isOverridden($0.id) }.count }
+
     /// Who gets the action's keys while a page wants them too (Settings ▸ Shortcuts, #374).
     func priority(of id: String) -> ShortcutPriority { overrides.priority(for: id) }
 

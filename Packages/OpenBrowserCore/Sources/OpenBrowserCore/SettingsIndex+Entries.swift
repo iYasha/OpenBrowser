@@ -189,7 +189,7 @@ extension SettingsIndex {
         SettingsEntry(tab: .ai, page: .agents, section: "Connect an agent", title: "Show Settings File in Finder", detail: "", marked: false),
         SettingsEntry(tab: .ai, page: .agents, section: "Command line", title: "The openbrowser command", detail: "Lets agents without MCP drive OpenBrowser from the shell.", marked: true),
         SettingsEntry(tab: .shortcuts, section: "", title: "Reset Shortcut to Default", detail: "", marked: false),
-        SettingsEntry(tab: .shortcuts, section: "", title: "Reset All Shortcuts", detail: "", marked: false),
+        SettingsEntry(tab: .shortcuts, section: "", title: "Reset All Shortcuts…", detail: "", marked: false),
         SettingsEntry(tab: .shortcuts, section: "", title: "Remove Shortcut", detail: "", marked: false),
         SettingsEntry(tab: .shortcuts, section: "", title: "Extension Shortcuts…", detail: "", marked: false),
         SettingsEntry(tab: .shortcuts, section: "", title: "Priority", detail: "", marked: false),

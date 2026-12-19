@@ -1204,15 +1204,67 @@ extension ExtensionStore {
         reload()
     }
 
-    func remove(_ entry: Entry) {
-        try? FileManager.default.removeItem(at: entry.url)
+    /// What `remove` put in the Trash, for the toast's Undo (SettingsDeletion.extensionCopy).
+    struct Removal {
+        let entry: Entry
+        /// Where the folder is in the Trash.
+        let trashed: URL
+        /// The profiles it loaded in (extension-profiles.json); nil for every profile.
+        let profiles: [String]?
+        let neededRestart: Bool
+    }
+
+    /// Removes the folder. `toTrash` (Settings' Remove, Ivan, Dec 2026; it was deleted for good before): to the Trash, so
+    /// Undo (`restore`) can bring it back; nil when the Trash couldn't take it (a volume without one) and it was deleted.
+    /// Without it, as after Chromium's own Remove dialog (ExtensionsMenu), it is deleted.
+    @discardableResult
+    func remove(_ entry: Entry, toTrash: Bool = false) -> Removal? {
+        let fm = FileManager.default
+        var trashedURL: NSURL?
+        var trashed: URL?
+        if toTrash {
+            do {
+                try fm.trashItem(at: entry.url, resultingItemURL: &trashedURL)
+                trashed = trashedURL as URL?
+            } catch {
+                OpenBrowserLog.note("extension folder \(entry.id): not moved to the Trash (\(error.localizedDescription)), deleted")
+            }
+        }
+        if trashed == nil { try? fm.removeItem(at: entry.url) }
+        let profiles = Self.loadProfiles().folders[entry.id]
         if !entry.managedByChrome {
             var scopes = Self.loadProfiles()
             scopes.remove(folder: entry.id)
             try? Self.saveProfiles(scopes)
         }
+        let neededRestart = needsRestart
         needsRestart = true
         reload()
+        return trashed.map { Removal(entry: entry, trashed: $0, profiles: entry.managedByChrome ? nil : profiles, neededRestart: neededRestart) }
+    }
+
+    /// Undo for `remove`: the folder back from the Trash where it was, loading in the profiles it did. False when it is
+    /// no longer in the Trash or something took its place.
+    @discardableResult
+    func restore(_ removal: Removal) -> Bool {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: removal.trashed.path), !fm.fileExists(atPath: removal.entry.url.path) else { return false }
+        do {
+            try fm.createDirectory(at: removal.entry.url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try fm.moveItem(at: removal.trashed, to: removal.entry.url)
+        } catch {
+            OpenBrowserLog.note("extension folder \(removal.entry.id): not put back (\(error.localizedDescription))")
+            return false
+        }
+        if let profiles = removal.profiles {
+            var scopes = Self.loadProfiles()
+            scopes.folders[removal.entry.id] = profiles
+            try? Self.saveProfiles(scopes)
+        }
+        // Chromium still has it loaded from this session, so it is as it was: a restart only if one was due before.
+        needsRestart = removal.neededRestart
+        reload()
+        return true
     }
 }
 

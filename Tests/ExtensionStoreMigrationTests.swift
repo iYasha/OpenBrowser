@@ -138,6 +138,35 @@ enum ExtensionStoreMigrationTests {
         }
     }
 
+    /// Settings ▸ Extensions ▸ Remove on OpenBrowser's copy of an unpacked extension (Ivan, Dec 2026; SettingsDeletion): its
+    /// folder goes to the Trash, not away for good, and the toast's Undo puts it back where it was, loading in the
+    /// profiles it did. Remove deleted the folder before, with nothing to bring it back.
+    static func removedCopyGoesToTheTrashAndComesBack() throws {
+        try unpackedCopy("removed-copy-trash") { copy, _, profile in
+            let fm = FileManager.default
+            try writeSettings([ExtensionStore.chromiumID(key: nil, folder: copy): ["location": 8, "path": copy.path]], in: profile)
+            try JSONEncoder().encode(ExtensionProfiles(folders: ["my-extension": ["Default"]]))
+                .write(to: AppPaths.file("extension-profiles.json"))
+            let store = ExtensionStore()
+            guard let entry = store.entries.first(where: { $0.id == "my-extension" }) else {
+                check(false, "the unpacked copy is listed before it is removed"); return
+            }
+            let removal = store.remove(entry, toTrash: true)
+            check(!fm.fileExists(atPath: copy.path), "Remove takes the copy out of Extensions/")
+            check(!store.entries.contains { $0.id == "my-extension" }, "Remove takes the copy off the list")
+            check(ExtensionStore.loadProfiles().profiles(ofFolder: "my-extension") == nil, "Remove forgets the copy's profiles")
+            guard let removal else { check(false, "Remove puts the copy's folder in the Trash, so Undo can bring it back"); return }
+            check(fm.fileExists(atPath: removal.trashed.appendingPathComponent("manifest.json").path), "the copy is in the Trash")
+            check(store.restore(removal), "Undo puts the copy back")
+            check(fm.fileExists(atPath: copy.appendingPathComponent("manifest.json").path), "Undo puts the copy back where it was")
+            check(!fm.fileExists(atPath: removal.trashed.path), "Undo takes the copy out of the Trash")
+            check(store.entries.contains { $0.id == "my-extension" }, "Undo lists the copy again")
+            check(ExtensionStore.loadProfiles().profiles(ofFolder: "my-extension") == ["Default"],
+                  "Undo loads the copy in the profiles it loaded in")
+            check(!store.restore(removal), "a second Undo does nothing")
+        }
+    }
+
     /// Remove in chrome://extensions deletes only Chromium's record of an extension it loaded with
     /// --load-extension; OpenBrowser's folder stays and loaded it again at the next launch, so an imported
     /// extension could be turned off but not removed.
@@ -540,6 +569,7 @@ enum ExtensionStoreMigrationTests {
         try containerExtensions()
         try removedCopiesStayRemoved()
         try removedCopyWithEmptyEntry()
+        try removedCopyGoesToTheTrashAndComesBack()
         try pinnedComeOnlyFromAnImportedBrowser()
 
         try run("live-reload") { install in

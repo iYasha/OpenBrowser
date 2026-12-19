@@ -1,0 +1,66 @@
+# Settings' one-click deletes (Ivan, Dec 2026; OpenBrowserCore SettingsDeletion): what can be put back goes at once and a
+# toast offers Undo, what can't asks first in a dialog that names what goes. Before, a container's Remove, Reset All
+# Shortcuts and an unpacked extension copy's Remove each removed it at one click, the copy's folder deleted for good.
+budget rss=900
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false}
+seed keybindings.json {"find":[{"key":"f","modifiers":1048576,"priority":"low"}],"newTab":[{"key":"h","modifiers":1048576,"priority":"low"}]}
+openbrowser://debug?installExtension=${FIXTURES}/Extension
+openbrowser://open?url=${PAGE}?n=boxed
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+openbrowser://debug?rowContainer=moved&row=n=boxed&move=Work
+wait 2
+openbrowser://debug?rowContainer=boxed&row=n=boxed
+expect-log row container boxed: Work
+# Reset All Shortcuts… counts the person's own; Cancel keeps them, Reset takes them back.
+openbrowser://debug?customShortcuts=start
+expect-log custom shortcuts start: 2$
+openbrowser://debug?settingsDelete=shortcuts
+expect-log settings delete shortcuts: asked Reset 2 custom shortcuts\? \| They go back to OpenBrowser’s defaults
+wait 1
+openbrowser://debug?answerDialog=Cancel
+expect-log dialog Reset 2 custom shortcuts\? answered Cancel
+openbrowser://debug?customShortcuts=kept
+expect-log custom shortcuts kept: 2$
+openbrowser://debug?settingsDelete=shortcuts
+expect-log settings delete shortcuts: asked Reset 2 custom shortcuts\?
+wait 1
+openbrowser://debug?answerDialog=Reset
+expect-log dialog Reset 2 custom shortcuts\? answered Reset
+openbrowser://debug?customShortcuts=reset
+expect-log custom shortcuts reset: 0$
+# A container's Remove… names it and the tab that leaves it; Cancel keeps it, Remove takes it and its tab leaves it.
+openbrowser://debug?settingsDelete=container&name=Work
+expect-log settings delete container: asked Remove the “Work” container\? \| Its tab goes back to its space’s profile, and its cookies and site data are deleted the next time OpenBrowser opens\. This can’t be undone\.$
+wait 1
+openbrowser://debug?answerDialog=Cancel
+expect-log dialog Remove the “Work” container\? answered Cancel
+openbrowser://debug?containers=kept
+expect-log containers kept: Personal,Work,Banking,Shopping
+openbrowser://debug?settingsDelete=container&name=Work
+expect-log settings delete container: asked Remove the “Work” container\?
+wait 1
+openbrowser://debug?answerDialog=Remove
+expect-log dialog Remove the “Work” container\? answered Remove
+openbrowser://debug?containers=removed
+expect-log containers removed: Personal,Banking,Shopping
+openbrowser://debug?rowContainer=left&row=n=boxed
+expect-log row container left: none
+# OpenBrowser's copy of an unpacked extension goes to the Trash at once; Undo in the toast puts it back.
+openbrowser://debug?extensionList=installed
+expect-log extension list installed: incognito=0 \[.*OpenBrowser Scenario Fixture.*\]
+openbrowser://debug?settingsDelete=extension&id=${EXTENSION_ID}
+expect-log settings delete extension: removed$
+wait 1
+openbrowser://debug?settingsToast=removed
+expect-log settings toast removed: 'Moved “OpenBrowser Scenario Fixture” to the Trash' buttons=Undo$
+openbrowser://debug?extensionList=removed
+expect-log extension list removed:
+reject-log extension list removed: .*OpenBrowser Scenario Fixture
+openbrowser://debug?settingsToastPress=Undo
+expect-log settings toast press Undo: 1$
+wait 1
+openbrowser://debug?settingsToast=undone
+expect-log settings toast undone: 'Put “OpenBrowser Scenario Fixture” back' buttons=none$
+openbrowser://debug?extensionList=back
+expect-log extension list back: incognito=0 \[.*OpenBrowser Scenario Fixture.*\]
+reject-log fault:
