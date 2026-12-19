@@ -19,6 +19,7 @@ enum ExceptionDiagnosticsTests {
         installTakesOverAppKitsCrashOnException()
         recordedTextNamesTheException()
         longReasonsAreCut()
+        onlyTheChildsReportLimitCounts()
         aViewThatThrowsInLayoutIsNamedInTheReport()
 
         print("Exception diagnostics: \(checks) checks passed")
@@ -107,19 +108,48 @@ enum ExceptionDiagnosticsTests {
         let log = Process()
         log.executableURL = URL(fileURLWithPath: "/usr/bin/log")
         log.arguments = ["show", "--last", "3m", "--style", "compact", "--predicate",
-                         "process == \"ReportCrash\" OR process == \"osanalyticshelper\""]
+                         #"process IN {"ReportCrash", "ReportCrashService", "osanalyticshelper"}"#]
         let out = Pipe()
         log.standardOutput = out
         log.standardError = FileHandle.nullDevice
         guard (try? log.run()) != nil else { return nil }
         let text = String(decoding: out.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
         log.waitUntilExit()
+        return reportLimit(in: text, pid: pid, image: image)
+    }
+
+    private static func reportLimit(in text: String, pid: Int32, image: String) -> String? {
         let lines = text.components(separatedBy: "\n")
+        // Newer macOS redacts the image on the formulation line. Match the child's PID, then
+        // the refusal and image on the same ReportCrashService thread before its next report.
+        if let start = lines.firstIndex(where: { $0.contains("309 report for ") && $0.contains("[\(pid)]") }),
+           let thread = lines[start].range(of: #"ReportCrashService\[[^\]]+\]"#, options: .regularExpression) {
+            let service = lines[start][thread]
+            let report = lines[(start + 1)...].lazy.filter { $0.contains(service) }.prefix { !$0.contains(" report for ") }
+            if report.contains(where: { $0.contains("client log create type 309 result FAILED: Log limit exceeded") }),
+               report.contains(where: { $0.contains("for \(image)[309]") }) {
+                return "Log limit exceeded"
+            }
+        }
         guard let formulated = lines.firstIndex(where: { $0.contains("report for corpse[\(pid)] \(image)") }),
               let refused = lines[formulated...].first(where: { $0.contains("not saved because the limit of") }),
               let reason = refused.range(of: "the limit of [0-9]+ logs has been reached", options: .regularExpression)
         else { return nil }
         return String(refused[reason])
+    }
+
+    private static func onlyTheChildsReportLimitCounts() {
+        let start = "ReportCrashService[1:2] Formulating <private> 309 report for <private>[42] <private>"
+        let refusal = "ReportCrashService[1:2] client log create type 309 result FAILED: Log limit exceeded"
+        let end = "ReportCrashService[1:2] logGenerationTiming: RCS elapsedTime=0.44 for child[309]"
+        let log = "\(start)\n\(refusal)\n\(end)"
+        expect(reportLimit(in: log, pid: 42, image: "child") != nil, "the child's redacted report reached the limit")
+        expect(reportLimit(in: log, pid: 43, image: "child") == nil, "a different child's report cannot count")
+        expect(reportLimit(in: log, pid: 42, image: "other") == nil, "the reported image must match")
+        let unrelated = refusal.replacingOccurrences(of: "[1:2]", with: "[1:3]")
+        expect(reportLimit(in: "\(start)\n\(unrelated)\n\(end)", pid: 42, image: "child") == nil, "another thread's refusal cannot count")
+        let old = "report for corpse[42] child\nnot saved because the limit of 25 logs has been reached"
+        expect(reportLimit(in: old, pid: 42, image: "child") != nil, "the older unredacted report is recognized")
     }
 
     /// The .ips macOS writes for `pid`: a header line, then the report.
