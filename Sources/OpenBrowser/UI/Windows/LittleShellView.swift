@@ -89,16 +89,21 @@ final class LittleShellView: NSView {
             }
         })
     }
-    /// Optional slim warning and explicit Return-to-Agent strip for a live agent handoff window.
+    /// The handoff banner over a live agent handoff window (PageBannerView): its warning and Return to <agent>, hidden to
+    /// a rim with its ✕.
     var handoffBanner: LittleHandoffBannerView? {
         didSet {
             oldValue?.removeFromSuperview()
             if let handoffBanner {
+                handoffBanner.appearance = stripAppearance
                 addSubview(handoffBanner, positioned: .below, relativeTo: page)
             }
             needsLayout = true
         }
     }
+    /// The look of the bar's strip, which takes the page's colour: the handoff banner under it takes it too (UI audit D4),
+    /// because the window itself is always dark aqua for its traffic lights.
+    var stripAppearance: NSAppearance? { didSet { handoffBanner?.appearance = stripAppearance } }
     /// ⌥⌘N's card (#337): no page, Little Arc's own background where the bar doesn't reach.
     var isCard = false {
         didSet {
@@ -244,7 +249,7 @@ final class LittleShellView: NSView {
         // A floating bar takes no room: the page reaches the rim at the top as on the other sides.
         var top = floatsBar ? inset : barHeight
         if let handoffBanner, !isCard, !fullscreen {
-            let bannerH = LittleHandoffBannerView.height
+            let bannerH = handoffBanner.shownHeight
             handoffBanner.frame = NSRect(x: inset, y: b.maxY - top - bannerH, width: max(0, b.width - 2 * inset), height: bannerH)
             top += bannerH
         }
@@ -596,48 +601,5 @@ private final class LittlePopupShadowView: NSView {
     override func hitTest(_ point: NSPoint) -> NSView? {
         let hit = super.hitTest(point)
         return hit === self ? nil : hit
-    }
-}
-
-// MARK: - Strip
-
-final class LittleHandoffBannerView: NSView {
-    static let height: CGFloat = 34
-    private let label = NSTextField(labelWithString: "")
-    private let returnButton = NSButton(title: "Return to Agent", target: nil, action: nil)
-    var onReturn: (() -> Void)?
-
-    init(agentName: String, reason: String?) {
-        super.init(frame: .zero)
-        wantsLayer = true
-        layer?.backgroundColor = NSColor(srgbRed: 0.22, green: 0.16, blue: 0.08, alpha: 0.96).cgColor
-        let suffix = reason.map { " (\($0))" } ?? ""
-        label.stringValue = "Controlled by \(agentName) earlier — not isolated for sensitive passwords\(suffix)"
-        label.font = .systemFont(ofSize: 11, weight: .medium)
-        label.textColor = NSColor(srgbRed: 0.99, green: 0.88, blue: 0.68, alpha: 1)
-        label.lineBreakMode = .byTruncatingTail
-        label.maximumNumberOfLines = 1
-        addSubview(label)
-
-        returnButton.bezelStyle = .rounded
-        returnButton.controlSize = .small
-        returnButton.font = .systemFont(ofSize: 11, weight: .semibold)
-        returnButton.target = self
-        returnButton.action = #selector(returnPressed)
-        addSubview(returnButton)
-    }
-
-    required init?(coder: NSCoder) { fatalError() }
-
-    @objc private func returnPressed() { onReturn?() }
-
-    override func layout() {
-        super.layout()
-        returnButton.sizeToFit()
-        let btnW = max(106, ceil(returnButton.frame.width))
-        let btnH = returnButton.frame.height
-        returnButton.frame = NSRect(x: max(8, bounds.width - btnW - 8), y: (bounds.height - btnH) / 2, width: btnW, height: btnH)
-        let labelW = max(0, returnButton.frame.minX - 16)
-        label.frame = NSRect(x: 10, y: (bounds.height - 15) / 2, width: labelW, height: 15)
     }
 }

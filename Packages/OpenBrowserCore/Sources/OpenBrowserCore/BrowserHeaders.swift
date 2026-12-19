@@ -158,11 +158,11 @@ public enum BrowserHeaders {
 
     /// Responsive button compaction tier for `HeaderOverrideBannerView` based on pane width.
     public enum BannerLayoutTier: Equatable, Sendable {
-        /// Wide pane (`>= 420 pt`): `[Abort] | [Pause / Resume] [Dismiss]` (all text labels).
+        /// Wide pane (`>= 420 pt`): the whole line, `[Pause / Resume] [Stop] ✕`.
         case full
-        /// Medium split pane (`260..<420 pt`): `[Abort] | [Pause / Resume] [✕]` (icon Dismiss).
+        /// Medium split pane (`260..<420 pt`): a shorter line, the same buttons.
         case compactDismiss
-        /// Narrow split pane (`< 260 pt`): `[Abort] [⏸/▶] [✕]` (icon Pause/Resume + icon Dismiss).
+        /// Narrow split pane (`< 260 pt`): the shortest line, glyph buttons `[⏸/▶] [⏹] ✕`.
         case compactAll
     }
 
@@ -224,17 +224,17 @@ public enum BrowserHeaders {
             let headerList = headerNames.prefix(maxShown).joined(separator: ", ")
             let extraHeaders = headerNames.count > maxShown ? " +\(headerNames.count - maxShown)" : ""
             let headersPart = headerList.isEmpty ? "" : ": \(headerList)\(extraHeaders)"
-            let ruleWord = ruleCount == 1 ? "rule" : "rules"
             switch tier {
             case .full:
+                // Plain words, who did what (UI audit D4, OpenBrowserCore PageBanner): the header names and rules are in
+                // the tooltip (bannerToolTip), where the line used to list them like a log.
                 if isPaused {
-                    return "Headers paused on this tab\(headersPart) · \(agentDisplayLabel)"
+                    return "Header changes by \(agentDisplayLabel) paused"
                 }
                 if hasConflict {
-                    let detail = conflictSummary ?? "wire headers did not match"
-                    return "Header conflict (\(detail)) · \(agentDisplayLabel) · \(ruleCount) \(ruleWord)"
+                    return "Headers changed by \(agentDisplayLabel), but \(conflictSummary ?? "the page's own headers won")"
                 }
-                return "Headers modified on this tab\(headersPart) · \(agentDisplayLabel)"
+                return "Headers changed by \(agentDisplayLabel)"
             case .compactDismiss:
                 if isPaused {
                     return "Paused\(headersPart) · \(compactScopeLabel)"

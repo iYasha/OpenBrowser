@@ -77,6 +77,7 @@ if [ "${1:-}" != core ]; then
   suite "Extension popup window" scripts/test-extension-popup-window.sh
   suite "Peek dismiss panel" scripts/test-peek-dim-panel.sh
   suite "Shiny toast" scripts/test-shiny-toast.sh
+  suite "Page banner" scripts/test-page-banner.sh
   suite "Docked window accessibility" scripts/test-docked-window-accessibility.sh
   suite "Exception diagnostics" scripts/test-exception-diagnostics.sh
   suite "Window content grabber" scripts/test-window-content-grabber.sh

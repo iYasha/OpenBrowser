@@ -411,6 +411,7 @@ final class LittleWindowController: NSWindowController, NSWindowDelegate, @preco
                 self.shell.stripColor = color
                 // The grey traffic lights are drawn for the strip: dark aqua's pale discs vanish on a light one.
                 window.standardWindowButton(.closeButton)?.superview?.appearance = NSAppearance(named: tones.light ? .aqua : .darkAqua)
+                self.shell.stripAppearance = NSAppearance(named: tones.light ? .aqua : .darkAqua)
             }
             shell.setToolbar(bar)
         }
