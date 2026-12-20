@@ -51,7 +51,8 @@ struct AskOnPageTests {
     @Test func onlyAnUnchangingUnfinishedFindStepNeedsRecovery() {
         var find = AskOnPage.FindState()
         let id = find.begin("cobalt").id
-        var step = AskOnPage.FindStep(forward: false)
+        find.accept(id, quote: false, identifier: 0, count: 3, activeMatch: 2, finalUpdate: true)
+        var step = AskOnPage.FindStep(forward: false, from: find)
         func update(_ identifier: Int, _ count: Int, _ ordinal: Int, final: Bool = false) -> Bool {
             let before = find
             find.accept(id, quote: false, identifier: identifier, count: count, activeMatch: ordinal, finalUpdate: final)
@@ -68,14 +69,20 @@ struct AskOnPageTests {
             #expect(!update(129, 0, 0))
             #expect(!update(129, 3, 2, final: true))
         }
+        for _ in 0..<64 {
+            #expect(!update(130, 3, 3), "a new match is progress even if many frames repeat it")
+        }
+        for _ in 0..<64 {
+            #expect(!update(131, 4, 2), "a changed total is not the stale result")
+        }
         var retries = 0
         for _ in 0..<128 {
-            if update(130, 3, 2) { retries += 1 }
+            if update(132, 3, 2) { retries += 1 }
         }
         #expect(retries == 1 && step.stalled)
-        #expect(!update(130, 3, 3))
+        #expect(!update(132, 3, 3))
         #expect(!step.stalled, "progress cancels a queued retry")
-        for _ in 0..<128 { #expect(!update(130, 3, 3, final: true)) }
+        for _ in 0..<128 { #expect(!update(132, 3, 2, final: true)) }
         for _ in 0..<128 { #expect(!update(-1, 3, 2)) }
     }
 

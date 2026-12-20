@@ -62,16 +62,22 @@ public enum AskOnPage {
     /// on Next or Previous. Track just that step. A fresh search never retries itself.
     public struct FindStep: Sendable {
         public let forward: Bool
+        private let startingCount: Int?
+        private let startingMatch: Int
         private var repeats = 0
         // Allow ordinary duplicate notifications from frames. A stuck step sends thousands per second.
         public var stalled: Bool { repeats >= 32 }
 
-        public init(forward: Bool) { self.forward = forward }
+        public init(forward: Bool, from state: FindState) {
+            self.forward = forward
+            startingCount = state.count
+            startingMatch = state.activeMatch
+        }
 
-        /// True once per run of identical, unfinished replies for one native request.
+        /// Repeated updates for a new count or position are progress, even before the final reply.
         public mutating func needsRetry(_ current: FindState, after previous: FindState) -> Bool {
-            guard !current.finalUpdate, (current.identifier ?? -1) >= 0, (current.count ?? 0) > 0,
-                  current == previous else {
+            guard !current.finalUpdate, (current.identifier ?? -1) >= 0, (startingCount ?? 0) > 0,
+                  current.count == startingCount, current.activeMatch == startingMatch, current == previous else {
                 repeats = 0
                 return false
             }

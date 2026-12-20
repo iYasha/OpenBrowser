@@ -2680,7 +2680,7 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
     func find(_ query: String, forward: Bool, matchCase: Bool = false, purpose: AskOnPage.FindPurpose = .ordinary) {
         guard !query.replacingOccurrences(of: "\r", with: "").isEmpty else { stopFinding(true); return }
         guard let request = prepareFind(query, matchCase: matchCase, purpose: purpose), let browser = visibleRuntime?.browser else { return }
-        if request.id == dispatchedOrdinaryFind { findStep = AskOnPage.FindStep(forward: forward) }
+        if request.id == dispatchedOrdinaryFind { findStep = AskOnPage.FindStep(forward: forward, from: findState) }
         dispatchedOrdinaryFind = purpose == .ordinary ? request.id : nil
         browser.findText(query, forward: forward, matchCase: matchCase, findNext: true,
                          generation: request.id, quote: purpose == .quote)
