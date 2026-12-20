@@ -509,8 +509,8 @@ extension AppDelegate {
         // hitAt=x,y: the view a press there lands on, as the window's hit test finds it, and its superviews
         // (the toolbar's ← over where the hidden traffic lights were, #449). move=1: each says whether
         // a press on it may move the window (mouseDownCanMoveWindow, "+" or "-", #547).
-        if let g = dict["hitAt"]?.split(separator: ",").compactMap({ Double($0) }), g.count == 2, let w = main.window,
-           let root = w.contentView?.superview {
+        if let g = dict["hitAt"]?.split(separator: ",").compactMap({ Double($0) }), g.count == 2,
+           let w = dict["target"] == "little" ? littleWindows.last?.window : main.window, let root = w.contentView?.superview {
             var chain: [String] = []
             var v = root.hitTest(root.superview?.convert(NSPoint(x: g[0], y: w.frame.height - g[1]), from: nil)
                 ?? NSPoint(x: g[0], y: w.frame.height - g[1]))

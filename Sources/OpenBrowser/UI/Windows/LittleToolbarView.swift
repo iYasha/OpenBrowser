@@ -303,6 +303,13 @@ final class LittleToolbarView: NSView {
 
     // MARK: Clicks
 
+    // A long profile name can extend under Copy Link. Keep the pill's normal hit for the toolbar's mouseUp.
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        let hit = super.hitTest(point)
+        if hit === profileChip, link.frame.contains(pill.convert(point, from: superview)) { return pill }
+        return hit
+    }
+
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     override var mouseDownCanMoveWindow: Bool {
@@ -346,7 +353,6 @@ final class LittleToolbarView: NSView {
         } else if pill.frame.contains(p) {
             let q = pill.convert(p, from: self)
             if link.frame.contains(q) { actions.copyURL() }
-            else if !profileChip.isHidden, profileChip.frame.contains(q) { actions.showProfileMenu(profileChip) }
             else if !puzzle.isHidden, puzzle.frame.contains(q) { actions.toggleExtensions() }
             else { actions.openCommandBar() }
         }
@@ -405,7 +411,14 @@ final class LittleProfileChip: AccessibleControlView {
     required init?(coder: NSCoder) { fatalError() }
 
     override var isFlipped: Bool { true }
-    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    // The face, name and chevron all open the menu on press. NSMenu tracks the release.
+    // Don't pass a leftover mouseUp to the address pill.
+    override func hitTest(_ point: NSPoint) -> NSView? { super.hitTest(point) == nil ? nil : self }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override var mouseDownCanMoveWindow: Bool { false }
+    override func mouseDown(with event: NSEvent) { _ = axPress() }
+    override func mouseUp(with event: NSEvent) {}
 
     override func layout() {
         super.layout()

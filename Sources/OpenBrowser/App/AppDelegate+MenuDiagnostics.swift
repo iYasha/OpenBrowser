@@ -14,6 +14,9 @@ extension AppDelegate {
             guard let self else { return }
             let rows = menu.items.filter { !$0.isHidden && !$0.isSeparatorItem }.map(\.title)
             NSLog("OpenBrowser menu shown: %@", rows.joined(separator: "|"))
+            let checked = menu.items.filter { $0.state == .on }.map(\.title)
+            NSLog("OpenBrowser menu tracking: mouseDown=%d checked=%@", NSApp.currentEvent?.type == .leftMouseDown ? 1 : 0,
+                  checked.joined(separator: "|"))
             RunLoop.main.perform(#selector(self.dismissReportedMenu(_:)), target: self, argument: menu,
                                  order: 0, modes: [.eventTracking, .default])
         }
