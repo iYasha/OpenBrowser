@@ -1,0 +1,33 @@
+# The profile chip opens its native menu on the press, while the page has the keys.
+# menuShown observes AppKit starting to track the menu, then dismisses it.
+budget rss=700 stalls50=20
+profile ${FIXTURES}/TwoProfiles
+seed settings.json {"hasSeenImportPrompt":true,"toolbarDefaultMigrated":true,"defaultLinkDestination":{"littleWindow":{}}}
+openbrowser://debug?externalURL=${PAGE}?n=profile
+expect-log GET /page.html\?n=profile
+until-log openbrowser://debug?littleExtensions=ready little extensions ready: .*chip=4,[1-9]
+
+openbrowser://debug?menuShown=next
+expect-log OpenBrowser menu shown: waiting
+openbrowser://debug?clickAt=125,23&target=little
+expect-log OpenBrowser menu shown: Default\|Work$
+expect-log OpenBrowser menu tracking: mouseDown=1 checked=Default$
+
+# Reopen from behind another app. A different checkmark distinguishes this menu from the first.
+openbrowser://debug?littleProfile=Work
+expect-log little profile Work: Work at http://127\.0\.0\.1:[0-9]+/page.html\?n=profile
+cover at 580,225,300,210
+openbrowser://debug?yieldTo=${COVER}
+until-log openbrowser://debug?keyWindow=inactive key window inactive: .* active=0
+until-log openbrowser://debug?littleKeys=inactive little keys inactive: .* key=0
+openbrowser://debug?menuShown=next
+openbrowser://debug?clickAt=100,23&target=little
+expect-log OpenBrowser menu tracking: mouseDown=1 checked=Work$
+
+# At minimum width a long chip reaches under Copy Link. Its centre must still hit the address pill.
+openbrowser://debug?littleProfile=Default
+openbrowser://debug?littleFrame=100,110,480,400
+until-log openbrowser://debug?hitAt=275,23&target=little hit at 275,23: AccessibleControlView < LittleToolbarView
+openbrowser://debug?renameProfile=ResearchAndDevelopmentProjectManagement
+until-log openbrowser://debug?hitAt=245,23&target=little hit at 245,23: LittleProfileChip
+until-log openbrowser://debug?hitAt=275,23&target=little hit at 275,23: AccessibleControlView < LittleToolbarView

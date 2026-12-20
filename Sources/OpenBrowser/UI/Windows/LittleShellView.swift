@@ -420,6 +420,13 @@ final class LittleWindow: NSPanel {
             // OpenBrowser comes forward on the click, but a non-activating panel isn't raised with it: the window
             // stayed behind the app it was clicked over (#641). It comes to the front of its level itself.
             orderFrontRegardless()
+            // NSPanel can consume the activating press even when the chip accepts first mouse.
+            // Hand it to the chip once so its menu tracks the same press and release.
+            if event.type == .leftMouseDown, attachedSheet == nil,
+               let chip = contentView?.superview?.hitTest(event.locationInWindow) as? LittleProfileChip {
+                chip.mouseDown(with: event)
+                return
+            }
         }
         // The page is a Chromium child window. With it key, a press on the bar reached the button
         // but its release never came, so Back, Forward, Refresh, the address and "Open in" did
