@@ -492,6 +492,12 @@ enum BrowserManagerLifecycleTests {
         await askOnPageSnapshotCase()
         findCorrelationCase()
         findAfterLoadCase()
+        findDuringNavigationCase()
+        findOnReplacementPageCase()
+        await findDuringLineDragCase()
+        findBeforeFirstReplyCase()
+        await findAcrossHistoryChangesCase()
+        await findRemovedMatchesCase()
         await linkAndRedirectSpaceRoutingCase()
         await linkTabLeftBehindCase()
         blockedPopupsFromSharedFavoriteCase()
@@ -564,6 +570,281 @@ enum BrowserManagerLifecycleTests {
         browser.setFrameLoading(true)
         browser.setFrameLoading(false)
         expect(observer.findPagesLoaded == [tab, tab], "once the linked page has loaded, the window is told to search it again")
+    }
+
+    @MainActor
+    private static func findPage(at url: String) -> (BrowserManager, Observer, UUID, OpenBrowserPage) {
+        let store = SidebarStore(), observer = Observer()
+        let manager = BrowserManager(store: store, favicons: FaviconCache(), container: NSView())
+        manager.delegate = observer
+        let tab = store.createTab(url: url).id
+        manager.show(tab, focus: false)
+        return (manager, observer, tab, manager.visibleRuntime!.browser)
+    }
+
+    @MainActor
+    private static func findDuringNavigationCase() {
+        let (manager, observer, tab, browser) = findPage(at: "https://example.test/first")
+        manager.find("old", forward: true)
+        browser.setLoading(true)
+        manager.find("provisional", forward: true)
+        let provisional = manager.findState.request!
+        manager.browser(browser, didChangeCommittedLoad: true)
+        browser.navigate(to: "https://example.test/second")
+        manager.browser(browser, didFindMatches: 1, activeMatch: 1, generation: provisional.id, quote: false, identifier: 1, finalUpdate: true)
+        expect(manager.findState.request == nil && observer.findPagesLoaded.isEmpty,
+               "a commit retires the provisional search and ignores its late reply")
+        browser.setLoading(false)
+        browser.setFrameLoading(false)
+        expect(observer.findPagesLoaded == [tab], "the committed page gets one search after a provisional edit")
+
+        browser.setLoading(true)
+        manager.find("before commit", forward: true)
+        manager.browser(browser, didChangeCommittedLoad: true)
+        manager.find("after commit", forward: true)
+        browser.setLoading(false)
+        browser.setFrameLoading(false)
+        expect(manager.findState.request?.query == "after commit" && observer.findPagesLoaded == [tab],
+               "typing on the committed page supersedes the pending refresh")
+        manager.closeAll()
+    }
+
+    @MainActor
+    private static func findOnReplacementPageCase() {
+        let (manager, observer, tab, browser) = findPage(at: "https://example.test/first")
+        manager.find("link", forward: true)
+        browser.setLoading(true)
+        expect(manager.findState.request == nil, "navigation stops the original runtime's search")
+        manager.unload(tab)
+        manager.show(tab, focus: false)
+        let replacement = manager.visibleRuntime!.browser
+        replacement.setLoading(true)
+        manager.browser(replacement, didChangeCommittedLoad: true)
+        replacement.setLoading(false)
+        expect(replacement !== browser && observer.findPagesLoaded.isEmpty,
+               "a replacement runtime cannot inherit the previous page's refresh")
+        manager.closeAll()
+    }
+
+    @MainActor
+    private static func findDuringLineDragCase() async {
+        let url = "https://example.test/diff"
+        let (manager, observer, tab, browser) = findPage(at: url)
+        await resolveAskDocument(manager)
+        let document = manager.askOnPageContext()!
+        manager.find("link", forward: true)
+        let request = manager.findState.request!
+        manager.browser(browser, didFindMatches: 3, activeMatch: 2, generation: request.id, quote: false, identifier: 1, finalUpdate: true)
+        let found = manager.findState
+        for address in ["#L5", "#L5-L6", "#L5-L7", "", "#diff-abc123", "#diff-abc123R39", "#diff-abc123",
+                        "#/archive", "?sort=date", "/changes?view=split#top", ""] {
+            browser.navigate(to: url + address)
+            browser.setFrameLoading(false)
+            expect(manager.findState == found && observer.findPagesLoaded.isEmpty,
+                   "a same-document change to \(address) keeps the match without searching again")
+        }
+        await resolveAskDocument(manager)
+        let freshDocument = manager.askOnPageContext()!
+        expect(freshDocument != document && !manager.isCurrentAskOnPage(document),
+               "returning to the same address cannot restore an earlier Ask document")
+        manager.find("link", forward: false)
+        expect(manager.findState == found, "the first explicit step continues the native search after a history change")
+        manager.browser(browser, didFindMatches: 6, activeMatch: 4, generation: request.id, quote: false, identifier: 2, finalUpdate: true)
+        expect(observer.findStates.last?.count == 6 && observer.findStates.last?.activeMatch == 4,
+               "the bar shows the native result even when matches moved")
+        manager.find("link", forward: true)
+        expect(manager.findState.request == request, "both directions use the original search")
+
+        // A quote lookup remains bound to its exact document, even when ordinary Find could continue.
+        manager.prepareFind("follow-up")
+        let quote = manager.prepareFind("link", purpose: .quote)!
+        var results: [Bool?] = []
+        manager.findAskOnPageQuote("link", in: freshDocument, request: quote,
+                                   isCurrent: { true }) { results.append($0) }
+        browser.navigate(to: url + "#L8")
+        expect(results == [nil] && !browser.guardedEvaluations.removeFirst()(), "the fragment retires the pending quote before dispatch")
+        browser.setFrameLoading(false)
+        manager.browser(browser, didFindMatches: 1, activeMatch: 1, generation: quote.id, quote: true, identifier: 3, finalUpdate: true)
+        expect(manager.findState.request == nil && observer.findPagesLoaded.isEmpty,
+               "a pending quote retires without dispatching the typed follow-up")
+
+        manager.prepareFind("follow-up")
+        manager.find("link", forward: true, purpose: .quote)
+        let highlighted = manager.findState.request!
+        // A load can invalidate Ask before Chromium reports the address. The window refreshes the
+        // conversation on that first callback and clears the citation as AskOnPageService.clear does.
+        browser.setFrameLoading(true)
+        manager.clearAskOnPageQuote()
+        browser.navigate(to: url + "#L8-L9")
+        browser.setFrameLoading(false)
+        browser.setFrameLoading(false)
+        expect(manager.findState.request == nil && observer.findPagesLoaded.isEmpty,
+               "a dispatched citation retires without searching on a frame or history update")
+        manager.find("follow-up", forward: true)
+        let resumed = manager.findState.request!
+        manager.browser(browser, didFindMatches: 1, activeMatch: 1, generation: highlighted.id, quote: true, identifier: 4, finalUpdate: true)
+        expect(manager.findState.request == resumed && manager.findState.count == nil,
+               "a late citation cannot replace the resumed ordinary search")
+        manager.browser(browser, didFindMatches: 1, activeMatch: 1, generation: resumed.id, quote: false, identifier: 5, finalUpdate: true)
+        expect(manager.findState.count == 1, "the explicit follow-up accepts its own result")
+        browser.navigationStarts += 1
+        browser.navigate(to: url + "#L9")
+        expect(manager.findState.request == nil, "a new document ends Find even when only the fragment differs")
+        browser.setFrameLoading(false)
+        browser.setFrameLoading(false)
+        expect(observer.findPagesLoaded == [tab], "the new document requests exactly one search")
+        manager.prepareFind("another follow-up")
+        manager.find("link", forward: true, purpose: .quote)
+        browser.setFrameLoading(true)
+        manager.clearAskOnPageQuote()
+        expect(manager.findState.request == nil && observer.findPagesLoaded == [tab],
+               "an early load retires the citation before the navigation counts")
+        browser.navigationStarts += 1
+        browser.navigate(to: url + "/linked")
+        browser.setFrameLoading(false)
+        browser.setFrameLoading(false)
+        expect(observer.findPagesLoaded == [tab], "a retired citation cannot authorize a search for the draft")
+        manager.prepareFind("another follow-up")
+        manager.find("link", forward: true, purpose: .quote)
+        browser.setLoading(true)
+        manager.browser(browser, didChangeCommittedLoad: true)
+        browser.setLoading(false)
+        expect(manager.findState.request == nil && observer.findPagesLoaded == [tab],
+               "a reload interrupting a citation leaves the follow-up idle")
+        manager.closeAll()
+    }
+
+    @MainActor
+    private static func findBeforeFirstReplyCase() {
+        let url = "https://example.test/diff"
+        let (manager, observer, _, browser) = findPage(at: url)
+        manager.find("link", forward: true)
+        let request = manager.findState.request!
+        browser.navigate(to: url + "#R39")
+        browser.setFrameLoading(false)
+        manager.browser(browser, didFindMatches: 1, activeMatch: 1, generation: request.id, quote: false, identifier: 1, finalUpdate: true)
+        expect(manager.findState.count == 1 && observer.findPagesLoaded.isEmpty,
+               "a search sent before a line change still owns its first reply")
+
+        // Editing an Ask follow-up prepares a generation but hasn't searched the page for these words.
+        manager.prepareFind("follow-up")
+        browser.navigate(to: url + "#R39-R40")
+        browser.setFrameLoading(false)
+        expect(manager.findState.request == nil && observer.findPagesLoaded.isEmpty,
+               "a prepared-only edit remains unsearched after the address change")
+        manager.find("follow-up", forward: true)
+        expect(manager.findState.request?.query == "follow-up", "Return can search the prepared text")
+        manager.prepareFind("new question")
+        browser.setFrameLoading(true)
+        browser.setFrameLoading(false)
+        expect(manager.findState.request == nil && observer.findPagesLoaded.isEmpty, "a frame load never searches the prepared text")
+        browser.setLoading(true)
+        browser.setLoading(false)
+        browser.setFrameLoading(false)
+        expect(observer.findPagesLoaded.isEmpty, "a later reload leaves the retired draft idle")
+        manager.prepareFind("new question")
+        browser.setLoading(true)
+        manager.browser(browser, didChangeCommittedLoad: true)
+        browser.setLoading(false)
+        expect(manager.findState.request == nil && observer.findPagesLoaded.isEmpty,
+               "a reload interrupting a prepared edit cannot submit it")
+        manager.find("new question", forward: true)
+        expect(manager.findState.request?.query == "new question", "explicit input resumes Find after the reload")
+        manager.closeAll()
+    }
+
+    @MainActor
+    private static func findAcrossHistoryChangesCase() async {
+        let url = "https://example.test/view"
+        let (manager, observer, _, browser) = findPage(at: url)
+        func canAsk() -> Bool { manager.canAskFind(query: "word", enabled: true, forward: true) }
+        manager.find("word", forward: true)
+        let search = manager.findState.request!
+        func oldZero() {
+            manager.browser(browser, didFindMatches: 0, activeMatch: 0, generation: search.id, quote: false, identifier: 1, finalUpdate: true)
+        }
+        oldZero()
+        expect(canAsk(), "the searched view has no matches")
+        for address in [url + "#/sent", url + "?sort=date", url] {
+            browser.navigate(to: address)
+            browser.setFrameLoading(false)
+            await resolveAskDocument(manager)
+            oldZero()
+            expect(manager.askOnPageContext()?.url == address && !canAsk(),
+                   "even a late zero cannot authorize Ask after a history change")
+            expect(manager.findState.request == search && observer.findPagesLoaded.isEmpty,
+                   "a zero result stays in the bar without a new search")
+        }
+        manager.find("word", forward: true)
+        let recheck = manager.findState.request!
+        expect(recheck.id != search.id, "a zero at the old address needs a fresh search")
+        oldZero()
+        expect(!canAsk(), "Return waits for a fresh result before offering Ask again")
+        manager.browser(browser, didFindMatches: 0, activeMatch: 0, generation: recheck.id, quote: false, identifier: 2, finalUpdate: true)
+        expect(canAsk(), "a final zero from the explicit recheck can authorize Ask")
+        manager.closeAll()
+    }
+
+    @MainActor
+    private static func findRemovedMatchesCase() async {
+        let (manager, observer, _, browser) = findPage(at: "https://example.test/view")
+        defer { manager.closeAll() }
+
+        // A page removed every match. Chromium keeps answering one step with the old count and
+        // ordinal, without a final result. The same thing happens without a history change.
+        func stalledStep(_ query: String, changeAddress: Bool = false) -> UUID {
+            manager.find(query, forward: true, matchCase: true)
+            let id = manager.findState.request!.id
+            manager.browser(browser, didFindMatches: 3, activeMatch: 2, generation: id, quote: false, identifier: 1, finalUpdate: true)
+            if changeAddress { browser.navigate(to: "https://example.test/inbox") }
+            manager.find(query, forward: false, matchCase: true)
+            for _ in 0..<128 {
+                manager.browser(browser, didFindMatches: 3, activeMatch: 2, generation: id, quote: false, identifier: 2, finalUpdate: false)
+            }
+            expect(manager.findState.request?.id == id, "never reenter native Find from its result callback")
+            return id
+        }
+
+        let old = stalledStep("Cobalt", changeAddress: true)
+        let beforeRetry = observer.findStates.count
+        await drainMainQueue()
+        let fresh = manager.findState.request!
+        expect(fresh.id != old && fresh.query == "Cobalt" && fresh.matchCase && manager.findState.count == nil,
+               "a stalled step after the last match disappears needs one fresh search")
+        expect(observer.findStates.dropFirst(beforeRetry).map { $0.request?.id } == [fresh.id], "one retry for the entire burst")
+        manager.browser(browser, didFindMatches: 3, activeMatch: 2, generation: old, quote: false, identifier: 2, finalUpdate: true)
+        expect(manager.findState.count == nil, "a late result from the stuck search is ignored")
+        for _ in 0..<128 {
+            manager.browser(browser, didFindMatches: 3, activeMatch: 2, generation: fresh.id, quote: false, identifier: 3, finalUpdate: false)
+        }
+        await drainMainQueue()
+        expect(manager.findState.request == fresh, "the fresh search cannot retry itself")
+        manager.browser(browser, didFindMatches: 0, activeMatch: 0, generation: fresh.id, quote: false, identifier: 3, finalUpdate: true)
+        expect(manager.findState.count == 0 && manager.findState.finalUpdate, "the new search can finish with no matches")
+
+        let unchanged = stalledStep("unchanged URL")
+        await drainMainQueue()
+        expect(manager.findState.request?.id != unchanged, "removing all matches can stall a step even at the same address")
+        let completed = stalledStep("completed")
+        manager.browser(browser, didFindMatches: 1, activeMatch: 1, generation: completed, quote: false, identifier: 2, finalUpdate: true)
+        await drainMainQueue()
+        expect(manager.findState.request?.id == completed && manager.findState.count == 1, "a result before the retry cancels it")
+        let superseded = stalledStep("superseded")
+        manager.find("superseded", forward: true, matchCase: true)
+        await drainMainQueue()
+        expect(manager.findState.request?.id == superseded, "a new step in the same search cancels the pending retry")
+        _ = stalledStep("edited")
+        manager.prepareFind("draft")
+        await drainMainQueue()
+        expect(manager.findState.request?.query == "draft", "a queued retry leaves a new draft alone")
+        _ = stalledStep("closed")
+        manager.stopFinding(true)
+        await drainMainQueue()
+        expect(manager.findState.request == nil, "closing Find cancels the retry")
+        _ = stalledStep("navigation")
+        browser.setLoading(true)
+        await drainMainQueue()
+        expect(manager.findState.request == nil, "a queued retry cannot search a new page")
     }
 
     @MainActor

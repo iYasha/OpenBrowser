@@ -307,6 +307,11 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
     private(set) var askOnPageFocusRevision: UInt = 0
     private(set) var findState = AskOnPage.FindState()
     private var findOwner: AskOnPageContext?
+    /// Only an ordinary search sent to the page may run again after navigation.
+    private var dispatchedOrdinaryFind: UUID?
+    private var findStep: AskOnPage.FindStep?
+    /// Keep the current match, but don't offer Ask from a zero at the previous address.
+    private var findAddressChanged = false
     /// The tab whose page load ended the find bar's search, until that load ends.
     private var findAfterLoad = FindAfterLoad()
     /// The main-frame navigation of the tab the bar searched, when it searched: a later one is another page (FindAfterLoad).
@@ -592,6 +597,8 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
         if statusOwner == tabID { clearLinkStatus() }
         invalidateAskOnPageDocument(for: tabID)
         if findOwner?.tabID == tabID { stopFinding(false) }
+        // A replacement page in this tab must not inherit the departing page's pending refresh.
+        _ = findAfterLoad.loadEnded(tabID)
         let wasPlayingVideo = isShowingPlayingVideo
         guard let rt = runtimes.removeValue(forKey: tabID) else { return nil }
         rt.browser.endCaptureFreeze()
@@ -2260,17 +2267,40 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
         return (json["result"] as? [String: Any])?["value"] as? String
     }
 
+    /// History updates and frame loads leave the main document's search running. Searching it again
+    /// would scroll back to the match. Ask edits and citations retire when their document expires.
+    private func updateFindForNavigation(_ rt: TabRuntime, invalidatesAsk: Bool, committed: Bool = false) {
+        guard let owner = findOwner, owner.tabID == rt.tabID, owner.runtime == ObjectIdentifier(rt),
+              let request = findState.request else { return }
+        let ordinary = request.id == dispatchedOrdinaryFind
+        let newPage = committed || FindAfterLoad.loadEndsSearch(navigationNow: rt.browser.navigationStarts, searchedOn: findNavigation)
+        guard newPage || (invalidatesAsk && !ordinary) else { return }
+        stopFinding(false)
+        if ordinary { findAfterLoad.loadStopped(rt.tabID) }
+    }
+
+    /// A link can start loading before the navigation counts. Keep Find's replies owned until
+    /// the navigation is counted so the new page gets searched once.
+    private func advanceNavigationRevision(_ rt: TabRuntime, url: String? = nil) {
+        let before = rt.navigationRevision
+        rt.navigationRevision &+= 1
+        invalidateAskOnPageDocument(for: rt.tabID)
+        if let owner = findOwner, owner.tabID == rt.tabID, owner.navigationRevision == before {
+            findOwner = owner.at(navigationRevision: rt.navigationRevision, url: url ?? owner.url)
+            if url != nil { findAddressChanged = true }
+        }
+    }
+
     func browser(_ browser: OpenBrowserPage, didChangeURL url: String) {
-        guard let id = tabID(of: browser) else { return }
+        guard let id = tabID(of: browser), let rt = runtimes[id] else { return }
         if statusOwner == id { clearLinkStatus() }
-        if findOwner?.tabID == id { stopFinding(false); findAfterLoad.loadStopped(id) }
-        runtimes[id]?.navigationRevision &+= 1
-        invalidateAskOnPageDocument(for: id)
+        updateFindForNavigation(rt, invalidatesAsk: true)
+        advanceNavigationRevision(rt, url: url)
         // A quiet page that navigates leaves the player; a playlist moving on keeps its card.
-        if runtimes[id]?.isAudible != true { nowPlaying?.remove(id) }
+        if !rt.isAudible { nowPlaying?.remove(id) }
         // Our own error page is a data: URL; keep the real address in the model.
         if url.hasPrefix("data:text/html;base64,") { return }
-        runtimes[id]?.style.addressChanged(to: url, in: browser, settings: styleSettings(id))
+        rt.style.addressChanged(to: url, in: browser, settings: styleSettings(id))
         // A restored page has no address yet when it is shown.
         if id == visibleTabID { Perf.visibleSite(browser.isIncognito ? nil : SiteNames.siteHost(of: url)) }
         if !url.isEmpty, url != "about:blank" { store.updateTab(id, url: url) }
@@ -2283,24 +2313,14 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
     }
 
     func browser(_ browser: OpenBrowserPage, didChangeLoading loading: Bool, canGoBack: Bool, canGoForward: Bool) {
-        guard let id = tabID(of: browser) else { return }
-        // Another page in the bar's tab ends its search; a frame's load, which turns loading too, doesn't (FindAfterLoad).
-        if findOwner?.tabID == id, FindAfterLoad.loadEndsSearch(navigationNow: browser.navigationStarts, searchedOn: findNavigation) {
-            stopFinding(false)
-            findAfterLoad.loadStopped(id)
-        }
+        guard let id = tabID(of: browser), let rt = runtimes[id] else { return }
+        updateFindForNavigation(rt, invalidatesAsk: loading)
         // Any frame's load, as WebContents::IsLoading() reads it; the history title's window ends with it too.
-        if loading { runtimes[id]?.historyTitle.started() } else { runtimes[id]?.historyTitle.stopped() }
-        if loading, let rt = runtimes[id] {
-            let before = rt.navigationRevision
-            rt.navigationRevision &+= 1
-            invalidateAskOnPageDocument(for: id)
-            // A load that left the bar's search above (a frame's, or a link's until its new address shows) leaves it the
-            // bar's: the page's answers still count, and the new address ends it and has the new page searched once it
-            // has loaded. Before, the new revision alone made the next answer end it unmarked, so the page wasn't searched.
-            if let owner = findOwner, owner.tabID == id, owner.navigationRevision == before {
-                findOwner = owner.at(navigationRevision: rt.navigationRevision)
-            }
+        if loading {
+            rt.historyTitle.started()
+            advanceNavigationRevision(rt)
+        } else {
+            rt.historyTitle.stopped()
         }
         HitchMonitor.mark(loading ? "load-start" : "load-end")
         if loading { Perf.begin(.pageLoad, id.uuidString) } else {
@@ -2380,6 +2400,8 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
         if committed, id == visibleTabID { Perf.phase("firstPageCommitted") }
         if committed {
             if let runtime = runtimes[id] {
+                // A search started after navigation began still targeted the old document until commit.
+                updateFindForNavigation(runtime, invalidatesAsk: true, committed: true)
                 // Another page committed: the error page is gone (ErrorPageTitle.committed).
                 runtime.errorPageTitle.committed()
                 if runtime.errorPageTitle.namesTab { store.endErrorPage(id) }
@@ -2641,17 +2663,25 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
         guard let owner = findPageContext() else { stopFinding(false); return nil }
         if findOwner != owner { stopFinding(false); findOwner = owner }
         findAfterLoad.searched()
+        findStep = nil
         findNavigation = runtimes[owner.tabID]?.browser.navigationStarts
-        let previous = findState
+        let previous = findState.request
+        // Keep Chromium's selection for stepping. Only a fresh search can confirm a zero for Ask.
+        if findAddressChanged, (findState.count ?? 0) == 0 { findState.clear() }
         let request = findState.begin(query, matchCase: matchCase, purpose: purpose)
-        if previous.request != request { retireAskOnPageQuote() }
-        if previous != findState { delegate?.browserManager(findState: findState) }
+        if previous != request {
+            findAddressChanged = false
+            retireAskOnPageQuote()
+            delegate?.browserManager(findState: findState)
+        }
         return request
     }
 
     func find(_ query: String, forward: Bool, matchCase: Bool = false, purpose: AskOnPage.FindPurpose = .ordinary) {
         guard !query.replacingOccurrences(of: "\r", with: "").isEmpty else { stopFinding(true); return }
         guard let request = prepareFind(query, matchCase: matchCase, purpose: purpose), let browser = visibleRuntime?.browser else { return }
+        if request.id == dispatchedOrdinaryFind { findStep = AskOnPage.FindStep(forward: forward, from: findState) }
+        dispatchedOrdinaryFind = purpose == .ordinary ? request.id : nil
         browser.findText(query, forward: forward, matchCase: matchCase, findNext: true,
                          generation: request.id, quote: purpose == .quote)
     }
@@ -2662,6 +2692,9 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
             runtimes[owner.tabID].flatMap { ObjectIdentifier($0) == owner.runtime ? $0.browser : nil }
         }
         findOwner = nil
+        dispatchedOrdinaryFind = nil
+        findStep = nil
+        findAddressChanged = false
         findState.clear()
         browser?.stopFinding(clearSelection)
         delegate?.browserManager(findState: findState)
@@ -2670,14 +2703,28 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
     func canAskFind(query: String, enabled: Bool, forward: Bool) -> Bool {
         guard findOwner != nil else { return false }
         guard findOwner == findPageContext() else { stopFinding(false); return false }
-        return findState.canAsk(query: query, enabled: enabled, forward: forward)
+        return !findAddressChanged && findState.canAsk(query: query, enabled: enabled, forward: forward)
     }
 
     func browser(_ browser: OpenBrowserPage, didFindMatches count: Int, activeMatch: Int, generation: UUID, quote: Bool, identifier: Int, finalUpdate: Bool) {
         guard let id = tabID(of: browser), id == visibleTabID, findOwner != nil else { return }
         guard findOwner == findPageContext() else { stopFinding(false); return }
+        let previous = findState
         guard findState.accept(generation, quote: quote, identifier: identifier, count: count, activeMatch: activeMatch, finalUpdate: finalUpdate) else { return }
-        delegate?.browserManager(findState: findState)
+        if findStep?.needsRetry(findState, after: previous) == true {
+            // Leave Chromium's result observer before stopping its search. A new edit, step, page
+            // or a result that made progress in the meantime supersedes this retry.
+            DispatchQueue.main.async { [weak self, weak browser] in
+                guard let self, let browser, let step = self.findStep, step.stalled,
+                      let request = self.findState.request, request.id == generation, self.findState.identifier == identifier,
+                      self.visibleRuntime?.browser === browser, self.findOwner == self.findPageContext(),
+                      self.findNavigation == browser.navigationStarts else { return }
+                // A new generation makes the bridge stop the stuck session and search the current text once.
+                self.findState.clear()
+                self.find(request.query, forward: step.forward, matchCase: request.matchCase)
+            }
+        }
+        if findState != previous { delegate?.browserManager(findState: findState) }
     }
 
     func browser(_ browser: OpenBrowserPage, requestsFindAction action: OpenBrowserFindAction) {

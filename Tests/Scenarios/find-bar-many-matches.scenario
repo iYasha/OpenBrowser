@@ -1,0 +1,19 @@
+# With no selectable text Chromium cannot turn a highlight into a page selection.
+# One explicit step should use one native request, even far into a long list.
+openbrowser://open?url=${ORIGIN}/find-drag.html
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(document.body.innerHTML='<p>plum</p>'.repeat(1000),'rows-'+document.querySelectorAll('p').length)"}
+expect-log "value":"rows-1000"
+openbrowser://debug?findQuery=plum
+until-log openbrowser://debug?findBarParts=first findBarParts first: count=1/1000
+repeat 24 openbrowser://debug?findStep=next
+until-log openbrowser://debug?findBarParts=origin findBarParts origin: count=25/1000
+expect-log find generation=\S+ identifier=24 count=1000 ordinal=25 final=true purpose=ordinary
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(history.replaceState(null,'','?page=2'),location.search)"}
+expect-log "value":"\?page=2"
+openbrowser://debug?findBarParts=passive
+expect-log findBarParts passive: count=25/1000
+openbrowser://debug?key=%0D,36,0&target=find
+until-log openbrowser://debug?findBarParts=advanced findBarParts advanced: count=26/1000
+expect-log find generation=\S+ identifier=25 count=1000 ordinal=26 final=true purpose=ordinary
+openbrowser://debug?findStep=close

@@ -1,0 +1,34 @@
+# A citation searches its own words while a typed follow-up remains in the field. Once a fragment
+# change retires the conversation, the field keeps its words until Return searches for them.
+env OPENBROWSER_TIDY_FAKE_MODEL=1
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "askOnPage": true}
+openbrowser://open?url=${ORIGIN}/ask.html
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+openbrowser://action/find
+until-log openbrowser://debug?askOnPage=open ask open: enabled=true canAsk=true messages=0$
+openbrowser://debug?findQuery=How%20do%20reactions%20work%3F
+until-log openbrowser://debug?findBarParts=missing findBarParts missing: ask
+openbrowser://debug?key=%0D,36,0&target=find
+until-log openbrowser://debug?askOnPage=asked ask asked: .*messages=1 finished=true quotes=1
+openbrowser://debug?findQuery=StandBy
+openbrowser://debug?askFindQuote=1
+expect-log find generation=\S+ identifier=[0-9]+ count=1 ordinal=1 final=true purpose=quote
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(history.replaceState(null,'',String.fromCharCode(35)+'L39'),location.hash)"}
+until-log openbrowser://debug?askOnPage=changed ask changed: enabled=true canAsk=true messages=0$
+openbrowser://debug?findBar=followup
+expect-log findBar followup: visible=1 .*query=StandBy$
+openbrowser://debug?findBarParts=idle
+expect-log findBarParts idle: nothing arrows=none
+reject-log find generation=\S+ identifier=[0-9]+ count=1 ordinal=1 final=true purpose=ordinary
+# Reloading after the conversation has ended must not search the retained draft either.
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"location.reload()"}
+until-log openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"performance.getEntriesByType('navigation')[0].type+'-'+document.readyState"} "value":"reload-complete"
+openbrowser://debug?findBar=reloaded
+expect-log findBar reloaded: visible=1 .*query=StandBy$
+openbrowser://debug?findBarParts=reloaded
+expect-log findBarParts reloaded: nothing arrows=none
+reject-log find generation=\S+ identifier=[0-9]+ count=1 ordinal=1 final=true purpose=ordinary
+openbrowser://debug?key=%0D,36,0&target=find
+until-log openbrowser://debug?findBarParts=followup findBarParts followup: count=1/1
+expect-log find generation=\S+ identifier=[0-9]+ count=1 ordinal=1 final=true purpose=ordinary
+openbrowser://debug?findStep=close

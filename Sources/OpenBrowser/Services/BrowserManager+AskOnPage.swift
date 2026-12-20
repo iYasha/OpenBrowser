@@ -13,8 +13,8 @@ struct AskOnPageContext: Equatable {
     let profilePath: String?
     let incognito: Bool
 
-    /// The same page, at the revision a load that leaves it the same page moved its tab to.
-    func at(navigationRevision: UInt) -> AskOnPageContext {
+    /// Advance Find on the same page without adopting another runtime, focus, space or profile.
+    func at(navigationRevision: UInt, url: String) -> AskOnPageContext {
         AskOnPageContext(tabID: tabID, spaceID: spaceID, runtime: runtime, navigationRevision: navigationRevision,
                          focusRevision: focusRevision, url: url, profilePath: profilePath, incognito: incognito)
     }
@@ -138,11 +138,12 @@ extension BrowserManager: AskOnPagePageSource {
     /// Ordinary Find also works in documents that the model cannot read, including PDF.
     func findPageContext() -> AskOnPageContext? {
         guard let rt = visibleRuntime, rt.browser.isCreated, !rt.browser.isClosed, !rt.discarded,
-              rt.browser.isIncognito == store.isIncognito(item: rt.tabID),
-              rt.browser.isIncognito || rt.browser.profilePath == store.profilePath(item: rt.tabID) else { return nil }
+              rt.browser.isIncognito == store.isIncognito(item: rt.tabID) else { return nil }
+        let profilePath = store.profilePath(item: rt.tabID)
+        guard rt.browser.isIncognito || rt.browser.profilePath == profilePath else { return nil }
         return AskOnPageContext(tabID: rt.tabID, spaceID: store.focusedSpaceID(window: windowID), runtime: ObjectIdentifier(rt), navigationRevision: rt.navigationRevision,
                                 focusRevision: askOnPageFocusRevision, url: rt.browser.currentURL,
-                                profilePath: store.profilePath(item: rt.tabID), incognito: rt.browser.isIncognito)
+                                profilePath: profilePath, incognito: rt.browser.isIncognito)
     }
 
     func isCurrentAskOnPage(_ context: AskOnPageContext) -> Bool { askOnPageContext() == context }

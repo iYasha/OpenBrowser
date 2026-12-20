@@ -1,0 +1,60 @@
+# WebKit reports whether a match exists, so OpenBrowser caches the total. A URL change
+# leaves the highlight and scroll position alone until the next explicit step.
+openbrowser://open?url=${WEBKIT}/find-drag.html
+expect-log loaded localhost \(HTTP 200\)
+openbrowser://debug?findQuery=cobalt
+expect-log find generation=\S+ identifier=-1 count=3 ordinal=1 final=true purpose=ordinary
+openbrowser://debug?findStep=next
+until-log openbrowser://debug?findBarParts=second findBarParts second: count=2/3
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(scrollTo(0,640),history.replaceState(null,'',String.fromCharCode(35)+'L25'),location.hash)"}
+expect-log "value":"#L25"
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'line-at-'+scrollY"}
+expect-log "value":"line-at-640"
+openbrowser://debug?findBarParts=line
+expect-log findBarParts line: count=2/3
+
+# Stepping after a line change still starts from the existing selection.
+openbrowser://debug?findStep=next
+until-log openbrowser://debug?findBarParts=continued findBarParts continued: count=3/3
+openbrowser://debug?findStep=previous
+until-log openbrowser://debug?findBarParts=returned findBarParts returned: count=2/3
+
+# Replacing the rows loses the selection. The hidden copy belongs to neither the total nor the position.
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(document.body.innerHTML='<p>cobalt A</p><p>cobalt B</p><p>cobalt C</p><p>cobalt D</p><div hidden>cobalt</div>',history.pushState(null,'','/results'),document.querySelectorAll('p').length)"}
+expect-log "value":4
+openbrowser://debug?findStep=next
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'first: '+getSelection().anchorNode.textContent"}
+expect-log "value":"first: cobalt A"
+openbrowser://debug?findBarParts=replaced
+expect-log findBarParts replaced: count=1/4
+openbrowser://debug?findStep=next
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'second: '+getSelection().anchorNode.textContent"}
+expect-log "value":"second: cobalt B"
+openbrowser://debug?findBarParts=following
+expect-log findBarParts following: count=2/4
+
+# A new visible row before the selection changes its position. A hidden row before it doesn't.
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(document.body.insertAdjacentHTML('afterbegin','<div style=display:none><span>cobalt</span></div><p>cobalt Z</p>'),history.replaceState(null,'','?more'),document.querySelectorAll('p').length)"}
+expect-log "value":5
+openbrowser://debug?findStep=previous
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'back: '+getSelection().anchorNode.textContent"}
+expect-log "value":"back: cobalt A"
+openbrowser://debug?findBarParts=prepended
+expect-log findBarParts prepended: count=2/5
+
+# A different view in the same document leaves just one match. Next must recount.
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(document.body.innerHTML='<p>one cobalt</p>',history.pushState(null,'','/inbox'),document.body.innerText)"}
+expect-log "value":"one cobalt"
+openbrowser://debug?findBarParts=inbox
+expect-log findBarParts inbox: count=2/5
+openbrowser://debug?findStep=next
+until-log openbrowser://debug?findBarParts=single findBarParts single: count=1/1
+
+# Previous must wrap using the new total, even after returning to the same URL.
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(history.replaceState(null,'','?more'),document.body.insertAdjacentHTML('beforeend','<p>cobalt</p>'.repeat(3)),history.replaceState(null,'','/inbox'),document.querySelectorAll('p').length)"}
+expect-log "value":4
+openbrowser://debug?findStep=previous
+until-log openbrowser://debug?findBarParts=last findBarParts last: count=4/4
+openbrowser://debug?findStep=next
+until-log openbrowser://debug?findBarParts=wrapped findBarParts wrapped: count=1/4
+openbrowser://debug?findStep=close
