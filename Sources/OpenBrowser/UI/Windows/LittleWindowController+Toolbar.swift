@@ -264,7 +264,7 @@ extension LittleWindowController {
 
     /// Arc grows the window from a small rectangle under the pointer to its
     /// full frame in about 120 ms (content laid out at full size, no fade).
-    func show() {
+    func show(fromOtherApp: Bool = false) {
         guard let window else { return }
         browsersBehind.putBack(clickedIfKey: false)
         if isCard {
@@ -290,9 +290,22 @@ extension LittleWindowController {
         window.setFrame(start, display: false)
         window.makeKeyAndOrderFront(nil)
         rejoinPage()
-        NSApp.activate(ignoringOtherApps: true)
-        // NSWindow frame animation (animationResizeTime is overridden to 120 ms).
+        // The WindowServer can still report no Space until the 120 ms frame animation runs.
         window.setFrame(final, display: true, animate: true)
+        // The panel can take the keys over the sender without pulling its Space to a desktop.
+        let sender = fromOtherApp ? focusReturn.app.flatMap { NSRunningApplication(processIdentifier: $0) } : nil
+        let sharedSpace = sender.flatMap { WindowSpaces.sharedSpace(of: window, with: $0.processIdentifier) }
+        let opening = LittleWindowActivation.opening(
+            fromOtherApp: fromOtherApp, sharedSpace: sharedSpace,
+            browserInFront: NSWorkspace.shared.frontmostApplication?.processIdentifier == ProcessInfo.processInfo.processIdentifier)
+        focusOnFirstCommit = opening != .activateBrowser
+        if opening == .yieldToSender, let sender {
+            yieldingTo = sender.processIdentifier
+            NSApp.yieldActivation(to: sender)
+            if !sender.activate(from: .current, options: []) { yieldingTo = nil }
+        } else if opening == .activateBrowser {
+            NSApp.activate(ignoringOtherApps: true)
+        }
         shell.frozenSize = nil
         shell.needsLayout = true
         shell.layoutSubtreeIfNeeded()

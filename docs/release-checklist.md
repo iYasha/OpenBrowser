@@ -390,7 +390,11 @@ built release app with a test profile. Note anything that fails in the release's
   window with the Peek open and the card follows; a click on the background 4 pt or more inside
   the window closes it.
 - **#186:** send a link from a full-screen app. The Little Window opens centred on that Space
-  with no switch to the desktop, and a video in it can still go full screen.
+  with no switch to the desktop, and a video in it can still go full screen. Repeat with
+  OpenBrowser full screen on its own Space and the sender beside another app in macOS Split
+  View. Open a link that activates OpenBrowser and leave it alone through page load. Both tiles
+  stay in view behind the panel without a flash of another Space. Type, click and scroll in the
+  page, then close it. The sender is ready for input on the same Space.
 - **#354:** on two displays, with another app full screen on the primary one and OpenBrowser on the
   other: a link that opens a tab, a ⌘-click that opens one behind, a tab whose page has to load,
   a Peek and DevTools all leave the primary display on its full-screen Space.

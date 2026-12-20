@@ -69,6 +69,7 @@
 #                               the browser window: Slack beside it, the app the user was in over it (bystander) (#659)
 #   cover front                 the same app, its window over the browser window and right above the front one of OpenBrowser's
 #                               windows, so every one of them is behind it (Settings too, #1411)
+#   cover fullscreen <url>      the same app full screen. `cover link` opens the local URL in the test copy (requires screen)
 #   cover link                  that app, once in front, brings OpenBrowser forward, as for a link clicked in it (#607)
 #   bystander                   a second app's window over the browser window, as `cover`, that nothing brings forward:
 #                               the app in use on the browser window's display while a link comes from Slack (#659)
@@ -651,11 +652,37 @@ PID=$!
 grep -q '^hold-fds' "$FILE" && exec 3<&- 4<&-
 PIDS+=("$PID")
 
+stop_cover() {
+  [ -n "${COVER:-}" ] || return 0
+  local pid="$COVER" i retry="${FULLSCREEN_COVER:-}"
+  COVER=""
+  kill "$pid" 2>/dev/null
+  # A full-screen cover has to finish leaving its Space before it quits (#1238).
+  for i in $(seq 1 100); do
+    kill -0 "$pid" 2>/dev/null || break
+    # The cover accepts another SIGTERM only after its own retry has failed.
+    if [ "$i" -ge 50 ] && [ "$retry" = 1 ] && [ "$(grep -c '^cover failed to exit full screen' "$OUT/cover.log")" -ge 2 ]; then
+      retry=0
+      kill "$pid" 2>/dev/null
+    fi
+    sleep 0.1
+  done
+  if kill -0 "$pid" 2>/dev/null; then
+    problem "cover $pid did not quit within 10 s"
+    return
+  fi
+  wait "$pid" 2>/dev/null
+  if [ "${FULLSCREEN_COVER:-}" = 1 ]; then
+    grep -q '^cover exited full screen' "$OUT/cover.log" || problem "cover never exited full screen"
+    if grep -q '^cover failed to exit full screen' "$OUT/cover.log"; then problem "cover failed to exit full screen"; fi
+  fi
+}
+
 cleanup() {
   [ -n "$LAUNCH_SLOT" ] && rmdir "$LAUNCH_SLOT" 2>/dev/null
   for p in "${PIDS[@]}"; do kill -KILL "$p" 2>/dev/null; done
   # Waited for, so bash reaps them quietly: unwaited, its "Terminated: 15" line came after the scenario's result.
-  [ -n "${COVER:-}" ] && { kill "$COVER"; wait "$COVER"; } 2>/dev/null
+  stop_cover
   [ -n "${BYSTANDER:-}" ] && { kill "$BYSTANDER"; wait "$BYSTANDER"; } 2>/dev/null
   kill "$SERVER" "$STALLER" "$TRICKLER" "$WS_SERVER" 2>/dev/null
   cp "$DATA"/openbrowser*.log "$OUT/" 2>/dev/null
@@ -795,7 +822,7 @@ while IFS= read -r raw || [ -n "$raw" ]; do
     expect-log)
       shift; re="$*"; found=""
       # chromium.log has the engine's own LOG lines (bridge hooks and patches; the app's go to stdout.log).
-      for _ in $(seq 1 150); do grep -Eq "$re" "$DATA"/openbrowser*.log "$DATA/chromium.log" "$OUT/stdout.log" "$OUT/ws.log" "$OUT/server.log" 2>/dev/null && { found=1; break; }; sleep 0.2; done
+      for _ in $(seq 1 150); do grep -Eq "$re" "$DATA"/openbrowser*.log "$DATA/chromium.log" "$OUT/stdout.log" "$OUT/ws.log" "$OUT/server.log" ${COVER:+"$OUT/cover.log"} 2>/dev/null && { found=1; break; }; sleep 0.2; done
       [ -n "$found" ] || problem "no log line matching: $re" ;;
     until-log)
       shift; cmds=()
@@ -813,7 +840,7 @@ while IFS= read -r raw || [ -n "$raw" ]; do
       [ -n "$found" ] || problem "no log line matching: $re (after ${cmds[*]} every half second for 30 s)" ;;
     reject-log)
       shift; re="$*"
-      ! grep -Eq "$re" "$DATA"/openbrowser*.log "$OUT/stdout.log" "$OUT/ws.log" "$OUT/server.log" 2>/dev/null || problem "a log line matching: $re" ;;
+      ! grep -Eq "$re" "$DATA"/openbrowser*.log "$OUT/stdout.log" "$OUT/ws.log" "$OUT/server.log" ${COVER:+"$OUT/cover.log"} 2>/dev/null || problem "a log line matching: $re" ;;
     expect-file)
       file="$2"; shift 2; re="$*"; found=""
       for _ in $(seq 1 150); do
@@ -853,6 +880,10 @@ while IFS= read -r raw || [ -n "$raw" ]; do
       else
         if [ "${2:-}" = "at" ]; then "$OUT/cover" "$PID" "$3" >"$OUT/cover.log" 2>&1 & COVER=$!
         elif [ "${2:-}" = "front" ]; then "$OUT/cover" "$PID" front >"$OUT/cover.log" 2>&1 & COVER=$!
+        elif [ "${2:-}" = "fullscreen" ]; then
+          grep -q '^requires screen' "$FILE" || { problem "cover fullscreen: requires screen"; continue; }
+          FULLSCREEN_COVER=1
+          "$OUT/cover" "$PID" fullscreen "$3" "${APP_DATA:?missing scenario data directory}" >"$OUT/cover.log" 2>&1 & COVER=$!
         else "$OUT/cover" "$PID" >"$OUT/cover.log" 2>&1 & COVER=$!; fi
         for _ in $(seq 1 50); do grep -q '^covering' "$OUT/cover.log" && break; sleep 0.2; done
         if grep -q '^covering' "$OUT/cover.log"; then
@@ -1157,6 +1188,7 @@ count_faults
 sleep 3
 collect_crash_reports "$HOME/Library/Logs/DiagnosticReports" "$STARTED" "$OUT" "${PIDS[@]}"
 
+if [ "${FULLSCREEN_COVER:-}" = 1 ]; then stop_cover; fi
 result="passed"; [ ${#PROBLEMS[@]} -eq 0 ] || result="FAILED"
 echo "$NAME: $result"
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
