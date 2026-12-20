@@ -19,8 +19,8 @@ until-log openbrowser://debug?findBarParts=continued findBarParts continued: cou
 openbrowser://debug?findStep=previous
 until-log openbrowser://debug?findBarParts=returned findBarParts returned: count=2/3
 
-# Replacing the rows loses the selection. Check both the native match and the bar.
-openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(document.body.innerHTML='<p>cobalt A</p><p>cobalt B</p><p>cobalt C</p><p>cobalt D</p>',history.pushState(null,'','/results'),document.querySelectorAll('p').length)"}
+# Replacing the rows loses the selection. The hidden copy belongs to neither the total nor the position.
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(document.body.innerHTML='<p>cobalt A</p><p>cobalt B</p><p>cobalt C</p><p>cobalt D</p><div hidden>cobalt</div>',history.pushState(null,'','/results'),document.querySelectorAll('p').length)"}
 expect-log "value":4
 openbrowser://debug?findStep=next
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'first: '+getSelection().anchorNode.textContent"}
@@ -33,8 +33,8 @@ expect-log "value":"second: cobalt B"
 openbrowser://debug?findBarParts=following
 expect-log findBarParts following: count=2/4
 
-# A new row before the selection changes its position without removing it.
-openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(document.body.insertAdjacentHTML('afterbegin','<p>cobalt Z</p>'),history.replaceState(null,'','?more'),document.querySelectorAll('p').length)"}
+# A new visible row before the selection changes its position. A hidden row before it doesn't.
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(document.body.insertAdjacentHTML('afterbegin','<div style=display:none><span>cobalt</span></div><p>cobalt Z</p>'),history.replaceState(null,'','?more'),document.querySelectorAll('p').length)"}
 expect-log "value":5
 openbrowser://debug?findStep=previous
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'back: '+getSelection().anchorNode.textContent"}

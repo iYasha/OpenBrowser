@@ -788,11 +788,27 @@ final class WebKitBrowser: OpenBrowserPage, WKNavigationDelegate, WKUIDelegate, 
     const range = document.createRange();
     range.selectNodeContents(body);
     range.setEnd(match.startContainer, match.startOffset);
-    const index = count(range.toString()) + 1;
-    // DOM ranges can include hidden text. Use the position only if it agrees with the rendered total.
+    const before = count(range.toString());
+    if (!before) return {count: result.count, selected: 1};
     range.selectNodeContents(body);
     range.setStart(match.endContainer, match.endOffset);
-    if (index + count(range.toString()) === result.count) result.selected = index;
+    const after = count(range.toString());
+    if (before + 1 + after === result.count) return {count: result.count, selected: before + 1};
+
+    // Range text includes hidden copies that innerText omits. Only on disagreement, check
+    // matching text nodes up to WebKit's selection without changing it or scrolling the page.
+    const nodes = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    let index = 1;
+    for (let node; (node = nodes.nextNode());) {
+        if (node === match.startContainer) {
+            result.selected = index + count(node.data.slice(0, match.startOffset));
+            break;
+        }
+        const hits = count(node.data);
+        if (!hits) continue;
+        range.selectNodeContents(node);
+        if (range.getClientRects().length && getComputedStyle(node.parentElement).visibility === 'visible') index += hits;
+    }
     return result;
     """
 
