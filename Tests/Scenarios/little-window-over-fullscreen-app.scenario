@@ -1,0 +1,49 @@
+# LaunchServices opens a link from a full-screen app with OpenBrowser full screen elsewhere.
+# The cover watches its Space throughout, including while the slow image loads without input.
+requires screen
+env OPENBROWSER_TEST_BACKGROUND=0
+budget rss=800 stalls50=30
+# The link starts a second profile, so the page view can arrive after the panel takes the keys.
+profile ${FIXTURES}/TwoProfiles
+seed settings.json {"hasSeenImportPrompt":true,"toolbarDefaultMigrated":true,"defaultLinkDestination":{"littleWindow":{"space":"A0000000-0000-0000-0000-000000000002"}}}
+openbrowser://open?url=${PAGE}?n=main
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+openbrowser://debug?activate=1
+openbrowser://debug?fullscreen=1
+until-log openbrowser://debug?windowState=ready window state ready: main0 fullscreen=1 visible=1 onSpace=1 layout=1
+cover fullscreen ${PAGE}?slowimg=3
+openbrowser://debug?yieldTo=${COVER}
+until-log openbrowser://debug?activations=before activations before: active=0
+openbrowser://debug?windowState=before
+expect-log window state before: main0 fullscreen=1 visible=1 onSpace=0
+cover link
+expect-log link opened in the test copy
+expect-log GET /page.html\?slowimg=3
+openbrowser://debug?windowState=loading
+expect-log window state loading: main0 fullscreen=1 visible=1 onSpace=0
+expect-log window state loading: little0 fullscreen=0 primary=0 visible=1 onSpace=1
+expect-log GET /icon-blue.png\?delay=3
+until-log openbrowser://debug?target=little&cdp=Runtime.evaluate&params={"expression":"document.readyState+'-'+document.hasFocus()"} "value":"complete-true"
+# The sender keeps the front while the panel takes the keyboard. Check both before any click.
+openbrowser://debug?littleFocus=loaded
+expect-log little focus loaded: active=[01] key=little0 over=0
+expect-log cover back in front for the link
+openbrowser://debug?windowState=loaded
+expect-log window state loaded: little0 fullscreen=0 primary=0 visible=1 onSpace=1
+openbrowser://debug?target=little&cdp=Runtime.evaluate&params={"expression":"onkeydown=e=>{if(e.key==='a')window.typed=true};onclick=()=>window.clicked=true;'listening'"}
+expect-log "value":"listening"
+openbrowser://debug?key=a,0,0&target=key
+openbrowser://debug?clickAt=200,200&target=little
+openbrowser://debug?target=little&cdp=Runtime.evaluate&params={"expression":"'typed '+window.typed+' clicked '+window.clicked"}
+expect-log "value":"typed true clicked true"
+openbrowser://debug?littleFocus=clicked
+expect-log little focus clicked: active=[01] key=little0 over=0
+openbrowser://action/closeLittleWindows
+openbrowser://debug?windowState=closed
+expect-log window state closed: little shown=0
+expect-log window state closed: main0 fullscreen=1 visible=1 onSpace=0
+reject-log left the cover's full-screen Space
+reject-log link missed the test copy
+
+openbrowser://debug?fullscreen=0
+expect-log full screen: left

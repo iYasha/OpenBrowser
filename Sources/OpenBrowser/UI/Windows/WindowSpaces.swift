@@ -28,11 +28,28 @@ enum WindowSpaces {
         }
     }
 
-    static func space(of window: NSWindow) -> LittleWindowActivation.Space {
-        guard let connection, let spacesForWindows, let spaceType, window.windowNumber > 0,
-              let list = spacesForWindows(connection(), 7, [window.windowNumber] as CFArray)?.takeRetainedValue() as? [NSNumber]
-        else { return .unknown }
+    private static func spaces(of number: Int) -> [NSNumber] {
+        guard let connection, let spacesForWindows, number > 0 else { return [] }
+        return spacesForWindows(connection(), 7, [number] as CFArray)?.takeRetainedValue() as? [NSNumber] ?? []
+    }
+
+    private static func kind(of ids: [NSNumber]) -> LittleWindowActivation.Space {
+        guard let connection, let spaceType else { return .unknown }
         let cid = connection()
-        return LittleWindowActivation.space(types: list.map { spaceType(cid, $0.uint64Value) })
+        return LittleWindowActivation.space(types: ids.map { spaceType(cid, $0.uint64Value) })
+    }
+
+    static func space(of window: NSWindow) -> LittleWindowActivation.Space {
+        kind(of: spaces(of: window.windowNumber))
+    }
+
+    /// Split View can have no owner pid. Match a visible window of the sender by Space ID
+    /// so a full-screen window on another display doesn't count.
+    static func sharedSpace(of window: NSWindow, with pid: pid_t) -> LittleWindowActivation.Space? {
+        let ids = spaces(of: window.windowNumber)
+        guard window.isOnActiveSpace, ids.count == 1, StackedWindow.onScreen().contains(where: {
+            $0.pid == pid && $0.layer == 0 && spaces(of: $0.number) == ids
+        }) else { return nil }
+        return kind(of: ids)
     }
 }

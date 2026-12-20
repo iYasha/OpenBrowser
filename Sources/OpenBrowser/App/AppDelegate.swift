@@ -1804,7 +1804,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         if activate {
             w.focusReturn = LittleWindowReturn(app: frontmostApps.returnApp(at: store.clock.now))
             w.browsersBehind = behind
-            w.show()
+            w.show(fromOtherApp: fromOtherApp)
         } else {
             w.orderFrontInBackground()
         }

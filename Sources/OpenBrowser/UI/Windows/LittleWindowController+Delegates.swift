@@ -325,6 +325,10 @@ extension LittleWindowController {
         }
         if committed {
             browser.mainDocumentCommitted()
+            if browser === self.browser, focusOnFirstCommit {
+                focusOnFirstCommit = false
+                if let window, window.isKeyWindow, window.firstResponder === window { focusPage() }
+            }
             if browser === self.browser { stripColor.committed() }
             pageStyle.committed(browser, settings: pageStyleSettings)
         }

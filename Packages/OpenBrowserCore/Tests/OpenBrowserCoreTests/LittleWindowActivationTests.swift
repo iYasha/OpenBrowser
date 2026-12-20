@@ -19,4 +19,21 @@ struct LittleWindowActivationTests {
         #expect(LittleWindowActivation.space(types: [2]) == .unknown)
         #expect(LittleWindowActivation.staysNonActivating(on: .unknown))
     }
+
+    @Test func onlyExternalLinksOnTheSendersFullScreenLeaveItInFront() {
+        typealias Activation = LittleWindowActivation
+        let cases: [(external: Bool, shared: Activation.Space?, browserInFront: Bool, expected: Activation.Opening)] = [
+            (true, .fullScreen, true, .yieldToSender),
+            (true, .fullScreen, false, .keepSender),
+            (true, .desktop, false, .activateBrowser),
+            (true, .unknown, true, .activateBrowser),
+            (true, nil, false, .activateBrowser),
+            (false, .fullScreen, true, .activateBrowser),
+            (false, .fullScreen, false, .activateBrowser),
+        ]
+        for c in cases {
+            #expect(Activation.opening(fromOtherApp: c.external, sharedSpace: c.shared,
+                                       browserInFront: c.browserInFront) == c.expected)
+        }
+    }
 }

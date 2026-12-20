@@ -30,4 +30,13 @@ public enum LittleWindowActivation {
     /// Whether the window stays non-activating on `space`: anywhere but a desktop, where it may be over another app's
     /// full screen. It never goes back to being one: a window on a desktop stays there.
     public static func staysNonActivating(on space: Space) -> Bool { space != .desktop }
+
+    public enum Opening { case activateBrowser, yieldToSender, keepSender }
+
+    /// LaunchServices may already have brought OpenBrowser forward. Only give the front back
+    /// when the sender and panel are known to share a full-screen Space.
+    public static func opening(fromOtherApp: Bool, sharedSpace: Space?, browserInFront: Bool) -> Opening {
+        guard fromOtherApp, sharedSpace == .fullScreen else { return .activateBrowser }
+        return browserInFront ? .yieldToSender : .keepSender
+    }
 }

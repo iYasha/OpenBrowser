@@ -185,6 +185,10 @@ final class LittleWindowController: NSWindowController, NSWindowDelegate, @preco
     /// The app the window was opened over (a link from it, the shortcut pressed in it), which gets
     /// the keyboard back as the window closes (#430). AppDelegate keeps it up to date.
     var focusReturn = LittleWindowReturn(app: nil)
+    /// LaunchServices gave OpenBrowser the front for a link. Take the keys once it goes back to this sender.
+    var yieldingTo: pid_t?
+    /// The panel can take the keys before a newly opened profile has a page view to give them to.
+    var focusOnFirstCommit = false
     /// The page moved into a tab of the browser window (Open in): that's where the keyboard goes.
     var movedToTab = false
     var handedBack = false
@@ -478,7 +482,17 @@ final class LittleWindowController: NSWindowController, NSWindowDelegate, @preco
             }
         }
         NotificationCenter.default.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.commandBarOpenBrowserLeft() }
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.commandBarOpenBrowserLeft()
+                guard let sender = self.yieldingTo else { return }
+                self.yieldingTo = nil
+                // The instance used to request activation can still report the sender inactive here.
+                if NSRunningApplication(processIdentifier: sender)?.isActive == true,
+                   let window = self.window, window.isVisible, window.isOnActiveSpace {
+                    self.takeKeyboard()
+                }
+            }
         }
         commandBar.onNoticeSettings = { [weak self] in self?.app.showSettingsWindow(on: SettingsPlace(.profiles)) }
         commandBar.onNoticeLearnMore = { [weak self] in self?.app.openInNormalWindow(MainWindowController.privacyPage) }
