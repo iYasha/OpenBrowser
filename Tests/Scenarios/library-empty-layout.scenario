@@ -5,6 +5,8 @@ openbrowser://open?url=${PAGE}?n=library-empty-layout
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 openbrowser://action/viewDownloads
 expect-log library covers the tab list
+# The Library is visible before the sidebar has finished expanding to its full width.
+wait 1
 snapshot LibraryEmptyView library-empty-downloads-short
 openbrowser://debug?windowSize=1100x850
 snapshot LibraryEmptyView library-empty-downloads-tall

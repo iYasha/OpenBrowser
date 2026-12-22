@@ -34,8 +34,13 @@ openbrowser://debug?shadowMacOS=27
 wait 1
 openbrowser://debug?drawnShadow=on27_0
 expect-log drawn shadow on27_0: system=true drawn=none window=\d+ shadowWindow=0$
+openbrowser://debug?shadowMacOS=26
+wait 1
+openbrowser://debug?drawnShadow=on26
+expect-log drawn shadow on26: system=false drawn=(active|inactive) visible=true below=true
+# Clearing the override restores the host's policy, including the system shadow on 27.0–27.2.
 openbrowser://debug?shadowMacOS=0
 wait 1
 openbrowser://debug?drawnShadow=back
-expect-log drawn shadow back: system=false drawn=(active|inactive) visible=true below=true
+expect-log host=(drawn drawn shadow back: system=false drawn=(active|inactive) visible=true below=true|system drawn shadow back: system=true drawn=none window=\d+ shadowWindow=0$)
 reject-log fault:

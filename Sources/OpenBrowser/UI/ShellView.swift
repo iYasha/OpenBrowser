@@ -2107,6 +2107,13 @@ final class ShellView: NSView {
         contentFullscreen = s.fullscreen
         needsLayout = true
         layoutSubtreeIfNeeded()
+        // AppKit can cache a symbol at a fractional position along the slide. At rest the
+        // sidebar toggle and link then sit a pixel to the left. Redraw once at the final origin.
+        func redrawImages(in view: NSView) {
+            if view is NSImageView { view.needsDisplay = true }
+            else { for child in view.subviews where !child.isHidden { redrawImages(in: child) } }
+        }
+        for card in paneCards where card.showToolbar { redrawImages(in: card.toolbarHost) }
         // Back at their docked spot (or, sliding out, hidden by the completion below in this same turn).
         (window as? OpenBrowserWindow)?.positionTrafficLights()
         endSlideReadout()

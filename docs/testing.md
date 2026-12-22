@@ -199,6 +199,10 @@ header, favorites, sidebar rows, dock, URL pill, the toolbar in its normal, deve
 split-pane forms and the split row, plain and being renamed. A difference over 0.05 % of
 pixels fails, with a red diff image next to the new snapshot.
 
+By default a snapshot uses `Tests/Snapshots/<name>.png`. For a verified difference in system
+rendering, keep the shared reference and add a sibling such as `<name>.macos27.png`. Both
+recording and comparison select that file on macOS 27. Each run checks exactly one image.
+
 References are drawn at 2x, so snapshots are judged and recorded only with the test window on a
 Retina screen. On a 1x display (an external monitor that `OPENBROWSER_TEST_SCREEN` picks) the view's text
 and images are drawn at 1x and scaled up, so the scenario writes `<name>.1x.png`, notes "not

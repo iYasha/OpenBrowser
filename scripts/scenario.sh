@@ -56,6 +56,7 @@
 #   env <NAME=value>            passed to OpenBrowser
 #   arg <--switch=value>        on OpenBrowser's command line, for Chromium (the first launch only: a
 #                               relaunch drops it)
+#   arg-macos <major> <switch>  like arg, only on that macOS major version
 #   extension <folder>          copied into the data folder's Extensions/ before launch, as an
 #                               import leaves an extension
 #   profile <folder>            its contents copied into the data folder before launch: files an
@@ -655,7 +656,7 @@ expand() { local s="$1"; s="${s//\$\{DATA\}/$DATA}"; s="${s//\$\{FIXTURES\}/$FIX
 # AppKit asks "reopen windows?" after a test copy was killed, and that modal blocks every command;
 # OpenBrowser restores its own windows from windows.json, so AppKit's restoration is off.
 app_args=(-ApplePersistenceIgnoreState YES)
-while read -r _ a; do app_args+=("$(expand "$a")"); done < <(grep '^arg ' "$FILE")
+while IFS= read -r a; do app_args+=("$(expand "$a")"); done < <(scenario_arguments "$FILE")
 while read -r _ f; do mkdir -p "$DATA/Extensions" && cp -R "$(expand "$f")" "$DATA/Extensions/"; done < <(grep '^extension ' "$FILE")
 while read -r _ f; do cp -R "$(expand "$f")/." "$DATA/"; done < <(grep '^profile ' "$FILE")
 # The pinned binary reads the previous name of the list refresh marker.
@@ -893,7 +894,7 @@ while IFS= read -r raw || [ -n "$raw" ]; do
       done
       [ -n "$found" ] || problem "no line in $file matching: $re" ;;
     snapshot)
-      shot="$OUT/snapshots/$3.png"; ref="$ROOT/Tests/Snapshots/$3.png"
+      shot="$OUT/snapshots/$3.png"; ref=$(snapshot_reference "$ROOT/Tests/Snapshots" "$3")
       # A name shot twice (before and after a relaunch) must not find the first file and stop waiting.
       shot1x="$OUT/snapshots/$3.1x.png"
       mkdir -p "$OUT/snapshots"; rm -f "$shot" "$shot1x"; send "openbrowser://debug?snapshot=$2&out=$shot"
@@ -1192,7 +1193,7 @@ while IFS= read -r raw || [ -n "$raw" ]; do
       fi
       rm -rf "$APP" && mv "$next" "$APP"
       echo "  OpenBrowser.app replaced by $version${2:+ on another Chrome}" ;;
-    fresh|requires|port|seed|env|arg|extension|profile|home|home-file|data-symlink|crash-report|hold-fds|ends-a-page|info-plist-unreadable) ;;
+    fresh|requires|port|seed|env|arg|arg-macos|extension|profile|home|home-file|data-symlink|crash-report|hold-fds|ends-a-page|info-plist-unreadable) ;;
     *) problem "unknown scenario line: $line" ;;
   esac
 done < "$FILE"
