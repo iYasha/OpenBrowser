@@ -7,6 +7,11 @@
 # user activation, so Chromium holds nothing) showed Arc's canvas, white while websites are light (FFFFFFx60). Colours
 # are sampled at the page's centre every frame from just before each link is followed (openbrowser://debug?pageColours=).
 # nas.local is the fixture server under another name: another site, so another renderer.
+# On macOS 27 the window image omits the GPU process's page layer. Have Chromium composite
+# in software for this probe so the window server includes the page in every frame.
+arg-macos 27 --disable-gpu-compositing
+# The test display renders the same square and dark page as 417DD6 and 0F161E. On the built-in
+# display the dark swatch can shift from 10151D to 10161E for one frame and back.
 budget rss=900 stalls50=40
 pace 0.5
 arg --host-resolver-rules=MAP nas.local 127.0.0.1
@@ -21,12 +26,12 @@ openbrowser://open?url=${ORIGIN}/light-link.html?block=1%26to=${LOCALNET}/dark-s
 # A tab's first page waits for the ad filter's rules: each watch starts once the page it leaves from is on screen.
 expect-log GET /light-link.html\?block=1
 wait 3
-until-log openbrowser://debug?pageColours=start1&seconds=0.3 OpenBrowser page colours start1: 507[BC]D0x[0-9]+$
+until-log openbrowser://debug?pageColours=start1&seconds=0.3 OpenBrowser page colours start1: (507[BC]D0|417DD6)x[0-9]+$
 openbrowser://debug?pageColours=clicked&seconds=5
 openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mousePressed","x":100,"y":100,"button":"left","buttons":1,"clickCount":1}
 openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mouseReleased","x":100,"y":100,"button":"left","buttons":0,"clickCount":1}
 wait 6
-expect-log OpenBrowser page colours clicked: (507[BC]D0x[0-9]+ )+10151Dx[0-9]+$
+expect-log OpenBrowser page colours clicked: ((507[BC]D0|417DD6)x[0-9]+ )+(10151Dx[0-9]+( 10161Ex1 10151Dx[0-9]+)?|0F161Ex[0-9]+)$
 reject-log OpenBrowser page colours clicked: (.* )?FFFFFFx
 
 # The page follows the link itself (its script, with no click on it): Chromium shows no page between them then, only
@@ -39,5 +44,5 @@ until-log openbrowser://debug?pageColours=start2&seconds=0.3 OpenBrowser page co
 openbrowser://debug?pageColours=unclicked&seconds=5
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(location.href=go.href,'followed')"}
 wait 6
-expect-log OpenBrowser page colours unclicked: F5F5F5x[0-9]+ (.* )?10151Dx[0-9]+$
+expect-log OpenBrowser page colours unclicked: F5F5F5x[0-9]+ (.* )?(10151Dx[0-9]+( 10161Ex1 10151Dx[0-9]+)?|0F161Ex[0-9]+)$
 reject-log OpenBrowser page colours unclicked: (.* )?FFFFFFx

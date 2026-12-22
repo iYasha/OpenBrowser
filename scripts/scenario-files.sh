@@ -1,4 +1,33 @@
 #!/bin/bash
+scenario_macos_major() {
+  printf '%s\n' "${OPENBROWSER_SCENARIO_MACOS:-$(sw_vers -productVersion | cut -d. -f1)}"
+}
+
+# Each line is one Chromium argument, including any embedded spaces.
+scenario_arguments() {
+  local kind value major=""
+  while read -r kind value; do
+    if [ "$kind" = arg-macos ]; then
+      [ -n "$major" ] || major=$(scenario_macos_major)
+      [ "${value%% *}" = "$major" ] || continue
+      value=${value#* }
+    fi
+    printf '%s\n' "$value"
+  done < <(grep -E '^arg(-macos)? ' "$1")
+}
+
+# Some system glyphs rasterize differently between macOS releases. Select one reference
+# before comparing, so recording on a newer Mac also preserves the older drawing.
+snapshot_reference() {
+  local major
+  major=$(scenario_macos_major)
+  if [ -f "$1/$2.macos$major.png" ]; then
+    printf '%s\n' "$1/$2.macos$major.png"
+  else
+    printf '%s\n' "$1/$2.png"
+  fi
+}
+
 # Run each scenario containing a snapshot. Keep the first output when a retry is needed.
 run_snapshots() {
   local directory="$1" output="$2" runner="$3" file name
@@ -62,7 +91,7 @@ older_macos_reason() {
   local needed why have
   needed=$(sed -n 's/^requires macos  *\([0-9][0-9]*\).*/\1/p' "$1" | head -1)
   [ -n "$needed" ] || return 1
-  have=${OPENBROWSER_SCENARIO_MACOS:-$(sw_vers -productVersion | cut -d. -f1)}
+  have=$(scenario_macos_major)
   [ "$have" -lt "$needed" ] || return 1
   why=$(sed -n 's/^requires macos  *[0-9][0-9]*  *//p' "$1" | head -1)
   echo "needs macOS $needed${why:+: $why}"

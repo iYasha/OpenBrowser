@@ -11,6 +11,10 @@
 # only a few are asked for. A tab's first page waits for the ad filter's rules, seconds on a busy Mac, with nothing in
 # the tab yet, and its first picture can come seconds after it has loaded: each watch starts once the page it leaves
 # from is on screen (until-log).
+# On macOS 27 the window image omits the GPU process's page layer. Have Chromium composite
+# in software for this probe so the window server includes the page in every frame.
+arg-macos 27 --disable-gpu-compositing
+# The virtual Retina display maps the same CSS menu, blue and red to 262F34, 417DD6 and D84942.
 budget rss=1100 stalls50=60 perfcpu=1
 pace 0.2
 seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": true, "websiteAppearance": "light"}
@@ -19,7 +23,7 @@ seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true,
 openbrowser://open?url=${ORIGIN}/admin-menu.html?page=dashboard
 expect-log GET /admin-menu.html\?page=dashboard
 wait 3
-until-log openbrowser://debug?pageColours=start1&seconds=0.3&at=20,300 OpenBrowser page colours start1: 282F34x[0-9]+$
+until-log openbrowser://debug?pageColours=start1&seconds=0.3&at=20,300 OpenBrowser page colours start1: (282F34|262F34)x[0-9]+$
 openbrowser://debug?pageColours=clicked-menu&seconds=7&at=20,300
 openbrowser://debug?pageColours=clicked-middle&seconds=7
 openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mousePressed","x":40,"y":60,"button":"left","buttons":1,"clickCount":1}
@@ -32,8 +36,8 @@ openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mousePressed","
 openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mouseReleased","x":40,"y":60,"button":"left","buttons":0,"clickCount":1}
 wait 5
 expect-log GET /admin-menu.html\?page=posts&delay=0.3
-expect-log OpenBrowser page colours clicked-menu: 282F34x[0-9]+$
-expect-log OpenBrowser page colours clicked-middle: ((507[BC]D0|CA564A)x[0-9]+ ?){2,}$
+expect-log OpenBrowser page colours clicked-menu: (282F34|262F34)x[0-9]+$
+expect-log OpenBrowser page colours clicked-middle: ((507[BC]D0|417DD6|CA564A|D84942)x[0-9]+ ?){2,}$
 
 # Back and Forward between them, the pages kept for it.
 openbrowser://debug?pageColours=back-menu&seconds=8&at=20,300
@@ -48,39 +52,42 @@ openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(history.forward(
 wait 1.2
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(history.back(),'back')"}
 wait 4.5
-expect-log OpenBrowser page colours back-menu: 282F34x[0-9]+$
-expect-log OpenBrowser page colours back-middle: ((507[BC]D0|CA564A)x[0-9]+ ?){2,}$
+expect-log OpenBrowser page colours back-menu: (282F34|262F34)x[0-9]+$
+expect-log OpenBrowser page colours back-middle: ((507[BC]D0|417DD6|CA564A|D84942)x[0-9]+ ?){2,}$
 
 # The same links followed by the page's own script, with no click on them, more of them than the back/forward cache
 # keeps, so old pages go while the page area is watched.
 openbrowser://open?url=${ORIGIN}/admin-menu.html?page=dashboard%26auto=0.6
 expect-log GET /admin-menu.html\?page=dashboard&auto=0.6
 wait 2
-until-log openbrowser://debug?pageColours=start2&seconds=0.3&at=20,300 OpenBrowser page colours start2: 282F34x[0-9]+$
+until-log openbrowser://debug?pageColours=start2&seconds=0.3&at=20,300 OpenBrowser page colours start2: (282F34|262F34)x[0-9]+$
 openbrowser://debug?pageColours=script-menu&seconds=14&at=20,300
 openbrowser://debug?pageColours=script-middle&seconds=14
 wait 15
-expect-log OpenBrowser page colours script-menu: 282F34x[0-9]+$
-expect-log OpenBrowser page colours script-middle: ((507[BC]D0|CA564A)x[0-9]+ ?){4,}$
+expect-log OpenBrowser page colours script-menu: (282F34|262F34)x[0-9]+$
+expect-log OpenBrowser page colours script-middle: ((507[BC]D0|417DD6|CA564A|D84942)x[0-9]+ ?){4,}$
 
 # A site that says no-store.
 openbrowser://open?url=${ORIGIN}/admin-menu.html?page=dashboard%26nostore=1%26auto=0.6
 expect-log GET /admin-menu.html\?page=dashboard&nostore=1&auto=0.6
 wait 2
-until-log openbrowser://debug?pageColours=start3&seconds=0.3&at=20,300 OpenBrowser page colours start3: 282F34x[0-9]+$
+until-log openbrowser://debug?pageColours=start3&seconds=0.3&at=20,300 OpenBrowser page colours start3: (282F34|262F34)x[0-9]+$
 openbrowser://debug?pageColours=nostore-menu&seconds=9&at=20,300
 openbrowser://debug?pageColours=nostore-middle&seconds=9
 wait 10
-expect-log OpenBrowser page colours nostore-menu: 282F34x[0-9]+$
-expect-log OpenBrowser page colours nostore-middle: ((507[BC]D0|CA564A)x[0-9]+ ?){3,}$
+expect-log OpenBrowser page colours nostore-menu: (282F34|262F34)x[0-9]+$
+expect-log OpenBrowser page colours nostore-middle: ((507[BC]D0|417DD6|CA564A|D84942)x[0-9]+ ?){3,}$
 
 # Pages that opt into view transitions, as WordPress's admin does: the browser cross-fades the two, so the square goes
 # through the colours between blue and red, but never the light background of either page (F3F3F4, F7F1EC).
+# Chromium blends two copies of the menu during a view transition. Rounding the two
+# partially transparent layers moves the swatch within 26–28, 2F–30, 34–35 (hex).
+# Require the original solid colour at both ends and check every intermediate frame.
 # Watched for long enough that a busy Mac's late answer to a click is still seen; one that never comes is a miss.
 openbrowser://open?url=${ORIGIN}/view-transition.html?page=a%26warm=1
 expect-log GET /view-transition.html\?page=a&warm=1
 wait 2
-until-log openbrowser://debug?pageColours=start4&seconds=0.3&at=20,300 OpenBrowser page colours start4: 282F34x[0-9]+$
+until-log openbrowser://debug?pageColours=start4&seconds=0.3&at=20,300 OpenBrowser page colours start4: (282F34|262F34)x[0-9]+$
 openbrowser://debug?pageColours=vt-clicked-menu&seconds=12&at=20,300
 openbrowser://debug?pageColours=vt-clicked-middle&seconds=12
 openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mousePressed","x":300,"y":300,"button":"left","buttons":1,"clickCount":1}
@@ -90,17 +97,17 @@ openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mousePressed","
 openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mouseReleased","x":300,"y":300,"button":"left","buttons":0,"clickCount":1}
 wait 11
 expect-log GET /view-transition.html\?page=b&delay=0.3
-expect-log OpenBrowser page colours vt-clicked-menu: 282F34x[0-9]+$
-expect-log OpenBrowser page colours vt-clicked-middle: 507[BC]D0x[0-9]+ (.* )?CA564Ax[0-9]+
+expect-log OpenBrowser page colours vt-clicked-menu: (282F34|262F34)x[0-9]+( (2[68](2F|30)3[45]x[0-9]+ )*(282F34|262F34)x[0-9]+)?$
+expect-log OpenBrowser page colours vt-clicked-middle: (507[BC]D0|417DD6)x[0-9]+ (.* )?(CA564A|D84942)x[0-9]+
 reject-log OpenBrowser page colours vt-clicked-middle: (.* )?[C-F][0-9A-F][C-F][0-9A-F][C-F][0-9A-F]x
 
 openbrowser://open?url=${ORIGIN}/view-transition.html?page=a%26warm=1%26auto=0.8
 expect-log GET /view-transition.html\?page=a&warm=1&auto=0.8
 wait 2
-until-log openbrowser://debug?pageColours=start5&seconds=0.3&at=20,300 OpenBrowser page colours start5: 282F34x[0-9]+$
+until-log openbrowser://debug?pageColours=start5&seconds=0.3&at=20,300 OpenBrowser page colours start5: (282F34|262F34)x[0-9]+$
 openbrowser://debug?pageColours=vt-script-menu&seconds=14&at=20,300
 openbrowser://debug?pageColours=vt-script-middle&seconds=14
 wait 15
-expect-log OpenBrowser page colours vt-script-menu: 282F34x[0-9]+$
-expect-log OpenBrowser page colours vt-script-middle: (.* )?507[BC]D0x[0-9]+ (.* )?CA564Ax[0-9]+ (.* )?507[BC]D0x[0-9]+
+expect-log OpenBrowser page colours vt-script-menu: (282F34|262F34)x[0-9]+( (2[68](2F|30)3[45]x[0-9]+ )*(282F34|262F34)x[0-9]+)?$
+expect-log OpenBrowser page colours vt-script-middle: (.* )?(507[BC]D0|417DD6)x[0-9]+ (.* )?(CA564A|D84942)x[0-9]+ (.* )?(507[BC]D0|417DD6)x[0-9]+
 reject-log OpenBrowser page colours vt-script-middle: (.* )?[C-F][0-9A-F][C-F][0-9A-F][C-F][0-9A-F]x

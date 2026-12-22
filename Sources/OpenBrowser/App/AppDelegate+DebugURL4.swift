@@ -734,8 +734,12 @@ extension AppDelegate {
         }
         // drawnShadow=<label>: "drawn shadow <label>: system=… drawn=active|inactive|none visible=… below=… frame=… window=…
         // shadowWindow=…", the front window's shadow drawn once under it (DrawnWindowShadow, #1068).
+        // Report the host's policy separately from the actual windows, only when no simulation is active.
         if let label = dict["drawnShadow"], let w = main.window {
-            OpenBrowserLog.note("drawn shadow \(label): system=\(w.hasShadow) " + (main.drawnShadow?.readout ?? "drawn=none")
+            let os = DrawnWindowShadow.macOS
+            let draws = WindowShadow.drawsShadow(macOSMajor: os.major, macOSMinor: os.minor)
+            let source = DrawnWindowShadow.macOSOverride == nil ? "host=\(draws ? "drawn" : "system")" : "simulated=\(os.major).\(os.minor)"
+            OpenBrowserLog.note("\(source) drawn shadow \(label): system=\(w.hasShadow) " + (main.drawnShadow?.readout ?? "drawn=none")
                         + " window=\(w.windowNumber) shadowWindow=\(main.drawnShadow?.windowNumber ?? 0)")
             return true
         }

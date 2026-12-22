@@ -18,6 +18,20 @@ if [[ ${#passed[@]} != 1 || ${passed[0]} != "$name" || ${#failed[@]} != 0 || ${#
 fi
 cmp <(printf '%s\n' "$name") "$work/out/$name.out"
 
+# The same path is used when recording and comparing. Never try a second image after a mismatch.
+touch "$work/dock.png" "$work/dock.macos27.png" "$work/header.png"
+[ "$(OPENBROWSER_SCENARIO_MACOS=26 snapshot_reference "$work" dock)" = "$work/dock.png" ] || { echo "Wrong snapshot reference at line $LINENO" >&2; exit 1; }
+[ "$(OPENBROWSER_SCENARIO_MACOS=27 snapshot_reference "$work" dock)" = "$work/dock.macos27.png" ] || { echo "Wrong snapshot reference at line $LINENO" >&2; exit 1; }
+[ "$(OPENBROWSER_SCENARIO_MACOS=27 snapshot_reference "$work" header)" = "$work/header.png" ] || { echo "Wrong snapshot reference at line $LINENO" >&2; exit 1; }
+[ "$(OPENBROWSER_SCENARIO_MACOS=28 snapshot_reference "$work" dock)" = "$work/dock.png" ] || { echo "Wrong snapshot reference at line $LINENO" >&2; exit 1; }
+
+# Preserve arguments containing spaces, and send a platform workaround only on its target.
+printf '%s\n' 'arg --host-resolver-rules=MAP nas.local 127.0.0.1' 'arg-macos 27 --disable-gpu-compositing' > "$work/args.scenario"
+OPENBROWSER_SCENARIO_MACOS=26 scenario_arguments "$work/args.scenario" > "$work/args" || exit 1
+cmp <(printf '%s\n' '--host-resolver-rules=MAP nas.local 127.0.0.1') "$work/args" || exit 1
+OPENBROWSER_SCENARIO_MACOS=27 scenario_arguments "$work/args.scenario" > "$work/args" || exit 1
+cmp <(printf '%s\n' '--host-resolver-rules=MAP nas.local 127.0.0.1' '--disable-gpu-compositing') "$work/args" || exit 1
+
 touch -t 200001010000 "$work/start"
 parent_report=$'Cra Helper\nreport.ips'
 main_report='OpenBrowser Main.ips'
