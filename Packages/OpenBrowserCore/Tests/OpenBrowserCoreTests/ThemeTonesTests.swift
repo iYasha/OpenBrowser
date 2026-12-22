@@ -86,7 +86,7 @@ struct ThemeTonesTests {
         #expect(abs(measured.r * 255 - 253) <= 1 && abs(measured.g * 255 - 253) <= 1 && abs(measured.b * 255 - 255) <= 1)
         let dark = PeekControlTones(theme: theme, darkAppearance: true, systemDark: true)
         #expect(dark.fill == TooltipTones(theme: theme, darkAppearance: true).fill)
-        #expect(dark.ink == LittleStripTones(target: theme, systemDark: true).spaceName)
+        #expect(dark.ink == RGB.white.mixed(with: dark.fill, 0.06))
         func lum(_ c: RGB) -> Double { 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b }
         #expect(lum(light.fill) > 0.97)
         #expect(lum(dark.fill) < 0.2)
@@ -148,7 +148,9 @@ struct ThemeTonesTests {
         let rows = ["#7AA982", "#226149", "#34E895"].map { CommandBarTones(theme: SpaceTheme(colors: [$0], intensity: 1, noise: 0, appearance: "light"), dark: true).selection.rgb }
         #expect(rows[0] != rows[1] && rows[1] != rows[2] && rows[0] != rows[2])
         let sage = SpaceTheme.hsl(rows[0]), vivid = SpaceTheme.hsl(rows[2])
-        #expect(sage.s < 0.35 && vivid.s > 0.9)
+        // 0.75, not 0.9, since #1971 gave focus Arc's own mix (0.805, not 0.842): the vivid row's saturation now
+        // hangs on OpenBrowser's shadedDark for that green alone.
+        #expect(sage.s < 0.35 && vivid.s > 0.75)
     }
 
     /// Arc's colourless default theme keeps the palette Arc stores for it (no colour rebuilds it):
@@ -190,5 +192,17 @@ struct ThemeTonesTests {
     @Test func themeWithoutAccentUsesItsFirstColour() {
         let theme = SpaceTheme(colors: ["#2861B3", "#FFFFFF"], intensity: 1, noise: 0, appearance: "dark")
         #expect(theme.shadedDark == SpaceTheme.shadedDark("#2861B3"))
+    }
+
+    @Test func folderTonesFromExtendedSRGBPreserveWideGamut() {
+        let p3Pink = RGB(1.09, -0.06, 0.5)
+        let tones = FolderTones(themeRGB: p3Pink, dark: false)
+        for c in [tones.outline, tones.front, tones.back] {
+            #expect(!c.r.isNaN && !c.g.isNaN && !c.b.isNaN)
+        }
+        // Extended-sRGB tones stay distinct from clamped sRGB and can leave [0, 1].
+        let clamped = FolderTones(themeRGB: RGB(1, 0, 0.5), dark: false)
+        #expect(tones.outline != clamped.outline)
+        #expect(tones.outline.g < 0 || tones.back.r > 1 || tones.back.g < 0)
     }
 }

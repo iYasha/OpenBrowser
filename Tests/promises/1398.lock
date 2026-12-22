@@ -1,0 +1,13 @@
+#1398  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowFullscreenEscapeTests.swift::aFieldBeingEditedKeepsIt  5e967f2297dc
+#1398  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowFullscreenEscapeTests.swift::aPressAfterTheHintIsGoneOffersAgain  f9b88af272be
+#1398  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowFullscreenEscapeTests.swift::aPressThePageLeftOffersTheNextAndThatOneLeaves  7453ce591d7f
+#1398  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowFullscreenEscapeTests.swift::aPressThePageUsedStillCountsWhenTheKeysMoveToTheWindow  8256c9dbd115
+#1398  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowFullscreenEscapeTests.swift::aToastInTheHintsPlaceTakesItsOfferAway  7b7b71b81f19
+#1398  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowFullscreenEscapeTests.swift::heldEscNeverLeaves  3cb66f26664b
+#1398  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowFullscreenEscapeTests.swift::notTheWindowsOutsideItsOwnFullScreen  62217d7629fe
+#1398  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowFullscreenEscapeTests.swift::nothingCountsOnTheWayInOrOut  b1a5ebb74680
+#1398  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowFullscreenEscapeTests.swift::pressesThePageUsesNeverCount  ff75c7eacf7d
+#1398  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowFullscreenEscapeTests.swift::theLibraryClosesFirstOverAPageAndLeavesAtOnceWithout  6b112c74120f
+#1398  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowFullscreenEscapeTests.swift::theUsersFullScreenSaysHowToLeave  4f46ae231d83
+#1398  Tests/Scenarios/window-fullscreen-escape.scenario  80667361db03
+#1398  Tests/ShinyToastTests.swift::aTimedToastGoesAtOnceAsTheWindowLeavesFullScreen  022e0db4c203

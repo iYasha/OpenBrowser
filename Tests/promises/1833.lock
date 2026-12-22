@@ -1,0 +1,4 @@
+#1833  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MCPAgentWorkingTests.swift::ephemeralPerCallDisconnectsLingerFaceCardAndNameWithoutBlinking  926f1dc16c37
+#1833  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MCPAgentWorkingTests.swift::explicitTakeOverAndForgetClearLingeringEphemeralSessionsImmediately  ef36e8509885
+#1833  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MCPAgentWorkingTests.swift::multiAgentSameTabIsolationAndSweepPruning  b471ffe420c6
+#1833  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MCPAgentWorkingTests.swift::naturalDisconnectImmediatelyClearsDestroyedWindowlessTabs  229ecd981663

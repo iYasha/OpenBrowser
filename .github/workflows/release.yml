@@ -185,7 +185,8 @@ jobs:
           for f in OpenBrowser.dmg OpenBrowser.zip appcast.xml appcast-stable.xml OpenBrowser-Intel.dmg OpenBrowser-Intel.zip appcast-intel.xml appcast-stable-intel.xml; do
             [ -f "$f" ] || { echo "Missing $f" >&2; exit 1; }
           done
-          sha256sum OpenBrowser*.zip OpenBrowser*.dmg > SHA256SUMS.txt
+          shopt -s nullglob
+          sha256sum OpenBrowser*.zip OpenBrowser*.dmg OpenBrowser*.delta > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Upload artifacts

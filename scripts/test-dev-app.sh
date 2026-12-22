@@ -43,6 +43,7 @@ cp resources/AppIcon.icns "$T/resources/"
 for f in Info.plist DockTile-Info.plist OpenBrowser.entitlements OpenBrowserHelperJIT.entitlements OpenBrowserHelperPlugin.entitlements; do
   cp "resources/$f" "$T/resources/$f"
 done
+mkdir -p "$T/resources/l10n/ru.lproj" && echo '"Close Tab" = "Закрыть вкладку";' > "$T/resources/l10n/ru.lproj/Localizable.strings"
 echo 'int main(void) { return 0; }' > "$T/main.c"
 echo 'int openbrowser_test(void) { return 0; }' > "$T/lib.c"
 exe() { mkdir -p "$(dirname "$1")"; cc "$T/main.c" -o "$1"; }

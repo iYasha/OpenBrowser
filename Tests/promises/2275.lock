@@ -1,0 +1,4 @@
+#2275  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowCornersTests.swift::theFloatingSidebarsCornerByARounderWindowCornerRoundsMore  74a7dd73e49d
+#2275  Tests/FloatingSidebarTests.swift::followsARounderWindowCorner  097686e8b1e0
+#2275  Tests/Scenarios/extension-side-panel-corners-and-gap.scenario  14ab6234cc7a
+#2275  Tests/Scenarios/floating-sidebar-window-corners.scenario  641a7151a430

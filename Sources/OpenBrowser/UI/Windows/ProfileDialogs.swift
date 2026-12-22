@@ -13,11 +13,11 @@ struct ProfileSpacesStep: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ProfileAvatar().padding(.top, 38.5)
-            Text("Which Spaces should use this Profile?")
+            Text(L10n.tr("Which Spaces should use this Profile?"))
                 .font(.system(size: 17.5, weight: .semibold))
                 .foregroundStyle(Color(palette.title))
                 .padding(.top, 19)
-            Text("These Spaces will start fresh in your brand new Profile — so you’ll have to log back in to websites, re-save your passwords, add extensions, etc. You can always switch back to your previous Profile though if you forgot something!")
+            Text(L10n.tr("These Spaces will start fresh in your brand new Profile — so you’ll have to log back in to websites, re-save your passwords, add extensions, etc. You can always switch back to your previous Profile though if you forgot something!"))
                 .font(.system(size: 14))
                 .lineSpacing(0.7)
                 .foregroundStyle(Color(palette.body))
@@ -39,9 +39,9 @@ struct ProfileSpacesStep: View {
             .padding(.top, 14)
             HStack(spacing: 7) {
                 Spacer()
-                DialogButton(title: "Back", key: "ESC", enabled: true, style: .secondary, action: onBack)
+                DialogButton(title: L10n.tr("Back"), key: "ESC", enabled: true, style: .secondary, action: onBack)
                     .keyboardShortcut(.cancelAction)
-                DialogButton(title: "Create Profile", key: "↩", enabled: true, style: .accent, action: onCreate)
+                DialogButton(title: L10n.tr("Create Profile"), key: "↩", enabled: true, style: .accent, action: onCreate)
                     .keyboardShortcut(.defaultAction)
             }
             .padding(.top, 31)
@@ -148,7 +148,7 @@ struct ChangeProfileDialog: View {
 
     private var choiceName: String {
         switch choice {
-        case .new: return "New Profile"
+        case .new: return L10n.tr("New Profile")
         case .existing(let id): return id == nil ? defaultName : profiles.first { $0.id == id }?.name ?? defaultName
         }
     }
@@ -161,7 +161,7 @@ struct ChangeProfileDialog: View {
         MenuItems.add(m, defaultName) { choice = .existing(nil) }
         for p in profiles { MenuItems.add(m, p.name) { choice = .existing(p.id) } }
         m.addItem(.separator())
-        MenuItems.add(m, "New Profile") { choice = .new }
+        MenuItems.add(m, L10n.tr("New Profile")) { choice = .new }
         // SwiftUI's global frame is top-left based in the window; the content view is not flipped.
         let y = content.isFlipped ? pill.maxY + 4 : content.bounds.height - pill.maxY - 4
         // Next turn of the run loop, so the button's press returns before the menu tracks.
@@ -178,11 +178,11 @@ struct ChangeProfileDialog: View {
     private var picker: some View {
         VStack(alignment: .leading, spacing: 0) {
             SpaceProfileIcon(space: space).padding(.top, 38)
-            (Text("Change ") + Text("\(space.title)’s").bold() + Text(" Profile"))
+            (Text(L10n.tr("Change ")) + Text(L10n.tr("\(space.title)’s")).bold() + Text(L10n.tr(" Profile")))
                 .font(.system(size: 17.5))
                 .foregroundStyle(Color(palette.title))
                 .padding(.top, 17)
-            Text("Each Profile has different browser data, so you might get logged out of some websites, see different Favorites up top, or need to re-install extensions.")
+            Text(L10n.tr("Each Profile has different browser data, so you might get logged out of some websites, see different Favorites up top, or need to re-install extensions."))
                 .font(.system(size: 14))
                 .lineSpacing(0.7)
                 .foregroundStyle(Color(palette.body))
@@ -190,7 +190,7 @@ struct ChangeProfileDialog: View {
                 .frame(width: 375.5, alignment: .leading)
                 .padding(.top, 12)
             HStack(spacing: 6) {
-                (Text("\(space.title)’s").bold() + Text(" Profile"))
+                (Text(L10n.tr("\(space.title)’s")).bold() + Text(L10n.tr(" Profile")))
                     .font(.system(size: 14))
                     // Arc's #DBDCDF on its dark card: 85 % of the way from the card to the title ink.
                     .foregroundStyle(Color(palette.card.mixed(with: palette.title, 0.85)))
@@ -222,9 +222,9 @@ struct ChangeProfileDialog: View {
             .padding(.top, 8)
             HStack(spacing: 7) {
                 Spacer()
-                DialogButton(title: "Cancel", key: "ESC", enabled: true, style: .secondary, action: onCancel)
+                DialogButton(title: L10n.tr("Cancel"), key: "ESC", enabled: true, style: .secondary, action: onCancel)
                     .keyboardShortcut(.cancelAction)
-                DialogButton(title: "Change Profile", key: "↩", enabled: true, style: .accent, action: confirm)
+                DialogButton(title: L10n.tr("Change Profile"), key: "↩", enabled: true, style: .accent, action: confirm)
                     .keyboardShortcut(.defaultAction)
             }
             .padding(.top, 27.5)

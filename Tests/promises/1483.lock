@@ -1,0 +1,3 @@
+#1483  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PowerSavingTests.swift::atTwentyPercentActsOnlyOnALowBattery  e2cf3e3067b7
+#1483  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PowerSavingTests.swift::atTwentyPercentIsKeptSoAnOlderOpenBrowserReadsOnBattery  5640222aea80
+#1483  Tests/Scenarios/power-saving-low-battery.scenario  343d75ea651e

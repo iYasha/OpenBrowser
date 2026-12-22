@@ -1,0 +1,5 @@
+#675   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileTests.swift::theBarsButtonsTickOnlyAsTheFingerComesDown  4fc5cdd9b663
+#675   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileTests.swift::theCapsulesButtonsTickOnlyAsTheFingerLetsGo  254f17a936cc
+#675   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileTests.swift::theMenusTilesAndRowsTickOnPress  808f5273babb
+#675   iOS/OpenBrowserUITests/BrowserTests.swift::testBarButtonsTickOnceOnPress  a2231bd34d8d
+#675   iOS/OpenBrowserUITests/BrowserTests.swift::testTheMenusControlsTickOnPressAndRelease  5b24a85f9533

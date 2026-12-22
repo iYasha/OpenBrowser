@@ -1,0 +1,28 @@
+# promise: #2072
+# A site installed as an app, opened while OpenBrowser is quit: its launcher in Applications ▸ OpenBrowser Apps (Chrome's app shim)
+# starts OpenBrowser the way Chrome's starts Chrome, hidden, with --user-data-dir and --no-startup-window
+# (AppShimController::FindOrLaunchChrome), then asks it for the app's window. OpenBrowser brought its browser window up beside
+# the app's and came to the front; Safari's and Chrome's web apps open only the app's window. OpenBrowser started that way keeps
+# its browser windows back, and they come up when OpenBrowser itself is asked for (its Dock icon: the reopen event).
+home
+budget perfcpu=0.2   # the recorder that counts is the relaunched OpenBrowser's, which records for a few seconds, so its
+                     # start-up sampling weighs more: 0.119 to 0.138 % measured with the same steps
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
+openbrowser://open?url=${ORIGIN}/webapp/index.html
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+wait 1
+openbrowser://debug?installApp=
+expect-log installed apps: Fixture App \(Default, launcher in OpenBrowser Apps\)
+# Quit, and started again with the launcher's command line.
+relaunch openbrowser://debug?relaunch=webApp
+expect-log launch: a web app's launcher started OpenBrowser, browser windows wait until OpenBrowser is opened
+expect-log launch: opened for a web app, left hidden in the background
+openbrowser://debug?webAppLaunch=started
+expect-log web app launch started: browser windows shown=0 of 1 heldBack=1 hidden=1
+# The app's own window opening with it is web-app-launch-app-window's (it needs the screen).
+# The Dock icon clicked: the browser windows come up as at any launch.
+openbrowser://debug?reopen=1
+expect-log launch: browser windows held back for a web app come up \(reopen\)
+wait 1
+openbrowser://debug?webAppLaunch=reopen
+expect-log web app launch reopen: browser windows shown=1 of 1 heldBack=0 hidden=0

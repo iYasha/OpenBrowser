@@ -84,7 +84,7 @@ struct SpaceEditorView: View {
                 Spacer()
                 DialogButton(title: "Cancel", key: "ESC", enabled: true, style: .secondary, action: onCancel)
                     .keyboardShortcut(.cancelAction)
-                DialogButton(title: "Create Space", key: "↩", enabled: canCreate, style: .accent, action: create)
+                DialogButton(title: L10n.tr("Create Space"), key: "↩", enabled: canCreate, style: .accent, action: create)
                     .keyboardShortcut(.defaultAction)
             }
             .padding(.horizontal, -10.5)
@@ -123,8 +123,8 @@ struct SpaceEditorView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .arcTooltip("Change Icon")
-            .accessibilityLabel("Change Icon")
+            .arcTooltip(L10n.tr("Change Icon"))
+            .accessibilityLabel(L10n.tr("Change Icon"))
             .popover(isPresented: $pickingIcon, arrowEdge: .bottom) {
                 SpaceIconPicker(current: icon.emoji, currentSymbol: icon.symbol, currentImage: icon.image,
                                 onPick: { icon = .emoji($0); pickingIcon = false },
@@ -201,7 +201,7 @@ struct SpaceEditorView: View {
             }
             .buttonStyle(.plain)
             .arcTooltip("Choose a Theme")
-            .accessibilityLabel("Choose a Theme")
+            .accessibilityLabel(L10n.tr("Choose a Theme"))
             .popover(isPresented: $editingTheme, arrowEdge: .trailing) {
                 SpaceStyleEditor(theme: theme) { theme = $0 }
             }

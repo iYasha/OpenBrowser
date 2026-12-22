@@ -1,0 +1,3 @@
+#2047  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceContainerRuleTests.swift::theSwitchIsOnUntilTurnedOff  7c32e1ec5679
+#2047  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceContainerRuleTests.swift::turnedOffContainersLeaveTheMenus  22ed0b00f876
+#2047  Tests/Scenarios/containers-switch-off.scenario  0a2fd568a2cd

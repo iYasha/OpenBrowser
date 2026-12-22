@@ -1,0 +1,7 @@
+#314   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SearchSuggestionsNoticeTests.swift::aScopeOrASiteSearchTakesTheBadgesPlace  73e886dbe527
+#314   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SearchSuggestionsNoticeTests.swift::nothingToTellWithSuggestionsOff  6420ca709920
+#314   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SearchSuggestionsNoticeTests.swift::theBadgeShowsUntilPressedAndNeverAfterDismiss  a5826bd41988
+#314   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SearchSuggestionsNoticeTests.swift::theBannerTakesTheLastRowsPlace  aba3157fd5fa
+#314   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SearchSuggestionsNoticeTests.swift::theButtonsTakeTheSpacesFocusColour  2d2413465c2a
+#314   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SearchSuggestionsNoticeTests.swift::theDismissalIsKeptInWindowsJSON  89b64ca451ff
+#314   Tests/Scenarios/command-bar-notice.scenario  2fe5e6d52d71

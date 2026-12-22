@@ -22,9 +22,9 @@ wait 2
 openbrowser://action/toggleSidebar
 wait 1
 openbrowser://debug?sidebarShown=empty-hidden
-expect-log sidebar shown empty-hidden: visible=0 .* presentation=heldOpen
-openbrowser://action/newTab
-wait 1
+# ⌘S hides it there too (#2297, Victor 21 Dec 2026): it isn't held out over the empty window.
+expect-log sidebar shown empty-hidden: visible=0 .* presentation=hidden
+# The new window's bar is still up: ⌘S hid only the sidebar.
 openbrowser://debug?commandBarRows=empty-hidden
 expect-log OpenBrowser command bar rows empty-hidden: open=1 mode=newTab
 openbrowser://debug?key=w,13,1048576

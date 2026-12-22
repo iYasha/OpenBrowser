@@ -1,0 +1,7 @@
+#1157  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleExtensionsMenuTests.swift::aNarrowWindowKeepsThePopoverInside  428c901193f0
+#1157  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleExtensionsMenuTests.swift::rowsGoByName  876d4caf6353
+#1157  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleExtensionsMenuTests.swift::thePopoverHangsUnderThePuzzle  18054e5bbf7d
+#1157  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleExtensionsMenuTests.swift::theProfileIndicatorTakesTheLeftSlot  a07b60c81d12
+#1157  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleExtensionsMenuTests.swift::thePuzzleShowsOnlyWithExtensions  0f474ec5639f
+#1157  Tests/Scenarios/little-window-extensions-click.scenario  e576d48b4db7
+#1157  Tests/Scenarios/little-window-extensions.scenario  d94fe44d7982

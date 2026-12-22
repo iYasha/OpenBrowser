@@ -1,0 +1,5 @@
+#2374  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LabelPixelsTests.swift::aHalfPixelNameGoesWhereMacOS26DrawsIt  25c868e11a93
+#2374  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LabelPixelsTests.swift::onlyWhereMacOSSmearsIt  88a3516db7f3
+#2374  Tests/Scenarios/sidebar-names-whole-pixels.scenario  7f9ffa00ee1c
+#2374  Tests/SidebarLabelTests.swift::aNameSitsOnAWholePixelOfA1xScreen  7ca8288d8d8b
+#2374  Tests/SidebarLabelTests.swift::aNameStaysPutWhereMacOSDrawsItSharp  bda3ca0c703c

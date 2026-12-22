@@ -3,7 +3,7 @@ import Foundation
 
 extension OpenBrowserPage {
     /// View ▸ Developer ▸ View Source (⌥⌘U): the page's view-source: in a new tab in front, for a
-    /// Chromium page and a WebKit one alike. CEF's own CefFrame::ViewSource() opened no tab in OpenBrowser,
+    /// Chromium page and a WebKit one alike. On CEF, CefFrame::ViewSource() opened no tab in OpenBrowser,
     /// so the command did nothing (#348).
     func viewSource() { viewSource(of: currentURL) }
 

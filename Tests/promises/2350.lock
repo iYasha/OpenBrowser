@@ -1,0 +1,2 @@
+#2350  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionSidePanelTests.swift::sidePanelFocusesOnOpenAndReturnsToPageOnClose  5ccc493ef363
+#2350  Tests/Scenarios/extension-side-panel-focus.scenario  cf3aa088cd4a

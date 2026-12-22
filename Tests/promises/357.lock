@@ -1,0 +1,9 @@
+#357   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BlockedPopupsTests.swift::blockedPopupsWaitToBeOpened  2bd45072d2d8
+#357   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BlockedPopupsTests.swift::navigationClearsTheList  5acbb6af6ac0
+#357   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BlockedPopupsTests.swift::pageOpeningATabTakesItOffTheList  13de668426a5
+#357   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FolderShareLinkTests.swift::sharesTheFolderAsTheSidebarShowsIt  609ab5da8733
+#357   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FolderShareLinkTests.swift::versionOneStillOpens  9192dccfc044
+#357   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToolbarCompositionTests.swift::blockedPopupsHaveTheButton  ecc76c8ba659
+#357   Tests/BrowserManagerLifecycleTests.swift::leaveVideoTabPictureInPictureCase  f21158a2a330
+#357   Tests/Scenarios/blocked-popups.scenario  65c902f11235
+#357   Tests/Scenarios/pip-leave-tab.scenario  44de3503730e

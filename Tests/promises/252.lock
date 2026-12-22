@@ -1,0 +1,8 @@
+#252   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceDockTests.swift::aHoveredSqueezedDotTakesTheWideCell  aebb4f99e617
+#252   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceDockTests.swift::aSpaceWithNoIconIsADot  9775a271ea2f
+#252   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceDockTests.swift::aSqueezedDockIsDots  f3fdd1d4d99a
+#252   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceDockTests.swift::dotInk  5d680ba3dc13
+#252   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceIconTests.swift::menuLabel  ac99148f6b5b
+#252   Tests/Scenarios/space-dots-hover.scenario  298197fc6544
+#252   Tests/Scenarios/space-dots.scenario  3eac3b51b396
+#252   Tests/StoreTests.swift::arcSpaceWithoutAnIconImportsAsADot  14c68aa6e846

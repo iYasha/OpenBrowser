@@ -1,0 +1,4 @@
+#1580  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionCommandTests.swift::commandIDRoundTrips  eebdddd31d0c
+#1580  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionCommandTests.swift::rowsForTurnedOnExtensions  120485efad83
+#1580  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionCommandTests.swift::theStartOfItsNameNamesTheRowAsACommandsDoes  545d306a2927
+#1580  Tests/Scenarios/command-bar-extension-action.scenario  3f0451aeb229

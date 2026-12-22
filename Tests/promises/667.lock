@@ -1,0 +1,7 @@
+#667   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TypedCompletionTests.swift::aHostWithAPortCompletesWithIt  9fcf493ebf47
+#667   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TypedCompletionTests.swift::aSitesNameLeadsToItsMostTypedShortestAddress  a343f2e879c6
+#667   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TypedCompletionTests.swift::anEnteredAddressIsCountedUnderItsPagesKey  312458836d9f
+#667   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TypedCompletionTests.swift::historyKeepsItsTypedCountsAndOldFilesStayAsTheyWere  20b86d6fa672
+#667   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TypedCompletionTests.swift::nothingTypedLeavesItToTheOtherRows  2e7e3c87b10d
+#667   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TypedCompletionTests.swift::theSiteTypedMostWins  032034e6c251
+#667   Tests/Scenarios/command-bar-typed-site.scenario  05dc7606af47

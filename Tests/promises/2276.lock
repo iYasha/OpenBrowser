@@ -1,0 +1,4 @@
+#2276  Tests/FloatingSidebarTests.swift::groundCapturesThePageUnderTheSidebar  743c266af857
+#2276  Tests/FloatingSidebarTests.swift::nothingInItBlursTheDesktop  d6b11b6bb096
+#2276  Tests/Scenarios/floating-sidebar-ground-follows-page.scenario  be752a10fcfa
+#2276  Tests/Scenarios/player-floating-card-blurs-page.scenario  efe75df31f91

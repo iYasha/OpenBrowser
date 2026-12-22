@@ -7,6 +7,8 @@ seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
 openbrowser://open?url=${PAGE}?n=before
 expect-log GET /page\.html\?n=before
 replace-app chrome
+# As when OpenBrowser comes forward: the 30 s check runs only while OpenBrowser is active (#1994), and this copy stays behind.
+openbrowser://debug?updateNotice=check
 openbrowser://open?url=chrome://version
 expect-log updater: OpenBrowser\.app on disk is .*\.1 \(999999999999\), not this copy; restart offered
 openbrowser://debug?updateNotice=after

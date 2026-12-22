@@ -1,0 +1,22 @@
+# promise: #2376
+# Duplicating a renamed tab preserves its custom name, even after the duplicated page loads and changes its title (#2376).
+budget rss=700 stalls50=10
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false}
+
+openbrowser://open?url=${PAGE}?n=renamed
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+openbrowser://debug?renameSelectedTab=My%20Custom%20Tab
+expect-log renamed selected tab: My Custom Tab$
+
+openbrowser://action/duplicateTab
+# Rename the original so only the copy can answer with the first name.
+openbrowser://debug?renameSelectedTab=Original
+expect-log renamed selected tab: Original$
+openbrowser://action/nextTab
+# Wait for the duplicated page to report a new title, then verify the custom name still wins.
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(document.title='Copy page','ok')"}
+expect-log "value":"ok"
+until-log openbrowser://debug?savedTitle=copy saved title copy: "Copy page"$
+openbrowser://debug?tabTitle=copy
+expect-log tab title copy: My Custom Tab$
+reject-log fault:

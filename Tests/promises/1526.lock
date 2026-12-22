@@ -1,0 +1,11 @@
+#1526  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabSwitcherKeysTests.swift::aSwitcherPickIsNotRingedAsInArc  ad21dfac545e
+#1526  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabSwitcherKeysTests.swift::controlTabListsEverySpaceAsInArc  703f8c26e10f
+#1526  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabSwitcherKeysTests.swift::theRingGoesWhenTheSelectionLeavesItsTab  5d1755f2942f
+#1526  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabSwitcherKeysTests.swift::theSettingKeepsControlTabInItsSpace  8b8a4aff4b13
+#1526  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabSwitcherKeysTests.swift::theSettingRingsOnlyAPickFromAnotherSpace  3109e1c9ad93
+#1526  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabSwitcherKeysTests.swift::theTwoSwitchesAreOffByDefaultAndRemembered  32493d24003b
+#1526  Tests/Scenarios/tab-switcher-across-spaces-as-arc.scenario  21e1dc6c5e90
+#1526  Tests/Scenarios/tab-switcher-all-spaces.scenario  d3e0f451e8e6
+#1526  Tests/Scenarios/tab-switcher-ring-across-spaces.scenario  04b7683f240e
+#1526  Tests/Scenarios/tab-switcher-ring-goes-with-selection.scenario  42ad0ce9f1e3
+#1526  Tests/Scenarios/tab-switcher-ring-option.scenario  440a7bf8224d

@@ -1,5 +1,5 @@
 // OpenBrowserCEF: the Objective-C surface Swift uses to drive Chromium, implemented inside Chrome's own framework
-// (engine/chromium/openbrowser/bridge, docs/chromium-engine.md). The name stays from when CEF implemented it too.
+// (engine/chromium/openbrowser/bridge, docs/chromium-engine.md).
 // Everything here runs on the main thread.
 #import <Cocoa/Cocoa.h>
 
@@ -89,6 +89,9 @@ OPENBROWSER_EXPORT @interface OpenBrowserDownloadInfo : NSObject
 @property (nonatomic) OpenBrowserDownloadState state;
 /// In progress but paused (Chromium's IsPaused); `state` stays in progress.
 @property (nonatomic) BOOL paused;
+/// The page's menu asked a place for it (Save Image As…, Save Link As…, an extension's saveAs: true): Chromium's
+/// TARGET_DISPOSITION_PROMPT. It asks where to save whatever the profile's Download location says (#2321).
+@property (nonatomic) BOOL saveAs;
 @end
 
 /// The connection of the page on screen (Chromium's SSL status of the visible navigation entry).
@@ -144,7 +147,7 @@ __attribute__((objc_runtime_name("CraBrowserDelegate")))
 - (void)browser:(OpenBrowserPage *)browser didUpdateDownload:(OpenBrowserDownloadInfo *)download;
 /// Ask the user. `kinds` is a bitmask: 1 = camera, 2 = microphone,
 /// 4 = location, 8 = notifications, 16 = a type OpenBrowserCEF has no bit for, and from
-/// 1 << 5 Chrome's other types (kPermissionKinds in engine/chromium/openbrowser/permission_prompt.mm, worded by OpenBrowserCore's
+/// 1 << 5 Chrome's other types (KindOf in engine/chromium/openbrowser/permission_prompt.mm, worded by OpenBrowserCore's
 /// PermissionPrompt).
 - (void)browser:(OpenBrowserPage *)browser requestsPermissionForOrigin:(NSString *)origin kinds:(NSUInteger)kinds completion:(void (^)(BOOL allowed))completion;
 - (void)browserDidReceiveFocus:(OpenBrowserPage *)browser;
@@ -292,7 +295,7 @@ __attribute__((objc_runtime_name("CraBrowserDelegate")))
 __attribute__((objc_runtime_name("CraBrowser")))
 OPENBROWSER_EXPORT @interface OpenBrowserPage : NSObject
 @property (nonatomic, weak, nullable) id<OpenBrowserPageDelegate> delegate;
-/// Embedded (Alloy) hosting: a plain NSView that owns the Chromium view. Put
+/// Embedded hosting: a plain NSView that owns the Chromium view. Put
 /// it in your hierarchy and size it; Chromium follows.
 @property (nonatomic, readonly) NSView *containerView;
 /// Chrome-style hosting (see +[OpenBrowserCEFRuntime setChromeHosting:]): the page
@@ -515,6 +518,10 @@ OPENBROWSER_EXPORT @interface OpenBrowserPage : NSObject
 /// What the page area shows before a page reports its background: Arc's black while
 /// websites are dark, white while they are light.
 @property (class, nonatomic, readonly) NSColor *pageCanvasColor;
+/// The colour the page area shows between this page and the next one in the tab, from when the next takes the
+/// screen until it first draws ("#RRGGBB", OpenBrowserCore's PageHandover); nil: +pageCanvasColor (GitHub #2070).
+/// Engines before 159.0.8154.113-3 don't have it.
+@property (nonatomic, copy, nullable) NSString *handoverColor;
 /// Runs script in this browser's DevTools frontend, if open (debug aid behind openbrowser://debug?devtoolsjs=).
 - (void)executeJavaScript:(NSString *)script inDevTools:(BOOL)inDevTools;
 /// Runtime.evaluate (`params` without a context) in the main frame's isolated world `world`,
@@ -541,13 +548,13 @@ OPENBROWSER_EXPORT @interface OpenBrowserPage : NSObject
 - (void)close;
 @end
 
-__attribute__((objc_runtime_name("CraCEFRuntime")))
+__attribute__((objc_runtime_name("CraEngineRuntime")))
 OPENBROWSER_EXPORT @interface OpenBrowserCEFRuntime : NSObject
 /// Call once, after NSApplication exists, before creating browsers.
 /// Experiment: a Chrome-style (extension-capable) Views window; the handler gets its NSWindow.
 + (void)spikeChromeWindowWithURL:(NSString *)url handler:(void (^)(NSWindow *))handler;
 /// Host pages as Chrome-style windows (Chrome extensions, Chrome's docked
-/// DevTools) instead of embedded Alloy views. Set before any browser exists.
+/// DevTools) instead of embedded views. Set before any browser exists.
 + (void)setChromeHosting:(BOOL)enabled;
 + (BOOL)chromeHosting;
 /// Whether pages can be made ahead for the next tab (SparePages).
@@ -671,6 +678,21 @@ OPENBROWSER_EXPORT @interface OpenBrowserCEFRuntime : NSObject
 /// ("Default", "Profile <id>"; nil off the record); Chrome's own window for it is closed.
 /// Popup-type windows (windows.create({type: "popup"})) stay Chrome's windows.
 + (void)setStrayPageHandler:(void (^)(NSString *url, NSString * _Nullable profile))handler;
+/// Tab groups in the hidden Browsers that hold OpenBrowser's pages, which only an extension makes (chrome.tabs.group,
+/// chrome.tabGroups.update, chrome.tabs.ungroup): after a change to a group, once the change is done, the handler gets
+/// on the main thread the group's id (the engine's, for as long as the group lives), its title, its colour
+/// (tab_groups::TabGroupColorId: 0 grey, 1 blue, 2 red, 3 yellow, 4 green, 5 pink, 6 purple, 7 cyan, 8 orange) and
+/// its pages of OpenBrowser's in the tab strip's order; no pages once the group closed. Several changes to a group in one task
+/// come as one call. Chrome's ephemeral groups (its focus mode) are left out until Chrome promotes one. Not in an
+/// engine built before it: ask respondsToSelector: first.
++ (void)setExtensionTabGroupHandler:(nullable void (^)(NSString *groupID, NSString *title, NSInteger color,
+                                                       NSArray<OpenBrowserPage *> *pages))handler;
+/// On the main thread: the id of the extension whose chrome.tabs.group made the tab group `groupID` (the group
+/// handler's id), while the group lives; nil once it closed, and for a group made while no group handler was set.
+/// Chrome keeps no extension with a group, so the engine notes it as the group is made, before the group handler hears
+/// of the group. A second extension that adds tabs to the group or renames it doesn't change it. Not in an engine built
+/// before it: ask respondsToSelector: first.
++ (nullable NSString *)extensionThatMadeTabGroup:(NSString *)groupID;
 /// Where a new page's (or DevTools') Chromium window is first shown, in screen coordinates, given
 /// its size; an empty rect leaves it where Chromium made it, the top left corner of the primary
 /// display (GitHub #354). Asked on the main thread, before the window shows.
@@ -694,12 +716,19 @@ OPENBROWSER_EXPORT @interface OpenBrowserCEFRuntime : NSObject
 /// Test hook: the next page context menu runs Chromium's command `name` (an IDC name, such as
 /// "IDC_VIEW_SOURCE") as if it had been picked, instead of showing. NO for an unknown name.
 + (BOOL)runNextPageMenuCommand:(NSString *)name;
+/// Test hook: the toast Chrome shows over a page host window (its "Image copied", #2058): "none", or
+/// "showing <n>" with its ToastId number.
++ (NSString *)chromeToastState;
 /// Where a page's download is saved (GitHub #190): the handler gets the browser's profile folder
 /// (nil for Default and off the record) and the file name Chromium suggests, and calls `completion`
 /// on the main thread with the full path to save to, or nil to cancel the download (a save panel
 /// the user closed). Without a handler downloads go to ~/Downloads.
 + (void)setDownloadDestinationHandler:(void (^)(NSString * _Nullable profilePath, NSString *suggestedName,
                                                 void (^completion)(NSString * _Nullable path)))handler;
+/// As `setDownloadDestinationHandler:`, with `saveAs` YES for a download the page's menu asked a place for (Save
+/// Image As…, Save Link As…, an extension's saveAs: true), which opens the save panel as in Chrome (#2321).
++ (void)setSaveAsDownloadDestinationHandler:(void (^)(NSString * _Nullable profilePath, NSString *suggestedName, BOOL saveAs,
+                                                      void (^completion)(NSString * _Nullable path)))handler;
 /// Pauses, resumes or cancels a download still in progress, from its row's menu (GitHub #272); NO
 /// when Chromium has no download in progress by that id. Its next update reports the change.
 + (BOOL)controlDownload:(uint32_t)identifier action:(OpenBrowserDownloadControl)action;
@@ -708,6 +737,10 @@ OPENBROWSER_EXPORT @interface OpenBrowserCEFRuntime : NSObject
 /// code; `site` the host (nil for incognito, OpenBrowser's own pages or a closed tab). Never a URL.
 /// On the main thread. Chrome's "Page Unresponsive" dialog still shows.
 + (void)setProcessEventHandler:(void (^)(NSString *kind, NSString *detail, NSString *_Nullable site))handler;
+/// A page's process ended (`ended`: how, as setProcessEventHandler's detail; `code`: its exit code, or the signal that
+/// ended it), or the page has one again (`ended` empty). OpenBrowser shows Arc's crashed tab over the page (#2360). On the main
+/// thread. Engine -12 and later: ask respondsToSelector: first.
++ (void)setPageEndedHandler:(void (^)(OpenBrowserPage *browser, NSString *ended, NSInteger code))handler;
 /// YES for a popup window an extension opened (kept by the stray page handling).
 + (BOOL)isExtensionWindow:(NSWindow *)window;
 /// YES for the Chrome-style window hosting one of OpenBrowser's own browsers.
@@ -739,8 +772,6 @@ OPENBROWSER_EXPORT @interface OpenBrowserCEFRuntime : NSObject
 /// Its steps go to Chrome's log ("renderer reuse: …").
 + (void)reuseRendererInsideExitNotice;
 + (NSString *)chromiumVersion;
-/// Empty: the engine isn't CEF. Kept for the bridge's ABI; nothing in the app asks.
-+ (NSString *)cefVersion;
 /// YES when the browser-level DevTools pipe is up (it needs fds 3/4 free at start-up).
 + (BOOL)hasBrowserDevTools;
 /// Browser-level DevTools protocol call (Target.*, Extensions.*) over the private pipe.
@@ -830,6 +861,14 @@ OPENBROWSER_EXPORT @interface OpenBrowserCEFRuntime : NSObject
 /// Arc's command bar Delete Suggestion does (GitHub #779). NO when the profile hasn't loaded or `url` isn't an
 /// address; this doesn't load the profile.
 + (BOOL)deleteHistoryURL:(NSString *)url profilePath:(nullable NSString *)profilePath;
+/// OpenBrowser's sidebar in the profile's Chrome bookmarks (nil profilePath is Default; SidebarBookmarks in OpenBrowserCore), so
+/// chrome://bookmarks lists its spaces, folders and pinned tabs and its Export writes them: `folders` is
+/// SidebarBookmarks.plist's tree, kept in the profile's bookmarks bar ahead of bookmarks made in Chrome, which stay as
+/// they are. A profile that hasn't loaded takes it when it loads; this doesn't load one. Only the Chromium engine.
++ (void)setSidebarBookmarks:(NSArray<NSDictionary<NSString *, id> *> *)folders profilePath:(nullable NSString *)profilePath;
+/// The profile's bookmarks bar for openbrowser://debug, a line a bookmark ("<indent><title> <url>", "<title>/" for a folder,
+/// " *" after one that is OpenBrowser's); nil while the profile or its bookmarks haven't loaded. Only the Chromium engine.
++ (nullable NSString *)sidebarBookmarksOutlineForProfile:(nullable NSString *)profilePath;
 /// Brings another browser's whole history into the profile's Chromium history (nil profilePath is Default), as Arc's
 /// import fills its profiles' history (GitHub #1726, #1761): the rows `query` reads from the SQLite file at `database`
 /// (url, title, visit_count, typed_count, last_visit_time in Chromium's microseconds since 1601), a batch per turn of

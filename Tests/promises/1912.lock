@@ -1,0 +1,6 @@
+#1912  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AppHiddenPagesTests.swift::aShownPageIsHiddenWhileOpenBrowserIsHidden  f2953f382bdf
+#1912  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ObserveChangesTests.swift::externalRefreshesDoNotMultiplyObservers  7837e1dd1411
+#1912  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ObserveChangesTests.swift::rearmSwitchesDependenciesAndIgnoresStaleCallbacks  57eb56dcab02
+#1912  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ObserveChangesTests.swift::scheduleCoalescesWithMutationsAndSynchronousSync  4143872e12c3
+#1912  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ObserveChangesTests.swift::visibilityPauseAndCatchUp  bed7f61c868d
+#1912  Tests/Scenarios/app-hidden-pages-stop-drawing.scenario  78a7cb2daead

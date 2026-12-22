@@ -1,0 +1,7 @@
+#828   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ChatGPTCommandBarTests.swift::newMessageOpensTheScopeWhenOn  3b483a6e3f43
+#828   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ChatGPTCommandBarTests.swift::theAskRowIsThirdForWordsTyped  5bb26b454e55
+#828   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ChatGPTCommandBarTests.swift::theSettingsRowTextIsArcs  215a4f33a3a4
+#828   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ChatGPTCommandBarTests.swift::typingChatGPTOffersItsScopeOnlyWhenOn  e7c9fce9480a
+#828   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SiteSearchTests.swift::anAddedChatSiteSearchTakesTabAndCarriesTheMessage  e61f31ff9335
+#828   Tests/Scenarios/chatgpt-command-bar-off.scenario  1288d95272a6
+#828   Tests/Scenarios/chatgpt-command-bar.scenario  bc2ac5de67af

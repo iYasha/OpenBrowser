@@ -1,0 +1,10 @@
+#1007  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleWindowTargetTests.swift::aRememberedSpaceIsAutomaticUntilPickedOrDeleted  eb3d4243cc98
+#1007  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleWindowTargetTests.swift::anOpenLittleWindowKeepsItsProfileWhenAnotherWindowTakesFocus  274d20d622bd
+#1007  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleWindowTargetTests.swift::playingVideoYieldsToTheFrontmostWindowOnItsProfile  046a36558487
+#1007  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleWindowTargetTests.swift::videoStaysWhenOtherWindowsArePlayingOrOnAnotherProfile  5c63fc7849b1
+#1007  Tests/BrowserManagerLifecycleTests.swift::visibleVideoPlaybackCase  da792c187973
+#1007  Tests/Scenarios/little-window-playing-video.scenario  345d8b6e3e7c
+#1007  Tests/Scenarios/little-window-promoted-video.scenario  6f8330713da4
+#1007  Tests/Scenarios/little-window-removed-frame.scenario  34b3f422b857
+#1007  Tests/Scenarios/little-window-site-profile-video.scenario  0d4172797acd
+#1007  Tests/Scenarios/little-window-video-elements.scenario  e8e2687d6f73

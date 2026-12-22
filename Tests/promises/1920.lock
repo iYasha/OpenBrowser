@@ -1,0 +1,6 @@
+#1920  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HomeSpaceSitesTests.swift::aSpaceShowsItsOwnRowOrTheShared  4d69cdcfc88a
+#1920  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HomeSpaceSitesTests.swift::addingKeepsTheRowsRules  edaa7f859af6
+#1920  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HomeSpaceSitesTests.swift::noOwnRowWritesNothing  836b9979e5c4
+#1920  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HomeSpaceSitesTests.swift::savesLoadsAndShrugsOffHandEdits  83482c03339f
+#1920  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HomeSpaceSitesTests.swift::theSwitchCopiesThenLetsGo  f03e18eed368
+#1920  Tests/Scenarios/home-page-space-sites.scenario  b40dc6da04ea

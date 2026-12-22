@@ -1,0 +1,3 @@
+crash-duplicate-extension-ids Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PinnedExtensionsTests.swift::aPinSavedTwiceShowsOnce  1b99e50cdb2f
+crash-duplicate-extension-ids Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PinnedExtensionsTests.swift::twoInstallsOfOneExtensionShowOnce  dd39be24ac7f
+crash-duplicate-extension-ids Tests/Scenarios/extensions-menu-one-each.scenario  54ba8a8b0907

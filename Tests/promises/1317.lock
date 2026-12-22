@@ -1,0 +1,4 @@
+#1317  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarPlayerCardsTests.swift::offShowsNone  2f958fe74352
+#1317  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarPlayerCardsTests.swift::onShowsTabsOutOfSight  007e89e6e713
+#1317  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarPlayerCardsTests.swift::settingDefaultsOnAndRoundTrips  4eeb49f95c36
+#1317  Tests/Scenarios/sidebar-player-off.scenario  493f907d0702

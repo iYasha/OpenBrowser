@@ -1,0 +1,6 @@
+#1554  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageCaptureReadinessTests.swift::committedPageIsAllowedWhenAutomaticIsIdle  3acb6a8134aa
+#1554  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageCaptureReadinessTests.swift::priorDocumentAllowsExplicitCaptureAfterSubsequentDownloadButSkipsAutomaticAndStrictMCP  e443d089d187
+#1554  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageCaptureReadinessTests.swift::uncommittedDownloadOr204IsRejectedEverywhere  563ec468ed9e
+#1554  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageCaptureReadinessTests.swift::uncreatedAndClosedPagesTakePrecedenceAndHaveMessages  1702cd2983ec
+#1554  Tests/BrowserManagerLifecycleTests.swift::uncommittedLoadSkipsCapturesCase  7cd170d3a1cc
+#1554  Tests/Scenarios/mcp-screenshot-uncommitted-page.scenario  630f343fe51e

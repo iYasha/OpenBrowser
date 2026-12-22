@@ -45,15 +45,17 @@ openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'cart again=' + l
 expect-log OpenBrowser cdp Runtime.evaluate .*"value":"cart again=kept"
 
 # The same in Random, a space on its own profile (Hobbies), then closed again and brought back with ⇧⌘T.
+# The first page of a profile waits for the profile to be made, over 2 s on a busy Mac: a script sent before the page
+# is there goes to the one it replaces, and the token is never set.
 openbrowser://open?url=${PAGE}?n=discord2&space=A0000000-0000-0000-0000-000000000002
-wait 2
+until-log openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"document.readyState+location.search"} OpenBrowser cdp Runtime.evaluate .*"value":"complete\?n=discord2"
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"localStorage.removeItem('token'); addEventListener('beforeunload', e => { if (e.isTrusted) localStorage.setItem('token', 'back2') }); 'hidden2 token=' + localStorage.getItem('token')","userGesture":true}
 expect-log OpenBrowser cdp Runtime.evaluate .*"value":"hidden2 token=null"
 wait 1
 openbrowser://action/closeTab
 wait 2
 openbrowser://action/reopenClosedTab
-wait 3
+until-log openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"document.readyState+location.search"} OpenBrowser cdp Runtime.evaluate .*"value":"complete\?n=discord2"
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'reopened token=' + localStorage.getItem('token')"}
 expect-log OpenBrowser cdp Runtime.evaluate .*"value":"reopened token=back2"
 reject-log fault:

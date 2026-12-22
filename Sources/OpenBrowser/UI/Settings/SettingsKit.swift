@@ -23,7 +23,7 @@ enum SettingsMetrics {
     static let paneInset = CGFloat(SettingsColumns.inset)
     static let paneTop: CGFloat = 20
     static let paneBottom: CGFloat = 20
-    static let cardCorner: CGFloat = 5.5
+    static let cardCorner: CGFloat = Design.Radius.settingsCard
     static let cardRowInset: CGFloat = 10
     static let pictureWidth: CGFloat = 88
     static let pictureBorder: CGFloat = 3
@@ -36,6 +36,19 @@ enum SettingsMetrics {
     static let pictureTextInset = pictureWidth + 2 * pictureBorder + pictureSpacing
     static let cardRowHeight: CGFloat = 36
     static let controlHeight: CGFloat = 24
+}
+
+/// The tab bar's look for the macOS OpenBrowser runs on (SettingsTabBarLook, #2158). openbrowser://debug?settingsTabLook=27|26|system
+/// draws another release's look, so the macOS 27 one can be seen and checked on an older Mac.
+@MainActor @Observable
+final class SettingsTabLookSetting {
+    static let shared = SettingsTabLookSetting()
+    var forcedMajor: Int?
+    var look: SettingsTabBarLook {
+        .forMacOS(major: forcedMajor ?? ProcessInfo.processInfo.operatingSystemVersion.majorVersion)
+    }
+    /// What the chosen tab drew last: "glass" or "outlined" (the readout's proof the look reached the view).
+    @ObservationIgnored var drawn = "-"
 }
 
 /// Arc's Settings colours as they read in its window captures (raw Display P3 bytes, dark and light). The
@@ -120,7 +133,8 @@ struct SettingsCardDivider: View {
     }
 }
 
-/// 11 pt secondary title above a card ("Your Data and Settings" in Arc's Profiles).
+/// 11 pt secondary title above a card ("Your Data and Settings" in Arc's Profiles). The kit's rows hold their English
+/// (Settings search and the layout probes read it) and show it in OpenBrowser's language (`L10n.lookup`, #240).
 struct SettingsHeader: View {
     let text: String
     init(_ text: String) { self.text = text }
@@ -375,7 +389,7 @@ struct SettingsSwitchRow<Picture: View, Below: View>: View {
 
     var body: some View {
         SettingsFeatureRow(title, detail: detail, picture: { picture }, trailing: {
-            Toggle(title, isOn: Binding(get: { isOn && enabled }, set: { isOn = $0 }))
+            Toggle(L10n.lookup(title), isOn: Binding(get: { isOn && enabled }, set: { isOn = $0 }))
                 .settingsSwitch().labelsHidden()
                 .disabled(!enabled)
         }, below: { below })
@@ -390,8 +404,8 @@ struct SettingsInlinePicker<Value: Hashable, Options: View>: View {
     @ViewBuilder let options: Options
     var body: some View {
         HStack(spacing: 6) {
-            Text(label).foregroundStyle(enabled ? .primary : .secondary)
-            Picker(label, selection: $selection) { options }
+            Text(L10n.lookup(label)).foregroundStyle(enabled ? .primary : .secondary)
+            Picker(L10n.lookup(label), selection: $selection) { options }
                 .labelsHidden()
                 .fixedSize()
                 .disabled(!enabled)
@@ -459,7 +473,7 @@ struct SettingsSwitchLine<Note: View>: View {
                 note
             }
         } trailing: {
-            Toggle(title, isOn: Binding(get: { isOn && enabled }, set: { isOn = $0 }))
+            Toggle(L10n.lookup(title), isOn: Binding(get: { isOn && enabled }, set: { isOn = $0 }))
                 .settingsSwitch().labelsHidden()
                 .disabled(!enabled).opacity(enabled ? 1 : 0.5)
         }
@@ -540,7 +554,7 @@ struct SettingsTileRow: View {
                 Text(title).font(.system(size: DesignScale.Text.body))
             }
         } trailing: {
-            Toggle(title, isOn: $isOn).settingsSwitch().labelsHidden()
+            Toggle(L10n.lookup(title), isOn: $isOn).settingsSwitch().labelsHidden()
         }
         .environment(\.settingsRowTitle, title)
         .settingsSearchTarget(title)
@@ -588,7 +602,7 @@ struct SettingsPointsSlider: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Slider(value: Binding(get: { clamp(value) }, set: { value = clamp($0) }), in: range, step: step) { Text(label) }
+            Slider(value: Binding(get: { clamp(value) }, set: { value = clamp($0) }), in: range, step: step) { Text(L10n.lookup(label)) }
                 .labelsHidden()
                 .controlSize(.small)
                 .frame(width: 120)

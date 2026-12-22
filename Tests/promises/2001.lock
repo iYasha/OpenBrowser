@@ -1,0 +1,9 @@
+#2001  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarCoverTests.swift::inFullScreenAnotherAppsFloatingWindowLetsTheEdgeDecide  ab2f738ee934
+#2001  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarEdgeNoteTests.swift::aCoveredEdgeIsSaidOnceAPush  1cbd62789c39
+#2001  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarEdgeNoteTests.swift::aNewReasonInTheSamePushIsSaidToo  3356832385a3
+#2001  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarEdgeNoteTests.swift::anEdgeThatWorksSaysNothing  bbcab8c138a1
+#2001  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarEdgeNoteTests.swift::theReasonsReadPlainly  321fca2c8fab
+#2001  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarGeometryTests.swift::inFullScreenASlowApproachComesOutAsArcs  61e1a6f426ef
+#2001  Tests/FloatingSidebarTests.swift::anEdgeTriggerDoesNotCoverTheEdgeInFullScreen  dcbeb9ad19fc
+#2001  Tests/FloatingSidebarTests.swift::theLogSaysWhyTheEdgeBringsNothingOut  66fb0568d0b1
+#2001  Tests/Scenarios/fullscreen-edge-after-green-button.scenario  39d6fd232f44

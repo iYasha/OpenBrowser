@@ -16,9 +16,9 @@ public enum HelpMenuLinks {
     }
 
     public static let all: [Link] = [
-        Link(title: "OpenBrowser Help", url: SiteLinks.help),
-        Link(title: "Release Notes", url: nil),
-        Link(title: "Report an Issue…", url: SiteLinks.issues),
-        Link(title: "Star OpenBrowser on GitHub", url: SiteLinks.repository),
+        Link(title: L10n.tr("OpenBrowser Help"), url: SiteLinks.help),
+        Link(title: L10n.tr("Release Notes"), url: nil),
+        Link(title: L10n.tr("Report an Issue…"), url: SiteLinks.issues),
+        Link(title: L10n.tr("Star OpenBrowser on GitHub"), url: SiteLinks.repository),
     ]
 }

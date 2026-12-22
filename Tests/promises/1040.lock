@@ -1,0 +1,5 @@
+#1040  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FolderMoveTargetTests.swift::liveFoldersTabGroupsAndTabsAreNot  437dd82cc9c4
+#1040  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FolderMoveTargetTests.swift::nestedFoldersAndOtherSpacesAreOffered  f1bfb4da2e61
+#1040  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FolderMoveTargetTests.swift::rowsReadAsArcsPinTo  7b433d55fff7
+#1040  Tests/Scenarios/command-bar-pin-to-folder.scenario  0e82b37e5877
+#1040  Tests/StoreTests.swift::moveTabToFolder  65f64c460d50

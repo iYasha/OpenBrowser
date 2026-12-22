@@ -1,0 +1,6 @@
+#1742  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SiteControlsGlyphTests.swift::itScales  d9defe4a546b
+#1742  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SiteControlsGlyphTests.swift::theGlyphIsASixteenPointSquare  1c2a1eabe58d
+#1742  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SiteControlsGlyphTests.swift::theOutlineIsASquircle  1fbe5a817c7f
+#1742  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SiteControlsGlyphTests.swift::twoSlidersWithRingKnobs  f4ae8ced1a10
+#1742  Tests/Scenarios/sidebar-site-controls-glyph.scenario  d4eb6fffed66
+#1742  Tests/Scenarios/toolbar-site-controls-glyph.scenario  92156206840a

@@ -1,0 +1,8 @@
+#1560  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageTitleAfterLoadTests.swift::aPageWithoutATitleDropsThePagesBefore  6a9d7228847b
+#1560  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageTitleAfterLoadTests.swift::onlyAPageThatToldNothingIsAsked  93cd09327d1f
+#1560  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/RenamedTabTitleTests.swift::aRenamedPinnedTabShowsThePageOnlyWhenAskedAndAway  19c0e46f038b
+#1560  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/RenamedTabTitleTests.swift::thePageTitleLeavesTheNameOut  1636dd46c9e6
+#1560  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/RenamedTabTitleTests.swift::theSettingIsOffUnlessChosenAndKept  9d706559319b
+#1560  Tests/Scenarios/pinned-away-shows-page-title.scenario  47201e914859
+#1560  Tests/Scenarios/renamed-pinned-tab-keeps-name.scenario  c7ab4ca8135e
+#1560  Tests/Scenarios/renamed-pinned-tab-shows-page.scenario  ae358f101153

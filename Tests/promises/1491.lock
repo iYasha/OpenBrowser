@@ -1,0 +1,4 @@
+#1491  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarClickTests.swift::aClickInTheBackgroundFocusesTheWindow  bda8c17e44d3
+#1491  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarClickTests.swift::onlyAPressInTheBackgroundAwayFromTheLights  9b6363de7e61
+#1491  Tests/FloatingSidebarTests.swift::clicksFocusTheWindow  d001a1a1eca4
+#1491  Tests/Scenarios/floating-sidebar-click-focuses.scenario  11028eb46716

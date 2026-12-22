@@ -1,0 +1,16 @@
+#1733  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DoubleArrowGlyphTests.swift::headsStandApart  80706ad9f9b4
+#1733  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/RefreshButtonTests.swift::ignoreCacheSpins  61f3045687b9
+#1733  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/RefreshButtonTests.swift::neverStopWhenIgnoringCacheOrInDeveloperMode  c18d7224b4f1
+#1733  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/RefreshButtonTests.swift::spinCurveMatchesTheCapture  76015f58d3af
+#1733  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/RefreshButtonTests.swift::stopShowsOnlyAfterTheDelay  1d0a3c4db12d
+#1733  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/RefreshButtonTests.swift::theGlyphSwapEasesOutOver150ms  423faac3cb07
+#1733  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/RefreshButtonTests.swift::trackerFollowsTheLoad  01b631c1cf40
+#1733  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/RefreshButtonTests.swift::trackerSpinsForIgnoreCache  71fab628ecb0
+#1733  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/RefreshMenuChevronTests.swift::menuOpensAtTheClick  3aa1df29aa21
+#1733  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ReloadMenuRowsTests.swift::firstRowsReadAsArcsDo  a4cf35f40eb8
+#1733  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ReloadMenuRowsTests.swift::onlyArcsClearRow  1918869f19cf
+#1733  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToolbarCompositionTests.swift::reloadMatchesArcsRing  40cd81880f13
+#1733  Tests/Scenarios/refresh-button-arc.scenario  0c13c848273e
+#1733  Tests/Scenarios/refresh-button-size.scenario  3f6de1e46447
+#1733  Tests/Scenarios/refresh-swap-ease-out.scenario  3a3e060bd0d5
+#1733  Tests/Scenarios/split-pane-reload-menu.scenario  bdd28df75683

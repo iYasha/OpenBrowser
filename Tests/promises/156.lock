@@ -1,0 +1,5 @@
+#156   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarBackdropTests.swift::activeLookFollowsTheWindowLikeAppKit  6ae50749a65c
+#156   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarBackdropTests.swift::floatingSidebarDropsItsLiftUnderReduceTransparency  255a12269079
+#156   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarBackdropTests.swift::fullScreenWindowKeepsAppKitsActiveAppearance  6d0b248a2ff9
+#156   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarBackdropTests.swift::logLineNamesTheState  086a786e10b3
+#156   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarBackdropTests.swift::reduceTransparencyNeverShowsACapture  bfd9a27a5478

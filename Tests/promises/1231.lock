@@ -1,0 +1,9 @@
+#1231  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobilePageColorTests.swift::cssColoursBecomeHex  d50860e3dd28
+#1231  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobilePageColorTests.swift::onlyScreensWithoutABandReadThePage  322d2c59746e
+#1231  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobilePageColorTests.swift::readerOverThePageDecidesWhileItIsUp  99f8f9eddbe8
+#1231  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobilePageColorTests.swift::theBarsColourIsReadWhereTheBarStands  0c021b2fa399
+#1231  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobilePageColorTests.swift::whereABandShowsTheDeclaredColourDecides  a669de423d3b
+#1231  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobilePageColorTests.swift::withNoBandThePageShownUnderTheBarDecides  11d2b5658ab6
+#1231  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobilePageColorTests.swift::withNothingOpaqueShownTheDeclaredColourStands  e58eeb573518
+#1231  iOS/OpenBrowserUITests/BarColourTests.swift::testWithNoStatusBandTheBarTakesReadersColour  845201b6e642
+#1231  iOS/OpenBrowserUITests/BarColourTests.swift::testWithNoStatusBandTheBarTakesThePageUnderIt  a170fa04ecd2

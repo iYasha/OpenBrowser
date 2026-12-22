@@ -1,0 +1,3 @@
+#2077  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AppLocalizationsTests.swift::declaresEveryChromiumLanguage  2cfb7dea5af0
+#2077  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AppLocalizationsTests.swift::macOSsOwnPartsFollowTheMacsLanguage  09caa8f35f49
+#2077  Tests/Scenarios/bundle-language.scenario  1a7185103e9c

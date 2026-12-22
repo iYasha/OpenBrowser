@@ -77,6 +77,7 @@ struct WordingTests {
 
     /// Rows whose words other tests or scenarios find them by, and which keep "Space" until those change with them.
     private static let pinnedSettings: [String: String] = [
+        "uBlock Origin": "The extension’s registered name",
         "Reopen tabs from this Space only": "ReopenClosedTabTests and reopen-closed-tab scenarios",
         "⌃Tab stays in the current Space": "tab-switcher scenarios",
         "Ring tabs the tab switcher brings from another Space": "tab-switcher-ring-option scenario",
@@ -124,16 +125,17 @@ struct WordingTests {
         "Rename your Profile": "DialogTests, locked",
         "Rename this Boost": "Arc's Boost editor (docs/arc-parity.md)",
         "Alt Text": "Arc's Easel alt text sheet (EaselCanvasTests)",
+        "New Tab Header": "The command name in manual-tab-header (#2180)",
         "Install Page as App": "the command's name (scenarios)",
         "Kagi Private Session Link": "Kagi's name for it",
         "Downloads in progress": "DialogTests, locked",
         "Delete your “\\(space.title)” Space?": "Arc's (docs/arc-reverse-engineering.md), DialogTests",
-        "Delete your \\(item.title ?? \"Pull Requests\") Live Folder?": "Arc's \"Delete your %@ Live Folder?\" (docs/live-folders.md)",
+        "Delete your \\(item.title ?? L10n.tr(\"Pull Requests\")) Live Folder?": "Arc's \"Delete your %@ Live Folder?\" (docs/live-folders.md)",
     ]
 
     /// Every toast with words written out in the app: Title Case, four words or fewer.
     @Test func toastsFollowTheRules() throws {
-        let toasts = try Self.literals(called: #"\b(?:showToast|showCommandToast|showCaptureToast|toast)\(""#)
+        let toasts = try Self.literals(called: #"\b(?:showToast|showCommandToast|showCaptureToast|toast)\((?:L10n\.tr\()?""#)
         #expect(toasts.count > 30, "found \(toasts.count) toasts")
         let bad = toasts.filter { Self.arcToasts[$0.text] == nil }.compactMap { t -> String? in
             let found = Wording.toastProblems(t.text)
@@ -144,7 +146,7 @@ struct WordingTests {
 
     /// Every alert title written out in the app: sentence case, "couldn’t" and "can’t" as words (not "could not").
     @Test func alertTitlesFollowTheRules() throws {
-        let titles = try Self.literals(called: #"(?:AppDialog\(title: |messageText = |\balert\()""#)
+        let titles = try Self.literals(called: #"(?:AppDialog\(title: |messageText = |\balert\()(?:L10n\.tr\()?""#)
         #expect(titles.count > 20, "found \(titles.count) alert titles")
         let bad = titles.filter { Self.fixedAlerts[$0.text] == nil }.compactMap { t -> String? in
             var found = Wording.sentenceCaseProblems(t.text).map(\.description)

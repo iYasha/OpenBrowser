@@ -1,0 +1,20 @@
+# promise: #2334
+# A restart of OpenBrowser (into an update, or for a setting) with an installed site's app open is a real quit, not one that
+# leaves OpenBrowser running for the app: the old OpenBrowser goes, and the new one comes up in the Dock with its browser window.
+requires screen
+home
+budget perfcpu=0.2   # the relaunched OpenBrowser's recorder, as in web-app-launch-no-browser-window
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
+openbrowser://open?url=${ORIGIN}/webapp/index.html
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+wait 1
+openbrowser://debug?installApp=
+expect-log installed apps: Fixture App \(Default, launcher in OpenBrowser Apps\)
+openbrowser://debug?openApp=Fixture%20App
+expect-log app launchers: an app opened, 1 running
+wait 3
+relaunch openbrowser://debug?relaunch=1
+reject-log keeps OpenBrowser running for
+wait 2
+openbrowser://debug?appsAlone=restarted
+expect-log apps alone restarted: launchers=0 staying=0 away=0 heldBack=0 dock=regular browser shown=1 of 1

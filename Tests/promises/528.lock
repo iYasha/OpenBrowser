@@ -1,0 +1,5 @@
+#528   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/NewWindowPlacementTests.swift::aFullScreenWindowOpensTheNewOneFullScreen  2e5052f0ab43
+#528   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/NewWindowPlacementTests.swift::aSmallScreenShrinksTheWindowedFrame  41197e47dc9a
+#528   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/NewWindowPlacementTests.swift::aWindowedWindowOpensAWindowedOne  0001b5d0ac93
+#528   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/NewWindowPlacementTests.swift::fullScreenOnTheSecondDisplayStaysThere  a2ad027bb6d8
+#528   Tests/Scenarios/new-window-fullscreen.scenario  a3b8f3abf955

@@ -1,0 +1,4 @@
+#1103  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkHandlerSitesTests.swift::allowedSitesComeFirstEmailFirstTheDefaultFirst  257552e20317
+#1103  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkHandlerSitesTests.swift::eachKindOfLinkHasItsWords  ebfec65db6de
+#1103  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkHandlerSitesTests.swift::rowsFromTheEngineReadAsSites  e95bc7dc4560
+#1103  Tests/Scenarios/link-handler-sites.scenario  d2364bc3eb78

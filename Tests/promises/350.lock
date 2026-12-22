@@ -1,0 +1,14 @@
+#350   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarGeometryTests.swift::aPointerThatKeepsMovingWaitsLonger  a1f13a59d648
+#350   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarGeometryTests.swift::aSidebarThatIsOutStaysWhileThePointerIsBesideTheWindow  81fddea803a9
+#350   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarGeometryTests.swift::aThrowPastTheEdgeBringsItOutOnceThePointerRests  1403987bf6f9
+#350   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarGeometryTests.swift::backOverThePageBeforeTheWaitEndsIsNothing  5f8b51cdbeec
+#350   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarGeometryTests.swift::besideTheWindowIsOffTheEdge  8a2ef4f738e0
+#350   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarGeometryTests.swift::leavingTheZoneOutsideTheWindowEndsIt  5fffbb7af7a3
+#350   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarGeometryTests.swift::onlyAPointerThatLeftTheWindowCounts  b53c8334fc0b
+#350   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarGeometryTests.swift::theRevealSwingsArcsFourPoints  f030b008caec
+#350   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarGeometryTests.swift::theRevealsPeakNeverUncoversThePage  d5343d327d58
+#350   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarGeometryTests.swift::theSpringIsArcsUpToArcsTravelAndDampedMorePastIt  3fc84e7f2116
+#350   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarGeometryTests.swift::theStripLeadsOutToo  b71e55d2b1a8
+#350   Tests/FloatingSidebarTests.swift::pointerPastTheLeftEdge  891a89f03d51
+#350   Tests/FloatingSidebarTests.swift::thePanelsStayInsideTheWindow  73d72ca99e68
+#350   Tests/FloatingSidebarTests.swift::theRevealSwingsPastItsEdge  9009fb6ed80f

@@ -1,0 +1,10 @@
+#845   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ScriptletsTests.swift::ifBlocksForChromiumAreRead  c1c9233a3d80
+#845   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ScriptletsTests.swift::listCopiesKeepScriptletAndProceduralLines  ebc3e04708b3
+#845   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ScriptletsTests.swift::otherListsSyntaxReadsTheSame  952b1e10c976
+#845   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ScriptletsTests.swift::proceduralTableSelectsByHostWithExceptions  ac08bca384d0
+#845   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ScriptletsTests.swift::promotedPostRulesGoToTheProceduralRunner  5d9c897bf5fb
+#845   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ScriptletsTests.swift::strictTurnsOnThePageListsAndOlderStrictSettingsGetThemOnce  39a68897eccd
+#845   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ScriptletsTests.swift::tableKeysExceptionsAndExcludedHosts  529df8f88577
+#845   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ScriptletsTests.swift::trustedScriptletsRunOnlyFromTrustedLists  594e6b565f6c
+#845   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ScriptletsTests.swift::youTubeRulesParseIntoTheCallsScriptletsJSRuns  5eed87a41887
+#845   Tests/Scenarios/filter-page-scripts.scenario  f8691a7984aa

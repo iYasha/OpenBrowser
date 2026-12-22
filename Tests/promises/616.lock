@@ -1,0 +1,5 @@
+#616   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/RetainedPageBudgetTests.swift::aWindowKeepsItsLatestSleptPages  cc818f6226ce
+#616   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/RetainedPageBudgetTests.swift::theTimerAsksSixteenPagesAPass  97366950f150
+#616   Tests/BrowserManagerLifecycleTests.swift::sleptPagesBudgetCase  57eaa6cdf655
+#616   Tests/BrowserManagerLifecycleTests.swift::timerAsksSixteenCase  e84ca7cd1028
+#616   Tests/Scenarios/slept-pages-budget.scenario  ea42e792899e

@@ -1,0 +1,9 @@
+#1188  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerToggleTests.swift::aPageThatPlaysOutsideTheDocumentShowsTheTracksTime  27d3c767f9c9
+#1188  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerToggleTests.swift::aPausedCardPlays  82b074f6310b
+#1188  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerToggleTests.swift::aPlayingCardWithNoPlayingElementPauses  acbe3a2c6b39
+#1188  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerToggleTests.swift::aPlayingElementPauses  ca48217aeef6
+#1188  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerToggleTests.swift::anElementThatPlaysIsTheCards  b14ba808cc73
+#1188  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerToggleTests.swift::theMediaSessionStateComesFirst  2fcc1f6f047d
+#1188  Tests/BrowserManagerLifecycleTests.swift::islandHidesOutsideDocumentTimeCase  28b08d456605
+#1188  Tests/BrowserManagerLifecycleTests.swift::playerPausesOutsideDocumentCase  8065ad631387
+#1188  Tests/Scenarios/player-pauses-outside-document.scenario  dfd4404ce35a

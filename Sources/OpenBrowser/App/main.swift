@@ -6,19 +6,26 @@ import OpenBrowserCEF
 @objc(OpenBrowserDesktopApplication)
 final class OpenBrowserDesktopApplication: OpenBrowserApplication {
     override func sendEvent(_ event: NSEvent) {
+        // The bar drawn in its browser window (#1927) has the keys there: the event is the browser window's.
         if event.type == .keyDown, isActive,
-           let panel = keyWindow as? CommandBarPanel, event.window === panel,
+           let panel = event.overlayOrWindow as? CommandBarPanel, panel.isKeyWindow,
            let host = panel.parent?.windowController as? MainWindowController,
            host.acceptsEarlyTyping, host.openCommandPanel === panel,
            event.modifierFlags.isDisjoint(with: [.command, .control, .function]), event.characters?.isEmpty == false,
            let editor = panel.firstResponder as? NSTextView, editor.isFieldEditor {
-            panel.sendEvent(event)
+            if let window = panel.hostWindow { window.sendEvent(event) } else { panel.sendEvent(event) }
             return
         }
         super.sendEvent(event)
     }
 }
 
+// A web app's launcher that started this OpenBrowser names the data folder its app belongs to (#2072): a copy of OpenBrowser on a folder
+// of its own comes back on that folder, not on the default one, before anything reads the data folder.
+if let folder = WebAppLaunch.dataFolder(arguments: CommandLine.arguments, environment: ProcessInfo.processInfo.environment,
+                                        defaultFolder: AppPaths.defaultSupportDir.path) {
+    setenv("OPENBROWSER_DATA_DIR", folder, 1)
+}
 if CommandLine.arguments.dropFirst().first == ChromiumFilterLists.origin { ChromiumFilterLists.watch() }
 // Chromium's DevTools pipe (extension buttons' popups) can only use descriptors 3 and 4: hold them before AppKit
 // or anything else opens a file, and let go just before Chromium starts (#752).
@@ -68,9 +75,9 @@ if !CommandLine.arguments.dropFirst().starts(with: protections) {
 // `OpenBrowser 'ext+container:…'` from a shell (#1716): handed to OpenBrowser through macOS, as `open` would, before anything of OpenBrowser starts.
 ContainerLinkOpen.handOverFromCommandLine(Array(CommandLine.arguments.dropFirst()))
 
-// The pinned framework reads these three environment variables by their
+// The pinned framework reads these environment variables by their
 // upstream names. Only pass values explicitly supplied to OpenBrowser.
-for suffix in ["DATA_DIR", "TEST_BACKGROUND", "AUTH_SERVER_ALLOWLIST"] {
+for suffix in ["DATA_DIR", "TEST_BACKGROUND", "TEST_PASTEBOARD", "AUTH_SERVER_ALLOWLIST"] {
     if let value = getenv("OPENBROWSER_" + suffix) {
         setenv("CRA_" + suffix, value, 1)
     } else {
@@ -82,11 +89,20 @@ MainActor.assumeIsolated {
     // Start-up phases count from here, before AppDelegate decodes the data folder's files.
     AutoFillHeuristics.install()
     Perf.launch()
+    // OpenBrowser's own text in the Mac's language (#240), before the first menu or window is made.
+    OpenBrowserLocalization.installAtLaunch()
     // Order matters: the bridge's NSApplication (OpenBrowserApplication) must exist before Chromium
     // initializes, and Chromium must be initialized before any browser is made.
     let app = OpenBrowserDesktopApplication.shared
+    // An installed site's app opened on its own: OpenBrowser runs it with no Dock icon, as Safari's web apps run with no browser
+    // in the Dock (#2334). Before AppKit finishes launching, so the icon never appears.
+    if !MenuBarMode.showsInDockAtLaunch(startedByAppLauncher: WebAppLaunch.startedByLauncher(arguments: CommandLine.arguments)) {
+        app.setActivationPolicy(.accessory)
+    }
     let delegate = AppDelegate()
     app.delegate = delegate
+    // And stays OpenBrowser's: Chrome's AppController, made on first use, would take it (#2069).
+    ChromeAppController.keepOut()
     Perf.phase("storeLoaded")
 
     // The newest copy of OpenBrowser runs: an older install opens a newer one, and an older
@@ -155,10 +171,16 @@ MainActor.assumeIsolated {
     let locale = ChromiumLocale.pick(available: framework.flatMap { Bundle(url: $0) }?.localizations ?? [],
                                      preferredLanguages: Locale.preferredLanguages)
     OpenBrowserLog.note("chromium locale: \(locale ?? "en-US (default)") for \(Locale.preferredLanguages.prefix(3).joined(separator: ","))")
+    // macOS's own parts of OpenBrowser (open and save panels, the menu items it adds) take the bundle's language: one of
+    // Chromium's, which Info.plist declares as Arc's bundle does (#2077, bundle-language scenario).
+    OpenBrowserLog.note("bundle language: \(Bundle.main.preferredLocalizations.first ?? "-")")
+    OpenBrowserLog.note("openbrowser language: \(L10n.language)\(L10n.catalog.rejected.isEmpty ? "" : ", \(L10n.catalog.rejected.count) translations left out")")
     let useChromeStyle = ProcessInfo.processInfo.environment["OPENBROWSER_CHROME_STYLE"] == "1"
     // Freed last, right before the pipe is made (as runMessageLoop starts).
     let freed = DevToolsPipeDescriptors.release()
     OpenBrowserLog.note(DevToolsPipeDescriptors.logLine(found: pipeDescriptorsAtLaunch, freed: freed))
+    // OpenBrowser.app replaced while this OpenBrowser started: the new copy opens instead of Chrome stopping on its files.
+    ReplacedAtLaunch.check()
     let started = OpenBrowserCEFRuntime.initialize(withCachePath: AppPaths.chromiumCache.path,
                                            userAgentProduct: "",
                                            logPath: AppPaths.log.path,
@@ -174,7 +196,7 @@ MainActor.assumeIsolated {
             exit(0)
         }
         let alert = AppDialog(title: "OpenBrowser couldn’t start Chromium",
-                              message: "Chromium failed to initialize. See \(AppPaths.log.path).")
+                              message: L10n.tr("Chromium failed to initialize. See \(AppPaths.log.path)."))
         alert.runModal()
         exit(1)
     }
@@ -211,7 +233,7 @@ MainActor.assumeIsolated {
         HitchMonitor.startIfRequested()
     }
     // Chromium features for this macOS (ChromiumStartFeatures): no occlusion checker on 27 (#848), macOS's share
-    // picker from 15 (#1194).
+    // picker from 15 (#1194), installed sites' notifications under their own icons (#2071).
     let productVersion: String = {
         var size = 0
         guard sysctlbyname("kern.osproductversion", nil, &size, nil, 0) == 0, size > 0 else { return "" }
@@ -226,7 +248,7 @@ MainActor.assumeIsolated {
     let notificationsUsable = ChromiumStartFeatures.notificationCenterUsable(bundleIdentifier: Bundle.main.bundleIdentifier,
                                                                              bundlePath: Bundle.main.bundlePath)
     if !notificationsUsable { OpenBrowserLog.note("Notifications: macOS can't read OpenBrowser's bundle identifier; page banners are off") }
-    OpenBrowserCEFRuntime.setEnabledFeatures(ChromiumStartFeatures.atStart(
+    OpenBrowserCEFRuntime.setEnabledFeatures(ChromiumStartFeatures.launch(
         macOSMajor: macOS, notificationCenterUsable: notificationsUsable, upstreamEngine: EngineFramework.name == "Cra Framework"
     ))
     OpenBrowserCEFRuntime.runMessageLoop()

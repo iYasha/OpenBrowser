@@ -43,7 +43,20 @@ struct GeneralPage: View {
                 .padding(.bottom, 8)
                 .frame(maxWidth: .infinity)
             }
-            SettingsFootnote("Right-click the Home Page to add your own sites.")
+            // Web Page (#2008): the address ⌘T's tab loads; empty is Chrome's new tab page, which an extension can replace.
+            if store.settings.newTabOpens == .webPage {
+                SettingsFeatureCard {
+                    SettingsPlainRow("Web page", detail: "Leave it empty for an extension’s new tab page.", trailing: {
+                        TextField("", text: $store.settings.newTabPageAddress, prompt: Text(NewTabPage.chromeNewTab))
+                            .textFieldStyle(.roundedBorder)
+                            .frame(width: 200)
+                            .accessibilityLabel(L10n.tr("New tab web page"))
+                    })
+                }
+                .padding(.top, 8)
+            } else {
+                SettingsFootnote("Right-click the Home Page to add your own sites.")
+            }
 
             SettingsHeader("Browsing").padding(.top, 20)
             SettingsFeatureCard {
@@ -51,7 +64,7 @@ struct GeneralPage: View {
                                  detail: DefaultBrowserWording.detail(isDefault: system.isDefaultBrowser, current: system.defaultBrowserName),
                                  trailing: {
                     if system.isDefaultBrowser {
-                        Label("Default", systemImage: "checkmark.circle.fill").font(.system(size: 13)).foregroundStyle(.secondary)
+                        Label(L10n.tr("Default"), systemImage: "checkmark.circle.fill").font(.system(size: 13)).foregroundStyle(.secondary)
                     } else {
                         Button(DefaultBrowserWording.button(prompting: system.isPromptingDefault)) {
                             Task { await system.makeDefaultBrowser() }
@@ -64,13 +77,13 @@ struct GeneralPage: View {
                 // profile's; Profiles sets the others'.
                 SettingsPlainRow("Search engine",
                                  detail: store.profiles.isEmpty
-                                     ? "What the command bar searches with."
-                                     : "What \(store.defaultProfileName ?? "Default") searches with. Profiles sets the rest.",
+                                     ? L10n.tr("What the command bar searches with.")
+                                     : L10n.tr("What \(store.defaultProfileName ?? "Default") searches with. Profiles sets the rest."),
                                  trailing: { SearchEnginePicker(store: store, profileID: nil) })
                 SettingsCardDivider()
                 SettingsPlainRow("Web engine", detail: webEngine == .chromium
-                                     ? "Chromium, with WebKit for protected video like Netflix."
-                                     : "Safari’s engine. Extensions don’t run there.",
+                                     ? L10n.tr("Chromium, with WebKit for protected video like Netflix.")
+                                     : L10n.tr("Safari’s engine. Extensions don’t run there."),
                                  trailing: {
                     WebEngineMenu(engine: Binding(get: { webEngine }, set: { webEngine = $0; PageEngines.setDefaultEngine($0) }))
                         .fixedSize()
@@ -84,7 +97,7 @@ struct GeneralPage: View {
             }
         }
         .sheet(isPresented: $showsSiteEngines) { SiteEnginesView() }
-        .onAppear { system.refresh() }
+        .onAppear { system.refreshSoon() }
     }
 }
 
@@ -154,7 +167,7 @@ struct StartupPage: View {
                                   isOn: $store.settings.keepInMenuBar)
             }
         }
-        .onAppear { system.refresh() }
+        .onAppear { system.refreshSoon() }
     }
 }
 
@@ -165,9 +178,17 @@ struct AddressBarTile: View {
     let placement: AddressBarPlacement
     @Binding var selection: AddressBarPlacement
 
+    /// VoiceOver's name for the tile: a whole sentence for each, as a language can't always lower-case one into another.
+    private var spoken: String {
+        switch placement {
+        case .sidebar: L10n.tr("\(placement.title): the address bar at the top of the sidebar")
+        case .toolbar: L10n.tr("\(placement.title): the address bar in a toolbar above the page")
+        }
+    }
+
     var body: some View {
         PictureChoiceTile(group: "Address bar", title: placement.title, detail: placement.detail,
-                          label: "\(placement.title): the address bar \(placement.detail.lowercased())",
+                          label: spoken,
                           selected: selection == placement, choose: { selection = placement }) {
             if placement == .toolbar { SettingsArt.addressBarToolbar } else { SettingsArt.addressBarSidebar }
         }
@@ -180,12 +201,18 @@ private struct NewTabOpensTile: View {
     @Binding var selection: NewTabOpens
 
     var body: some View {
-        let commandBar = choice == .commandBar
-        PictureChoiceTile(group: "New tab opens", title: commandBar ? "Command Bar" : "Home Page",
-                          detail: commandBar ? "Over the page" : "A new tab with search",
-                          label: "\(commandBar ? "Command Bar" : "Home Page"): ⌘T opens \(commandBar ? "the command bar over the page" : "a new tab with the home page")",
+        let (title, detail, opens): (String, String, String) = switch choice {
+        case .commandBar: (L10n.tr("Command Bar"), L10n.tr("Over the page, as in Arc"), L10n.tr("the command bar over the page"))
+        case .homePage: (L10n.tr("Home Page"), L10n.tr("A New Tab with search, as in Dia"), L10n.tr("a New Tab with the home page"))
+        case .webPage: (L10n.tr("Web Page"), L10n.tr("A page or an extension’s"), L10n.tr("a new tab with your page"))
+        }
+        PictureChoiceTile(group: "New tab opens", title: title, detail: detail, label: L10n.tr("\(title): ⌘T opens \(opens)"),
                           selected: selection == choice, choose: { selection = choice }) {
-            if commandBar { SettingsArt.newTabCommandBar } else { SettingsArt.newTabHomePage }
+            switch choice {
+            case .commandBar: SettingsArt.newTabCommandBar
+            case .homePage: SettingsArt.newTabHomePage
+            case .webPage: SettingsArt.newTabWebPage
+            }
         }
     }
 }

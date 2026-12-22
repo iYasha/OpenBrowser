@@ -39,4 +39,11 @@ public struct FindAfterLoad: Equatable, Sendable {
         barShown && findsWhileTyping && barTab == tab && shownTab == tab
             && !query.replacingOccurrences(of: "\r", with: "").isEmpty
     }
+
+    /// A main-frame navigation to a different address closes Find (#2149). An anchor or a history
+    /// update can change the entire URL without replacing the document. Keep the user's match in that case.
+    public static func closesBar(leaving old: String?, for new: String, newDocument: Bool) -> Bool {
+        guard newDocument, let old, !old.isEmpty else { return false }
+        return old != new
+    }
 }

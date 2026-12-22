@@ -15,4 +15,10 @@ pictures=()
 for f in resources/app-icons/*.png; do pictures+=("$(basename "$f" .png)"); done
 pictures+=($(python3 scripts/make-layered-app-icons.py --list))
 "$T/dock-tile-plugin-tests" "${pictures[@]}"
-[ -z "${OPENBROWSER_TEST_KEEP:-}" ] || cp "$T/dock-tile-plugin-tests" "$OPENBROWSER_TEST_KEEP/"
+xcrun swiftc -swift-version 5 -parse-as-library ${OPENBROWSER_TEST_SWIFTC_FLAGS:-} \
+  Packages/OpenBrowserCore/Sources/OpenBrowserCore/AppIconComposition.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/AppIconBundle.swift \
+  Sources/OpenBrowser/Services/AppIconManager.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/L10n*.swift Sources/OpenBrowser/Services/ChromiumDockTile.swift \
+  Tests/AppIconDockImageTests.swift \
+  -o "$T/app-icon-dock-image-tests"
+"$T/app-icon-dock-image-tests" resources/app-icons/candy.png
+[ -z "${OPENBROWSER_TEST_KEEP:-}" ] || cp "$T/dock-tile-plugin-tests" "$T/app-icon-dock-image-tests" "$OPENBROWSER_TEST_KEEP/"

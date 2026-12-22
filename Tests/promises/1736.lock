@@ -1,0 +1,4 @@
+#1736  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DeveloperAddressEditTests.swift::aBlurKeepsTheEditReturnAndEscapeDoNot  3ded37b960a4
+#1736  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DeveloperAddressEditTests.swift::aTabSwitchOrALoadDropsTheEdit  59bbb25d8d74
+#1736  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DeveloperAddressEditTests.swift::suggestionsOpenWithTheFirstEdit  5879c05e26cc
+#1736  Tests/Scenarios/developer-bar-edit-in-place.scenario  69efcf256463

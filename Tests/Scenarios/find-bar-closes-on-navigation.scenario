@@ -1,0 +1,18 @@
+# promise: #2149
+# Keep Find across a jump within the document, then close it on a link to a different page.
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
+openbrowser://open?url=${PAGE}?n=find-close
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+openbrowser://debug?findQuery=Row
+expect-log find generation=\S+ identifier=[0-9]+ count=200 ordinal=1 final=true purpose=ordinary
+# A fragment change keeps the current search. The following link uses the same open bar.
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(location.hash='row-10','jumping')","userGesture":true}
+wait 1
+openbrowser://debug?findBar=anchor
+expect-log findBar anchor: visible=1 .*query=Row$
+# A link to another page: the bar closes.
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(location.href='${PAGE}?n=find-elsewhere','moving')","userGesture":true}
+expect-log GET /page.html\?n=find-elsewhere HTTP/1.1
+wait 1
+openbrowser://debug?findBar=after
+expect-log findBar after: visible=0

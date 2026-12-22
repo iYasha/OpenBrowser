@@ -12,10 +12,10 @@ public enum MediaLibrary {
 
         public var title: String {
             switch self {
-            case .documents: "Documents"
-            case .desktop: "Desktop"
-            case .screenshots: "Screenshots"
-            case .downloads: "Downloads"
+            case .documents: L10n.tr("Documents")
+            case .desktop: L10n.tr("Desktop")
+            case .screenshots: L10n.tr("Screenshots")
+            case .downloads: L10n.tr("Downloads")
             }
         }
     }
@@ -57,11 +57,11 @@ public enum MediaLibrary {
 
         public func title(isVideo: Bool) -> String {
             switch self {
-            case .copy: return isVideo ? "Copy Video" : "Copy Image"
-            case .sendMessage: return "Send via iMessage"
+            case .copy: return isVideo ? L10n.tr("Copy Video") : L10n.tr("Copy Image")
+            case .sendMessage: return L10n.tr("Send via iMessage")
             case .airDrop: return "AirDrop"
-            case .showInFinder: return "Show in Finder"
-            case .hide: return "Hide from OpenBrowser"
+            case .showInFinder: return L10n.tr("Show in Finder")
+            case .hide: return L10n.tr("Hide from OpenBrowser")
             }
         }
 
@@ -154,6 +154,22 @@ public enum MediaLibrary {
             return (changed, nil)
         }
 
+        /// Something changed in the folders: what every page shows is read again, once each, also what the running walk
+        /// reads, which may have passed the new file already. The walk to start now, or nil when one runs or no page asks.
+        public mutating func foldersChanged() -> Request? {
+            for request in wanted.values where !queue.contains(request) { queue.append(request) }
+            guard scanning == nil, !queue.isEmpty else { return nil }
+            scanning = queue.removeFirst()
+            return scanning
+        }
+
+        /// What the pages on screen want read: their folders are the ones to watch.
+        public var requests: [Request] { Array(wanted.values) }
+
+        /// `owner`'s page is on something else than Media now: nothing is read or watched for it, and its files stay, to
+        /// show at once when it comes back.
+        public mutating func rest(_ owner: Owner) { wanted[owner] = nil }
+
         /// What `owner`'s last walk found, nil before its first.
         public func files(for owner: Owner) -> [File]? { results[owner] }
 
@@ -164,13 +180,13 @@ public enum MediaLibrary {
         }
     }
 
-    /// The Media page with no tile: "Nothing here yet!" with a hint while the folders hold nothing, the search's words and
+    /// The Media page with no tile: L10n.tr("Nothing here yet!") with a hint while the folders hold nothing, the search's words and
     /// Clear Search while a search finds nothing (LibraryEmptyState). The scan applies the search itself (Newest), so an
     /// empty scan alone doesn't say which, and a search can't count what it passed over.
     public static func emptyState(scanned: [File], query: String) -> LibraryEmptyState {
         let searching = !query.trimmingCharacters(in: .whitespaces).isEmpty
         return LibraryEmptyState.make(total: searching ? nil : scanned.count, query: query, filter: [], noun: .init("file", "files"),
-                                      empty: LibraryEmptyState(title: "Nothing here yet!",
+                                      empty: LibraryEmptyState(title: L10n.tr("Nothing here yet!"),
                                                                detail: "Screenshots, pictures and videos in the folders you show appear here."))
     }
 

@@ -1,0 +1,6 @@
+#636   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageFullscreenWindowTests.swift::aClosingWindowLeavesItsFullScreenItself  31a27b345b72
+#636   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageFullscreenWindowTests.swift::aWindowTheUserMadeFullScreenStays  6a4694d65dc9
+#636   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageFullscreenWindowTests.swift::aWindowTheVideoTookFullScreenComesBack  09801e8bb6dc
+#636   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageFullscreenWindowTests.swift::theUserLeavingFirstForgetsThePage  24c3b75def0e
+#636   Tests/BrowserManagerLifecycleTests.swift::fullscreenTabClosedCase  590ed2927628
+#636   Tests/Scenarios/page-fullscreen-close-tab.scenario  f259e5452a62

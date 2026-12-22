@@ -28,7 +28,7 @@ extension PageCommands {
                         MainActor.assumeIsolated {
                             guard let name else { return }
                             OpenBrowserLog.note("install app: \(appID.map { "installed \($0)" } ?? "failed") as \"\(name)\"")
-                            host.showCommandToast(appID == nil ? "Couldn’t Install \(name)" : "Installed \(name)", action: nil)
+                            host.showCommandToast(appID == nil ? L10n.tr("Couldn’t Install \(name)") : L10n.tr("Installed \(name)"), action: nil)
                             guard let appID else { return }
                             // Opened at once, as Chrome and Safari open a site they just made an app.
                             _ = OpenBrowserCEFRuntime.launchApp(appID, profilePath: b.profilePath)

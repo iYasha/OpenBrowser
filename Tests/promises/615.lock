@@ -1,0 +1,3 @@
+#615   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ItemTableTests.swift::changeCountMovesWithEveryChange  fa988d69c86c
+#615   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SettingsSyncTests.swift::itemsSortAsTheirIDStringsDo  e7dd7fba8590
+#615   Tests/StoreTests.swift::syncLooksWithoutEncodingWhatDidNotChange  502bed94b686

@@ -17,11 +17,11 @@ struct SpaceSearchEngineTests {
         let all = engines + [E.google, custom]
         for engine in engines {
             #expect(engine.isYandexSearch)
-            #expect(ChromiumSearchEngine.settingsChoices(builtIn: all, current: engine).map(\.keyword) == ["google.com", "docs", "startpage.com"])
+            #expect(ChromiumSearchEngine.settingsChoices(builtIn: all, current: engine).map(\.keyword) == ["google.com", "docs", "duckduckgo.com", "bing.com", "search.brave.com", "kagi.com", "ecosia.org", "startpage.com"])
             #expect(ChromiumSearchEngine.forSpace(keyword: engine.keyword, default: E.google, among: all) == E.google)
         }
         #expect(!custom.isYandexSearch)
-        #expect(ChromiumSearchEngine.spaceChoices(among: all).map(\.keyword) == ["google.com", "docs", "startpage.com"])
+        #expect(ChromiumSearchEngine.spaceChoices(among: all).map(\.keyword) == ["google.com", "docs", "duckduckgo.com", "bing.com", "search.brave.com", "kagi.com", "ecosia.org", "startpage.com"])
         #expect(!ChromiumSearchEngine(name: "Yandex", keyword: "link", url: "https://yandex.ru").isYandexSearch)
     }
     static let bing = ChromiumSearchEngine(id: 7, name: "Microsoft Bing", keyword: "bing.com", url: "https://www.bing.com/search?q={searchTerms}",
@@ -54,12 +54,13 @@ struct SpaceSearchEngineTests {
         // A profile that hasn't loaded yet has no rows; OpenBrowser's own engines still resolve.
         let kagi = ChromiumSearchEngine.forSpace(keyword: "kagi.com", default: E.google, among: [])
         #expect(kagi.searchURL("x") == "https://kagi.com/search?q=x")
-        #expect(ChromiumSearchEngine.spaceChoices(among: []).map(\.keyword) == ["google.com", "duckduckgo.com", "bing.com", "kagi.com", "startpage.com"])
+        #expect(ChromiumSearchEngine.spaceChoices(among: []).map(\.keyword)
+                == ["google.com", "duckduckgo.com", "bing.com", "search.brave.com", "kagi.com", "ecosia.org", "startpage.com"])
     }
 
     @Test func theMenuOffersBuiltInAndAddedEnginesOnly() {
         #expect(ChromiumSearchEngine.spaceChoices(among: Self.rows).map(\.keyword)
-                == ["google.com", "dk.yahoo.com", "bing.com", "duckduckgo.com", "wda", "startpage.com"])
+                == ["google.com", "dk.yahoo.com", "bing.com", "duckduckgo.com", "wda", "search.brave.com", "kagi.com", "ecosia.org", "startpage.com"])
     }
 
     @Test(Upstream.issue(306))

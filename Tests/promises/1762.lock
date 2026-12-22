@@ -1,0 +1,4 @@
+#1762  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DevToolsHandleTests.swift::dockedRightTheStripSitsBetweenPageAndDevTools  ef3552a69036
+#1762  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DevToolsHandleTests.swift::theStripFollowsTheDockSide  f59427bcc8ac
+#1762  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DevToolsHandleTests.swift::theStripHasArcsGreys  6503060ebb79
+#1762  Tests/Scenarios/devtools-handle.scenario  f5f57d31f6a2

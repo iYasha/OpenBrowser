@@ -1,0 +1,4 @@
+#788   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/NewTabRowLookTests.swift::atRestItIsBare  cd85134c69b2
+#788   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/NewTabRowLookTests.swift::hoveredIsAnOrdinaryHoveredRow  eeef2705f436
+#788   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/NewTabRowLookTests.swift::theOpenBarStillMakesItTheSelectedRow  b827167c8b56
+#788   Tests/Scenarios/new-tab-row-hover.scenario  b04e48f1c8d8

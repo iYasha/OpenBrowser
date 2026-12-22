@@ -1,0 +1,3 @@
+#1528  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarCoverTests.swift::onlyTheDocksBarIsSeenThrough  35a57cb9873c
+#1528  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarCoverTests.swift::theDocksBarLetsTheEdgeBelowDecide  403cc0f5a931
+#1528  Tests/FloatingSidebarTests.swift::theDocksBarDoesNotCoverTheEdge  005683c17a8b

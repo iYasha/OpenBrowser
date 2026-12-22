@@ -21,7 +21,7 @@ store = '\n'.join(line for line in store.splitlines() if not line.startswith('im
 Path(sys.argv[1]).write_text(tests + '\n' + store)
 PY
 xcrun swiftc -swift-version 5 -parse-as-library ${OPENBROWSER_TEST_SWIFTC_FLAGS:-} \
-  Packages/OpenBrowserCore/Sources/OpenBrowserCore/Mobile/MobileTabs.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/PageHistory.swift \
+  Packages/OpenBrowserCore/Sources/OpenBrowserCore/Mobile/MobileTabs.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/L10n*.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/PageHistory.swift \
   "$TEST_DIR/MobilePopupContractTests.swift" -o "$TEST_DIR/mobile-popup-tests"
 [ -z "${OPENBROWSER_TEST_KEEP:-}" ] || cp "$TEST_DIR/mobile-popup-tests" "$OPENBROWSER_TEST_KEEP/"
 "$TEST_DIR/mobile-popup-tests"

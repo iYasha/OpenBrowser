@@ -30,8 +30,7 @@ let package = Package(
     targets: [
         .executableTarget(name: "OpenBrowserPluginHost", path: "Sources/OpenBrowserPluginHost",
                           linkerSettings: [.linkedFramework("JavaScriptCore")]),
-        // The bridge lives in Chrome's framework (engine/chromium/openbrowser/bridge.mm); this target is its header. The
-        // module keeps its name from the CEF days: it is the engine bridge's header, whose names are the bridge's ABI.
+        // The bridge lives in Chrome's framework (engine/chromium/openbrowser/bridge.mm); this target is its header.
         .target(
             name: "OpenBrowserCEF",
             path: "Sources/OpenBrowserCEF",

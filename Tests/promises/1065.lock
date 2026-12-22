@@ -1,0 +1,4 @@
+#1065  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CrxPackageTests.swift::aCurrentPackageGoesToChrome  7028cabde3ba
+#1065  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CrxPackageTests.swift::anOldPackageOrAnotherFileSaysWhy  cde943945eaa
+#1065  Tests/Scenarios/extension-crx-drop-mv2.scenario  82585d3b4293
+#1065  Tests/Scenarios/extension-crx-settings.scenario  2674e1fab9e0

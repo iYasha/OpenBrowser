@@ -1,0 +1,4 @@
+#2304  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionPopupFocusTests.swift::closingPopupOverAPeekReturnsFocusOnlyWhenThePeekStaysInFront  716f1fa6e8db
+#2304  Tests/ExtensionPopupWindowTests.swift::fallbackPopupReportsDismissalOwnerAndCause  91d47538bda1
+#2304  Tests/ExtensionPopupWindowTests.swift::reportsDismissalHostAndCause  a4d58d131fe1
+#2304  Tests/Scenarios/peek-extension-popup-focus.scenario  75ae6c8c61da

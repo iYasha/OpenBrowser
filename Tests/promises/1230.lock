@@ -1,0 +1,6 @@
+#1230  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileBarSideInsetsTests.swift::anIPhoneOnItsSideKeepsTheBarAsItIs  a799beac72cb
+#1230  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileBarSideInsetsTests.swift::theClosedDuoOnItsSideKeepsThePageMenuClearOfTheCamera  b978a2186253
+#1230  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileBarSideInsetsTests.swift::theFlickAndPullZonesFollowTheButtons  b1cfd60195fd
+#1230  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileBarSideInsetsTests.swift::theOpenDuoKeepsItsButtonsCentred  36c611353474
+#1230  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileBarSideInsetsTests.swift::turnedTheOtherWayTheTabButtonKeepsClearOfTheColumn  5b1ef8a5eb6c
+#1230  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileBarSideInsetsTests.swift::uprightTheBarIgnoresTheColumn  19e3585bc0df

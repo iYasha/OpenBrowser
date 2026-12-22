@@ -1,0 +1,5 @@
+#2012  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceContainerRuleTests.swift::aContainerLinkLandsInASpaceOnItsProfile  fef18ae1515c
+#2012  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceContainerRuleTests.swift::aContainersProfileIsKeptAndAnOlderFileReadsAsDefaults  eeecc14001f0
+#2012  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceContainerRuleTests.swift::aSpaceListsItsProfilesContainers  af8cfa343de4
+#2012  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceContainerRuleTests.swift::aTabKeepsAContainerOnlyInItsProfilesSpaces  d625e6bde44e
+#2012  Tests/Scenarios/container-per-profile.scenario  240e18ae9ac0

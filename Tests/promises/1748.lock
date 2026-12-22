@@ -1,0 +1,7 @@
+#1748  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarHoverRevealTests.swift::bothPlacesFadeTogether  047d1d637f1d
+#1748  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarHoverRevealTests.swift::comingBackWhileTheyLeaveKeepsTheCover  0fb7fb616c02
+#1748  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarHoverRevealTests.swift::coverGoesOnAtOnceAndButtonsFadeInOverIt  f888c2884e8c
+#1748  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarHoverRevealTests.swift::coverStaysOnUntilTheButtonsHaveFadedOut  4c5975690325
+#1748  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarHoverRevealTests.swift::hidingWhenNothingIsOutChangesNothing  0425488f06e3
+#1748  Tests/Scenarios/sidebar-hover-reveal-arc.scenario  304f73c1150c
+#1748  Tests/Scenarios/today-clear-lit-after-sidebar-return.scenario  da16796a5da8

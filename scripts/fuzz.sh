@@ -8,7 +8,7 @@ TEST_DIR="$(mktemp -d /tmp/openbrowser-fuzz.XXXXXX)"
 trap 'rm -rf "$TEST_DIR"' EXIT
 mkdir -p build/fuzz
 xcrun swiftc -swift-version 5 -parse-as-library -sanitize=address -g \
-  Packages/OpenBrowserCore/Sources/OpenBrowserCore/*.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/Perf/*.swift Sources/OpenBrowser/Perf/Perf.swift \
+  Packages/OpenBrowserCore/Sources/OpenBrowserCore/*.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/Perf/*.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/Design/*.swift Sources/OpenBrowser/Perf/Perf.swift \
   Sources/OpenBrowser/Services/Import/*.swift \
   Sources/OpenBrowser/Services/SidebarStore.swift Sources/OpenBrowser/Services/SidebarIntegrity.swift Sources/OpenBrowser/Services/Persistence.swift \
   Sources/OpenBrowser/Services/FaviconCache.swift \

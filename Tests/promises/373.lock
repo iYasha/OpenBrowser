@@ -1,0 +1,12 @@
+#373   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleWindowTriggerTests.swift::aLinkClickedWithOptionCommandOpensOneWhenTheSwitchIsOn  a22ee64c45f7
+#373   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleWindowTriggerTests.swift::onlyAClickInThisPageJustNowCounts  fee4b54c8795
+#373   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleWindowTriggerTests.swift::onlyPagesATabCanShowOpenOne  bcefef094b50
+#373   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleWindowTriggerTests.swift::theKeysAreTheClicksNotTheOnesHeldWhenChromiumAsks  dbc632d36961
+#373   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleWindowTriggerTests.swift::theSwitchIsKeptInSettingsAndOlderFilesGetTheDefault  ef6e4e4103e1
+#373   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TranslateResetTests.swift::aFileWithNothingToForgetIsLeftAlone  bc6f7195d3aa
+#373   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TranslateResetTests.swift::aProfileThatIsNotLoadedHasItsFileReset  945d3c944cfa
+#373   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TranslateResetTests.swift::theOfferSwitchAndYourLanguagesStay  cec6cbddc4ac
+#373   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TranslateResetTests.swift::theSitesAndLanguagesYouChoseAreForgotten  7935b699e886
+#373   Tests/BrowserManagerLifecycleTests.swift::optionCommandLittleWindowCase  dffaa2cfd3ab
+#373   Tests/Scenarios/option-command-click-little-window.scenario  8762bcd3a114
+#373   Tests/Scenarios/settings-translate-reset.scenario  b0d8df7cb4ba

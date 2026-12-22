@@ -1,0 +1,8 @@
+#822   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ArcMenuTonesTests.swift::inDarkModeTheMenuStaysDarkOnEverySpace  eb91bae268cb
+#822   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ArcMenuTonesTests.swift::inLightModeTheMenuTakesTheLightPalette  40f1946c3914
+#822   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CaptureMenuLayoutTests.swift::inDarkModeTheCaptureMenuKeepsArcsDarkColours  0aa0b765dcc8
+#822   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CaptureMenuLayoutTests.swift::inLightModeTheCaptureMenuIsLight  8009908f2a46
+#822   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarHeaderLayoutTests.swift::moreMenuFollowsTheMacsAppearance  0e220ab8145d
+#822   Tests/CaptureOverlayTests.swift::checkMenuFollowsTheAppearance  6cd3d1456dff
+#822   Tests/Scenarios/arc-menus-appearance.scenario  fc21b8e40200
+#822   Tests/Scenarios/plus-menu-appearance.scenario  5b64ac9e9b35

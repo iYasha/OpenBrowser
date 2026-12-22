@@ -1,0 +1,3 @@
+#1926  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileDuoSheetAndCardsTests.swift::aCardOnTheOpenDuoHasThePagesShape  d11de288937f
+#1926  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileDuoSheetAndCardsTests.swift::theSuggestionsKeepClearOfTheStatusColumn  56ee0d3129b1
+#1926  iOS/OpenBrowserUITests/SideRailTests.swift::testTheSearchSheetsSuggestionsKeepClearOfTheColumn  64f854d56cae

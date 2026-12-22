@@ -1,0 +1,6 @@
+#505   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileBarCollapseTests.swift::aSiteWithTheSwitchOffShowsTheBarItArrivesWithout  1ff1977ae994
+#505   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileBarCollapseTests.swift::withTheSwitchOffTheBarNeverCollapses  1eb3ff59e59f
+#505   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileKeyboardTests.swift::aKeyboardThatFadesOutWhereItIsCoversNothing  02afc0c256ce
+#505   iOS/OpenBrowserUITests/BrowserTests.swift::testThePillOpensSearchAndATapAboveClosesIt  d314eb577d1d
+#505   iOS/OpenBrowserUITests/BrowserTests.swift::testTypingAnAddressAndGoOpensThePage  5cc32d9e2a78
+#505   iOS/OpenBrowserUITests/BrowserTests.swift::testWithCollapseBottomBarOffScrollingKeepsTheBar  150a7e032968

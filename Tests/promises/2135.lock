@@ -1,0 +1,7 @@
+#2135  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KeyChordTests.swift::dvorakLettersStayCharacters  a60ceabbaa8f
+#2135  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KeyChordTests.swift::hebrewLetterKeysTakeTheirPlace  f264f986a4cb
+#2135  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShortcutPriorityTests.swift::defaultsAreArcs  368c2a856b74
+#2135  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShortcutPriorityTests.swift::useBothLateAnswerTakesTheToastAway  928c68a6dd14
+#2135  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShortcutPriorityTests.swift::useBothOffersWithinAFifthOfASecond  4fdf0129c5c8
+#2135  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShortcutPriorityTests.swift::useBothToastSaysItLikeArc  1e4d027b5274
+#2135  Tests/Scenarios/shortcut-layout-and-use-both-toast.scenario  e4a99c0d41e8

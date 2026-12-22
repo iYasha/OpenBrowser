@@ -1,0 +1,4 @@
+#992   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritePreviewTonesTests.swift::darkModeKeepsTheCardAsItWas  64318b59a1e1
+#992   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritePreviewTonesTests.swift::everyInkDiffersBetweenTheAppearances  049b7dcb5b15
+#992   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritePreviewTonesTests.swift::lightModeIsArcsLightCard  87ad75dbb63c
+#992   Tests/Scenarios/favorite-preview-appearance.scenario  ef60ff668567

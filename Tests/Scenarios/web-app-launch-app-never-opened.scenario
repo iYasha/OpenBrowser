@@ -1,0 +1,13 @@
+# promise: #2334
+# A launcher that ended while the OpenBrowser it started was still starting (its app quit at once): OpenBrowser has no Dock icon and no
+# window, so it quits after a minute (WebAppLaunch.waitForItsApp; appsAloneCheck does it now) instead of running unseen.
+home
+budget perfcpu=0.2   # the relaunched OpenBrowser's recorder, as in web-app-launch-no-browser-window
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
+openbrowser://open?url=${ORIGIN}/webapp/index.html
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+relaunch openbrowser://debug?relaunch=webApp
+expect-log launch: a web app's launcher started OpenBrowser, browser windows wait until OpenBrowser is opened
+expect-log app launchers: 0 running at start
+openbrowser://debug?appsAloneCheck=1
+expect-exit apps: no app opened after its launcher started OpenBrowser, OpenBrowser was running only for the apps and quits

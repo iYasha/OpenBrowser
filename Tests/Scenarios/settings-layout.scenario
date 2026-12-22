@@ -88,6 +88,7 @@ openbrowser://debug?settingsPane=ai/max
 wait 1
 openbrowser://debug?settingsLayout=ai/max
 expect-log settings layout ai/max: ok
+openbrowser://debug?mcpShowsWork=behind
 openbrowser://debug?settingsPane=ai/agents
 wait 1
 openbrowser://debug?settingsRows=agents&find=Let agents run JavaScript in pages|Mark in the sidebar

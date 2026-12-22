@@ -1,0 +1,3 @@
+#1372  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabRenameDialogTests.swift::aFavoriteIsRenamedInArcsDialog  0a3f03b2d536
+#1372  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabRenameDialogTests.swift::renameSavesOnlyANewName  95cc70d076b3
+#1372  Tests/Scenarios/favorite-rename.scenario  bbb79a45a312

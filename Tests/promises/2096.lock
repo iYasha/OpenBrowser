@@ -1,0 +1,16 @@
+#2096  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EngineTabGroupTests.swift::aGroupShowsInItsFirstTabsPlaceWithTheExtensionsNameAndColor  ba1e951c0dc7
+#2096  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EngineTabGroupTests.swift::aGroupThePersonRemovedIsNotMadeAgain  a4a2f35d3ad5
+#2096  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EngineTabGroupTests.swift::aGroupWhosePagesClosedInOpenBrowserStaysAsThePersons  33110f6170cc
+#2096  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EngineTabGroupTests.swift::aLaterTabOfAnotherSpaceOrPinnedStaysWhereItIs  1550bc4d3aaa
+#2096  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EngineTabGroupTests.swift::aMadeGroupIsLinkedInMemory  0ed8ed1308e8
+#2096  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EngineTabGroupTests.swift::aSpaceThatTakesNoGroupsShowsNone  b11c1bef4d04
+#2096  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EngineTabGroupTests.swift::aTabInAGroupGetsTheGroupInItsPlace  7ede1cd0b048
+#2096  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EngineTabGroupTests.swift::aTabTheExtensionUngroupsGoesOutRightAfterTheGroup  2299fe716d4a
+#2096  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EngineTabGroupTests.swift::aTabThePersonDraggedOutIsNotPutBack  a353aee8eb8c
+#2096  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EngineTabGroupTests.swift::anUntitledGroupIsGroupNAndItsColorIsDias  874f30f91fed
+#2096  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EngineTabGroupTests.swift::onlyTheFirstTabsTodayJoins  aaa9217c8901
+#2096  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EngineTabGroupTests.swift::theExtensionsNameAndColorApplyUntilThePersonChangesThem  dd0086361655
+#2096  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EngineTabGroupTests.swift::ungroupingEveryTabRemovesTheGroup  602f70324dc9
+#2096  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EngineTabGroupTests.swift::withCardsOffNothingShows  46720b9d42ee
+#2096  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/GroupColorTests.swift::chromiumsNineColorsMapOntoDiasEight  f38e6f9c69b1
+#2096  Tests/Scenarios/tab-group-from-extension.scenario  aa252bdb9778

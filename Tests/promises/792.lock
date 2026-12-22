@@ -1,0 +1,5 @@
+#792   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileAISwitchTests.swift::onByDefaultAndKept  96409dce6661
+#792   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileAISwitchTests.swift::switchedOffNothingOffersThem  5e57614effcc
+#792   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileAISwitchTests.swift::switchedOnThePhoneDecides  2ec57850cafe
+#792   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileAISwitchTests.swift::theSwitchShowsWhereTheFeaturesCould  1e1bcf1d8263
+#792   iOS/OpenBrowserUITests/BrowserTests.swift::testSwitchingAppleIntelligenceOffTakesBrowseForMeAway  875983219478

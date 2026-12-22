@@ -1,0 +1,3 @@
+#1277  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarBackdropTests.swift::theOutlineCanBeTurnedOff  cef14059c4cd
+#1277  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarBackdropTests.swift::theSwitchIsOnByDefaultAndOlderSettingsKeepTheLine  a7181ccaa899
+#1277  Tests/Scenarios/floating-sidebar-outline-off.scenario  f022e99b25c8

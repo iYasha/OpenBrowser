@@ -1,0 +1,6 @@
+#346   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ScreenshotPickTests.swift::aPickOverThePageTakesTheMainWindow  cf34f58c81c9
+#346   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ScreenshotPickTests.swift::aWindowLeftOutOfCaptureIsStillTakenByScreenCaptureKitPickers  5dd306f6d384
+#346   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ScreenshotPickTests.swift::withTheHostAStripOnTheTopEdgeEveryPickerTakesTheMainWindow  a3f17032f029
+#346   Tests/Scenarios/screenshot-window-pick-drawn.scenario  acd88a631705
+#346   Tests/Scenarios/screenshot-window-pick-whole-window.scenario  e2af59073962
+#346   Tests/Scenarios/screenshot-window-pick.scenario  196cb133224a

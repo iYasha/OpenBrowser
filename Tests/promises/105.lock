@@ -1,0 +1,6 @@
+#105   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CloseSuccessorTests.swift::aPinnedSplitHandsOverToNothing  406408c47b63
+#105   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CloseSuccessorTests.swift::aPreviousTabWithoutAPageDoesNotCount  de49f56675b3
+#105   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CloseSuccessorTests.swift::backToTheTabShownBeforeWhileItHasAPage  b56e6d74af8d
+#105   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CloseSuccessorTests.swift::theClosingTabIsNeverItsOwnSuccessor  35667a558d44
+#105   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CloseSuccessorTests.swift::theNeighbourAboveThenBelow  d2e79c8bb514
+#105   Tests/StoreTests.swift::closeSuccessor  71512a5a2a4d

@@ -1,0 +1,6 @@
+#1407  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileTests.swift::aSwipedAwayPageComesBackWhenUsedAgain  00ee097b7f8e
+#1407  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileTests.swift::aSwipedAwayRowLeavesTheList  57b6bf443133
+#1407  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileTests.swift::clearHistoryForgetsTheSwipedAwayPages  67b588292d96
+#1407  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileTests.swift::onlyTheNewestSwipesAreKept  eb0a20cb1e38
+#1407  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileTests.swift::swipedAwayPagesAreSavedWithTheSettings  71d7e584d238
+#1407  iOS/OpenBrowserUITests/BrowserTests.swift::testARecentTabSwipedLeftLeavesTheList  13bf75a7b4fd

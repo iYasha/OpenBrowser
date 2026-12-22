@@ -1,0 +1,7 @@
+#663   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DeveloperBarPanelTests.swift::heightIsArcs  3d36cf0cff41
+#663   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DeveloperBarPanelTests.swift::onlyTheDeveloperBarEditsInPlace  c0e531757826
+#663   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarAddressPanelTests.swift::heightHoldsTheRows  d82e664e9325
+#663   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarAddressPanelTests.swift::narrowWindowKeepsItInside  faa5d4533dd5
+#663   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarAddressPanelTests.swift::widthFollowsTheAddress  d471f8ce06af
+#663   Tests/Scenarios/developer-bar-command-l.scenario  e5550653e9cd
+#663   Tests/Scenarios/sidebar-address-panel.scenario  e517b13c8a99

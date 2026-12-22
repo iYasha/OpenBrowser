@@ -1,0 +1,5 @@
+#12    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritesLayoutTests.swift::fourFavoritesMatchArc  a93d63a83f55
+#12    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PeekTriggerTests.swift::pinnedTabPeeksAtOtherHosts  191b428535d5
+#12    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PeekTriggerTests.swift::shiftClickPeeksFromAnyTab  75a5ccb2584a
+#12    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PeekTriggerTests.swift::todayTabsLoadUnlessEveryTabIsOn  cd68518d70a8
+#12    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShippedSidebarTests.swift::peekOptionsDefaultToArcs  426c6ede741a

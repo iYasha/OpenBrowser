@@ -18,7 +18,7 @@ openbrowsercore_build() {
   jobs="${OPENBROWSER_SWIFTC_JOBS:-$(sysctl -n hw.ncpu)}"
   build_jobs="${OPENBROWSER_CORE_BUILD_JOBS:-$jobs}"
   flags="${OPENBROWSER_TEST_SWIFTC_FLAGS:-}"
-  local sources=("$root"/Packages/OpenBrowserCore/Sources/OpenBrowserCore/*.swift "$root"/Packages/OpenBrowserCore/Sources/OpenBrowserCore/Perf/*.swift "$root"/Packages/OpenBrowserCore/Sources/OpenBrowserCore/Mobile/*.swift)
+  local sources=("$root"/Packages/OpenBrowserCore/Sources/OpenBrowserCore/*.swift "$root"/Packages/OpenBrowserCore/Sources/OpenBrowserCore/Perf/*.swift "$root"/Packages/OpenBrowserCore/Sources/OpenBrowserCore/Mobile/*.swift "$root"/Packages/OpenBrowserCore/Sources/OpenBrowserCore/Design/*.swift)
   tag="$(printf '%s\n' "$flags" "$(xcrun swiftc --version 2>&1)" | shasum | cut -c1-12)"
   key="$({ printf '%s\n' "${sources[@]#"$root"/}"; cat "${sources[@]}"; } | shasum | cut -c1-12)"
   cache="$root/build/harness-openbrowsercore"

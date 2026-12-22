@@ -1,0 +1,80 @@
+# promise: #2181
+# A JavaScript Quick Action receives arguments and this window's page URL, without a function wrapper.
+arg --host-resolver-rules=MAP * ~NOTFOUND
+seed settings.json {"hasSeenImportPrompt":true,"toolbarDefaultMigrated":true,"searchSuggestions":true}
+seed quick-actions.json {"work":"https://example.test/team"}
+seed quick-action-scripts.json {"dev":"if (args.length !== 1 || !currentURL?.startsWith('https://example.test/')) { return null; } return 'https://example.test/' + args[0];","immediate":"return 'https://example.test/immediate';","broken":"throw new Error('test');","loop":"while (true) {}","decline":"return null;"}
+wait 2
+openbrowser://debug?commandBarHold=1
+openbrowser://open?url=https://example.test/start
+wait 1
+openbrowser://commandbar?query=dev%20new
+until-log openbrowser://debug?commandBarRows=custom OpenBrowser command bar rows custom: .*selected=0 other:https://example\.test/new
+openbrowser://debug?commandBarAnswer=developer
+expect-log command bar answer for dev new: none waiting
+openbrowser://debug?commandBarReturn=new
+wait 1
+openbrowser://debug?selectedTab=new
+expect-log selected tab new: https://example\.test/new
+openbrowser://debug?browserWindows=new
+expect-log OpenBrowser browser windows new: .*https://example\.test/start.*https://example\.test/new
+
+# Address editing replaces the current tab rather than creating another one.
+openbrowser://debug?key=l,37,1048576
+openbrowser://debug?key=d,2,0
+openbrowser://debug?key=e,14,0
+openbrowser://debug?key=v,9,0
+openbrowser://debug?key=%20,49,0
+openbrowser://debug?key=e,14,0
+openbrowser://debug?key=d,2,0
+openbrowser://debug?key=i,34,0
+openbrowser://debug?key=t,17,0
+openbrowser://debug?key=e,14,0
+openbrowser://debug?key=d,2,0
+until-log openbrowser://debug?commandBarRows=edit OpenBrowser command bar rows edit: .*other:https://example\.test/edited
+openbrowser://debug?commandBarReturn=edit
+wait 1
+openbrowser://debug?selectedTab=edit
+expect-log selected tab edit: https://example\.test/edited
+openbrowser://debug?browserWindows=edit
+reject-log OpenBrowser browser windows edit: .*https://example\.test/new
+
+# Return before the worker replies waits for the matching alias's URL.
+pace 0
+openbrowser://commandbar?query=immediate
+openbrowser://debug?commandBarReturn=immediate
+pace 0.2
+until-log openbrowser://debug?selectedTab=immediate selected tab immediate: https://example\.test/immediate
+
+# An old worker may not replace the results after the query changes.
+pace 0
+openbrowser://commandbar?query=loop
+openbrowser://commandbar?query=ordinary%20query
+pace 0.2
+wait 1
+openbrowser://debug?commandBarRows=cancelled
+expect-log OpenBrowser command bar rows cancelled: .*selected=0 other:\S+q=ordinary(%20|\+)query
+
+# Rejected or failed snippets use the original query. Unknown aliases never run a script.
+openbrowser://commandbar?query=broken%20original
+wait 1
+openbrowser://debug?commandBarRows=broken
+expect-log OpenBrowser command bar rows broken: .*selected=0 other:\S+q=broken(%20|\+)original
+openbrowser://commandbar?query=decline%20original
+wait 1
+openbrowser://debug?commandBarRows=decline
+expect-log OpenBrowser command bar rows decline: .*selected=0 other:\S+q=decline(%20|\+)original
+openbrowser://commandbar?query=loop%20original
+wait 1
+openbrowser://debug?commandBarRows=timeout
+expect-log OpenBrowser command bar rows timeout: .*selected=0 other:\S+q=loop(%20|\+)original
+openbrowser://commandbar?query=ordinary%20query
+wait 1
+openbrowser://debug?commandBarRows=fallback
+expect-log OpenBrowser command bar rows fallback: .*selected=0 other:\S+q=ordinary(%20|\+)query
+openbrowser://dismiss
+openbrowser://action/quickActions
+wait 1
+openbrowser://debug?settingsTitle=commands
+expect-log settings title commands: Design
+reject-log fault:

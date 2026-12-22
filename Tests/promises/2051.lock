@@ -1,0 +1,7 @@
+#2051  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarDragGapTests.swift::aTabDraggedDownBetweenTwoOpenCardsDoesNotSnapIntoTheLowerCard  007754109f82
+#2051  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarDragGapTests.swift::aTabDraggedUpBetweenTwoOpenCardsOpensAndKeepsTheGapBetweenThem  281290a5662e
+#2051  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarDragGapTests.swift::betweenCardsRespectsNestingEmptyFoldersDividersAndNonAdjacentCards  cd01fd19fa17
+#2051  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarDragGapTests.swift::fromAboveTheSixPointsUnderTheUpperCardGoIntoItsEnd  b2deaba8aff1
+#2051  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarDragGapTests.swift::fromBelowDiasBandAboveTheLowerCardGoesIntoIt  9dbc1430be28
+#2051  Tests/Scenarios/sidebar-drag-gap-between-cards-bands.scenario  3e130cb2ca29
+#2051  Tests/Scenarios/sidebar-drag-gap-between-cards.scenario  31241176c11c

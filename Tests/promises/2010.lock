@@ -1,0 +1,3 @@
+#2010  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CommandBarShortcutTests.swift::aSecondCommandTClosesTheBar  658b2230f985
+#2010  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CommandBarShortcutTests.swift::commandTOtherwiseOpensTheBar  7d0e729ba396
+#2010  Tests/Scenarios/command-bar-second-cmd-t-closes.scenario  bbd8110bc5be

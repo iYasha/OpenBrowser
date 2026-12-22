@@ -152,8 +152,9 @@ private struct BasicsStep: View {
                     RowTitle(title: DefaultBrowserWording.checkbox,
                              caption: DefaultBrowserWording.detail(isDefault: system.isDefaultBrowser, current: system.defaultBrowserName), c: c)
                 }
-                SelectableRow(c: c, checked: model.launchAtLogin, toggle: { model.launchAtLogin.toggle() }) {
-                    RowTitle(title: "Open OpenBrowser at login", caption: "Automatically open OpenBrowser when you sign in", c: c)
+                SelectableRow(c: c, checked: model.launchAtLogin.isOn(current: system.launchesAtLogin),
+                              toggle: { model.launchAtLogin.toggle(current: system.launchesAtLogin) }) {
+                    RowTitle(title: L10n.tr("Open OpenBrowser at login"), caption: L10n.tr("Automatically open OpenBrowser when you sign in"), c: c)
                 }
                 // Settings ▸ Privacy names the two lists and turns them on one by one.
                 SelectableRow(c: c, checked: model.blockAdsAndTrackers, toggle: { model.blockAdsAndTrackers.toggle() }) {
@@ -175,9 +176,9 @@ private struct BasicsStep: View {
                     .offset(y: ImportMetrics.buttonTop - 28)
             }
             HStack(spacing: 6) {
-                SecondaryButton(title: "Skip", c: c) { model.continueFromDefaultBrowser(applying: false) }
+                SecondaryButton(title: L10n.tr("Skip"), c: c) { model.continueFromDefaultBrowser(applying: false) }
                     .frame(width: 146)
-                PrimaryButton(title: system.isPromptingDefault ? DefaultBrowserWording.pending : "Continue",
+                PrimaryButton(title: system.isPromptingDefault ? DefaultBrowserWording.pending : L10n.tr("Continue"),
                               c: c, enabled: !model.applyingSystemOptions, width: 290) { model.continueFromDefaultBrowser() }
             }
             .frame(width: ImportMetrics.columnWidth + 2)
@@ -192,9 +193,9 @@ private struct SourceStep: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             // The first launch brings everything over while the last step is up; Import from Arc or Dia… lets you choose.
-            StepHeader(title: model.firstRun ? "Bring over your browser" : "Import now to get connected",
+            StepHeader(title: model.firstRun ? "Bring over your browser" : L10n.tr("Import now to get connected"),
                        subtitle: model.firstRun ? "Its spaces, tabs, passwords and extensions come over while you finish setting up."
-                           : "Import once and stay in your flow. Your spaces, tabs, folders and extensions come with you.", c: c)
+                           : L10n.tr("Import once and stay in your flow. Your spaces, tabs, folders and extensions come with you."), c: c)
             let cols = [GridItem(.fixed(ImportMetrics.card.width), spacing: ImportMetrics.gap),
                         GridItem(.fixed(ImportMetrics.card.width))]
             // Three rows of cards fit, and a fourth shows its top past the soft edge, so the list reads as one that
@@ -207,7 +208,7 @@ private struct SourceStep: View {
                 }
             }
             if model.needsFullDiskAccess, let name = model.source?.rawValue {
-                Text("macOS keeps \(name)'s data from other apps. Turn on OpenBrowser in Full Disk Access, then come back here. If OpenBrowser is already on, quit and reopen OpenBrowser.")
+                Text(L10n.tr("macOS keeps \(name)'s data from other apps. Turn on OpenBrowser in Full Disk Access, then come back here. If OpenBrowser is already on, quit and reopen OpenBrowser."))
                     .font(.system(size: 12)).foregroundStyle(c.body)
                     .frame(width: ImportMetrics.columnWidth, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -218,13 +219,13 @@ private struct SourceStep: View {
                     .offset(y: ImportMetrics.buttonTop - 28)
             }
             // A browser macOS keeps from OpenBrowser turns Continue into the way to Full Disk Access.
-            let title = model.needsFullDiskAccess ? "Open Full Disk Access" : "Continue"
+            let title = model.needsFullDiskAccess ? L10n.tr("Open Full Disk Access") : L10n.tr("Continue")
             let enabled = model.needsFullDiskAccess || model.canContinueFromSource
             let action = { model.needsFullDiskAccess ? model.openFullDiskAccessSettings() : model.continueFromSource() }
             if model.firstRun {
                 // Dia's onboarding offers "skip the importing process" beside Continue.
                 HStack(spacing: 6) {
-                    SecondaryButton(title: "Skip", c: c) { model.skipImport() }.frame(width: 146)
+                    SecondaryButton(title: L10n.tr("Skip"), c: c) { model.skipImport() }.frame(width: 146)
                     PrimaryButton(title: title, c: c, enabled: enabled, width: 290, action: action)
                 }
                 .frame(width: ImportMetrics.columnWidth + 2)
@@ -245,9 +246,9 @@ private struct SpacesStep: View {
         let name = model.source?.rawValue ?? "Arc"
         ZStack(alignment: .topLeading) {
             BackLink(c: c) { model.go(.source) }
-            StepHeader(title: "Select spaces to import",
-                       subtitle: model.source?.kind == .bookmarksFile ? "Your bookmarks come over as one space, with their folders."
-                           : "We'll import your \(name) spaces, tabs, and folders to OpenBrowser.", c: c)
+            StepHeader(title: L10n.tr("Select spaces to import"),
+                       subtitle: model.source?.kind == .bookmarksFile ? L10n.tr("Your bookmarks come over as one space, with their folders.")
+                           : L10n.tr("We'll import your \(name) spaces, tabs, and folders to OpenBrowser."), c: c)
             ImportList {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(Array((plan?.spaces ?? []).enumerated()), id: \.offset) { i, sp in
@@ -260,35 +261,35 @@ private struct SpacesStep: View {
                                 else { Text(sp.emoji).font(.system(size: 18)) }
                             }
                             .frame(width: 24)
-                            RowTitle(title: sp.title, caption: "\(sp.itemCount) tab\(sp.itemCount == 1 ? "" : "s")", c: c)
+                            RowTitle(title: sp.title, caption: L10n.plural("%lld tabs", sp.itemCount), c: c)
                         }
                     }
                     if let plan, !plan.favorites.isEmpty || !plan.archive.isEmpty || model.includeSettings {
-                        Text("Also bring over")
+                        Text(L10n.tr("Also bring over"))
                             .font(.system(size: 12, weight: .medium)).foregroundStyle(c.caption)
                             .padding(.top, 8).padding(.leading, 2)
                         if !plan.favorites.isEmpty {
                             SelectableRow(c: c, checked: model.includeFavorites, toggle: { model.includeFavorites.toggle() }) {
                                 RowSymbol(name: "star.fill", c: c)
-                                RowTitle(title: "Favorites", caption: "\(plan.favorites.count) in your current space", c: c)
+                                RowTitle(title: L10n.tr("Favorites"), caption: L10n.tr("\(plan.favorites.count) in your current space"), c: c)
                             }
                         }
                         if !plan.archive.isEmpty {
                             SelectableRow(c: c, checked: model.includeArchive, toggle: { model.includeArchive.toggle() }) {
                                 RowSymbol(name: "archivebox.fill", c: c)
-                                RowTitle(title: "Archived Tabs", caption: "\(plan.archive.count) tabs", c: c)
+                                RowTitle(title: L10n.tr("Archived Tabs"), caption: L10n.tr("\(plan.archive.count) tabs"), c: c)
                             }
                         }
                         if !plan.settings.isEmpty {
                             SelectableRow(c: c, checked: model.includeSettings, toggle: { model.includeSettings.toggle() }) {
                                 RowSymbol(name: "gearshape.fill", c: c)
-                                RowTitle(title: "Settings", caption: plan.settings.linkRoutes.isEmpty ? "Auto-archive, sidebar width and toolbar" : "Auto-archive, toolbar and Air Traffic Control", c: c)
+                                RowTitle(title: L10n.tr("Settings"), caption: plan.settings.linkRoutes.isEmpty ? L10n.tr("Auto-archive, sidebar width and toolbar") : L10n.tr("Auto-archive, toolbar and Air Traffic Control"), c: c)
                             }
                         }
                     }
                 }
             }
-            PrimaryButton(title: "Continue", c: c, enabled: model.hasAnythingSelected) { model.continueFromSpaces() }
+            PrimaryButton(title: L10n.tr("Continue"), c: c, enabled: model.hasAnythingSelected) { model.continueFromSpaces() }
                 .offset(x: -1, y: ImportMetrics.buttonTop)
         }
     }
@@ -300,8 +301,8 @@ private struct ExtensionsStep: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             BackLink(c: c) { model.go(.spaces) }
-            StepHeader(title: "Import your extensions",
-                       subtitle: "Pick your essentials. You can always add more extensions later as you settle in with OpenBrowser.", c: c)
+            StepHeader(title: L10n.tr("Import your extensions"),
+                       subtitle: L10n.tr("Pick your essentials. You can always add more extensions later as you settle in with OpenBrowser."), c: c)
             ImportList {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(model.extensions) { e in
@@ -311,17 +312,17 @@ private struct ExtensionsStep: View {
                         SelectableRow(c: c, checked: model.selectedExtensions.contains(e.id), toggle: { model.toggleExtension(e.id) }) {
                             ExtensionIcon(image: e.icon, size: 24, c: c)
                             RowTitle(title: e.name,
-                                     caption: installed ? "Already in OpenBrowser · \(e.version)"
-                                        : (e.isEnabled ? e.version + profiles : "Turned off in \(model.source?.rawValue ?? "Arc")"),
+                                     caption: installed ? L10n.tr("Already in OpenBrowser · \(e.version)")
+                                        : (e.isEnabled ? e.version + profiles : L10n.tr("Turned off in \(model.source?.rawValue ?? "Arc")")),
                                      c: c)
                         }
                     }
                 }
             }
             HStack(spacing: 6) {
-                SecondaryButton(title: "Skip", c: c) { model.startImport(withExtensions: false) }
+                SecondaryButton(title: L10n.tr("Skip"), c: c) { model.startImport(withExtensions: false) }
                     .frame(width: 146)
-                PrimaryButton(title: model.selectedExtensions.isEmpty ? "Continue" : "Import \(model.selectedExtensions.count) Extension\(model.selectedExtensions.count == 1 ? "" : "s")",
+                PrimaryButton(title: model.selectedExtensions.isEmpty ? L10n.tr("Continue") : L10n.plural("Import %lld Extensions", model.selectedExtensions.count),
                               c: c, enabled: true, width: 290) { model.startImport(withExtensions: true) }
             }
             .frame(width: ImportMetrics.columnWidth + 2)
@@ -335,7 +336,7 @@ private struct ProgressStep: View {
     let c: ImportColors
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Text("\(model.finished ? "Imported" : "Importing") from \(model.source?.rawValue ?? "Arc")")
+            Text(model.finished ? L10n.tr("Imported from \(model.source?.rawValue ?? "Arc")") : L10n.tr("Importing from \(model.source?.rawValue ?? "Arc")"))
                 .font(.system(size: 29, weight: .regular, design: .serif))
                 .tracking(-0.6)
                 .foregroundStyle(c.title)
@@ -343,7 +344,7 @@ private struct ProgressStep: View {
                 .offset(y: ImportMetrics.titleTop)
             HStack(spacing: 8) {
                 if !model.finished { ProgressView().controlSize(.small) }
-                Text(model.finished ? (model.failures.isEmpty ? "Everything is in place." : "Some import steps failed:") : "Hold on while we fetch your data")
+                Text(model.finished ? (model.failures.isEmpty ? L10n.tr("Everything is in place.") : L10n.tr("Some import steps failed:")) : L10n.tr("Hold on while we fetch your data"))
                     .font(.system(size: 15)).foregroundStyle(model.finished ? c.body : c.loading)
             }
             .frame(height: 22)
@@ -363,9 +364,9 @@ private struct ProgressStep: View {
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(model.failures, id: \.self) { Text($0).lineLimit(2) }
                         if model.importedExtensionCount > 0 {
-                            Text("OpenBrowser restarts once to load your extensions. Their settings and sign-ins stay in \(model.source?.rawValue ?? "Arc").")
+                            Text(L10n.tr("OpenBrowser restarts once to load your extensions. Their settings and sign-ins stay in \(model.source?.rawValue ?? "Arc")."))
                         } else if model.credentialsStaged {
-                            Text("OpenBrowser restarts once to bring in your passwords and sign-ins.")
+                            Text(L10n.tr("OpenBrowser restarts once to bring in your passwords and sign-ins."))
                         }
                     }
                     .font(.system(size: 12)).foregroundStyle(c.caption)
@@ -374,7 +375,7 @@ private struct ProgressStep: View {
             }
             .frame(width: ImportMetrics.columnWidth, alignment: .topLeading)
             .offset(y: ImportMetrics.listTop - 8)
-            PrimaryButton(title: model.needsRelaunch && !model.firstRun && !model.credentialsAttempted ? "Restart OpenBrowser" : "Continue",
+            PrimaryButton(title: model.needsRelaunch && !model.firstRun && !model.credentialsAttempted ? L10n.tr("Restart OpenBrowser") : L10n.tr("Continue"),
                           c: c, enabled: model.finished) { model.continueFromProgress() }
                 .offset(x: -1, y: ImportMetrics.buttonTop)
         }
@@ -413,21 +414,21 @@ private struct BrowserCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 // One line, a little smaller if it must: 80 pt beside the dot broke "Bookmarks File" mid-word, and
                 // "Bookmarks" alone ran into the dot (#928).
-                Text(isBookmarksFile ? "Bookmarks" : source.rawValue).font(.system(size: 16, weight: .medium)).foregroundStyle(c.title)
+                Text(isBookmarksFile ? L10n.tr("Bookmarks") : source.rawValue).font(.system(size: 16, weight: .medium)).foregroundStyle(c.title)
                     .lineLimit(1).minimumScaleFactor(0.85)
                     .frame(maxWidth: isBookmarksFile ? 72 : nil, alignment: .leading)
                     .opacity(available ? 1 : 0.45)
                 if isBookmarksFile && available {
-                    Text("An HTML file").font(.system(size: 11)).foregroundStyle(c.caption).lineLimit(1)
+                    Text(L10n.tr("An HTML file")).font(.system(size: 11)).foregroundStyle(c.caption).lineLimit(1)
                 } else if !available {
-                    Text(source.isInstalled ? "Nothing to import" : "Not on this Mac")
+                    Text(source.isInstalled ? L10n.tr("Nothing to import") : L10n.tr("Not on this Mac"))
                         .font(.system(size: 11)).foregroundStyle(c.caption).lineLimit(1)
                 } else if blocked {
-                    Text("Needs Full Disk Access").font(.system(size: 11)).foregroundStyle(c.body)
+                    Text(L10n.tr("Needs Full Disk Access")).font(.system(size: 11)).foregroundStyle(c.body)
                         .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 } else if selected, let plan = model.plan, !plan.spaces.isEmpty {
                     Button { model.continueFromSource() } label: {
-                        Text("\(model.selectedSpaces.count) of \(plan.spaces.count) spaces")
+                        Text(L10n.tr("\(model.selectedSpaces.count) of \(plan.spaces.count) spaces"))
                             .font(.system(size: 11)).foregroundStyle(c.body).underline(hover)
                     }
                     .buttonStyle(.plain)
@@ -502,7 +503,8 @@ struct SelectableRow<Content: View>: View {
             CheckBox(on: checked, c: c).opacity(disabled ? 0.45 : 1)
         }
         .padding(.horizontal, 16)
-        .frame(height: 52)
+        .padding(.vertical, 7)
+        .frame(minHeight: 52)
         .background(shape.fill(hover && !disabled ? c.rowFillHover : c.rowFill))
         .overlay(shape.strokeBorder(c.rowBorder, lineWidth: 0.5))
         .contentShape(shape)
@@ -518,10 +520,12 @@ struct RowTitle: View {
     let title: String
     let caption: String
     let c: ImportColors
+    /// More than one for a caption that has to be read whole, however long its translation is.
+    var captionLines = 1
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(title).font(.system(size: 14, weight: .medium)).foregroundStyle(c.title).lineLimit(1)
-            Text(caption).font(.system(size: 12)).foregroundStyle(c.caption).lineLimit(1)
+            Text(caption).font(.system(size: 12)).foregroundStyle(c.caption).lineLimit(captionLines)
         }
     }
 }
@@ -669,7 +673,7 @@ struct BackLink: View {
         Button(action: action) {
             HStack(spacing: 4) {
                 Image(systemName: "chevron.left").font(.system(size: 11, weight: .semibold))
-                Text("Back").font(.system(size: 13, weight: .medium))
+                Text(L10n.tr("Back")).font(.system(size: 13, weight: .medium))
             }
             .foregroundStyle(hover ? c.title : c.body)
             .contentShape(Rectangle())
@@ -695,6 +699,6 @@ private struct CloseButton: View {
         .buttonStyle(.plain)
         .keyboardShortcut(.cancelAction)
         .onHover { hover = $0 }
-        .accessibilityLabel("Close")
+        .accessibilityLabel(L10n.tr("Close"))
     }
 }

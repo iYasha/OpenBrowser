@@ -1,0 +1,3 @@
+#954   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BlankWindowTests.swift::aBlankWindowTakesTheProfileOfTheSpaceItCameFrom  623d555c5488
+#954   Tests/Scenarios/blank-window-profile.scenario  e697b59d02b7
+#954   Tests/StoreTests.swift::blankWindowKeepsItsSpacesProfile  2c02bf68b38b

@@ -1,0 +1,3 @@
+#1987  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionSearchControlTests.swift::kagiSearchExtensionSetsTheEngine  86df7e7a9745
+#1987  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionSearchControlTests.swift::onlyEnabledLatestWins  085d131508cf
+#1987  Tests/Scenarios/search-engine-extension-turn-off.scenario  582d83f83d81

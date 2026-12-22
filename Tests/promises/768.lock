@@ -1,0 +1,6 @@
+#768   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ModelFixtureTests.swift::littleWindowSiteProfilesLoadAsRecorded  a5662aef730c
+#768   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SiteProfilesTests.swift::thePickIsRememberedForTheSiteAndReplacedByTheNext  a3125c529aac
+#768   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SiteProfilesTests.swift::theSiteOpensInTheFirstSpaceOnItsProfile  6ba2fd59638d
+#768   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SiteProfilesTests.swift::theWindowUsedLastKeepsTheSiteWhenItCan  da67f3641009
+#768   Tests/Scenarios/little-window-site-profile.scenario  875bb6c07666
+#768   Tests/StoreTests.swift::arcSiteProfiles  ab3f4daf4753

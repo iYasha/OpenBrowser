@@ -5,7 +5,7 @@ import OpenBrowserCEF
 /// a stand-in for Chromium's window, handed events made the way the window server makes them (a
 /// gesture CGEvent AppKit reads as a magnify, a continuous scroll with its phase) through the
 /// window's own `sendEvent`, so AppKit routes them to the view as it routes a trackpad's
-/// (`TestGesture`, which `openbrowser://debug?pipPinch` uses too). No CEF: OpenBrowserCEF and the rest of the
+/// (`TestGesture`, which `openbrowser://debug?pipPinch` uses too). No Chromium: OpenBrowserCEF and the rest of the
 /// app are stubbed (Tests/PictureInPictureSupport).
 @main
 enum PictureInPictureOverlayTests {

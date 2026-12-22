@@ -1,0 +1,5 @@
+#298   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkSplitClickTests.swift::optionAloneOrWithCommandSplitsALinkClick  030c81cd2cf7
+#298   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkSplitClickTests.swift::optionClickedLinkOpensInSplitInsteadOfDownloading  2a687d786895
+#298   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkSplitClickTests.swift::otherDownloadsStayDownloads  9a122e94f122
+#298   Tests/BrowserManagerLifecycleTests.swift::optionClickSplitCase  bf769be32821
+#298   Tests/Scenarios/link-option-click-split.scenario  01ed6e32381e

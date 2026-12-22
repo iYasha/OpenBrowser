@@ -1,0 +1,26 @@
+# promise: #2334
+# "Keep OpenBrowser in the menu bar" (#231) with an installed site's app open: ⌘Q puts OpenBrowser in the menu bar as always, and it stays
+# there after the app closes.
+requires screen
+home
+budget perfcpu=0.2
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "keepInMenuBar": true}
+openbrowser://open?url=${ORIGIN}/webapp/index.html
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+wait 1
+openbrowser://debug?installApp=
+expect-log installed apps: Fixture App \(Default, launcher in OpenBrowser Apps\)
+openbrowser://debug?openApp=Fixture%20App
+expect-log app launchers: an app opened, 1 running
+wait 3
+openbrowser://debug?quit=menu
+expect-log menu bar: quit keeps OpenBrowser in the menu bar
+wait 1
+openbrowser://debug?appsAlone=away
+expect-log apps alone away: launchers=1 staying=0 away=1 heldBack=0 dock=accessory browser shown=0 of 1
+openbrowser://debug?clickInApp=%23close
+expect-log app launchers: an app closed, 0 running
+wait 4
+openbrowser://debug?appsAlone=closed
+expect-log apps alone closed: launchers=0 staying=0 away=1 heldBack=0 dock=accessory browser shown=0 of 1
+reject-log OpenBrowser was running only for the apps

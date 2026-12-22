@@ -1,0 +1,5 @@
+#677   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ArcThemeImportTests.swift::autoOnALightMacIsTheEditorsLight  be140dd1d4e3
+#677   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ArcThemeImportTests.swift::autoSpacesSavedBeforeKeepTheirColoursInTheDark  664f2a2b1c41
+#677   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ArcThemeImportTests.swift::autoSpacesSavedWithTheLiftedLightHalfKeepTheirColours  2550ed26bb86
+#677   Tests/Scenarios/auto-theme-dark-keeps-colour.scenario  94fc66a46ba9
+#677   Tests/Scenarios/auto-theme-light-keeps-colour.scenario  b956211bf064

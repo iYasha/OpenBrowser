@@ -71,7 +71,7 @@ final class NotifyMePopoverView: NSView, NSTextFieldDelegate {
     let field = NSTextField(string: "")
     let frequency: TranslatePopoverButton
     private let error = NSTextField(wrappingLabelWithString: "")
-    private let notificationsNote = NSTextField(wrappingLabelWithString: "Notifications for OpenBrowser are turned off in System Settings, so matches will show in OpenBrowser only.")
+    private let notificationsNote = NSTextField(wrappingLabelWithString: L10n.tr("Notifications for OpenBrowser are turned off in System Settings, so matches will show in OpenBrowser only."))
     let primary: TranslatePopoverButton
     let stop: TranslatePopoverButton?
     private(set) var interval: PageWatchInterval
@@ -88,7 +88,7 @@ final class NotifyMePopoverView: NSView, NSTextFieldDelegate {
         interval = model.watch?.interval ?? .daily
         frequency = TranslatePopoverButton(title: NotifyMePopoverCopy.frequency(interval), prominent: false, menu: true)
         primary = TranslatePopoverButton(title: NotifyMePopoverCopy.confirm(watching: model.watch != nil), prominent: true)
-        stop = model.watch == nil ? nil : TranslatePopoverButton(title: "Stop Watching", prominent: false)
+        stop = model.watch == nil ? nil : TranslatePopoverButton(title: L10n.tr("Stop Watching"), prominent: false)
         super.init(frame: NSRect(origin: .zero, size: NSSize(width: Self.width, height: 160)))
         badge.wantsLayer = true
         badge.layer?.cornerRadius = PopoverSpec.badge / 2
@@ -119,14 +119,14 @@ final class NotifyMePopoverView: NSView, NSTextFieldDelegate {
         field.cell?.isScrollable = true
         field.stringValue = model.watch?.lookFor ?? ""
         field.delegate = self
-        field.setAccessibilityLabel("What should OpenBrowser look for?")
+        field.setAccessibilityLabel(L10n.tr("What should OpenBrowser look for?"))
         field.setAccessibilityIdentifier("notifyMeLookFor")
         fieldBox.addSubview(field)
 
         for v in [badge, question, fieldBox, error, notificationsNote, frequency, primary] as [NSView] { addSubview(v) }
         if let stop { addSubview(stop) }
 
-        frequency.setAccessibilityLabel("Frequency")
+        frequency.setAccessibilityLabel(L10n.tr("Frequency"))
         frequency.setAccessibilityValue(interval.title)
         frequency.setAccessibilityIdentifier("notifyMeFrequency")
         frequency.action = { [weak self] in self?.showFrequencies() }

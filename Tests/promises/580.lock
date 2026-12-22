@@ -1,0 +1,13 @@
+#580   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselCanvasTests.swift::growsWhileScrollingAndShrinksAfter  8600c7debc69
+#580   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselCanvasTests.swift::itemsAnywhereAreOnTheCanvas  940e3ef373eb
+#580   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselCanvasTests.swift::thereIsAlwaysRoomDownAndToTheRight  f5dd50524795
+#580   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselCanvasTests.swift::zoomStepsLikeAPage  82c726429046
+#580   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselSelectionTests.swift::commandOrShiftClickAddsAndRemoves  ea3101cecaba
+#580   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselSelectionTests.swift::dragBoxPicksEveryItemItTouches  dcf8cb8737f5
+#580   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselSelectionTests.swift::groupLayersTogether  cd0e691efdfe
+#580   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselSelectionTests.swift::pickedItemsMoveTogetherAndSnapAsOne  0f6198997c27
+#580   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselTextBoxTests.swift::longTextWidensThenWrapsAndReturnStartsALine  c88b1321e283
+#580   Tests/EaselCanvasTests.swift::endlessCanvas  d2336ba4c277
+#580   Tests/EaselCanvasTests.swift::longText  bb1d30ef94bc
+#580   Tests/EaselCanvasTests.swift::severalItems  a13b537a4e22
+#580   Tests/Scenarios/easel.scenario  ab0af04387c9

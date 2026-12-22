@@ -1,0 +1,6 @@
+#278   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AutoArchiveSettingTests.swift::aLongThresholdIsReadableByOlderOpenBrowser  0794215c7ec3
+#278   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AutoArchiveSettingTests.swift::aLongThresholdSurvivesARelaunch  63aa001c3046
+#278   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AutoArchiveSettingTests.swift::aValueFromANewerOpenBrowserDoesNotResetTheFile  1a373bef30e8
+#278   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AutoArchiveSettingTests.swift::whatLoadedIsWhatIsSaved  0fd250d7f981
+#278   Tests/Scenarios/long-auto-archive.scenario  b7df5580f706
+#278   Tests/StoreTests.swift::longAutoArchive  34bbe172ee08

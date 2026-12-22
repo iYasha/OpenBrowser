@@ -1,0 +1,3 @@
+#2128  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/GlobalShortcutTests.swift::aLayoutWithoutTheLetterStillGetsAKey  33ce48a98512
+#2128  Tests/GlobalHotkeyTests.swift::everyLayoutGetsAKey  a5dba8474f7e
+#2128  Tests/Scenarios/global-shortcut-any-layout.scenario  58bf0821f487

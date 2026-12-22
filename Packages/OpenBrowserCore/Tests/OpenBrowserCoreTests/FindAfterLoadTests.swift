@@ -58,4 +58,19 @@ struct FindAfterLoadTests {
         #expect(FindAfterLoad.loadEndsSearch(navigationNow: 4, searchedOn: 3), "a link's page")
         #expect(FindAfterLoad.loadEndsSearch(navigationNow: 0, searchedOn: nil), "nothing known: as before, it ends")
     }
+
+    /// Changing documents closes the bar. Reloads and same-document history do not.
+    @Test(Upstream.issue(2149)) func anotherPageClosesTheBarAReloadDoesNot() {
+        let page = "https://example.test/a?q=1"
+        #expect(FindAfterLoad.closesBar(leaving: page, for: "https://example.test/b", newDocument: true), "a link to another page")
+        #expect(FindAfterLoad.closesBar(leaving: page, for: "https://example.test/a?q=2", newDocument: true), "the same path with another query")
+        #expect(FindAfterLoad.closesBar(leaving: page, for: "https://other.test/a?q=1", newDocument: true), "another site")
+        #expect(!FindAfterLoad.closesBar(leaving: page, for: page, newDocument: true), "a reload")
+        #expect(!FindAfterLoad.closesBar(leaving: page, for: page + "#section", newDocument: false))
+        #expect(!FindAfterLoad.closesBar(leaving: page, for: "https://example.test/b", newDocument: false), "pushState")
+        #expect(!FindAfterLoad.closesBar(leaving: page + "#top", for: page + "#end", newDocument: false), "another anchor on it")
+        #expect(!FindAfterLoad.closesBar(leaving: page + "#top", for: page + "#top", newDocument: true), "a reload of a page at an anchor")
+        #expect(!FindAfterLoad.closesBar(leaving: nil, for: page, newDocument: true), "no address yet: nothing to leave")
+        #expect(!FindAfterLoad.closesBar(leaving: "", for: page, newDocument: true), "no address yet: nothing to leave")
+    }
 }

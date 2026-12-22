@@ -1,0 +1,5 @@
+#2130  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionPopupFocusTests.swift::aPressBehindThePopupOnlyClosesIt  b421cd657bb5
+#2130  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarBackdropTests.swift::extensionPopupWithTheKeysMakesTheWindowInactive  5a55645cc458
+#2130  Tests/Scenarios/extension-popup-press-only-closes.scenario  4b0a38723712
+#2130  Tests/Scenarios/extension-popup-window-inactive.scenario  587a4e03ada5
+#2130  Tests/Scenarios/peek-extension-shortcut.scenario  d8ec5f10e2a6

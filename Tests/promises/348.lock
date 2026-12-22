@@ -1,0 +1,12 @@
+#348   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DevToolsPlaceholderTests.swift::aHoleInTheMiddleKeepsItsMargins  21b9eb16fa1d
+#348   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DevToolsPlaceholderTests.swift::aHoleOutsideTheAreaGivesThePageAllOfIt  6667519ae3c3
+#348   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DevToolsPlaceholderTests.swift::aResizedAreaGrowsThePageNotDevTools  1f8ded328eaf
+#348   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DevToolsPlaceholderTests.swift::aSmallAreaStillHoldsThePage  156785fc9c22
+#348   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DevToolsPlaceholderTests.swift::besidePageDocksOnTheRight  02dd48677a16
+#348   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DevToolsPlaceholderTests.swift::dockedBottomLeavesThePageTheTop  e2ad0dc47c5a
+#348   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DevToolsPlaceholderTests.swift::dockedRightLeavesThePageTheLeft  8fd4a1639b3f
+#348   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DevToolsPlaceholderTests.swift::thePageRoundsOnlyTheCornersItSharesWithItsArea  3e2c2783d94b
+#348   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ViewSourceTests.swift::pageOpensItsSource  3b9cd5a10d00
+#348   Tests/Scenarios/little-window-devtools.scenario  85013ca52b2f
+#348   Tests/Scenarios/view-source-page-menu.scenario  f122bd262528
+#348   Tests/Scenarios/view-source.scenario  593948ac7adf

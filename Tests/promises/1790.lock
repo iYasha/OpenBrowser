@@ -1,0 +1,2 @@
+#1790  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowGlyphToneTests.swift::darkRowsKeepArcsMeasuredTones  76ae81cd863a
+#1790  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowGlyphToneTests.swift::lightRowsAreNoLongerTheBackgroundTone  ebefb2d6be63

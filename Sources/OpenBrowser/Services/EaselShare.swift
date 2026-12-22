@@ -11,7 +11,7 @@ enum EaselShare {
     static func share(_ id: UUID, over window: NSWindow?, toast: @escaping (String) -> Void) {
         let easel = EaselFiles.current(id)
         guard !easel.items.isEmpty else {
-            toast("This Easel Is Empty")
+            toast(L10n.tr("This Easel Is Empty"))
             return
         }
         SidebarMenus.confirmShare(over: window, kind: "Easel") { copyLink(easel, toast: toast) }
@@ -36,7 +36,7 @@ enum EaselShare {
                 board.setString(made.link, forType: .string)
                 OpenBrowserLog.note("easel share: \(easel.items.count) items, \(made.link.count) characters, pictures \(made.fit), \(EaselShareLink.prefix)")
                 switch made.fit {
-                case .full, .shrunk: toast("Copied Easel URL")
+                case .full, .shrunk: toast(L10n.tr("Copied Easel URL"))
                 case .dropped: toast("Copied URL Without Pictures")
                 }
             }
@@ -77,24 +77,25 @@ enum EaselShare {
         guard let received = EaselShareLink.easel(from: url) else {
             OpenBrowserLog.note("easel link from \(page) doesn't read")
             AppDialog(title: "This Easel link doesn’t work",
-                      message: "It may have been cut short when it was copied.").present(over: window) { _ in }
+                      message: L10n.tr("It may have been cut short when it was copied.")).present(over: window) { _ in }
             return
         }
         let easel = received.easel
         let count = easel.items.count
         OpenBrowserLog.note("easel link from \(page) offers \(count) items")
-        let dialog = AppDialog(title: "Add the “\(easel.title)” Easel?",
-                               message: "It opens as a new Easel in this space, with \(count) \(count == 1 ? "item" : "items"). Changes you make stay on this Mac.",
-                               actions: [DialogAction("Add Easel"), .cancel])
+        let dialog = AppDialog(title: L10n.tr("Add the “\(easel.title)” Easel?"),
+                               message: L10n.plural("It opens as a new Easel in this space, with %lld items. Changes you make stay on this Mac.",
+                                                    one: "It opens as a new Easel in this space, with %lld item. Changes you make stay on this Mac.", count),
+                               actions: [DialogAction(L10n.tr("Add Easel")), .cancel])
         dialog.present(over: window) { response in
             guard response == .alertFirstButtonReturn else { return }
             guard let added = add(received) else {
-                AppDialog(title: "OpenBrowser couldn’t add this Easel", message: "The Easel couldn’t be read or saved on this Mac.").present(over: window) { _ in }
+                AppDialog(title: "OpenBrowser couldn’t add this Easel", message: L10n.tr("The Easel couldn’t be read or saved on this Mac.")).present(over: window) { _ in }
                 return
             }
             let controller = app.mainWindows.first { $0.window === window } ?? app.main
             _ = app.store.createTab(url: added.url, title: added.title, select: true, window: controller?.windowID)
-            controller?.showToast("Easel Added")
+            controller?.showToast(L10n.tr("Easel Added"))
             OpenBrowserLog.note("easel added: \(added.items.count) items")
         }
     }

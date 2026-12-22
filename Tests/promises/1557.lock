@@ -1,0 +1,3 @@
+#1557  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MCPOpenInViewTests.swift::anMcpJsonFromBeforeTheSwitchKeepsAgentsOutOfSight  33670a0dcfd4
+#1557  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MCPOpenInViewTests.swift::withTheSwitchOnAnAgentsPagesComeToTheFront  c653027173c6
+#1557  Tests/Scenarios/agent-shows-work.scenario  4d2616944489

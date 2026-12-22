@@ -1,0 +1,4 @@
+#1815  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SiteSettingsPageTests.swift::fromAPeekTheSitesSettingsOpenInANewTabAndLeaveThePeek  4c1ed23b13e8
+#1815  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SiteSettingsPageTests.swift::theSitesSettingsOpenInAPeekForItsOrigin  ef819127c939
+#1815  Tests/Scenarios/peek-site-settings-new-tab.scenario  caf09d440562
+#1815  Tests/Scenarios/site-controls-settings-peek.scenario  13bccbbc3209

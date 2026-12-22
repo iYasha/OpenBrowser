@@ -1,0 +1,17 @@
+# Enter from a page, then move one point at a time across the standard 10 pt gap.
+requires screen
+env OPENBROWSER_TEST_BACKGROUND=0
+pace 0.5
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
+
+openbrowser://debug?windowSize=1200x800
+openbrowser://open?url=${PAGE}?n=left
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+wait 1
+openbrowser://action/addSplitView
+openbrowser://navigate?url=${PAGE}?n=right
+wait 2
+openbrowser://debug?activate=1
+wait 1
+openbrowser://debug?dividerCursor=across&sweep=1
+expect-log divider sweep across: 10/10$

@@ -1,0 +1,13 @@
+#1972  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PickedTabsMenuTests.swift::aFolderAmongThePicksGetsArcsRows  33364d6ec683
+#1972  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PickedTabsMenuTests.swift::shareTakesAPickedFolderWhole  464cac516bef
+#1972  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowPicksTests.swift::aPickedRowsFillIsArcs  963df5a063fe
+#1972  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowPicksTests.swift::aRangeStaysInItsSection  5c82b7ea3aea
+#1972  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowPicksTests.swift::aSecondShiftMovesTheEnd  628a86cc81d0
+#1972  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowPicksTests.swift::actionsTakeAFoldersTabsWithIt  2f52a34d64a5
+#1972  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowPicksTests.swift::commandPicksAFolderWithTheOpenTab  163950a31075
+#1972  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowPicksTests.swift::modifiersPickAFolder  db81a07f05b0
+#1972  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowPicksTests.swift::pickedRowsTakeArcsFillAndTheOpenTabStaysWhite  770e3c8b3673
+#1972  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowPicksTests.swift::shiftRunsFromTheAnchor  16b51ebb98f8
+#1972  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowPicksTests.swift::shiftRunsFromTheOpenTabOverFolders  8e2374677bef
+#1972  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowPicksTests.swift::theAnchorsRunGoesFirst  28e55bbef799
+#1972  Tests/Scenarios/sidebar-pick-folders.scenario  55d5b7adde47

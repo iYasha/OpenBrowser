@@ -1,0 +1,3 @@
+#1487  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarKeepOutTests.swift::aPopoverFromItKeepsIt  2e81bfa6c0fc
+#1487  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarKeepOutTests.swift::aPopoverFromTheWindowOverTheSidebarKeepsItOut  01cb29818d9d
+#1487  Tests/Scenarios/floating-sidebar-popover-keeps.scenario  848a5c22de10

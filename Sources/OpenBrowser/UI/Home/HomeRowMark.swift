@@ -7,7 +7,7 @@ enum HomeRowMark {
             .flatMap { NSImage(contentsOf: $0) } ?? NSImage()
         image.size = NSSize(width: 32, height: 32)
         image.isTemplate = true
-        image.accessibilityDescription = "New Tab"
+        image.accessibilityDescription = L10n.tr("New Tab")
         return image
     }()
 }

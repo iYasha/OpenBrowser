@@ -1,0 +1,4 @@
+#203   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WebStoreInstallsTests.swift::folderStopsLoadingWhereTheStoreHasIt  eb9122fc48e0
+#203   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WebStoreInstallsTests.swift::onlyStoreCopiesNamedAfterTheirID  d31eb41504b3
+#203   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WebStoreInstallsTests.swift::pendingWhereTheFolderLoadsAndTheStoreHasNotInstalledIt  02645e031aa8
+#203   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WebStoreInstallsTests.swift::storeInstallsAreInternalFromTheWebStore  78d30f87f69d

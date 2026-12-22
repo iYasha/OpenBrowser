@@ -1,0 +1,10 @@
+#779   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SuggestionDeletionTests.swift::anArchivedTabsRowIsDeletedToo  97f80a1f914d
+#779   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SuggestionDeletionTests.swift::anEntryWithoutProfilesGoes  fa91e147af58
+#779   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SuggestionDeletionTests.swift::anotherProfileKeepsThePage  d2fa96e5b0a2
+#779   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SuggestionDeletionTests.swift::deletingTakesThePageAndItsLearnedPicks  0773f8ed8f1e
+#779   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SuggestionDeletionTests.swift::onlyVisitedPagesAreDeleted  45d7fc4d91a5
+#779   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SuggestionDeletionTests.swift::theArchivedTabsCopiesGoWithIt  4c014f034394
+#779   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SuggestionDeletionTests.swift::theSelectionStaysOnItsLine  eff3e0a65975
+#779   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SuggestionDeletionTests.swift::theShortcutIsOptionCommandDelete  9bfcbef98e13
+#779   Tests/Scenarios/command-bar-delete-archived.scenario  abdeb035ccde
+#779   Tests/Scenarios/command-bar-delete-suggestion.scenario  b51ab9f3a720

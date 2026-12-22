@@ -1,0 +1,2 @@
+#1190  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobilePrivacyCoverTests.swift::anythingPrivateOnScreenIsCoveredInTheAppSwitcher  0ba55feb7f6e
+#1190  iOS/OpenBrowserUITests/BrowserTests.swift::testAPrivatePageIsCoveredInTheAppSwitcher  41559dc9a536

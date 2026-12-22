@@ -74,4 +74,40 @@ struct ExtensionPopupFocusTests {
         a.sheetParent = b
         #expect(ExtensionPopupFocus.sheetChain(from: a, sheetParent: { $0.sheetParent }).count == 2)
     }
+
+    /// A press in OpenBrowser's window behind the popup only closes it, as in Arc (#2130): OpenBrowser closed it and passed the press
+    /// on, so the tab under the pointer was picked too. The popup's own windows, its DevTools and its page's dialogs
+    /// keep their presses, and so does every window while the page's alert is up (the popup stays then).
+    @Test(Upstream.issue(2130))
+    func aPressBehindThePopupOnlyClosesIt() {
+        #expect(ExtensionPopupFocus.pressOnlyCloses(in: .init(classBundle: "io.github.iyasha.openbrowser"), modalDialogUp: false))
+        #expect(ExtensionPopupFocus.pressOnlyCloses(in: .init(classBundle: "org.chromium.Chromium.framework"), modalDialogUp: false))
+        #expect(!ExtensionPopupFocus.pressOnlyCloses(in: .init(isPopup: true), modalDialogUp: false))
+        #expect(!ExtensionPopupFocus.pressOnlyCloses(in: .init(isChildOfPopup: true), modalDialogUp: false))
+        #expect(!ExtensionPopupFocus.pressOnlyCloses(in: .init(title: "DevTools - chrome-extension://x/popup.html"), modalDialogUp: false))
+        #expect(!ExtensionPopupFocus.pressOnlyCloses(in: .init(classBundle: "io.github.iyasha.openbrowser"), modalDialogUp: true))
+    }
+
+    /// Closing an extension's popup over a Peek (Escape, window.close(), ⌘W, or a click in the window behind the popup)
+    /// returns keyboard focus to the Peek's page (#2304). Switching to another window, opening another popup, or an
+    /// overlay holding the keys (command bar, sheet, alert) keeps its focus instead.
+    @Test(Upstream.issue(2304))
+    func closingPopupOverAPeekReturnsFocusOnlyWhenThePeekStaysInFront() {
+        #expect(ExtensionPopupFocus.returnsFocusToPeek(cause: .chrome, hasFrontPeek: true))
+        #expect(ExtensionPopupFocus.returnsFocusToPeek(cause: .command, hasFrontPeek: true))
+        #expect(ExtensionPopupFocus.returnsFocusToPeek(cause: .outsidePress(inHostWindow: true), hasFrontPeek: true))
+        #expect(ExtensionPopupFocus.returnsFocusToPeek(cause: .focusMoved(inHostWindow: true), hasFrontPeek: true))
+
+        #expect(!ExtensionPopupFocus.returnsFocusToPeek(cause: .outsidePress(inHostWindow: false), hasFrontPeek: true))
+        #expect(!ExtensionPopupFocus.returnsFocusToPeek(cause: .focusMoved(inHostWindow: false), hasFrontPeek: true))
+        #expect(!ExtensionPopupFocus.returnsFocusToPeek(cause: .replaced, hasFrontPeek: true))
+
+        #expect(!ExtensionPopupFocus.returnsFocusToPeek(cause: .chrome, hasFrontPeek: false))
+        #expect(!ExtensionPopupFocus.returnsFocusToPeek(cause: .command, hasFrontPeek: false))
+        #expect(!ExtensionPopupFocus.returnsFocusToPeek(cause: .outsidePress(inHostWindow: true), hasFrontPeek: false))
+
+        #expect(!ExtensionPopupFocus.returnsFocusToPeek(cause: .chrome, hasFrontPeek: true, newPopupShown: true))
+        #expect(!ExtensionPopupFocus.returnsFocusToPeek(cause: .chrome, hasFrontPeek: true, otherWindowTookKeys: true))
+        #expect(!ExtensionPopupFocus.returnsFocusToPeek(cause: .chrome, hasFrontPeek: true, hostOverlayHasKeys: true))
+    }
 }

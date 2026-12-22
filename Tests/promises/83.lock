@@ -1,0 +1,3 @@
+#83    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarBackdropTests.swift::fullscreenSwapsTheBlurForTheDesktopTint  e909a52c1512
+#83    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarBackdropTests.swift::lightVibrantThemesKeepTheirCalibration  d95964e8fc6c
+#83    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarBackdropTests.swift::logLineNamesTheState  086a786e10b3

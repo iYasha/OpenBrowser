@@ -1,0 +1,5 @@
+#851   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CaptureEditorLayoutTests.swift::bigCapturesFitAndSmallOnesHoldTheToolbar  2cdb5b966a7d
+#851   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CaptureEditorLayoutTests.swift::theCaptureShowsAtItsPixelSizeInTheMiddle  ba37e6860afc
+#851   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CaptureMenuLayoutTests.swift::editSitsAboveRetakeAsInArc  2800c6c05672
+#851   Tests/CaptureOverlayTests.swift::checkEditRow  1f215ab319b9
+#851   Tests/EaselCanvasTests.swift::captureEditor  bf466e9417dc

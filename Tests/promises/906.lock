@@ -1,0 +1,3 @@
+#906   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DataFolderPathTests.swift::aLinkedDataFolderIsNamedByWhereItIs  5888162660a6
+#906   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DataFolderPathTests.swift::resolvedAsChromiumResolvesIt  0f6e73df0c09
+#906   Tests/Scenarios/profile-data-folder-symlinked.scenario  7f1eb04c779c

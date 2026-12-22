@@ -1,0 +1,3 @@
+crash-global-hotkey-chrome-listener Tests/GlobalHotkeyTests.swift::chromesKeyStillReachesChrome  4a567dcb97ad
+crash-global-hotkey-chrome-listener Tests/GlobalHotkeyTests.swift::openbrowsersKeyReachesOpenBrowserWithChromeListening  8918b1527efd
+crash-global-hotkey-chrome-listener Tests/Scenarios/global-hotkey-chrome-listener.scenario  be41b3174174

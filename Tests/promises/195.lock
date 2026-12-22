@@ -1,0 +1,12 @@
+#195   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ActionSearchScopeTests.swift::barOpenersAreLeftOut  e6330f0a2b4b
+#195   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ActionSearchScopeTests.swift::nothingTypedListsByUseThenMenuOrder  5df0b891c03f
+#195   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ActionSearchScopeTests.swift::typedRanksByMatchThenUse  5bead0476247
+#195   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ActionSearchScopeTests.swift::useCannotBuryABetterName  243c2bf06414
+#195   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/GlobalShortcutTests.swift::aChordThatTypesIsNeverTakenFromOtherApps  827128af25e4
+#195   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/GlobalShortcutTests.swift::modifiersInCarbonBits  179e5c7c1142
+#195   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/GlobalShortcutTests.swift::theFirstChordIsTakenWhileTheSettingIsOn  d2b33bda9ffe
+#195   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HiddenFrameReleaseTests.swift::eachHidingReleasesOnce  c96b75fb8330
+#195   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HiddenFrameReleaseTests.swift::recentTabsWithinTheCapKeepTheirFrames  f8f9e88bef98
+#195   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HiddenFrameReleaseTests.swift::tabsHiddenLongerThanTheCullAreDue  49ed1659f902
+#195   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HiddenFrameReleaseTests.swift::tabsPastTheCapAreDueOldestFirst  faca2789b833
+#195   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShippedWindowsTests.swift::littleWindowShortcutWorksFromAnyAppUnlessTurnedOff  af0e2b473436

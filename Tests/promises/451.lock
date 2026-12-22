@@ -1,0 +1,4 @@
+#451   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ContentCaptureTests.swift::optionPicksTheTitleLineItself  d14555e25a77
+#451   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ContentCaptureTests.swift::optionSkipsSpecksAndThePageButNotShadowRoots  8b3c4fa66d7f
+#451   Tests/CaptureOverlayTests.swift::checkOptionPicksDeeper  976a91a769a7
+#451   Tests/Scenarios/capture-pick.scenario  b9da5904d529

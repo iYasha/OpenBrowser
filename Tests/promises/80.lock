@@ -1,0 +1,6 @@
+#80    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DisplayDiagnosticsTests.swift::differentTopRatesAreMixed  f07f91878493
+#80    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DisplayDiagnosticsTests.swift::fixedRateDisplayShowsOneRate  70d475c76388
+#80    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DisplayDiagnosticsTests.swift::intervalsBecomeWholeHertz  21ed6e781830
+#80    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DisplayDiagnosticsTests.swift::sameTopRateOrUnknownIsNotMixed  275e593c34a8
+#80    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DisplayDiagnosticsTests.swift::variableRateDisplayShowsItsRange  da1a8e39738c
+#80    Tests/BrowserManagerLifecycleTests.swift::pageProbeCase  6cd5b47ee6e3

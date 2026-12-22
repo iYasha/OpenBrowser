@@ -14,7 +14,7 @@ final class SplitPaneGrip: NSControl {
         arcHelp = Self.tip
         setAccessibilityElement(true)
         setAccessibilityRole(.handle)
-        setAccessibilityLabel("Move split pane")
+        setAccessibilityLabel(L10n.tr("Move split pane"))
         setAccessibilityHelp(Self.howTo)
     }
 

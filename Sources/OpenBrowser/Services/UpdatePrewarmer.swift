@@ -55,23 +55,34 @@ final class UpdatePrewarmer {
             return
         }
         let app = URL(fileURLWithPath: path)
-        let entries = (try? FileManager.default.contentsOfDirectory(atPath: app.appendingPathComponent("Contents/Frameworks").path)) ?? []
-        let programs = [exe] + UpdatePrewarm.helperExecutables(frameworkEntries: entries).map { app.appendingPathComponent($0) }
-        runNext(programs[...], path: path, started: Date(), done: done)
+        let own = UpdatePrewarm.helpersFolder(framework: "OpenBrowser Framework")
+        let folder = FileManager.default.fileExists(atPath: app.appendingPathComponent(own).path)
+            ? own : UpdatePrewarm.helpersFolder(framework: "Cra Framework")
+        let entries = (try? FileManager.default.contentsOfDirectory(atPath: app.appendingPathComponent(folder).path)) ?? []
+        let helpers = UpdatePrewarm.helperExecutables(in: folder, entries: entries).map { Program(url: app.appendingPathComponent($0), arguments: UpdatePrewarm.helperArguments) }
+        let programs = [Program(url: exe, arguments: [])] + helpers
+        runNext(programs[...], path: path, count: programs.count, started: Date(), done: done)
+    }
+
+    private struct Program {
+        var url: URL
+        var arguments: [String]
     }
 
     /// The main program, then each helper, one at a time.
-    private func runNext(_ programs: ArraySlice<URL>, path: String, started: Date,
+    private func runNext(_ programs: ArraySlice<Program>, path: String, count: Int, started: Date,
                          done: @escaping (UpdatePrewarm.Outcome, Bool) -> Void) {
-        guard let exe = programs.first else {
-            OpenBrowserLog.note("update prewarm: \(path) ran in \(Int(Date().timeIntervalSince(started) * 1000)) ms")
+        guard let program = programs.first else {
+            OpenBrowserLog.note("update prewarm: \(path) ran \(count) programs in \(Int(Date().timeIntervalSince(started) * 1000)) ms")
             running = nil
             done(.warm, false)
             return
         }
+        let exe = program.url
         let p = Process()
         let errors = Pipe()
         p.executableURL = exe
+        p.arguments = program.arguments
         p.environment = [UpdatePrewarm.environmentKey: "1"]
         p.qualityOfService = .utility
         p.standardOutput = FileHandle.nullDevice
@@ -83,7 +94,7 @@ final class UpdatePrewarmer {
             Task { @MainActor in
                 guard let self else { return }
                 guard UpdatePrewarm.renewsFiles(after: outcome) else {
-                    self.runNext(programs.dropFirst(), path: path, started: started, done: done)
+                    self.runNext(programs.dropFirst(), path: path, count: count, started: started, done: done)
                     return
                 }
                 OpenBrowserLog.note("update prewarm: \(exe.lastPathComponent) \(outcome.rawValue) (status \(p.terminationStatus))\(said.isEmpty ? "" : ": \(said)"); its files are swapped for fresh ones")
@@ -100,7 +111,7 @@ final class UpdatePrewarmer {
             }
         } catch {
             OpenBrowserLog.note("update prewarm: \(exe.lastPathComponent): \(error.localizedDescription)")
-            runNext(programs.dropFirst(), path: path, started: started, done: done)
+            runNext(programs.dropFirst(), path: path, count: count, started: started, done: done)
         }
     }
 

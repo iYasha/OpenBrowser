@@ -1,0 +1,9 @@
+#219   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabTearOffTests.swift::aPinnedTabStaysAndTheNewWindowGetsACopy  9e728e703d2e
+#219   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabTearOffTests.swift::aWindowLargerThanTheScreenShrinksToFit  4f37706f6d5e
+#219   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabTearOffTests.swift::arcsDropsInTheOpenCentreOnThePointer  4b68ac47201f
+#219   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabTearOffTests.swift::inTheOpenTheWindowCentresOnThePointer  f64e9e31bb5c
+#219   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabTearOffTests.swift::nearTheTopLeftTheWindowStopsTwentyPointsInside  c0a0adf2a070
+#219   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabTearOffTests.swift::onlyATabLetGoOutsideEveryWindowTearsOff  c315ce931d1b
+#219   Tests/Scenarios/blank-window-pinned.scenario  15530bc5de5b
+#219   Tests/Scenarios/blank-window.scenario  d6b4d8c8e724
+#219   Tests/StoreTests.swift::tornOffTabMovesToABlankWindow  75f5e92c4e8a

@@ -1,0 +1,4 @@
+#1071  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileTests.swift::xStaysInOpenBrowserUnlessALinkFromAnotherSiteGoesToItsApp  b7277b365e39
+#1071  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileUserAgentTests.swift::pagesSeeSafarisUserAgent  759f41213469
+#1071  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileUserAgentTests.swift::theUserAgentReadsAsSafari  4f5ee567c04d
+#1071  iOS/OpenBrowserUITests/ExternalLinkTests.swift::testAPageThatSendsInAppWebViewsToSafariStaysInOpenBrowser  95b96b85a7c7

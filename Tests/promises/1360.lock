@@ -1,0 +1,3 @@
+#1360  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DeleteShortcutTests.swift::modifiedDeleteKeysCanBeShortcuts  58f179a186f8
+#1360  Tests/KeyBindingsTests.swift::recordedDeleteShortcuts  00c89a7308de
+#1360  Tests/Scenarios/forward-delete-shortcut.scenario  68322cd43a81

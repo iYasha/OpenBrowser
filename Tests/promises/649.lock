@@ -1,0 +1,3 @@
+#649   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LibraryShortcutTests.swift::openLibraryTogglesTheLibrary  6ac48e932af7
+#649   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LibraryShortcutTests.swift::viewDownloadsClosesItsOwnPageAndGoesToItFromAnother  ed8d995db8ba
+#649   Tests/Scenarios/library-shortcut-toggle.scenario  1dbeeeff955a

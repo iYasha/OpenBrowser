@@ -1,0 +1,5 @@
+#1148  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/IDNDisplayTests.swift::aCyrillicDomainReadsInCyrillic  5a42920bdbe9
+#1148  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/IDNDisplayTests.swift::anAddressEditedInCyrillicGoesToTheSameHost  2ff3f35061d0
+#1148  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/IDNDisplayTests.swift::shownAddressesReadInUnicode  7d15785c1528
+#1148  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/IDNDisplayTests.swift::spoofsStayInPunycode  2bef36243e3b
+#1148  Tests/Scenarios/idn-address-unicode.scenario  e47ec6f9baa0

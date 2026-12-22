@@ -1,0 +1,9 @@
+#695   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionActionMenuTests.swift::arcsRowsInArcsOrder  04d26da621d9
+#695   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionActionMenuTests.swift::eachRowOpensChromesPage  1993067b1bd5
+#695   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionSiteAccessTests.swift::aPageItMayNeverRunOnIsOneGreyLine  b68ef3e21763
+#695   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionSiteAccessTests.swift::noLineForAnExtensionThatAsksForNoSiteAccess  6d50826e4595
+#695   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionSiteAccessTests.swift::theSubmenuHasChromesThreeChoicesThenLearnMore  4cd88f6bd5ee
+#695   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionSiteAccessTests.swift::unknownChoicesFromTheEngineAreLeftOut  3cbbbca1623b
+#695   Tests/Scenarios/extension-menu-own-items.scenario  d90ce5ba498b
+#695   Tests/Scenarios/extension-site-access.scenario  52f99bd9c707
+#695   Tests/Scenarios/toolbar-extension-menu.scenario  6d777fca8459

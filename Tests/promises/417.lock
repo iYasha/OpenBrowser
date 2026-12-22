@@ -1,0 +1,14 @@
+#417   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AskOnPagePromptTests.swift::aFollowUpIsItsOwnTurnAfterThePage  5f95a45ee7a0
+#417   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AskOnPagePromptTests.swift::aSummaryIsAskedForAListWithoutQuotes  c10431558cd2
+#417   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AskOnPagePromptTests.swift::arcsExamplesAreLeftOut  df896dd4e768
+#417   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AskOnPagePromptTests.swift::theModelIsNotToldToWriteADialogue  67ebaf7921d3
+#417   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AskOnPageTests.swift::aQuestionOrAnAskedForQuoteIsAnsweredWithQuotes  7c9cc0ac5bd3
+#417   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AskOnPageTests.swift::aStreamedAnswerReachesTheCardTenTimesASecond  84ece17f5a12
+#417   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AskOnPageTests.swift::aStreamingAnswerIsDrawnLineByLine  599935bc7866
+#417   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AskOnPageTests.swift::aSummaryOrAListIsAnsweredWithoutQuotes  e736940d447d
+#417   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AskOnPageTests.swift::aSummarysPointsEachGetALineOnce  d931277b879d
+#417   Tests/AskOnPageServiceTests.swift::aFollowUpKeepsItsOwnCurrentQuestionAndAnswer  6f2dab44d9e2
+#417   Tests/AskOnPageServiceTests.swift::aStreamedAnswerReachesTheCardTenTimesASecond  575d2b3f9d9a
+#417   Tests/AskOnPageServiceTests.swift::anEchoedRequestIsAskedAgain  06039c018c08
+#417   Tests/Scenarios/ask-on-page-echo.scenario  1ca1d3ffa1cc
+#417   Tests/Scenarios/ask-on-page-long-answer.scenario  1ae4948d0bc3

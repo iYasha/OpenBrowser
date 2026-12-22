@@ -88,3 +88,55 @@ if OPENBROWSER_STABLE_VERSION=0.2.0 scripts/appcast.sh "$OUT_FULL/OpenBrowser.zi
 fi
 grep -q "does not match" "$DIR/mismatch"
 echo "ok: rejected a signing key different from the app's"
+# Restore the test bundle before checking the remaining cases with the temporary key.
+/usr/libexec/PlistBuddy -c 'Delete :SUPublicEDKey' "$NEW_APP/Contents/Info.plist"
+
+# Exercise the release path with a local stand-in for GitHub. Both channels point to the same base.
+mkdir -p "$DIR/bin" "$DIR/archive"
+ditto "$OLD_APP" "$DIR/archive/OpenBrowser.app"
+ditto -c -k --keepParent "$DIR/archive/OpenBrowser.app" "$DIR/archive/OpenBrowser.zip"
+# The release feed and the delta base both belong to OpenBrowser.
+OPENBROWSER_UPDATE_URL=https://github.com/iYasha/openbrowser/releases/download/v0.1.9/OpenBrowser.zip \
+  OPENBROWSER_STABLE_VERSION=0.1.9 scripts/appcast.sh "$DIR/archive/OpenBrowser.zip" "$DIR/archive/OpenBrowser.app" >/dev/null
+cat > "$DIR/bin/curl" <<'STUB'
+#!/bin/bash
+set -eu
+while [ "$1" != -o ]; do shift; done
+case "$3" in
+  */latest/download/appcast.xml) cp "$ARCHIVE/appcast.xml" "$2" ;;
+  */download/v0.1.9/OpenBrowser.zip) cp "$ARCHIVE/OpenBrowser.zip" "$2" ;;
+  *) exit 1 ;;
+esac
+STUB
+chmod +x "$DIR/bin/curl"
+bases() {
+  PATH="$DIR/bin:$PATH" ARCHIVE="$DIR/archive" OPENBROWSER_VERSION=0.2.0 OPENBROWSER_STABLE_FEED="$DIR/archive/appcast.xml" \
+    scripts/delta-bases.sh "$1" ""
+}
+BASES="$(bases "$DIR/bases")"
+[ "$BASES" = "$DIR/bases/0.1.9/OpenBrowser.app" ] && [ -d "$BASES" ] || { echo "FAIL: verified bases" >&2; exit 1; }
+grep -q 'sparkle:deltaFrom="202612010001"' "$OUT_DELTA/appcast-stable.xml"
+printf 'tampered' >> "$DIR/archive/OpenBrowser.zip"
+[ -z "$(bases "$DIR/bad" 2>/dev/null)" ] || { echo "FAIL: corrupt archive accepted" >&2; exit 1; }
+echo "ok: New and Stable deduplicated, invalid signature rejected"
+
+# An oversized patch must not reach the feed or the release assets.
+mkdir "$DIR/tiny"
+printf x > "$DIR/tiny/OpenBrowser.zip"
+OPENBROWSER_STABLE_VERSION=0.2.0 OPENBROWSER_DELTA_PREV_APPS="$OLD_APP" scripts/appcast.sh "$DIR/tiny/OpenBrowser.zip" "$NEW_APP" >/dev/null
+[ ! -e "$DIR/tiny/OpenBrowser-from-202612010001.delta" ]
+if grep -q 'deltaFrom' "$DIR/tiny/appcast.xml"; then exit 1; fi
+echo "ok: oversized patch skipped"
+
+# Intel uses its own asset names. Ignore an Apple silicon base even if the build number matches.
+printf 'int main(void) { return 0; }\n' | cc -arch x86_64 -x c - -o "$STUB_BIN"
+make_stub_app "$DIR/intel-old/OpenBrowser.app" "0.1.9" "202612010001" "old-content"
+make_stub_app "$DIR/intel/OpenBrowser.app" "0.2.0" "202612050002" "new-content"
+ditto -c -k --keepParent "$DIR/intel/OpenBrowser.app" "$DIR/intel/OpenBrowser-Intel.zip"
+OPENBROWSER_UPDATE_URL=https://example.test/releases/v0.2.0/OpenBrowser-Intel.zip OPENBROWSER_STABLE_VERSION=0.2.0 \
+  OPENBROWSER_DELTA_PREV_APPS="$(printf '%s\n%s\n' "$OLD_APP" "$DIR/intel-old/OpenBrowser.app")" \
+  scripts/appcast.sh "$DIR/intel/OpenBrowser-Intel.zip" "$DIR/intel/OpenBrowser.app" >/dev/null
+grep -q 'OpenBrowser-Intel-from-202612010001.delta' "$DIR/intel/appcast-intel.xml"
+vendor/sparkle/bin/BinaryDelta apply "$DIR/intel-old/OpenBrowser.app" "$DIR/check-intel.app" "$DIR/intel/OpenBrowser-Intel-from-202612010001.delta"
+cmp "$DIR/intel/OpenBrowser.app/Contents/MacOS/OpenBrowser" "$DIR/check-intel.app/Contents/MacOS/OpenBrowser"
+echo "ok: Intel feed and patch use the Intel base"

@@ -150,6 +150,8 @@ LAYERED_OUT="$(scripts/layered-app-icons.sh)"
 cp -R "$LAYERED_OUT/"*.prefPane "$LAYERED_OUT/"*.png "$APP/Contents/Resources/app-icons/"
 [ -d resources/licenses ] && cp -R resources/licenses "$APP/Contents/Resources/licenses"
 copy_app_notices "$APP"
+# OpenBrowser's own text in other languages (#240): every language's file, shipped or not (shipped.txt says which).
+cp -R resources/l10n "$APP/Contents/Resources/l10n"
 [ -d resources/fonts ] && cp -R resources/fonts "$APP/Contents/Resources/fonts"
 cp -R resources/live-folder-plugins "$APP/Contents/Resources/live-folder-plugins"
 

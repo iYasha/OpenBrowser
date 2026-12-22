@@ -18,14 +18,13 @@ enum ArcProfileRebuilder {
         }
         let moves = store.arcProfileMoves(plan)
         guard !moves.isEmpty else {
-            alert("No spaces to move", "Every space named like one of your Arc spaces is already on the right profile, or Arc has it on its Default profile.")
+            alert(L10n.tr("No spaces to move"), L10n.tr("Every space named like one of your Arc spaces is already on the right profile, or Arc has it on its Default profile."))
             return
         }
-        let message = moves.map { "\($0.spaceTitle) → \($0.profileName)" }.joined(separator: "\n") + "\n\n"
-            + "OpenBrowser brings over the sign-ins, passwords and extensions these Arc profiles have, so the spaces work as they did in Arc. "
-            + "Sign-ins and passwords you added in OpenBrowser since the import stay with Default. macOS asks for your password to unlock Arc's data, then OpenBrowser restarts."
-        let a = AppDialog(title: "Move \(moves.count == 1 ? "this space" : "these spaces") to \(moves.count == 1 ? "its" : "their") Arc profile\(moves.count == 1 ? "" : "s")?",
-                          message: message, actions: [DialogAction("Move and Restart"), .cancel])
+        let list = moves.map { "\($0.spaceTitle) → \($0.profileName)" }.joined(separator: "\n")
+        let message = L10n.tr("\(list)\n\nOpenBrowser brings over the sign-ins, passwords and extensions these Arc profiles have, so the spaces work as they did in Arc. Sign-ins and passwords you added in OpenBrowser since the import stay with Default. macOS asks for your password to unlock Arc's data, then OpenBrowser restarts.")
+        let a = AppDialog(title: moves.count == 1 ? L10n.tr("Move this space to its Arc profile?") : L10n.tr("Move these spaces to their Arc profiles?"),
+                          message: message, actions: [DialogAction(L10n.tr("Move and Restart")), .cancel])
         guard a.runModal() == .alertFirstButtonReturn else { return }
 
         let folders = Set(moves.map(\.folder))
@@ -41,16 +40,16 @@ enum ArcProfileRebuilder {
                 case .success(let c): credentials = c
                 case .failure(let error):
                     OpenBrowserLog.note("rebuild from Arc: sign-ins not read: \(error.localizedDescription)")
-                    let b = AppDialog(title: "Move the spaces without their sign-ins?",
-                                      message: "\(error.localizedDescription) The spaces would start signed out of every site. Cancel changes nothing.",
-                                      actions: [DialogAction("Move Without Sign-ins"), .cancel])
+                    let b = AppDialog(title: L10n.tr("Move the spaces without their sign-ins?"),
+                                      message: L10n.tr("\(error.localizedDescription) The spaces would start signed out of every site. Cancel changes nothing."),
+                                      actions: [DialogAction(L10n.tr("Move Without Sign-ins")), .cancel])
                     guard b.runModal() == .alertFirstButtonReturn else { return }
                 }
             }
             let map = store.applyArcProfileMoves(moves)
             OpenBrowserLog.note("rebuild from Arc: moved \(moves.count) space(s), \(credentials.cookies.count) cookies, \(credentials.logins.count) passwords")
             if !credentials.isEmpty, !(await Task.detached(priority: .userInitiated) { CredentialImport.stage(credentials, profiles: map) }.value) {
-                alert("OpenBrowser couldn’t save Arc’s sign-ins", "The spaces moved, but they start signed out.")
+                alert("OpenBrowser couldn’t save Arc’s sign-ins", L10n.tr("The spaces moved, but they start signed out."))
             }
             scopeExtensions(map, store: store)
             seedPins(map)

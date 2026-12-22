@@ -46,9 +46,9 @@ struct SpaceIconPicker: View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
                 Picker("", selection: $tab) {
-                    Text("Emoji").tag(0)
-                    Text("Icon").tag(1)
-                    if showsImage { Text("Image").tag(2) }
+                    Text(L10n.tr("Emoji")).tag(0)
+                    Text(L10n.tr("Icon")).tag(1)
+                    if showsImage { Text(L10n.tr("Image")).tag(2) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -58,8 +58,8 @@ struct SpaceIconPicker: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.primary)
-                .arcTooltip("Remove Icon")
-                .accessibilityLabel("Remove Icon")
+                .arcTooltip(L10n.tr("Remove Icon"))
+                .accessibilityLabel(L10n.tr("Remove Icon"))
             }
             .padding(.top, 13.5)
             if tab == 0 {
@@ -233,7 +233,7 @@ struct IconPickerSearchField: View {
     var body: some View {
         HStack(spacing: 5) {
             Image(systemName: "magnifyingglass").font(.system(size: 13, weight: .medium)).foregroundStyle(.secondary)
-            TextField("Search", text: $text).textFieldStyle(.plain).font(.system(size: 13)).focused(focused)
+            TextField(L10n.tr("Search"), text: $text).textFieldStyle(.plain).font(.system(size: 13)).focused(focused)
                 .onSubmit(onSubmit)
         }
         .padding(.horizontal, 8)
@@ -334,7 +334,7 @@ struct SpaceSymbolGrid: View {
                 // first rows (Victor, 20 Nov 2026, PR #638).
                 .scrollIndicatorsFlash(onAppear: true)
                 .overlay {
-                    if results.isEmpty { Text("No Symbols").font(.system(size: 13)).foregroundStyle(.secondary) }
+                    if results.isEmpty { Text(L10n.tr("No Symbols")).font(.system(size: 13)).foregroundStyle(.secondary) }
                 }
                 .onAppear {
                     if let symbol = FolderIconSuggestion.gridOpensOn(current: current, rowShown: suggestedRow != nil) {
@@ -367,9 +367,9 @@ struct SpaceSymbolGrid: View {
 
     private var scopeMenu: some View {
         Menu {
-            Picker("Symbols", selection: $scope) {
-                Label("Suggested", systemImage: "star").tag(SFSymbolCatalog.Scope.suggested)
-                Label("All Symbols", systemImage: "square.grid.2x2").tag(SFSymbolCatalog.Scope.all)
+            Picker(L10n.tr("Symbols"), selection: $scope) {
+                Label(L10n.tr("Suggested"), systemImage: "star").tag(SFSymbolCatalog.Scope.suggested)
+                Label(L10n.tr("All Symbols"), systemImage: "square.grid.2x2").tag(SFSymbolCatalog.Scope.all)
                 Divider()
                 ForEach(catalog.categories) { c in
                     Label(c.title, systemImage: c.icon).tag(SFSymbolCatalog.Scope.category(c.id))
@@ -385,8 +385,8 @@ struct SpaceSymbolGrid: View {
         .fixedSize()
         .frame(width: 27, height: 27)
         .foregroundStyle(.secondary)
-        .arcTooltip("Symbol Category")
-        .accessibilityLabel("Symbol Category")
+        .arcTooltip(L10n.tr("Symbol Category"))
+        .accessibilityLabel(L10n.tr("Symbol Category"))
     }
 
     private var scopeIcon: String {
@@ -418,14 +418,14 @@ private struct AppleIntelligenceSymbolsHeader: View {
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: "sparkles").font(.system(size: 10, weight: .semibold)).foregroundStyle(.purple)
-            Text("Apple Intelligence").font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
+            Text(L10n.tr("Apple Intelligence")).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
             if asking { ProgressView().controlSize(.mini) }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 4)
         .frame(height: 22)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(asking ? "Apple Intelligence, loading" : "Apple Intelligence")
+        .accessibilityLabel(asking ? L10n.tr("Apple Intelligence, loading") : L10n.tr("Apple Intelligence"))
     }
 }
 
@@ -452,10 +452,13 @@ private struct SpaceSymbolCell: View {
             .onTapGesture(perform: pick)
             .arcTooltip(artwork?.title ?? name)
             .accessibilityElement()
-            .accessibilityLabel(artwork?.title ?? name)
+            .accessibilityLabel(label)
             .accessibilityAddTraits(isCurrent ? [.isButton, .isSelected] : .isButton)
             .accessibilityAction { pick() }
     }
+
+    /// Arc's name for a glyph of its own ("shapes"), not the SF Symbol it is stored under.
+    private var label: String { artwork?.title ?? ArcSpaceIcon.ionicon(forSymbol: name) ?? name }
 
     @ViewBuilder private var glyph: some View {
         if let artwork {
@@ -495,7 +498,7 @@ struct SpaceImageTab: View {
                 } else {
                     VStack(spacing: 6) {
                         Image(systemName: "photo.badge.plus").font(.system(size: 22, weight: .regular)).foregroundStyle(.secondary)
-                        Text("Drop a PNG or SVG here").font(.system(size: 12)).foregroundStyle(.secondary)
+                        Text(L10n.tr("Drop a PNG or SVG here")).font(.system(size: 12)).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -511,16 +514,16 @@ struct SpaceImageTab: View {
                 }
                 return true
             }
-            Button(current == nil ? "Choose Image…" : "Choose Another…") {
+            Button(current == nil ? L10n.tr("Choose Image…") : L10n.tr("Choose Another…")) {
                 failed = false
                 SpaceIconImage.choose(completion: onPick)
             }
             if current != nil, let onTint {
                 // In the theme's ink, as the symbols are; a one-colour picture starts that way.
-                Toggle("Tint with theme", isOn: Binding(get: { tintOn ?? tinted }, set: { tintOn = $0; onTint($0) }))
+                Toggle(L10n.tr("Tint with theme"), isOn: Binding(get: { tintOn ?? tinted }, set: { tintOn = $0; onTint($0) }))
                     .toggleStyle(.checkbox).font(.system(size: 12))
             }
-            Text(failed ? "That file isn't a picture OpenBrowser can read."
+            Text(failed ? L10n.tr("That file isn't a picture OpenBrowser can read.")
                  : (tintOn ?? tinted) ? "Drawn in the theme’s color, as the symbols are." : "Shown in full color when the space is open, faded when it isn’t.")
                 .font(.system(size: 11))
                 .foregroundStyle(failed ? Color.red : Color.secondary)

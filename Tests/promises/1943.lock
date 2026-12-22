@@ -1,0 +1,3 @@
+#1943  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceDeletionTests.swift::theWindowGoesToTheSpaceOnTheLeft  064b95427864
+#1943  Tests/Scenarios/delete-empty-space.scenario  52d901aa6d07
+#1943  Tests/StoreTests.swift::deletingTheShownSpaceShowsTheOneOnItsLeft  309128c82be7

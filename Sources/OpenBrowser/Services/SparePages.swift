@@ -2,18 +2,20 @@ import AppKit
 import OpenBrowserCEF
 
 /// One Chromium page per profile made ahead, which the next tab that needs a page takes (SparePage
-/// in OpenBrowserCore): the ~34 ms CEF spends making a page's window then falls between clicks, not on one.
-/// Shared by every window's BrowserManager. A spare has no delegate and no tab; its window stays
+/// in OpenBrowserCore): the time Chromium spends making a page then falls between clicks, not on one.
+/// Shared by every window's BrowserManager. A spare has no delegate and no tab; it stays
 /// hidden and extensions don't see it (OpenBrowser.setSpare) until a tab takes it.
 @MainActor
 final class SparePages {
     static let shared = SparePages()
 
-    /// OPENBROWSER_SPARE_PAGES=0 turns spares off (for measuring and for a CEF without OpenBrowser.setSpare).
+    /// OPENBROWSER_SPARE_PAGES=0 turns spares off (for measuring).
     static let isEnabled = ProcessInfo.processInfo.environment["OPENBROWSER_SPARE_PAGES"] != "0"
 
     private var spares: [String: OpenBrowserPage] = [:]
     private var pending: [String: ScheduledWork] = [:]
+
+    var allSpares: [OpenBrowserPage] { Array(spares.values) }
 
     /// A spare for `profilePath` that Chromium has finished making, or nil. It is no longer kept.
     func take(profilePath: String?) -> OpenBrowserPage? {

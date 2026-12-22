@@ -1,0 +1,16 @@
+#570   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AddedListRulesTests.swift::aBigListStaysUnderWebKitsLimits  d890ff29b8c5
+#570   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AddedListRulesTests.swift::aListOfOnlyDomainsStaysADomainList  ca211076cbbd
+#570   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AddedListRulesTests.swift::aListPastOneRuleListIsSplitWithItsExceptionsInEach  a06d9acac792
+#570   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AddedListRulesTests.swift::anAddedListAppliesItsPathAndHidingRules  41ea66436184
+#570   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AddedListRulesTests.swift::compiledRuleListsAreFoundByName  c49961030bf5
+#570   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AddedListRulesTests.swift::keptFilesLoadAsRecorded  bf62d48dc159
+#570   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AddedListRulesTests.swift::theListsTextIsKeptInAFileOfItsOwn  470198586689
+#570   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AddedListRulesTests.swift::withoutItsRulesFileAListFallsBackToItsDomains  a8479915d317
+#570   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FilterListTests.swift::blockAdsCarriesTheFiltersAndCountsWhatTheyStop  c4dac1f797dd
+#570   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FilterListTests.swift::blockAdsListCompilesInWebKit  2f71d4b07420
+#570   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FilterListTests.swift::hidingRulesBecomeDisplayNone  aa03edf45dd3
+#570   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FilterListTests.swift::networkRulesMatchAsInAdblockPlus  d464bb03b969
+#570   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FilterListTests.swift::openbrowsersFiltersStopTheMangaSitesAdsOnAnyDomain  4fa7f0fe26ec
+#570   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FilterListTests.swift::rulesAreWebKitsSubset  83ca4739daac
+#570   iOS/OpenBrowserUITests/BrowserTests.swift::testAnAdLoaderFromAnUnlistedDomainIsStoppedByItsPath  ac1d97d5b249
+#570   iOS/OpenBrowserUITests/BrowserTests.swift::testAnAddedListsPathRuleStopsAScriptFromAnUnlistedDomain  b0c27e291171

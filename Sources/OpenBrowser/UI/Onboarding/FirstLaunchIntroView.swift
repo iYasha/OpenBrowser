@@ -94,7 +94,7 @@ struct FirstLaunchIntroView: View {
             .opacity(frame.show)
             .allowsHitTesting(false)
             .accessibilityElement()
-            .accessibilityLabel("Welcome to OpenBrowser")
+            .accessibilityLabel(L10n.tr("Welcome to OpenBrowser"))
         }
         .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
         .background {

@@ -1,0 +1,6 @@
+#1284  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KagiSessionLinkTests.swift::aPastedSessionLinkPutsItsTokenOnKagisSearches  e4004a653bd6
+#1284  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KagiSessionLinkTests.swift::onlyKagiOffersAToken  ad336be5c504
+#1284  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KagiSessionLinkTests.swift::whatCountsAsALinkOrAToken  fecb9306843c
+#1284  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileKagiSessionLinkTests.swift::kagiSearchesCarryTheSessionToken  7e7d92042491
+#1284  Tests/Scenarios/kagi-session-link.scenario  6b9aeb7e5285
+#1284  iOS/OpenBrowserUITests/BrowserTests.swift::testAPastedSessionLinkIsKeptAndRemoved  1b926f7ade9a

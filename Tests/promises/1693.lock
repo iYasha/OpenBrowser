@@ -1,0 +1,8 @@
+#1693  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowOutlineTests.swift::aShadowOnAnotherSpaceWithItsWindowStays  1f6c4b561c92
+#1693  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowOutlineTests.swift::anAttachedShadowWindowGrowsTheOutline  bfec0ec447a2
+#1693  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowOutlineTests.swift::noShadowIsLeftWithoutItsWindow  c1ba58c629e7
+#1693  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowOutlineTests.swift::onlyADragAttachesTheShadow  23e72c8f746e
+#1693  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowOutlineTests.swift::theShadowGoesUnderAWindowShownOnTheSpaceInFront  5e38b6e50b16
+#1693  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowOutlineTests.swift::windowsAttachedInsideLeaveTheOutlineOnTheWindow  2b73dc4240aa
+#1693  Tests/Scenarios/window-outline-macos26.scenario  27b25591f7bf
+#1693  Tests/Scenarios/window-outline-macos27.scenario  7db4598da455

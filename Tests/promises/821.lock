@@ -1,0 +1,4 @@
+#821   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AppLinksTests.swift::aTypedAddressWhoseAppIsOpenBrowserIsSearched  80086a584f01
+#821   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AppLinksTests.swift::aWindowOpenedOnlyOnTheAppsAddressCloses  465e73e46c94
+#821   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AppLinksTests.swift::anAddressWhoseAppIsOpenBrowserIsNotHandedBack  048348f19758
+#821   Tests/Scenarios/app-link-handed-back.scenario  be061f3b8103

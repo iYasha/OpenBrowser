@@ -1,0 +1,4 @@
+#340   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LibraryWidthTests.swift::hiddenSidebarKeepsTheWholeCard  01b68f5f4f18
+#340   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LibraryWidthTests.swift::narrowerLibraryLeavesNoGap  f54073fff123
+#340   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LibraryWidthTests.swift::pageKeepsItsWidth  3f3ce297ffc9
+#340   Tests/Scenarios/library-keeps-page.scenario  0a2ab5b44ebd

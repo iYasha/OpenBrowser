@@ -1,0 +1,5 @@
+#666   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ProfileNamesTests.swift::aRenameIsTrimmedAndNeverEmpty  53037cc8c349
+#666   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ProfileNamesTests.swift::chromiumGetsTheSameName  f25e13b86865
+#666   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ProfileNamesTests.swift::defaultHasANameOfItsOwn  e7d1709251e8
+#666   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ProfileNamesTests.swift::sidebarKeepsDefaultsName  0d2d226860ee
+#666   Tests/Scenarios/profile-names.scenario  1a6333800958

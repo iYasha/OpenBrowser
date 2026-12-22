@@ -9,6 +9,7 @@ enum AskOnPageControllerTests {
         await nativeInputFocusAndCommands()
         await nativeCardOwnsOneService()
         hostedCardReleasesItsOwner()
+        hostedCardIgnoresTitleBarSafeArea()
     }
 
     // promise: #393
@@ -210,6 +211,50 @@ enum AskOnPageControllerTests {
             precondition(weakCard == nil, "The hosting tree cannot retain the window controller's conversation owner")
         }
         precondition(weakService == nil, "Discarding the card releases its service and page text")
+    }
+
+    // promise: #2398
+    private static func hostedCardIgnoresTitleBarSafeArea() {
+        let overlay = OverlayState(), browsers = BrowserManager()
+        let service = AskOnPageService(browsers: browsers, enabled: { true }, available: { true }, clock: ManualScheduler())
+        let card = AskOnPageController(overlay: overlay, service: service)
+        card.state.enabled = true
+        card.pageChanged(canAsk: true)
+        overlay.findVisible = true
+        let window = NSWindow(contentRect: NSRect(x: -4000, y: -4000, width: 800, height: 600),
+                              styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                              backing: .buffered, defer: false)
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        let root = NSView(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
+        window.contentView = root
+        // The shared find bar owns the text field. Its conversation is hosted underneath.
+        let view = FindBarView(overlay: overlay, onFind: { _, _ in }, onClose: {})
+        view.ask = card
+        func layoutAndTopMargin() -> CGFloat {
+            window.layoutIfNeeded()
+            view.layoutSubtreeIfNeeded()
+            guard let field = view.subviews.compactMap({ $0 as? NSTextField }).first(where: { $0.isEditable }),
+                  let host = card.view as? NSHostingView<AskOnPageView>,
+                  host.superview === view, host.safeAreaRegions.isEmpty else {
+                preconditionFailure("expected the shared field above a conversation ignoring the title bar")
+            }
+            return view.bounds.maxY - view.convert(field.bounds, from: field).maxY
+        }
+        // Baseline clear of the window's title-bar safe area.
+        view.frame = NSRect(x: 380, y: 200, width: 400, height: 48)
+        root.addSubview(view)
+        let baselineTop = layoutAndTopMargin()
+        // Move the card 20 pt below the window's top edge, overlapping the full-size content view's title-bar safe area.
+        view.frame = NSRect(x: 380, y: root.bounds.height - 20 - 48, width: 400, height: 48)
+        let overlapTop = layoutAndTopMargin()
+        precondition(root.safeAreaInsets.top > 20,
+                     "full-size content window should report a title-bar safe area exceeding the card's 20 pt top inset, got \(root.safeAreaInsets.top)")
+        precondition(abs(overlapTop - baselineTop) < 0.5,
+                     "title-bar safe area shifted the card's content down (baseline=\(baselineTop), overlap=\(overlapTop))")
+        print("Ask on Page safe area: card ignores title-bar inset (baseline=\(baselineTop), overlap=\(overlapTop))")
     }
 
     private static func settled(_ service: AskOnPageService) async {

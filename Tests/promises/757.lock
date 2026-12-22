@@ -1,0 +1,6 @@
+#757   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ModelFixtureTests.swift::importedBrowsersLoadAsRecorded  0ca2cb3ea0cc
+#757   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OtherBrowserDataTests.swift::connectorsComeOnlyFromSystemFoldersAndImportedBrowsers  f10812ca75bc
+#757   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OtherBrowserDataTests.swift::importListLooksOnlyAtEachBrowsersOwnFolder  8cd69844c5ae
+#757   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OtherBrowserDataTests.swift::openbrowsersFromBeforeTheFixKeepTheirConnectors  39794298126b
+#757   Tests/ExtensionStoreMigrationTests.swift::pinnedComeOnlyFromAnImportedBrowser  e7c6e63f34f4
+#757   Tests/StoreTests.swift::importListReadsNothingInsideABrowsersFolder  27cbeeff2db7

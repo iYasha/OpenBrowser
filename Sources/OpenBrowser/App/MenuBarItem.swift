@@ -13,8 +13,8 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         super.init()
         item.button?.image = Self.icon
-        item.button?.setAccessibilityLabel("OpenBrowser")
-        item.button?.toolTip = "OpenBrowser"  // keeps AppKit's tooltip: the menu bar's, outside any window
+        item.button?.setAccessibilityLabel(L10n.tr("OpenBrowser"))
+        item.button?.toolTip = L10n.tr("OpenBrowser")  // keeps AppKit's tooltip: the menu bar's, outside any window
         let menu = NSMenu()
         menu.delegate = self
         item.menu = menu

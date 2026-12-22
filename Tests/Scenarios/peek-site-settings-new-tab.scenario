@@ -1,0 +1,48 @@
+# promise: #1815
+# A Peek's own Site Control Center opens the site's settings in a new tab, and the Peek waits on its tab as it was.
+# Before, All Site Settings and the Settings header's "More" opened them in a Peek, which closed the Peek that was
+# open and put the settings in its place, so the page being read was gone (giladgd, 18 Dec 2026). Over a plain tab
+# they still open in a Peek (site-controls-settings-peek).
+budget rss=900 stalls50=40
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "peekInEveryTab": true}
+
+openbrowser://debug?windowSize=1280x800
+openbrowser://open?url=${PAGE}?n=under
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+wait 1
+
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"String(!!window.open('${PAGE}?n=peek'))","userGesture":true}
+expect-log peek: from
+wait 1.5
+openbrowser://debug?urlFieldHover=1
+expect-log url field: copyURL siteControls$
+openbrowser://debug?urlFieldPress=siteControls
+expect-log url field press siteControls: pressed true, site control center shown
+openbrowser://debug?siteControlsRead=peek
+expect-log site controls page peek: \S*n=peek$
+openbrowser://debug?siteControlsPress=More:All%20Site%20Settings
+expect-log site controls more menu picked All Site Settings
+wait 2
+openbrowser://debug?selectedTab=menu
+expect-log selected tab menu: chrome://settings/content/siteDetails\?site=http%3A%2F%2F127%2E0%2E0%2E1$
+openbrowser://debug?peeks=menu
+expect-log OpenBrowser peeks menu: hidden \S*n=peek$
+
+# Back on the tab, its Peek is there again with its page; the Settings header's "More" does the same.
+openbrowser://action/previousTab
+wait 1.5
+openbrowser://debug?peeks=back
+expect-log OpenBrowser peeks back: shown \S*n=peek$
+openbrowser://debug?urlFieldHover=1
+expect-log url field: copyURL siteControls$
+openbrowser://debug?urlFieldPress=siteControls
+expect-log url field press siteControls: pressed true, site control center shown
+openbrowser://debug?siteControlsRead=again
+expect-log site controls page again: \S*n=peek$
+openbrowser://debug?siteControlsPress=Section:Settings
+expect-log site controls section Settings: More
+wait 2
+openbrowser://debug?selectedTab=header
+expect-log selected tab header: chrome://settings/content/siteDetails\?site=http%3A%2F%2F127%2E0%2E0%2E1$
+openbrowser://debug?peeks=header
+expect-log OpenBrowser peeks header: hidden \S*n=peek$

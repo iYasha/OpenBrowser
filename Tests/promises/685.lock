@@ -1,0 +1,8 @@
+#685   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageTopDragTests.swift::edgeToEdgeADoubleClickInTheBandZooms  d92497e52e74
+#685   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageTopDragTests.swift::onlyAPlainDoubleClickEdgeToEdgeWithNoBar  4fc7fc19d2d0
+#685   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TitleBarDoubleClickTests.swift::followsTheSystemSetting  cb5365a48c89
+#685   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TitleBarDoubleClickTests.swift::onlyTheSecondClickOfADoubleClick  281cb43d1cd3
+#685   Tests/Scenarios/page-top-double-click-zoom.scenario  b554a9b76510
+#685   Tests/Scenarios/toolbar-double-click-zoom-edge-to-edge.scenario  21a558bdc4ff
+#685   Tests/Scenarios/toolbar-double-click-zoom.scenario  560b738e9f3c
+#685   Tests/WindowContentGrabberTests.swift::checkEdgeToEdgeDoubleClick  bb8ee9288aec

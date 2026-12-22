@@ -1,0 +1,4 @@
+#1018  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PickedTabsPinTests.swift::picksAlreadyThereStay  dc7d52f44e31
+#1018  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PickedTabsPinTests.swift::pinningTakesEveryPickInOrder  8c68c9b4d56a
+#1018  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PickedTabsPinTests.swift::unpinningTakesEveryPickBottomFirst  000758850ff2
+#1018  Tests/Scenarios/pin-picked-tabs.scenario  2daac04960f9

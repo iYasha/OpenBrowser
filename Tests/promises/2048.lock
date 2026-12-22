@@ -1,0 +1,8 @@
+#2048  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CommandBarScopeHintTests.swift::keysAndSummaryReflectWhetherSpaceIsAccepted  b8eee7ff7cd0
+#2048  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CommandBarScopeHintTests.swift::layoutHonorsCustomGapsForHomeSearchBar  0f6b3e92fdfc
+#2048  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CommandBarScopeHintTests.swift::layoutPlacesHintTabOrSpaceRightToLeftWithoutOverlap  b4d66dc33ba5
+#2048  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CommandBarScopeHintTests.swift::layoutPlacesTabOnlyWithoutConnectorOrSpaceKeycap  ed3efd7524e9
+#2048  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KeywordSpaceTests.swift::acceptsSpaceMatchesOnlyExactUsableKeywordsWhenEnabled  dea670b3350b
+#2048  Tests/CommandBarIndexTests.swift::scopeHintReflectsSpaceTriggerSetting  ea258e657ff3
+#2048  Tests/Scenarios/command-bar-delete-tile-look.scenario  4ff981818f75
+#2048  Tests/Scenarios/command-bar-scope-hint-space.scenario  635fd3ceb8c4

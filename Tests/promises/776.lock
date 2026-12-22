@@ -1,0 +1,5 @@
+#776   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DevToolsFrontendCallsTests.swift::inspectOnClosedDevToolsArmsThePickerOnceUp  1cbff1dff06c
+#776   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DevToolsFrontendCallsTests.swift::networkOnClosedDevToolsSwitchesOnceTheFrontendIsUp  572d474e58b5
+#776   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DevToolsFrontendCallsTests.swift::toggleOpensWithTheKeysAndClosesWithNothing  c54216a4756f
+#776   Tests/BrowserManagerLifecycleTests.swift::devToolsFrontendCase  2c126533561a
+#776   Tests/Scenarios/devtools-actions.scenario  acb1005d1e3c

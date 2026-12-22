@@ -75,9 +75,7 @@ openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(a=>(a.href='${PA
 expect-log OpenBrowser cdp Runtime.evaluate .*"value":"placed pg1"
 openbrowser://debug?clickAt=760,400&mods=655360
 expect-log n=pg1 HTTP
-wait 1
-openbrowser://debug?todayOrder=pinned&section=pinned
-expect-log today order pinned: Work\{\S+n=pinned , \S+n=pg1\}$
+until-log openbrowser://debug?todayOrder=pinned&section=pinned today order pinned: Work\{\S+n=pinned , \S+n=pg1\}$
 openbrowser://debug?todayOrder=pinnedToday
 expect-log today order pinnedToday: Reading\{\S+n=g2 , \S+n=page , \S+n=second , \S+n=g1\} \| \S+n=loose$
 openbrowser://debug?selectedTab=pinned
@@ -116,9 +114,7 @@ openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(a=>(a.href='${PA
 expect-log OpenBrowser cdp Runtime.evaluate .*"value":"placed s1"
 openbrowser://debug?clickAt=760,400&mods=131072
 expect-log n=s1 HTTP
-wait 1
-openbrowser://debug?peeks=shift
-expect-log OpenBrowser peeks shift: .*shown \S+n=s1
+until-log openbrowser://debug?peeks=shift OpenBrowser peeks shift: .*shown \S+n=s1
 openbrowser://debug?todayOrder=shift
 expect-log today order shift: Reading\{\S+n=g2 , \S+n=page , \S+n=second , \S+n=g1\} \| \S+n=loose$
 openbrowser://debug?peekClose=shift&attempt=escape
@@ -131,8 +127,6 @@ openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(a=>(a.href='${PA
 expect-log OpenBrowser cdp Runtime.evaluate .*"value":"placed off1"
 openbrowser://debug?clickAt=760,400&mods=655360
 expect-log n=off1 HTTP
-wait 1
-openbrowser://debug?peeks=off
-expect-log OpenBrowser peeks off: .*shown \S+n=off1
+until-log openbrowser://debug?peeks=off OpenBrowser peeks off: .*shown \S+n=off1
 openbrowser://debug?todayOrder=off
 expect-log today order off: Reading\{\S+n=g2 , \S+n=page , \S+n=second , \S+n=g1\} \| \S+n=loose$

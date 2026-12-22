@@ -1,0 +1,2 @@
+#1617  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileStatusBandTests.swift::theSummaryKeepsTheAppsOwnStatusBarText  765d47a96c07
+#1617  iOS/OpenBrowserUITests/BrowserTests.swift::testSummaryStatusBarTextFollowsItsAppearance  e464d4a08b26

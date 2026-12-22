@@ -1,0 +1,5 @@
+#1715  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarDensityTests.swift::pinnedTabsShowWhileTheHeaderIsHidden  c411f4a058ba
+#1715  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/UnloadedTabFadeTests.swift::aFavoriteWithNoLivePageFadesOnItsOwnSwitch  2b206b016383
+#1715  Tests/Scenarios/fade-unloaded-favorites.scenario  4b9384eb18b2
+#1715  Tests/Scenarios/pinned-collapsed-without-header.scenario  9be2fe0ef1b0
+#1715  Tests/StoreTests.swift::collapsedPinnedShowsWithoutTheHeader  ea5cfd0a5e49

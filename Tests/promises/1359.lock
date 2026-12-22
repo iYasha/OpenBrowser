@@ -1,0 +1,6 @@
+#1359  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarMergeTests.swift::aLinkGroupRenamedHereStaysAFolder  2b9f979ecc0b
+#1359  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarMergeTests.swift::aLinkGroupRenamedHereStaysAPlainFolder  a756ab1ddf27
+#1359  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarMergeTests.swift::aProfileMadeHereStaysWhenTheOtherMacMadeOne  a6420c839eeb
+#1359  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarMergeTests.swift::profilesChangedOnBothMacsKeepBoth  ce5a48b12e72
+#1359  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarMergeTests.swift::theDefaultProfileRenamedHereKeepsItsName  97927dfc2b88
+#1359  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarMergeTests.swift::theDefaultProfilesNameRenamedHereIsKept  d8a700bad094

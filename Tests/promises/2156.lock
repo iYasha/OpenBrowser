@@ -1,0 +1,5 @@
+#2156  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShortcutKeyCapColorsTests.swift::darkChipsAreDarkAsArcs  8fdb8b2dc426
+#2156  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShortcutKeyCapColorsTests.swift::lightChipsStayWhite  3007a0f1ec7c
+#2156  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShortcutKeyCapColorsTests.swift::theBlueAccentKeepsTheBlueCap  dde7bde6ac27
+#2156  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShortcutKeyCapColorsTests.swift::theKeysTakeTheAccentColour  630956996cc4
+#2156  Tests/Scenarios/settings-shortcut-keys-accent.scenario  e2c0ca05872c

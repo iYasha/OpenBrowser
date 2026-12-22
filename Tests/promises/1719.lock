@@ -1,0 +1,4 @@
+#1719  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowCornersTests.swift::aGlowBesideTheDockedSidebarRoundsOnlyAtTheWindowsCorners  773f5c8b11bc
+#1719  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowCornersTests.swift::aGlowEdgeToEdgeRoundsWithTheWindow  e0c6cb38ed32
+#1719  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowCornersTests.swift::aRoundPaneKeepsItsRound  bed3a46a603a
+#1719  Tests/Scenarios/agent-page-glow-floating-sidebar.scenario  3fb80891bb58

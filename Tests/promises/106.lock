@@ -1,0 +1,13 @@
+#106   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionActionStateTests.swift::aNavigationThatClearsTheTabFallsBack  61852d53a2b8
+#106   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionActionStateTests.swift::aTabsOwnValueWinsValueByValue  5752940dfadb
+#106   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionActionStateTests.swift::anEmptyEveryTabStateGoesBackToTheManifest  7c1ee76f977e
+#106   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionActionStateTests.swift::closedTabsAreForgotten  792bbbf37b26
+#106   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionActionStateTests.swift::decodesTheEvent  5cdbb0f8dae7
+#106   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionActionStateTests.swift::everyTabEventHasNoTarget  4f8616ca4489
+#106   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionActionStateTests.swift::everyTabValueAppliesToEachTabInItsProfile  e168d3cb7e01
+#106   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionBadgeTests.swift::backgroundIsOpaqueOrTheDefault  7c42587dbc7b
+#106   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionBadgeTests.swift::fortyTwoMatchesArc  acb92d00d106
+#106   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionBadgeTests.swift::noTextNoBadge  7c12d08db3ed
+#106   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionBadgeTests.swift::textContrastsWithTheBackground  570344960ab2
+#106   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionBadgeTests.swift::widthAndAlignment  6d36d058aa50
+#106   Tests/Scenarios/extension-action-updates.scenario  9496f944d563

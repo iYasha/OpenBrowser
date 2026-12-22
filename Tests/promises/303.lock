@@ -1,0 +1,6 @@
+#303   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MusicNotesTests.swift::arcsMusicSites  bc4818375960
+#303   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MusicNotesTests.swift::fieldIsCentredOnTheIconsTopEdge  cea4bb8e6489
+#303   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MusicNotesTests.swift::otherSites  5274e7d85cd5
+#303   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MusicNotesTests.swift::playsOnlyWhatCanBeHeardOnAMusicSite  cb7f12dc621d
+#303   Tests/BrowserManagerLifecycleTests.swift::musicNotesPauseWithinHoldCase  a89980952d6f
+#303   Tests/Scenarios/music-notes.scenario  30d751f6d4fe

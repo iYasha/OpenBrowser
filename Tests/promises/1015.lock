@@ -1,0 +1,4 @@
+#1015  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageFirstClickTests.swift::aSidebarRowIgnoresTheClickThatBroughtOpenBrowserForward  9f67b033efb2
+#1015  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageFirstClickTests.swift::switchingFromBehindIsASettingThatTakesEveryClick  8e2536e2af00
+#1015  Tests/Scenarios/sidebar-row-click-behind-setting.scenario  a15f99df2763
+#1015  Tests/Scenarios/sidebar-row-click-behind.scenario  9975da9692c8

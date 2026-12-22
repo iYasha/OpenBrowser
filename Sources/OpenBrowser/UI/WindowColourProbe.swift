@@ -79,6 +79,18 @@ enum WindowColourProbe {
         return hex(rep.colorAt(x: rep.pixelsWide / 2, y: rep.pixelsHigh / 2), alpha: true)
     }
 
+    /// The pixel `x`, `y` pixels into `window`'s own picture (from its top left; negative from its right or bottom),
+    /// alone, "RRGGBBAA": AA 00 where the window draws nothing (the find bar's corners, #1812).
+    static func ownPixel(_ window: NSWindow, x: Int, y: Int) -> String? {
+        guard let capture else { return nil }
+        guard let image = capture(.null, 1 << 3, UInt32(window.windowNumber), 1 << 0 | 1 << 3)?.takeRetainedValue(),
+              image.width > 0, image.height > 0 else { return nil }
+        let rep = NSBitmapImageRep(cgImage: image)
+        let px = x < 0 ? rep.pixelsWide + x : x, py = y < 0 ? rep.pixelsHigh + y : y
+        guard (0..<rep.pixelsWide).contains(px), (0..<rep.pixelsHigh).contains(py) else { return nil }
+        return hex(rep.colorAt(x: px, y: py), alpha: true)
+    }
+
     /// What the screen shows at the middle of `window` (it and OpenBrowser's windows under it, composited), "RRGGBB": over a
     /// page in a known colour, a see-through title bar shows that colour, a solid one doesn't (#1651).
     static func shownPixel(middleOf window: NSWindow) -> String? {
@@ -91,22 +103,24 @@ enum WindowColourProbe {
         return hex(NSBitmapImageRep(cgImage: image).colorAt(x: 0, y: 0))
     }
 
-    /// Samples `view()` every display frame for `seconds` (waiting for it to exist), then hands back the runs.
-    static func record(seconds: Double, view: @escaping @MainActor () -> NSView?, done: @escaping @MainActor (String) -> Void) {
-        recordRuns(seconds: seconds, view: view) { runs in
+    /// Samples `view()` every display frame for `seconds` (waiting for it to exist), then hands back the runs. `at`: a
+    /// point that many points from the view's top left instead of its centre (#2332: a dark menu down a light page).
+    static func record(seconds: Double, at: NSPoint? = nil, view: @escaping @MainActor () -> NSView?,
+                       done: @escaping @MainActor (String) -> Void) {
+        recordRuns(seconds: seconds, at: at, view: view) { runs in
             done(runs.isEmpty ? "none" : runs.map { "\($0.colour)x\($0.count)" }.joined(separator: " "))
         }
     }
 
     typealias ColourRun = (colour: String, count: Int)
 
-    static func recordRuns(seconds: Double, view: @escaping @MainActor () -> NSView?,
+    static func recordRuns(seconds: Double, at: NSPoint? = nil, view: @escaping @MainActor () -> NSView?,
                            done: @escaping @MainActor ([ColourRun]) -> Void) {
         var runs: [ColourRun] = []
         let end = Date().addingTimeInterval(seconds)
         Timer.scheduledTimer(withTimeInterval: 1.0 / 60, repeats: true) { timer in
             MainActor.assumeIsolated {
-                if let v = view(), let c = colour(at: v) {
+                if let v = view(), let c = colour(at: at, in: v) {
                     if runs.last?.0 == c { runs[runs.count - 1].1 += 1 } else { runs.append((c, 1)) }
                 }
                 guard Date().isAtOrAfter(end) else { return }
@@ -114,6 +128,17 @@ enum WindowColourProbe {
                 done(runs)
             }
         }
+    }
+
+    /// What is on screen `offset` points from `view`'s top left, or at its centre without one.
+    private static func colour(at offset: NSPoint?, in view: NSView) -> String? {
+        guard let offset else { return colour(at: view) }
+        return colours(in: view, at: [point(offset, in: view)])?.first
+    }
+
+    /// `offset` points from `view`'s top left, in its own coordinates.
+    static func point(_ offset: NSPoint, in view: NSView) -> NSPoint {
+        NSPoint(x: view.bounds.minX + offset.x, y: view.isFlipped ? view.bounds.minY + offset.y : view.bounds.maxY - offset.y)
     }
 
     /// Compare composited frames in sRGB code values, allowing for sampling jitter.

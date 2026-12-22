@@ -17,13 +17,16 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         self.window = window
         self.browser = browser
         let context = connectionOptions.urlContexts.first
-        let opened = context?.url
+        // `-OpenBrowserOpenLink` stands in for a link another app launches OpenBrowser with, for a test (#2119).
+        let opened = context?.url ?? LaunchOptions.openLink
         if let action = opened.flatMap(LaunchAction.init(link:)) {
             // A link that launches OpenBrowser gets the same check as one while it runs (#1242).
             LaunchAction.pending = action.fromLink(sourceApplication: context?.options.sourceApplication)
         } else if let url = LaunchOptions.openURL ?? opened?.absoluteString {
             browser.loadViewIfNeeded()
             browser.open(url)
+            // A link from another app opens to its page, not under the search sheet (#2119).
+            browser.launchedWithLink = opened != nil
         }
         if let action = (connectionOptions.shortcutItem?.type ?? LaunchOptions.value("OpenBrowserShortcut")).flatMap(LaunchAction.init(shortcutType:)) {
             LaunchAction.pending = action
@@ -56,7 +59,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 }
 
 /// What a test run passes on the command line: `-OpenBrowserDataDir <path>` for a data folder of its own
-/// (`fresh` for an empty one), `-OpenBrowserOpenURL <address>` to start on a page, `-OpenBrowserType <text>` to
+/// (`fresh` for an empty one), `-OpenBrowserOpenURL <address>` to start on a page, `-OpenBrowserOpenLink <address>` to launch with a link as another app does, `-OpenBrowserType <text>` to
 /// start with that typed in the search field, `-OpenBrowserSearch NO` to launch without the search sheet,
 /// `-OpenBrowserFakeModel YES` for canned answers in place of the on-device model, `-OpenBrowserSummarize YES`
 /// to summarize the first page once it has loaded, `-OpenBrowserSyncDir <folder>` for the folder the Mac's
@@ -85,6 +88,8 @@ enum LaunchOptions {
     }()
 
     static var openURL: String? { LaunchOptions.value("OpenBrowserOpenURL") }
+    /// `-OpenBrowserOpenLink <address>`: launches as another app's link does ("open in default browser"), not as a test's start page.
+    static var openLink: URL? { LaunchOptions.value("OpenBrowserOpenLink").flatMap(URL.init(string:)) }
     static var typedText: String? { LaunchOptions.value("OpenBrowserType") }
     static var skipsSearch: Bool { LaunchOptions.value("OpenBrowserSearch") == "NO" }
     /// `-OpenBrowserOpenTo spaces` (or `search`): App Settings ▸ Open To for this launch, for a test.
@@ -105,6 +110,9 @@ enum LaunchOptions {
     }
 
     static var fakeVoice: String? { LaunchOptions.value("OpenBrowserFakeVoice") }
+    /// `-OpenBrowserFakeWallet YES`: Wallet takes only passes Apple's certificate chain signed, so a test's passes are offered in a
+    /// plain alert that says how many would go to Wallet (DownloadManager.walletSheet).
+    static var fakesWallet: Bool { LaunchOptions.value("OpenBrowserFakeWallet") == "YES" }
     static var showsVoiceOverlay: Bool { LaunchOptions.value("OpenBrowserShowVoice") == "YES" }
     /// `-OpenBrowserHoldConnecting YES` keeps the Spaces sheet on "Connecting", for a screenshot.
     static var holdsConnecting: Bool { LaunchOptions.value("OpenBrowserHoldConnecting") == "YES" }

@@ -4,9 +4,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 TEST_DIR="$(mktemp -d "${TMPDIR:-/tmp}/openbrowser-peek-panel.XXXXXX")"
 trap 'rm -rf "$TEST_DIR"' EXIT
+source scripts/harness-openbrowsercore.sh
 xcrun swiftc -swift-version 5 -parse-as-library ${OPENBROWSER_TEST_SWIFTC_FLAGS:-} \
-  Packages/OpenBrowserCore/Sources/OpenBrowserCore/PeekLayout.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/PeekControlLook.swift \
-  Sources/OpenBrowser/UI/Windows/PeekDimPanel.swift \
+  "${OPENBROWSERCORE[@]}" Sources/OpenBrowser/UI/Windows/PeekDimPanel.swift \
   Sources/OpenBrowser/UI/Windows/ChromiumChildFocus.swift Tests/PeekDimPanelTests.swift \
   -o "$TEST_DIR/peek-panel-tests"
 "$TEST_DIR/peek-panel-tests"

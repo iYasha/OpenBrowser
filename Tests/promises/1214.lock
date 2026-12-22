@@ -1,0 +1,5 @@
+#1214  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceStyleControlsTests.swift::noColourControlsLookEmptyAsArcs  7149985066d8
+#1214  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceStyleControlsTests.swift::noColourDisablesTheSliderAndTheDial  14202e024ca4
+#1214  Tests/Scenarios/theme-editor-no-colour-controls.scenario  4e2e5563bcc4
+#1214  Tests/Scenarios/theme-editor-no-colour-drag.scenario  fe0ae365b2d0
+#1214  Tests/Scenarios/theme-editor-no-colour-look.scenario  8dab0e4447a2

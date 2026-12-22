@@ -1,0 +1,4 @@
+#493   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToolbarAutoHideTests.swift::floatsOverAPeeksPageUnderItsOwnSwitch  dae308ce6a67
+#493   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToolbarAutoHideTests.swift::offByDefaultAndKeptInSettingsJSON  c7502df3d449
+#493   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToolbarAutoHideTests.swift::theStripIsTheCardsTopEdge  6b4ebacc25e4
+#493   Tests/Scenarios/peek-toolbar-auto-hide.scenario  b9d064cdc338

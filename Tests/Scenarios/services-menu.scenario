@@ -1,0 +1,18 @@
+# promise: #2205
+# OpenBrowser ▸ Services, where Arc 1.178.2's app menu has it (right under Check for Updates…), registered as AppKit's Services
+# menu. macOS routes Services and Shortcuts-app keyboard shortcuts (an Open App shortcut on ⌃⌥⌘↵) through that menu:
+# without it they did nothing in OpenBrowser and its Settings window only beeped. OpenBrowser builds its menus twice at launch, and
+# AppKit keeps the first Services menu it is given, so the row must hold that same menu after the rebuild.
+budget rss=600 stalls50=10
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
+openbrowser://open?url=${PAGE}?n=services
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+wait 1
+openbrowser://debug?menuRows=OpenBrowser
+expect-log menu rows OpenBrowser: About OpenBrowser\|──\|Settings…\|.*\|Check for Updates…\|Services\|──\|Hide OpenBrowser\|
+openbrowser://debug?servicesMenu=launch
+expect-log services menu launch: registered=1 row=Services$
+openbrowser://action/settings
+wait 1
+openbrowser://debug?servicesMenu=settings
+expect-log services menu settings: registered=1 row=Services$

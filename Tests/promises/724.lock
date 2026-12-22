@@ -1,0 +1,4 @@
+#724   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AppIconBundleTests.swift::anIconAnEarlierOpenBrowserPutOnTheAppComesOff  4487e225b684
+#724   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AppIconBundleTests.swift::anythingOfAFinderIconCounts  c61bac93b3fa
+#724   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AppIconBundleTests.swift::theAppNeverPutsAnIconOnItself  6f3f09339266
+#724   Tests/Scenarios/app-icon-signature.scenario  88acd5d1b0a7

@@ -1,0 +1,3 @@
+#1328  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KnownNativeHostsTests.swift::stopTheMadnessProInstalledGetsItsManifestWithoutAnImport  54c55a6a6bd4
+#1328  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/UnpackedCopiesTests.swift::anExtensionAnAppShipsLinksInPlace  4ae8acc809dc
+#1328  Tests/ExtensionStoreMigrationTests.swift::appBundledExtensionsLoadInPlace  51f5db9f8400

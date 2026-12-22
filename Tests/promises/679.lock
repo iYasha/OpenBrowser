@@ -1,0 +1,6 @@
+#679   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LibrarySwipeTests.swift::thePageStaysAgainstTheLibraryFromItsHiddenPlace  833b46b2a9ec
+#679   Tests/FloatingSidebarTests.swift::aPointerInsideTheSidebarBringsNothingOut  e2e930b9f9af
+#679   Tests/PagerMaskTests.swift::followsTheColumnAtOnce  f9706d3a2d40
+#679   Tests/PagerMaskTests.swift::theDownloadsFadeStillEases  3756a84e28d9
+#679   Tests/Scenarios/library-swipe-out-next-space-hidden.scenario  af60eb6e0086
+#679   Tests/Scenarios/library-swipe-out-still-pointer-fullscreen.scenario  be57b7b4c92e

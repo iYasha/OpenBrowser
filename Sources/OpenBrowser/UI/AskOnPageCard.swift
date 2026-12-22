@@ -66,6 +66,7 @@ final class AskOnPageController {
     private func makeView() -> NSView {
         let host = NSHostingView(rootView: AskOnPageView(state: state, controller: self))
         host.sizingOptions = []
+        host.safeAreaRegions = []
         return host
     }
 
@@ -191,6 +192,129 @@ final class AskOnPageController {
     }
 }
 
+/// Arc uses a native field editor. Focus tokens select all once; ordinary updates preserve selection.
+@MainActor
+final class AskOnPageTextField: NSTextField, NSTextFieldDelegate {
+    private let overlay: OverlayState
+    private weak var controller: AskOnPageController?
+    private var appliedFocusToken: Int?
+    private var scheduledFocusToken: Int?
+
+    init(overlay: OverlayState, controller: AskOnPageController?) {
+        self.overlay = overlay; self.controller = controller
+        super.init(frame: .zero)
+        isBordered = false; isBezeled = false; drawsBackground = false
+        focusRingType = .none; usesSingleLineMode = true
+        cell?.wraps = false; cell?.isScrollable = true
+        setContentHuggingPriority(.defaultLow, for: .horizontal)
+        setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        delegate = self
+        setAccessibilityIdentifier("askOnPageInput")
+    }
+    required init?(coder: NSCoder) { fatalError() }
+
+    func update(query: String, placeholder: String, fontSize: CGFloat, focusToken: Int, visible: Bool) {
+        if stringValue != query { stringValue = query }
+        font = .systemFont(ofSize: fontSize, weight: .medium)
+        placeholderString = placeholder
+        setAccessibilityLabel(placeholder)
+        if visible { requestFocus(token: focusToken) }
+    }
+
+    override func viewDidMoveToWindow() { super.viewDidMoveToWindow(); requestFocus(token: overlay.findFocusToken) }
+
+    private func requestFocus(token: Int) {
+        guard overlay.findVisible, appliedFocusToken != token, scheduledFocusToken != token else { return }
+        scheduledFocusToken = token
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            if self.scheduledFocusToken == token { self.scheduledFocusToken = nil }
+            guard self.overlay.findVisible, self.overlay.findFocusToken == token,
+                  self.controller?.state.enabled == true, !self.isHiddenOrHasHiddenAncestor,
+                  let window = self.window else { return }
+            var editor = self.currentEditor()
+            if editor == nil || window.firstResponder !== editor {
+                guard window.makeFirstResponder(self) else { return }
+                editor = self.currentEditor()
+            }
+            guard let editor else { return }
+            editor.selectAll(nil)
+            self.appliedFocusToken = token
+        }
+    }
+
+    func controlTextDidChange(_ obj: Notification) { overlay.findQuery = stringValue }
+
+    func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+        performCommand(selector, modifiers: NSApp.currentEvent?.modifierFlags ?? [])
+    }
+
+    /// The native delegate supplies selectors and actual event modifiers; unrelated editor commands stay native.
+    func performCommand(_ selector: Selector, modifiers: NSEvent.ModifierFlags) -> Bool {
+        guard overlay.findVisible, let controller else { return false }
+        let modifiers = modifiers.intersection([.shift, .control, .option, .command])
+        switch selector {
+        case #selector(NSResponder.moveDown(_:)) where modifiers.isEmpty:
+            controller.onFind(overlay.findQuery, true)
+        case #selector(NSResponder.moveUp(_:)) where modifiers.isEmpty:
+            controller.onFind(overlay.findQuery, false)
+        case #selector(NSResponder.insertNewline(_:)) where modifiers.isEmpty:
+            controller.submit(shift: false)
+        case #selector(NSResponder.insertNewline(_:)) where modifiers == .shift:
+            controller.onFind(overlay.findQuery, false)
+        case #selector(NSResponder.insertLineBreak(_:)) where modifiers == .shift,
+             #selector(NSResponder.insertNewlineIgnoringFieldEditor(_:)) where modifiers == .shift:
+            controller.onFind(overlay.findQuery, false)
+        case #selector(NSResponder.cancelOperation(_:)):
+            controller.onClose()
+        default: return false
+        }
+        return true
+    }
+}
+
+/// The card's shadow: its panel's own in a panel, and drawn by its layer in the browser window, as the find bar's (FindBarView).
+private final class AskOnPageContainer: NSView {
+    private let shade = CardShadowLayer()
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if shade.superlayer == nil { layer?.insertSublayer(shade, at: 0) }
+        shade.shows = window != nil && !(window is FindBarPanel)
+    }
+
+    override func layout() {
+        super.layout()
+        shade.fit(bounds, cornerRadius: AskOnPageMetrics.radius)
+    }
+}
+
+/// Value inputs are captured during SwiftUI body evaluation, including explicit Cmd-F focus requests.
+struct AskOnPageInput: NSViewRepresentable {
+    let overlay: OverlayState
+    weak var controller: AskOnPageController?
+    let query: String
+    let placeholder: String
+    let fontSize: CGFloat
+    let focusToken: Int
+    let visible: Bool
+
+    init(state: AskOnPageState, overlay: OverlayState, controller: AskOnPageController?) {
+        self.overlay = overlay; self.controller = controller
+        query = overlay.findQuery; focusToken = overlay.findFocusToken; visible = overlay.findVisible
+        fontSize = state.inConversation ? 14 : 16
+        placeholder = AskOnPagePolicy.placeholder(canAsk: state.canAsk, inConversation: state.inConversation)
+    }
+    func makeNSView(context: Context) -> AskOnPageTextField { AskOnPageTextField(overlay: overlay, controller: controller) }
+    func updateNSView(_ field: AskOnPageTextField, context: Context) { update(field) }
+    func update(_ field: AskOnPageTextField) {
+        field.update(query: query, placeholder: placeholder, fontSize: fontSize, focusToken: focusToken, visible: visible)
+    }
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: AskOnPageTextField, context: Context) -> CGSize? {
+        CGSize(width: max(0, proposal.width ?? 0), height: ceil(nsView.intrinsicContentSize.height))
+    }
+}
+
 // MARK: - The card
 
 /// The conversation under the find bar's row. The row itself is FindBarView's: this view only leaves its room.
@@ -294,10 +418,10 @@ private struct AskOnPageMessageView: View {
             if let line = AskOnPagePrompt.fractionLine(message.fractionRead) {
                 Text(line).font(.subheadline.bold()).foregroundStyle(.primary.opacity(0.5))
             } else if message.isPartialPage {
-                Text("This page was long, so I read part of it.").font(.subheadline.bold()).foregroundStyle(.primary.opacity(0.5))
+                Text(L10n.tr("This page was long, so I read part of it.")).font(.subheadline.bold()).foregroundStyle(.primary.opacity(0.5))
             }
             if message.olderMessagesHidden {
-                Text("[Older messages hidden]").font(.subheadline).foregroundStyle(.secondary)
+                Text(L10n.tr("[Older messages hidden]")).font(.subheadline).foregroundStyle(.secondary)
             }
             if let answer = message.answer {
                 ForEach(Array(answer.quotes.enumerated()), id: \.offset) { index, quote in
@@ -318,7 +442,7 @@ private struct AskOnPageMessageView: View {
                     }
                 }
             } else if state.service.isLoading {
-                Text("Loading Content").font(.body).redacted(reason: .placeholder)
+                Text(L10n.tr("Loading Content")).font(.body).redacted(reason: .placeholder)
                     .opacity(reduceMotion ? 1 : (pulse ? 0.4 : 1))
                     .animation(reduceMotion ? nil : .easeInOut(duration: 0.8).repeatForever(autoreverses: true), value: pulse)
                     .onAppear { pulse = !reduceMotion }
@@ -368,7 +492,7 @@ private struct AskOnPageQuote: View {
                     if quote.state == .notFound || status == .notFound {
                         HStack(spacing: 4) {
                             Image(systemName: "exclamationmark.triangle.fill")
-                            Text("Quote not found. Make sure it’s accurate!")
+                            Text(L10n.tr("Quote not found. Make sure it’s accurate!"))
                         }
                         .font(.system(size: 11, weight: .bold)).foregroundStyle(.red)
                         .padding(.top, 4)
@@ -376,7 +500,7 @@ private struct AskOnPageQuote: View {
                         Button(action: find) {
                             HStack(spacing: 4) {
                                 if status == .loading { ProgressView().controlSize(.mini) }
-                                Text("Find on Page")
+                                Text(L10n.tr("Find on Page"))
                                 Image(systemName: "arrow.forward").offset(x: hovered && !reduceMotion ? 4 : 0)
                             }
                             .font(.system(size: 11, weight: .bold))

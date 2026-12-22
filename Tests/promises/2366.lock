@@ -1,0 +1,5 @@
+#2366  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabSwitcherKeysTests.swift::aPressCancelsAtItsSecondReading  6a54244d8814
+#2366  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabSwitcherKeysTests.swift::anEscHeldSinceBeforeItOpenedDoesNotCancel  c3f1ac481e32
+#2366  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabSwitcherKeysTests.swift::onlyASwitcherHeldWithCommandReadsTheKeyboard  51772df83cf6
+#2366  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabSwitcherKeysTests.swift::onlyTheEscThatClosedItIsKeptFromThePage  4295cd1e80c7
+#2366  Tests/Scenarios/tab-switcher-command-escape.scenario  2c32fef05026

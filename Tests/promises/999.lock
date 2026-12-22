@@ -1,0 +1,11 @@
+#999   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkGroupFolderTests.swift::aPinnedTabOrFavoritesSecondLinkGathersTheFirst  3ac4a96962d6
+#999   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkGroupFolderTests.swift::aPinnedTabsNextLinksJoinItsGroup  7d74b211f279
+#999   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkGroupNamesTests.swift::aNewGroupIsNamedAfterItsSite  a0eb855a07dc
+#999   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkGroupNamesTests.swift::aPageWithoutASiteKeepsGroupN  f560e65f7209
+#999   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkGroupNamesTests.swift::maxStillNamesAGroupCalledAfterItsSite  0be8c7860aeb
+#999   Tests/Scenarios/link-group-command-click.scenario  86655a604ccf
+#999   Tests/Scenarios/link-group-pinned-command-click.scenario  ff978ea981bc
+#999   Tests/Scenarios/link-group-site-name.scenario  72d0d4068f3d
+#999   Tests/StoreTests.swift::linkGroupsFormAndGo  593cb5b8cf42
+#999   Tests/StoreTests.swift::pinnedLinkGroupsGather  373db995424e
+#999   Tests/TidyGroupNamesServiceTests.swift::aGroupIsNamedAfterItsSiteWithoutMax  a26bc0b52e35

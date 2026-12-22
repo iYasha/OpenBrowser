@@ -40,6 +40,11 @@ public enum OpenBrowserCEFRuntime {
 open class OpenBrowserPage {
     /// The canvas before a page's first frame (the real bridge: black while websites are dark); white here.
     public class var pageCanvasColor: NSColor { .white }
+    /// The colour between this page and the next (#2070); only engines from 159.0.8154.113-3 have it.
+    public var handoverColor: String?
+    /// Selectors this fake engine answers to, as an Objective-C object would (`setHandoverColor:` for #2070).
+    public var respondsTo: Set<String> = []
+    public func responds(to selector: Selector) -> Bool { respondsTo.contains(NSStringFromSelector(selector)) }
     public weak var delegate: OpenBrowserPageDelegate?
     public let containerView: NSView
     public var hostWindow: NSWindow?
@@ -51,6 +56,10 @@ open class OpenBrowserPage {
     public var isLoading = false
     public var hasCommittedLoad = true
     public var isInPictureInPicture = false
+    /// The real engine's flag has no setter; OpenBrowser moves it by key-value coding when Chromium never did (#2210).
+    public func setValue(_ value: Any?, forKey key: String) {
+        if key == "isInPictureInPicture" { isInPictureInPicture = value as? Bool ?? false }
+    }
     public var isPictureInPicturePlaying = false
     public var isCapturingMedia = false
     public var isAudible = false
@@ -129,8 +138,9 @@ open class OpenBrowserPage {
     /// "show" / "close" / "apply <action>", in the order OpenBrowser asked.
     public var devToolsRequests: [String] = []
     public func showDevTools() { hasDevTools = true; devToolsRequests.append("show") }
-    /// The frontend work asked of the next show (a panel, "inspect"); CEF clears it once done.
+    /// The frontend work asked of the next show (a panel, "inspect"); the engine clears it once done.
     public var devToolsAction: String?
+    public var devToolsWindow: NSWindow?
     public func applyDevToolsAction() { devToolsRequests.append("apply \(devToolsAction ?? "")"); devToolsAction = nil }
     public func closeDevTools() { hasDevTools = false; devToolsRequests.append("close") }
     public func setAudioMuted(_ muted: Bool) {}
@@ -197,7 +207,7 @@ open class OpenBrowserPage {
         guard let index = replies.firstIndex(where: { $0.method == method }) else { fatalError("No pending \(method)") }
         replies.remove(at: index).completion(result, nil)
     }
-    /// Answers with a protocol error, as CEF does for a method it doesn't have.
+    /// Answers with a protocol error, as Chromium does for a method it doesn't have.
     public func fail(_ method: String, with error: String) {
         guard let index = replies.firstIndex(where: { $0.method == method }) else { fatalError("No pending \(method)") }
         replies.remove(at: index).completion(nil, error)

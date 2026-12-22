@@ -1,5 +1,5 @@
 // Every profile's downloads, for the bridge: each change of each download, and pause, resume and cancel by id
-// (the CEF bridge's OnDownloadUpdated and controlDownload).
+// (OpenBrowserCEF.h's browser:didUpdateDownload: and +controlDownload:action:).
 #ifndef OPENBROWSER_DOWNLOADS_H_
 #define OPENBROWSER_DOWNLOADS_H_
 

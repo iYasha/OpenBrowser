@@ -1,0 +1,3 @@
+#1760  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarDragStillTests.swift::noRowTakesTheHoverUnderADrag  d3ce30412355
+#1760  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarDragStillTests.swift::theRowsBesideArcsLineStayInPlace  803d621efe75
+#1760  Tests/Scenarios/sidebar-drag-rows-still.scenario  82f89320d495

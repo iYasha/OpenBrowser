@@ -1,0 +1,3 @@
+#1489  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarAddressFieldTests.swift::aLongAddressFadesBeforeTheButtons  f8a4669154c1
+#1489  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarAddressFieldTests.swift::aShortAddressHasNoFade  a9dae911d592
+#1489  Tests/Scenarios/sidebar-address-fade.scenario  edf164ff7d71

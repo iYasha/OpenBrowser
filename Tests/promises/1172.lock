@@ -1,0 +1,11 @@
+#1172  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DownloadBinTests.swift::aClickOnTheIndicatorOpensDownloads  9521a2e65411
+#1172  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DownloadBinTests.swift::aRunningDownloadShowsItsSpeed  8d36a7cdb631
+#1172  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DownloadBinTests.swift::hidingTheBinsDownloadTakesTheBinAway  92d2998ffc77
+#1172  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DownloadBinTests.swift::theBadgeStandsInForTheFileWhileItRuns  92d1229d4556
+#1172  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ListRefreshTests.swift::aNewOrGoneRowRebuildsTheList  daad3aaf466b
+#1172  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ListRefreshTests.swift::aRowWithoutAKeyOrAnEmptyListRebuilds  0d2f0770cde6
+#1172  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ListRefreshTests.swift::aRunningDownloadsProgressKeepsItsRowsOnScreen  8eb6a3cf5091
+#1172  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ListRefreshTests.swift::reorderedRowsRebuildTheList  7bc22500c91b
+#1172  Tests/Scenarios/download-hidden-takes-bin.scenario  181d729dead5
+#1172  Tests/Scenarios/download-indicator-opens-downloads.scenario  754e261d6b89
+#1172  Tests/Scenarios/download-speed-tip-survives-progress.scenario  d470ccf16a4c

@@ -1,0 +1,8 @@
+#876   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarBackdropTests.swift::activeOneColourOnMacOSDarkUsesTheDarkMaterial  1885346981c6
+#876   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarBackdropTests.swift::inactiveDarkThemesGoDarkOnMacOSDark  1b6c3825eae9
+#876   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TrafficLightLayoutTests.swift::onlyTheSystemsOwnButtonsAreItsLook  bd37a1afb011
+#876   Tests/DialogTests.swift::checkKeyBadges  0dee3a2781bb
+#876   Tests/DialogTests.swift::checkReturnGlyphAtEveryScale  89e222ad6235
+#876   Tests/Scenarios/sidebar-title-row.scenario  1b7820b33afa
+#876   Tests/Scenarios/theme-inactive-ground.scenario  53e7e367074c
+#876   Tests/Scenarios/window-buttons-current-look.scenario  5e32b9a54bac

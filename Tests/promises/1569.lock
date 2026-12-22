@@ -1,0 +1,2 @@
+#1569  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarPresentationTests.swift::theHomePageInAWindowWithNoTabLetsTheSidebarHide  ac91a4ac056a
+#1569  Tests/Scenarios/home-page-hides-sidebar.scenario  a4efa5352380

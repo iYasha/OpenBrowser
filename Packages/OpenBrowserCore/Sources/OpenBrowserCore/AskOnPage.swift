@@ -349,7 +349,7 @@ public enum AskOnPagePolicy {
     /// A page that can't be asked shows the find bar's own words (Arc's "Find in page...", #1812).
     public static func placeholder(canAsk: Bool, inConversation: Bool) -> String {
         if !canAsk { return FindBarLayout.placeholder }
-        return inConversation ? "Ask a question…" : "Find or ask…"
+        return inConversation ? L10n.tr("Ask a question…") : L10n.tr("Find or ask…")
     }
 
     /// Display counts cannot prove ownership. Only the manager's correlated final zero may ask.

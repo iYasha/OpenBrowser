@@ -1,0 +1,6 @@
+#608   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LibraryGlyphMotionTests.swift::dotAndTriangleAreSwappedPartWay  dfe584d42b0e
+#608   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LibraryGlyphMotionTests.swift::hoverLiftsAndTurnsTheStarOnArcsSpring  3a9b5fa8d441
+#608   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LibraryGlyphMotionTests.swift::leavingHalfwayTurnsBackWithoutAJump  5e68f565e294
+#608   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LibraryGlyphMotionTests.swift::restsUntilHovered  22f0f49e135d
+#608   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LibraryGlyphMotionTests.swift::starSinksIntoTheBoxAtRest  c81a8221d690
+#608   Tests/Scenarios/library-glyph-hover.scenario  1532faf89ed8

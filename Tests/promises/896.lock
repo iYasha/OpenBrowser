@@ -1,0 +1,5 @@
+#896   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DownloadsTrayHoverTests.swift::aClosedListLightsNothing  2de2520983b9
+#896   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DownloadsTrayHoverTests.swift::aRowLightsUpUnderThePointerAndLooksPickedWhilePressed  c32448eda776
+#896   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DownloadsTrayHoverTests.swift::aRowWithNoFileOnlyHovers  9380bfc86860
+#896   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DownloadsTrayHoverTests.swift::theCardIsTheRowsClickArea  0300c6a1c8bc
+#896   Tests/Scenarios/downloads-tray-row-hover.scenario  f83521b99629

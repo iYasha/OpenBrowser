@@ -40,7 +40,7 @@ openbrowser://debug?urlFieldHover=1
 openbrowser://debug?urlFieldPress=siteControls
 expect-log url field press siteControls: pressed true, site control center shown
 openbrowser://debug?siteControlsRead=1
-expect-log site controls: actions=Share\|New Boost\|Capture this page\|Capture the full page boosts=My Boost, Enabled$
+expect-log site controls: actions=Share\|New Boost\|Capture a portion of this page ⇧⌘2\|Capture the full page boosts=My Boost, Enabled$
 openbrowser://debug?siteControlsPress=My Boost, Enabled
 expect-log site controls pressed My Boost, Enabled
 wait 1

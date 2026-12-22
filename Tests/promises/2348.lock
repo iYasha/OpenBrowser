@@ -1,0 +1,3 @@
+#2348  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShortcutDetailCapsTests.swift::emptyAndUnselectedStatesKeepTwoCaps  0e13c60d4050
+#2348  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShortcutDetailCapsTests.swift::hyperKeyShowsAllFiveKeys  add5e1a2e1fe
+#2348  Tests/Scenarios/settings-shortcut-hyper-key.scenario  9cfe94466db2

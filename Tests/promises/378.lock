@@ -1,0 +1,11 @@
+#378   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SettingsSyncTests.swift::aFileOnItsWayIsWaitedFor  d720e145e60e
+#378   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SettingsSyncTests.swift::aFileWithNothingOnItsWayIsLacking  dc7a0c7fcd84
+#378   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SettingsSyncTests.swift::aLackingFileWaitsLongerAndANewMacLeavesItToTheWriter  5112a9c7470b
+#378   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SettingsSyncTests.swift::aManifestsVersionReadsWithoutTheRest  54b46aa47fc6
+#378   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SettingsSyncTests.swift::aMixThatStaysPutIsWrittenOverAfterAWhile  319f0517d140
+#378   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SettingsSyncTests.swift::aNewerOpenBrowsersBundleIsNeverWrittenOver  fbb51ba31525
+#378   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SettingsSyncTests.swift::aWholeBundleIsAppliedAndAnEmptyFolderWritten  69a823b415e1
+#378   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SettingsSyncTests.swift::everyFileThereButNotTheManifestsIsAMix  f0b7ceaf1b81
+#378   Tests/StoreTests.swift::syncLeavesAMixToItsWriterOnANewMac  059c22ad702f
+#378   Tests/StoreTests.swift::syncPutsAFileThatNeverArrivesRight  b3ca3da9a4ca
+#378   Tests/StoreTests.swift::syncPutsAMixedBundleRight  80e7d6a1f444

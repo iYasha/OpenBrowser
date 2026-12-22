@@ -1,0 +1,3 @@
+#691   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarKeepOutTests.swift::theAddressBeingEditedKeepsIt  ef4627d1f4f1
+#691   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarAddressEditTests.swift::aClickInTheFloatingSidebarClosesTheBar  567cf0f6afcc
+#691   Tests/Scenarios/sidebar-address-panel-click-away.scenario  fd38d5f2c8f3

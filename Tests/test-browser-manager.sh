@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 MANAGER_SOURCE="${1:-Sources/OpenBrowser/Services/BrowserManager.swift}"
-TEST_DIR="$(mktemp -d /tmp/openbrowser-lifecycle-tests.XXXXXX)"
+TEST_DIR="$(mktemp -d "${TMPDIR:-/tmp}/openbrowser-lifecycle-tests.XXXXXX")"
 trap 'rm -rf "$TEST_DIR"' EXIT
 xcrun swiftc -swift-version 5 -emit-module -emit-library -module-name OpenBrowserCEF \
   Tests/BrowserManagerSupport/OpenBrowserCEF.swift -o "$TEST_DIR/libOpenBrowserCEF.dylib" -Xlinker -install_name -Xlinker @rpath/libOpenBrowserCEF.dylib \

@@ -1,0 +1,6 @@
+#573   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PictureInPictureFingersTests.swift::aLostEndDoesntStrandTheWindow  e0669bb22fd2
+#573   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PictureInPictureFingersTests.swift::aPinchAfterRestingFingersResizes  920b91e6a553
+#573   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PictureInPictureFingersTests.swift::aPinchThatStartsWithAChangeTakesTheWindow  78a91d790ca4
+#573   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PictureInPictureFingersTests.swift::restingFingersThatSwipeStillSwipe  902e6608fc99
+#573   Tests/PictureInPictureOverlayTests.swift::aPinchAfterRestingFingersResizes  ec4ea6b4b7d2
+#573   Tests/PictureInPictureOverlayTests.swift::aPinchTheAppIsHandedResizes  5373bc174434

@@ -1,0 +1,6 @@
+#1703  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionPopupCornerTests.swift::aDropIsKeptFromWherePopupWouldHaveOpened  e5ec61c63b7b
+#1703  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionPopupCornerTests.swift::aShortcutsPopupOpensAtTheWindowsTopLeft  3b5087da2601
+#1703  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionPopupCornerTests.swift::onlyAPopupWithoutAButtonGoesToTheCorner  3fb3e48a6f2e
+#1703  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionPopupCornerTests.swift::theCornerHoldsTheLeftEdgeAndAButtonTheRight  505378ba2a01
+#1703  Tests/ExtensionPopupWindowTests.swift::hangsFromTheWindowCornerWithoutAButton  b6c1013fd024
+#1703  Tests/Scenarios/extension-popup-corner.scenario  6ac004ae43de

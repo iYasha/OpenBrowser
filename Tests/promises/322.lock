@@ -1,0 +1,4 @@
+#322   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CleanURLTests.swift::noPicksCopyTheOpenTab  a8d601b16813
+#322   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CleanURLTests.swift::picksNoLongerListedFollowTheListedOnes  870a039a9605
+#322   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CleanURLTests.swift::severalPicksCopyEveryPickInSidebarOrder  da5b32ce61ae
+#322   Tests/Scenarios/copy-picked-links.scenario  7432b31aaf37

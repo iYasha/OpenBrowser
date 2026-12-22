@@ -1,0 +1,6 @@
+#1048  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoriteRimTests.swift::aDotOfColourOnAGlyphIsNotTheIconsColour  316145833a42
+#1048  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoriteRimTests.swift::emptyOrBrokenPixelsHaveNoColour  c53f4b70de17
+#1048  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoriteRimTests.swift::iconsWithoutColourKeepTheNeutralRim  186c2247c79f
+#1048  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoriteRimTests.swift::spotifyGreenRimMatchesArc  258de01dd03a
+#1048  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoriteRimTests.swift::theLargestHueWins  56797216a86a
+#1048  Tests/Scenarios/favorite-rim-icon-colour.scenario  eb1aad779980

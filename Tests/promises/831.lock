@@ -1,0 +1,7 @@
+#831   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowShadowTests.swift::liesBelowTheRowNotAbove  22755f182840
+#831   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowShadowTests.swift::matchesArcBelowBesideAndAbove  71c1d2752c4a
+#831   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowShadowTests.swift::theLayerOffsetPointsDownInFlippedAndUnflippedLayers  334240ce38be
+#831   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowShadowTests.swift::theMaskReachesAsFarAsTheShadowShows  e02753cb3a2c
+#831   Tests/Scenarios/floating-sidebar-drag-highlight.scenario  1f62c37ce261
+#831   Tests/Scenarios/sidebar-open-row-white.scenario  a20dbfbcebb5
+#831   Tests/Scenarios/sidebar-row-shadow.scenario  8413ae7ed082

@@ -1,0 +1,5 @@
+#1067  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarOptionDropTests.swift::anOptionDraggedTabIsCopiedIntoASlotOrAFolder  51f4e74c49ef
+#1067  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarOptionDropTests.swift::foldersSplitsPicksAndCombiningMoveAsBefore  f06b35d6f976
+#1067  Tests/Scenarios/sidebar-option-drag-copy.scenario  be32dbf71d32
+#1067  Tests/StoreTests.swift::optionDragCopiesTab  cf6bfa718b9c
+#1067  Tests/TidyTitlesServiceTests.swift::optionDropCopiesTab  3ced10e12f2c

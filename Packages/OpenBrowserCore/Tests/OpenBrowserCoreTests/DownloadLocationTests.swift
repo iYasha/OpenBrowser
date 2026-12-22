@@ -115,6 +115,46 @@ struct DownloadLocationTests {
         #expect(url.deletingLastPathComponent().path == downloads.path)
     }
 
+    /// An extension's chrome.downloads.download({ filename: "Folder/Sub/file.jpg" }) is "a file path relative to the
+    /// Downloads directory": Chrome, Arc, Dia and Brave save it in those folders, making them (#1982). OpenBrowser saved
+    /// file.jpg in the download folder. Nothing leaves the folder: "..", "." and empty parts are dropped, and each folder's
+    /// name is cleaned as a file's is (no leading dot, ":" as "-").
+    @Test(Upstream.issue(1982), arguments: [
+        ("Pinterest Pins/ui animation 2026-12-18/01_pin.jpg", "Pinterest Pins/ui animation 2026-12-18/01_pin.jpg"),
+        ("report.pdf", "report.pdf"),
+        ("../../.ssh/config", "ssh/config"),
+        ("a/../../b.txt", "a/b.txt"),
+        ("/abs//./x.png", "abs/x.png"),
+        (".git/a:b/.c.txt", "git/a-b/c.txt"),
+        ("folder/", "folder/download"),
+        ("", "download"),
+    ])
+    func extensionFolders(suggested: String, saved: String) {
+        let url = DownloadFileName.unique(relative: suggested, in: downloads) { _ in false }
+        #expect(url.path == downloads.appendingPathComponent(saved).path)
+        #expect(url.path.hasPrefix(downloads.path + "/"))
+    }
+
+    /// A name taken in the subfolder gets its number there, as in the download folder.
+    @Test(Upstream.issue(1982))
+    func extensionFolderNamesGetANumber() {
+        let taken: Set = ["/Users/me/Downloads/Pins/01.jpg"]
+        #expect(DownloadFileName.unique(relative: "Pins/01.jpg", in: downloads) { taken.contains($0) }.path == "/Users/me/Downloads/Pins/01 (1).jpg")
+    }
+
+    /// GitHub #2321: Save Image As… saved the image straight to Downloads. A download the page's menu asks a place for
+    /// (Save Image As…, Save Link As…, Save Video As…, an extension's saveAs: true) opens the save panel, as in Chrome
+    /// and Arc, whatever the profile's Download location says; any other download asks only when the profile does.
+    @Test(Upstream.issue(2321))
+    func saveAsAsksEvenWhenTheProfileDoesNot() {
+        let folder = DownloadLocation(folder: "/Users/me/Desktop")
+        #expect(folder.asksWhereToSave(saveAs: true))
+        #expect(!folder.asksWhereToSave(saveAs: false))
+        let asking = DownloadLocation(askWhereToSave: true)
+        #expect(asking.asksWhereToSave(saveAs: true))
+        #expect(asking.asksWhereToSave(saveAs: false))
+    }
+
     @Test func takenNamesGetANumber() {
         let taken: Set = ["/Users/me/Downloads/a.zip", "/Users/me/Downloads/a (1).zip", "/Users/me/Downloads/README"]
         #expect(DownloadFileName.unique("a.zip", in: downloads) { taken.contains($0) }.lastPathComponent == "a (2).zip")

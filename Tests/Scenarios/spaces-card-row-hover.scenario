@@ -1,0 +1,13 @@
+# The Library owns the pointer. The card's copy of the tab can hover while the sidebar underneath cannot.
+budget rss=850 stalls50=20
+seed settings.json {"hasSeenImportPrompt":true,"toolbarDefaultMigrated":true,"showToolbar":false}
+openbrowser://debug?windowSize=1280x800
+openbrowser://open?url=${PAGE}?n=card-row
+expect-log loaded 127\.0\.0\.1
+openbrowser://action/manageSpaces
+wait 2
+openbrowser://debug?pointerOn=card-row&inSpaces=1&label=card
+expect-log pointer on card: in window=1 hovered=.*card-row
+openbrowser://debug?pointerOn=card-row&inSpaces=0&label=covered
+expect-log pointer on covered: .*hovered=none
+openbrowser://debug?checkStore=1

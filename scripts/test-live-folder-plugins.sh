@@ -10,6 +10,6 @@ source scripts/harness-openbrowsercore.sh
 xcrun swiftc -swift-version 5 Sources/OpenBrowserPluginHost/main.swift -framework JavaScriptCore -o "$TEST_DIR/OpenBrowserPluginHost"
 xcrun swiftc -swift-version 5 -parse-as-library ${OPENBROWSER_TEST_SWIFTC_FLAGS:-} \
   "${OPENBROWSERCORE[@]}" \
-  Tests/LiveFolderPluginProcessTests.swift Tests/LiveFolderProviderTests.swift -o "$TEST_DIR/plugin-tests"
+  Tests/LiveFolderPluginProcessTests.swift Tests/LiveFolderProviderTests.swift Tests/QuickActionScriptProcessTests.swift -o "$TEST_DIR/plugin-tests"
 "$TEST_DIR/plugin-tests" "$TEST_DIR/OpenBrowserPluginHost"
 [ -z "${OPENBROWSER_TEST_KEEP:-}" ] || cp "$TEST_DIR/plugin-tests" "$OPENBROWSER_TEST_KEEP/"

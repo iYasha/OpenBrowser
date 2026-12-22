@@ -1,0 +1,2 @@
+#2245  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileTests.swift::aWalletPassFromThePageOnScreenGoesStraightToWallet  6446517f5789
+#2245  iOS/OpenBrowserUITests/BrowserTests.swift::testAWalletPassIsKnownByItsTypeAndAnUnsignedOneIsStillKept  28ece6040133

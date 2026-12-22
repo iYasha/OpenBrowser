@@ -1,0 +1,7 @@
+#1402  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BackdropCutoutTests.swift::aPageCardsFillIsCutOutInsideItsRoundedCorners  e38b50f055b8
+#1402  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BackdropCutoutTests.swift::aSplitKeepsTheBlurInTheGapBetweenItsCards  9e04f8077fde
+#1402  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BackdropCutoutTests.swift::movingCardsKeepTheWholeBlur  33ffd6f20786
+#1402  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BackdropCutoutTests.swift::theStripsCoverEverythingButTheHoles  50f1c5cc4872
+#1402  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BackdropCutoutTests.swift::whatLetsTheBackdropThroughKeepsTheBlur  bbde45dc9c3b
+#1402  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BackdropCutoutTests.swift::withoutAHoleTheBlurCoversTheWindow  70890c85c6c2
+#1402  Tests/Scenarios/translucent-theme-blur-skips-pages.scenario  3396d025acc7

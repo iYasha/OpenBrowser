@@ -11,15 +11,40 @@ public enum FindBarLayout {
     /// The card: Arc's measured 300 × 32. Its ✕'s 26 pt square sits 3 pt in from the top, bottom and trailing edge.
     public static let size = CGSize(width: 300, height: 32)
     /// The empty field's text, as Arc's.
-    public static let placeholder = "Find in page..."
+    public static let placeholder = L10n.tr("Find in page...")
     /// What stands in for the count and the arrows when the page has none of the words.
-    public static let notFound = "NOT FOUND"
+    public static let notFound = L10n.tr("NOT FOUND")
     /// "NOT FOUND"'s red on a dark bar: Arc's letters measured 194, 88, 64 at most over its 31, 38, 62 card.
     public static let notFoundRed = (r: 0.80, g: 0.36, b: 0.26)
     /// Between the ✕'s square and ↓'s: Arc's ↓ is centred 32 pt from its ✕, ↑ 26 pt from ↓.
     public static let closeGap: CGFloat = 6
     /// From the count's last digit, or "NOT FOUND"'s last letter, to the next button's square.
     public static let textGap: CGFloat = 8
+
+    /// Arc's ↑ and ↓ (its bar in giladgd's picture on #1812, 1 px a point, 18 Dec 2026): drawn lines, 11 pt from tip to
+    /// tail, the head 10 pt across and 5 pt deep (its sides at 45°), a 1.75 pt line with round ends. SF Symbols' arrow
+    /// OpenBrowser drew was 13 pt tall, 9 across and a hairline thin: "thicker, with shorter stems".
+    public enum Arrow {
+        public static let length: CGFloat = 11
+        public static let headWidth: CGFloat = 10
+        public static let headDepth: CGFloat = 5
+        public static let line: CGFloat = 1.75
+
+        /// The box the arrow is drawn in: its strokes with half a line all round.
+        public static let box = CGSize(width: headWidth + line, height: length + line)
+
+        /// The arrow's three strokes in `box` (origin bottom left, y up), pointing up or down: the shaft from tail to
+        /// tip, then the head's two sides from the tip.
+        public static func strokes(up: Bool) -> [(from: CGPoint, to: CGPoint)] {
+            let inset = line / 2, mid = box.width / 2
+            let tipY = up ? inset + length : inset, tailY = up ? inset : inset + length
+            let sideY = up ? tipY - headDepth : tipY + headDepth
+            let tip = CGPoint(x: mid, y: tipY)
+            return [(CGPoint(x: mid, y: tailY), tip),
+                    (tip, CGPoint(x: mid - headWidth / 2, y: sideY)),
+                    (tip, CGPoint(x: mid + headWidth / 2, y: sideY))]
+        }
+    }
 
     /// What the bar shows after the field.
     public enum Trailing: Equatable, Sendable {
@@ -38,7 +63,7 @@ public enum FindBarLayout {
 
     public static func trailing(query: String, matches: Int?, active: Int) -> Trailing {
         guard !query.isEmpty, let matches else { return .nothing }
-        return matches == 0 ? .notFound : .matches("\(max(1, min(active, matches)))/\(matches)")
+        return matches == 0 ? .notFound : .matches(L10n.tr("\(max(1, min(active, matches)))/\(matches)"))
     }
 
     /// A key the field doesn't type: ↑ and ↓ step back and forward through the matches, as the arrows; any other

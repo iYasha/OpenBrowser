@@ -1,0 +1,6 @@
+#337   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleCardTests.swift::barFillsTheCardUntilItShrinks  a2052d288060
+#337   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleCardTests.swift::bigWindowsStayOnScreen  e99865f8aaa5
+#337   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleCardTests.swift::cardFollowsTheScreen  238052b7f60d
+#337   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleCardTests.swift::cardSitsTopRight  944874e9ed10
+#337   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleCardTests.swift::enterKeepsTheTopRightCorner  628d605f99be
+#337   Tests/Scenarios/little-window-card.scenario  be7e8585855e

@@ -1,0 +1,3 @@
+#1373  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExclusiveAccessNoticeTests.swift::aWindowAlreadyFullScreenSaysNothing  b7195436f067
+#1373  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExclusiveAccessNoticeTests.swift::thePageTakingTheWindowSaysHowToLeave  4005b0f91923
+#1373  Tests/Scenarios/page-fullscreen-in-fullscreen-window.scenario  b08d1efc68f5

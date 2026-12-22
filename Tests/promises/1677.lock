@@ -1,0 +1,3 @@
+#1677  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LoginItemChoiceTests.swift::aPickIsKeptAndSet  dc2a488c4f90
+#1677  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LoginItemChoiceTests.swift::anAnswerThatComesLateIsNeverUndone  a00d80a250aa
+#1677  Tests/Scenarios/coming-forward-system-looks-off-main.scenario  c5fa109eefc9

@@ -1,0 +1,4 @@
+#1740  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BoostTests.swift::theScriptKeepsItsTopLevel  447293c1b091
+#1740  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BoostTests.swift::theScriptRunsOnItsSite  193c38522974
+#1740  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BoostTests.swift::theScriptStaysOffAnotherSite  7d7c23d03da3
+#1740  Tests/Scenarios/boost-script-next-site.scenario  2592c8f40784
