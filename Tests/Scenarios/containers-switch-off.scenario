@@ -1,6 +1,6 @@
 # promise: #2047
 # Settings ▸ Containers ▸ Use tab containers, off (buldezir, #2047: "so it will not pollute the menu"; not in Arc, whose
-# tabs had none): a tab's menu has no Move to Container, the space's menu no Default Container, and a new tab doesn't open
+# tabs had none): a tab's Move to menu has no Open in Container, the space's menu no Default Container, and a new tab doesn't open
 # in the space's default container. A tab still in a container keeps the row, to be taken out of it. Turned on again,
 # everything is back, the space's default container included.
 budget rss=900 stalls50=10
@@ -16,7 +16,9 @@ wait 0.5
 openbrowser://debug?spaceMenu=off
 expect-log space menu off: .*Set Profile ▸\|Engines ▸\|
 openbrowser://debug?tabMenu=1&label=off
-expect-log tab menu off: .*\|Move to ▸\|Move to Folder ▸\|
+expect-log tab menu off: .*\|Move to ▸\|──
+expect-log tab menu off Move to: .*\|Folder:\|New Folder$
+reject-log tab menu off .*Container
 openbrowser://debug?spaceContainer=?
 expect-log space container Home: none$
 # A tab from nothing opens in no container, the space's default unused.
@@ -24,13 +26,14 @@ openbrowser://open?url=${PAGE}?n=fresh
 wait 3
 openbrowser://debug?rowContainer=fresh&row=n=fresh
 expect-log row container fresh: none bar=none folder=Default$
-# A tab in a container keeps Move to Container, to be taken out.
+# A tab in a container keeps Open in Container, to be taken out.
 openbrowser://debug?rowContainer=moved&row=n=fresh&move=Work
 wait 3
 openbrowser://debug?rowContainer=boxed&row=n=fresh
 expect-log row container boxed: Work bar=#FF9F00 folder=container Work$
 openbrowser://debug?tabMenu=1&label=boxed
-expect-log tab menu boxed: .*\|Move to Container ▸\|
+expect-log tab menu boxed Move to: .*\|──\|Open in Container ▸$
+expect-log tab menu boxed Open in Container: No Container\|──\|.*Work.*\|──\|New Container$
 # On again: the menus and the space's default container are back.
 openbrowser://debug?tabContainersEnabled=1
 wait 0.5

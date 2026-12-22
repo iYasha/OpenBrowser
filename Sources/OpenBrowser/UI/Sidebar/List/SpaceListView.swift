@@ -924,7 +924,7 @@ final class SpaceListView: NSView, NSDraggingSource {
     private func gapPlan(_ drop: SidebarListDrop, rows: [Row], starts: [UUID: Int]) -> GapPlan? {
         let list = rows.map { SidebarDragGap.Row(item: $0.itemID, depth: $0.itemID != nil || $0.kind == .liveStatus ? $0.depth : nil,
                                                  box: $0.kind == .placeholder) }
-        let dragged = ui.group(for: drop.draggedID, in: store)
+        let dragged = drop.fromPane ? [drop.draggedID] : ui.group(for: drop.draggedID, in: store)
         let lifted = SidebarDragGap.lifted(Set(dragged), rows: list)
         var place: SidebarDragGap.Place?
         switch drop.target {

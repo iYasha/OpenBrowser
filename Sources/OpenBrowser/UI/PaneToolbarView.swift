@@ -637,14 +637,15 @@ final class PaneToolbarView: NSView {
                 } : nil
                 return b
             case .copyURL:
-                return glyph("copy", "link", help: L10n.tr("Copy URL (⇧⌘C)"), width: rightBox, iconSize: developerIcon) { $0.actions.performAction("copyURL") }
+                return glyph("copy", "link", help: L10n.tr("Copy URL (⇧⌘C)"), width: rightBox,
+                             iconSize: CGFloat(ToolbarComposition.copyURLGlyphPointSize), weight: weight) { $0.actions.performAction("copyURL") }
             case .divider:
                 return devDivider
             case .secondDivider:
                 return devSecondDivider
             case .captureWindow:
                 // Arc's Capture Window: Capture in Portrait Mode's popover, hung under the button (#1295).
-                let button = glyph("captureWindow", SidebarSymbols.portraitCapture, help: L10n.tr("Capture in Portrait Mode"), width: rightBox, iconSize: developerIcon) { bar in
+                let button = glyph("captureWindow", "photo", help: L10n.tr("Capture in Portrait Mode"), width: rightBox, iconSize: developerIcon, weight: weight) { bar in
                     if let b = bar.buttons["captureWindow"] { PageCommands.nextPortraitAnchor = (b, b.bounds, .minY) }
                     bar.actions.performAction("capturePortrait")
                 }
@@ -655,13 +656,13 @@ final class PaneToolbarView: NSView {
                 }
                 return button
             case .capture:
-                return glyph("capture", "camera", help: L10n.tr("Capture a portion of this page") + (KeyBindingRegistry.shared.action("capturePage")?.primary.map { " (\($0.display))" } ?? ""), width: rightBox, iconSize: developerIcon) { $0.actions.performAction("capturePage") }
+                return glyph("capture", "camera", help: L10n.tr("Capture a portion of this page") + (KeyBindingRegistry.shared.action("capturePage")?.primary.map { " (\($0.display))" } ?? ""), width: rightBox, iconSize: developerIcon, weight: weight) { $0.actions.performAction("capturePage") }
             case .console:
-                return glyph("console", "terminal", help: L10n.tr("Toggle Console (⌥⌘J)"), width: rightBox, iconSize: developerIcon) { $0.actions.performAction("jsConsole") }
+                return glyph("console", "terminal", help: L10n.tr("Toggle Console (⌥⌘J)"), width: rightBox, iconSize: developerIcon, weight: weight) { $0.actions.performAction("jsConsole") }
             case .network:
-                return glyph("network", "network", help: L10n.tr("Toggle Network Panel"), width: rightBox, iconSize: developerIcon) { $0.actions.performAction("networkPanel") }
+                return glyph("network", "globe", help: L10n.tr("Toggle Network Panel"), width: rightBox, iconSize: developerIcon, weight: weight) { $0.actions.performAction("networkPanel") }
             case .inspect:
-                return glyph("inspect", "scope", help: L10n.tr("Inspect Element (⌥⌘C)"), width: rightBox, iconSize: developerIcon) { $0.actions.performAction("inspectElement") }
+                return glyph("inspect", "scope", help: L10n.tr("Inspect Element (⌥⌘C)"), width: rightBox, iconSize: developerIcon, weight: weight) { $0.actions.performAction("inspectElement") }
             case .pinnedExtension(let id):
                 let e = m.pinned.first { $0.id == id }
                 let b = button("ext:" + id) { ToolbarGlyphButton() }
@@ -709,7 +710,7 @@ final class PaneToolbarView: NSView {
             case .extensions where m.kind == .developer:
                 // Arc's developer bar has its puzzle piece here, for the Extensions popover; the Site Control Center
                 // hangs from the address glyph instead (#944).
-                return glyph("extensions", DeveloperExtensionsList.symbol, help: L10n.tr("Extensions"), width: rightBox, iconSize: developerIcon) { bar in
+                return glyph("extensions", DeveloperExtensionsList.symbol, help: L10n.tr("Extensions"), width: rightBox, iconSize: developerIcon, weight: weight) { bar in
                     bar.actions.showDeveloperExtensions(bar.paneTabID, bar.buttonFrameOnScreen("extensions"))
                 }
             case .extensions:
@@ -899,7 +900,8 @@ final class PaneToolbarView: NSView {
             // Arc centres the address on the bar, not between the button groups, and moves it only as far as it must to
             // keep clear of either group (#1357). Edited in place it widens about the middle to show the whole URL, so
             // the text you clicked stays where it was instead of jumping to the bar's left end.
-            let f = ToolbarAddressPlacement.frame(shown: urlButton.idealWidth, full: urlButton.editingWidth, editing: urlButton.isEditing,
+            let shown = urlButton.width(fitting: max(0, b - a))
+            let f = ToolbarAddressPlacement.frame(shown: shown, full: urlButton.editingWidth, editing: urlButton.isEditing,
                                                   barWidth: bounds.width, leftEnd: a, rightStart: b, copyWidth: urlButton.engineLead + urlButton.lead)
             urlButton.frame = NSRect(x: f.x, y: (h - 28) / 2, width: f.width, height: 28)
         case .developer:
@@ -1459,7 +1461,7 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
         addSubview(copyTip)
         addSubview(compassTip)
         for v in [compass, compassFill, compassTip] as [NSView] { v.isHidden = true }
-        for v in [icon, label, compass] as [NSView] { v.setAccessibilityElement(false) }
+        for v in [icon, label, titleLabel.view, compass] as [NSView] { v.setAccessibilityElement(false) }
     }
 
     required init?(coder: NSCoder) { fatalError() }

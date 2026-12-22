@@ -2318,10 +2318,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         // (OPENBROWSER_TEST_BACKGROUND) never comes to the front.
         let little = u.host == "open" && q("little") == "1"
         let background = u.host == "open" && q("background") == "1"
-        if InternalURLRaise.raises(host: u.host, little: little, background: background, littleWindowIsKey: keyLittleWindow != nil),
-           !HitchMonitor.background {
-            main.showWindow(nil)
-            NSApp.activate(ignoringOtherApps: true)
+        if InternalURLRaise.raises(host: u.host, little: little, background: background, littleWindowIsKey: keyLittleWindow != nil) {
+            if !HitchMonitor.background {
+                main.showWindow(nil)
+                NSApp.activate(ignoringOtherApps: true)
+            } else if u.host == "open", isOnboarding, main.window?.isVisible == false {
+                // First launch keeps the browser hidden behind onboarding. A scripted foreground link
+                // still needs a visible page for AppKit to deliver clicks, without activating the test copy.
+                main.showWindow(.back)
+            }
         }
         switch u.host {
         case "folder":

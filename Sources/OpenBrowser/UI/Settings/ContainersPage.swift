@@ -4,7 +4,7 @@ import SwiftUI
 /// Settings ▸ Tabs & Links ▸ Containers (#1535): each container's colour and name, Remove, and Add Container. Not Arc's:
 /// Firefox's and Ardia's tab containers, on from the start with Firefox's four (Victor, 14 Dec 2026), one list for every
 /// profile, so a page of its own beside the other tab settings, as Firefox keeps them, not inside each profile's card.
-/// A tab goes in one from its menu (Move to Container ▸); Clear Data… opens Chrome's Delete browsing data in a tab in that
+/// A tab goes in one from its menu (Move to ▸ Open in Container ▸); Clear Data… opens Chrome's Delete browsing data in a tab in that
 /// container, which deletes its cookies and site data at once and keeps it; removing one puts its tabs back in their
 /// space's profile and deletes its cookies and site data at the next launch. Each profile has its own (GitHub #2012), listed
 /// under its name once there are profiles; a space lists its profile's.
@@ -14,7 +14,7 @@ struct ContainersPage: View {
 
     var body: some View {
         SettingsCardPane {
-            SettingsBlurb("A tab in a container keeps its own cookies and site data, so you can be signed in to two accounts of one site side by side. Right-click a tab and choose Move to Container; links and pop-ups it opens stay in its container. To open a space’s new tabs in one, right-click the space and choose Default Container. Each profile has its own containers, and a space lists its profile’s.")
+            SettingsBlurb("A tab in a container keeps its own cookies and site data, so you can be signed in to two accounts of one site side by side. Right-click a tab and choose Move to ▸ Open in Container. Links and pop-ups it opens stay in its container. To open a space’s new tabs in one, right-click the space and choose Default Container. Each profile has its own containers, and a space lists its profile’s.")
             // #2047, not in Arc (whose tabs had none): off, the menus offer no containers and new tabs ignore a space's
             // default one. Tabs already in a container stay in it, and their menu keeps the row to take them out.
             SettingsFeatureCard {

@@ -2481,9 +2481,9 @@ final class SpaceDockView: NSView {
         plus.action = { [weak self] in self?.toggleCreationMenu() }
         // No tip, as Arc's has none, but a name for VoiceOver (F4).
         plus.axName = ControlAccessibility.dockPlusName
-        addSubview(row)
         addSubview(library)
         addSubview(plus)
+        addSubview(row)
         ui.observeSpaceSwipe { [weak self] in self?.spaceSwipeChanged() }
         sync()
     }

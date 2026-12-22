@@ -1911,7 +1911,7 @@ final class FavoritesEmptyCard: FavoritesDropTarget {
         // which clips its pages for swipes, so a line outside the fill loses its top edge. It runs
         // on the fill's outer point instead, 1 pt in from Arc's.
         let outline = card.insetBy(dx: 0.5, dy: 0.5)
-        border.path = CGPath(roundedRect: outline, cornerWidth: 11.5, cornerHeight: 11.5, transform: nil)
+        border.path = SidebarCornerShapes.path(outline, corner: CornerRoundness.concentric(outer: corner, inset: 0.5))
         updateBorderPattern()
         // Arc's edge runs just inside its line, so here 1 pt further in than the line.
         edge.frame = card

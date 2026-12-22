@@ -26,9 +26,9 @@ final class RiseHomeView: HomeDesignView {
     private let scopePillLabel = NSTextField(labelWithString: "")
     private let scopeHint = NSTextField(labelWithString: "")
     /// The field hint's key cap, ⌘T's bar's (KeyCapSpec.field).
-    private let scopeKey = HomeKeycap()
+    private let scopeKey = KeyCapView(.field)
     private let scopeOr = NSTextField(labelWithString: CommandBarScopeHint.connector)
-    private let scopeSpaceKey = HomeKeycap()
+    private let scopeSpaceKey = KeyCapView(.field)
     private let infoBadge = CommandBarBadge()
     private let mic = RiseCapsule()
     /// Where the Go button was (UI audit X1): Return's key cap once there is something to open, as the ⌘T bar, which has no
@@ -126,9 +126,9 @@ final class RiseHomeView: HomeDesignView {
         scopePillLabel.font = .systemFont(ofSize: DesignScale.Text.body, weight: .semibold)
         scopePill.addSubview(scopePillLabel)
         scopeHint.font = .systemFont(ofSize: DesignScale.Text.body, weight: .semibold)
-        scopeKey.text = "Tab"
+        scopeKey.key = L10n.tr("Tab")
         scopeOr.font = .systemFont(ofSize: DesignScale.Text.body, weight: .semibold)
-        scopeSpaceKey.text = "Space"
+        scopeSpaceKey.key = L10n.tr("Space")
         infoBadge.image = NSImage(systemSymbolName: "info.circle", accessibilityDescription: nil)?.withSymbolConfiguration(.init(pointSize: 15, weight: .medium))
         infoBadge.imageScaling = .scaleNone
         infoBadge.onPress = { [weak self] in self?.search?.controller.showNotice() }
@@ -211,10 +211,10 @@ final class RiseHomeView: HomeDesignView {
             let frames = CommandBarScopeHint.layout(
                 rightEdge: right, midY: mid,
                 hintSize: CGSize(width: hw, height: hh),
-                tabKeycapSize: CGSize(width: scopeKey.fittingWidth, height: HomeKeycap.height),
+                tabKeycapSize: CGSize(width: scopeKey.fittingWidth, height: KeyCapSpec.field.height),
                 connectorSize: scopeSpaceKey.isHidden ? nil : CGSize(width: ceil(scopeOr.attributedStringValue.size().width) + 4,
                                                                      height: ceil(scopeOr.intrinsicContentSize.height)),
-                spaceKeycapSize: scopeSpaceKey.isHidden ? nil : CGSize(width: scopeSpaceKey.fittingWidth, height: HomeKeycap.height),
+                spaceKeycapSize: scopeSpaceKey.isHidden ? nil : CGSize(width: scopeSpaceKey.fittingWidth, height: KeyCapSpec.field.height),
                 hintToKeycapGap: CommandBarScopeHint.homeHintToKeycapGap,
                 leadingGap: CommandBarScopeHint.homeLeadingGap)
             scopeKey.frame = frames.tabKeycap
@@ -460,8 +460,8 @@ final class RiseHomeView: HomeDesignView {
             scopeHint.textColor = hintColor
             scopeOr.textColor = hintColor
         }
-        scopeKey.light = light
-        scopeSpaceKey.light = light
+        scopeKey.ink = light ? .black : .white
+        scopeSpaceKey.ink = light ? .black : .white
         infoBadge.isHidden = !c.showsNoticeBadge
         infoBadge.contentTintColor = light ? NSColor(white: 0, alpha: 0.45) : NSColor(white: 1, alpha: 0.5)
         needsLayout = true

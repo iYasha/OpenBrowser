@@ -262,26 +262,17 @@ enum SidebarMenus {
         }
     }
 
-    /// Move to Container ▸ (#1535, not in Arc; Firefox's and Ardia's tab containers): No Container, then each container with
-    /// its colour, ✓ on the tab's, then New Container. The page loads again in the container's own cookies and storage.
-    /// Only in a space on Default (Discussion #1749): in a space on a profile it is dimmed with the reason under it
-    /// (SpaceContainerRule.menuRow), and incognito has none.
+    /// Move to ▸ Open in Container ▸ lists just this space's profile's containers (#2012).
+    /// With containers switched off, a tab already in one can still leave it (#2047).
     private static func containerItems(_ menu: NSMenu, _ ids: [UUID], list: SpaceListView) {
         let store = list.store
-        let rows = ids.map { store.containerMenuRow(item: $0) }
-        guard rows.contains(.offered) else { return }
-        offeredContainerItems(menu, ids, list: list)
-    }
-
-    private static func offeredContainerItems(_ menu: NSMenu, _ ids: [UUID], list: SpaceListView) {
-        let store = list.store
-        let sub = submenu(menu, L10n.tr("Move to Container"))
+        let sub = submenu(menu, TabMoveMenu.containerTitle)
         let own = ids.first.flatMap { store.container(ofItem: $0)?.id }
         // The space's profile's containers (#2012); New Container makes one for that profile.
         let offered = ids.first.map { store.containersForMenu(item: $0) } ?? []
         let profileID = ids.first.flatMap { store.spaceID(ofItem: $0) }.flatMap { store.space($0)?.profileID }
         add(sub, L10n.tr("No Container"), on: own == nil) { store.moveTabs(ids, to: nil, offered: offered) }
-        sub.addItem(.separator())
+        if !offered.isEmpty { sub.addItem(.separator()) }
         for c in offered {
             MenuItems.add(sub, c.name, on: c.id == own, image: containerDot(c.color)) { store.moveTabs(ids, to: c, offered: offered) }
         }
@@ -311,8 +302,8 @@ enum SidebarMenus {
                                     clearPicks: Bool = false, list: SpaceListView) {
         let store = list.store, ui = list.ui, actions = list.actions, cards = store.settings.folderCards
         let tabIDs = ids.filter { store.item($0)?.tab != nil }
-        let sections = TabMoveMenu.sections(moving: moving, containersMade: store.containersForMenu.count,
-                                            offersContainers: tabIDs.contains { store.offersContainers(item: $0) })
+        let sections = TabMoveMenu.sections(moving: moving, containersMade: store.tabContainers.count,
+                                            offersContainers: tabIDs.contains { store.containerMenuRow(item: $0) == .offered })
         let separated = TabMoveMenu.separatesNewRow(in: sections)
         let sub = submenu(menu, title)
         for (i, section) in sections.enumerated() {
@@ -324,12 +315,13 @@ enum SidebarMenus {
                 for s in store.orderedSpaces {
                     MenuItems.add(sub, space: s, on: s.id == own) {
                         guard s.id != own else { return }
-                        for id in ids { store.moveTab(id, toSpace: s.id, window: ui.windowID) }
+                        let order = clearPicks ? PickedTabsMenu.moveOrder(ids.map { ($0, store.isPinned($0)) }) : ids
+                        for id in order { store.moveTab(id, toSpace: s.id, window: ui.windowID) }
                         if clearPicks { ui.clearPicks() }
                     }
                 }
                 if separated { sub.addItem(.separator()) }
-                add(sub, "New Space…") { actions.newSpaceWith(ids) }
+                add(sub, L10n.tr("New Space…")) { actions.newSpaceWith(ids) }
             case .group:
                 guard let id = ids.first else { continue }
                 if cards { groupRows(sub, id, list: list) } else { folderRows(sub, id, list: list) }
@@ -411,20 +403,7 @@ enum SidebarMenus {
                 case "duplicate":
                     add(menu, title) { for id in ids { store.duplicateTab(id, window: ui.windowID) } }
                 case "moveTo":
-                    // Arc: the spaces, the picks' own checked, then New Space… (which takes them along).
-                    let sub = submenu(menu, title)
-                    let own = store.spaceID(ofItem: ids[0])
-                    for s in store.orderedSpaces {
-                        MenuItems.add(sub, space: s, on: s.id == own) {
-                            guard s.id != own else { return }
-                            for id in PickedTabsMenu.moveOrder(ids.map { ($0, store.isPinned($0)) }) {
-                                store.moveTab(id, toSpace: s.id, window: ui.windowID)
-                            }
-                            ui.clearPicks()
-                        }
-                    }
-                    sub.addItem(.separator())
-                    add(sub, L10n.tr("New Space…")) { actions.newSpaceWith(ids) }
+                    moveToItems(menu, ids, moving: .picks, title: title, clearPicks: true, list: list)
                 case "newFolder" where picks.cards:
                     // On cards Dia's group in the first pick's place, in Today unless every pick is pinned, its name ready
                     // to type, as New Group with Tab makes one.

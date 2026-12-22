@@ -204,6 +204,8 @@ final class OpenBrowserWindow: NSWindow, FloatingLightsWindow, InWindowPanelHost
     private var stripPress = TitleStripPress()
 
     override func sendEvent(_ event: NSEvent) {
+        // Escape belongs to a lifted pane before it reaches a hosted panel or the page.
+        if event.type == .keyDown, event.keyCode == 53, (windowController as? MainWindowController)?.shell.cancelPaneMove() == true { return }
         // A press or key of an overlay drawn in the window (#1927) goes to it, as it went to the overlay's own window.
         if let panel = inWindowPanels.panel(taking: event) {
             if event.type == .keyDown, panel.takesHostedKey(event) { return }
@@ -223,8 +225,6 @@ final class OpenBrowserWindow: NSWindow, FloatingLightsWindow, InWindowPanelHost
         case .leftMouseUp: if stripPress.keeps(.release) { return }
         default: break
         }
-        // Escape belongs to a lifted pane before it reaches the page.
-        if event.type == .keyDown, event.keyCode == 53, (windowController as? MainWindowController)?.shell.cancelPaneMove() == true { return }
         // The key pressed, for the Esc Chrome makes of a page's ⌘. (CommandPeriodKey, #1955): a page's key comes
         // here past the app's key monitors.
         if event.type == .keyDown { BrowserManager.lastKeyDown = event }

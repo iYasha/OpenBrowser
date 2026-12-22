@@ -1611,8 +1611,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
         find(overlay.findQuery, forward: true)
     }
 
-    /// The bar's tab changed address (another page, or an anchor on it): the bar closes, as Arc's does, and one waiting for
-    /// the tab to come back goes too (#2149). A reload keeps it.
+    /// A different document closes the bar, including one parked on a background tab.
     func browserManager(findPageLeft tabID: UUID) {
         guard tabID == findTabID else { return }
         if overlay.findVisible { hideFindBar() } else { findParked = false }
@@ -1953,8 +1952,6 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
         overlay.findVisible = true
         findTabID = selectedTabID
         findParked = false
-        // Opening finds the text again on the page in front: a fresh search, so it starts at the first match.
-        if opening, !overlay.findQuery.isEmpty { find(overlay.findQuery, forward: true) }
         if focus { overlay.findFocusToken += 1 }
         shell.findVisible = true
         shell.layoutContentChildren()
@@ -1963,6 +1960,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, BrowserM
             refitFindPanel()
             if focus { find.makeKeyAndOrderFront(nil) } else { find.orderFront(nil) }
         }
+        // Moving focus to the in-window field clears WebKit's selection. Start the search after
+        // that handoff so the first Next advances from the match the bar actually reports.
+        if opening, !overlay.findQuery.isEmpty { find(overlay.findQuery, forward: true) }
     }
 
     func hideFindBar() {

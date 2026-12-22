@@ -718,9 +718,10 @@ extension MainWindowController {
         if step == "enter" { _ = commandBar.enterScope() } else if step == "leave" { commandBar.leaveScope() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
             guard let self else { return }
-            OpenBrowserLog.note("command bar scope \(step): \(self.commandBar.scope?.name ?? "none"), fill \(self.commandHost.debugFill), "
+            let state = "command bar scope \(step): \(self.commandBar.scope?.name ?? "none"), fill \(self.commandHost.debugFill), "
                 + "panel \(self.commandHost.debugPanel), placeholder \(self.commandBar.placeholder), "
-                + "hint \(self.commandBar.result.scope?.hint ?? "-"), drawn \(self.commandHost.debugScopeHint)")
+                + "hint \(self.commandBar.result.scope?.hint ?? "-"), "
+            OpenBrowserLog.note(state + "ink \(self.commandHost.debugInk), drawn \(self.commandHost.debugScopeHint)")
         }
     }
 

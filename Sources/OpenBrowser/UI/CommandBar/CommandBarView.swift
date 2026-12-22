@@ -30,11 +30,9 @@ final class CommandBarView: NSView {
     private let pill = NSView()
     private let pillLabel = NSTextField.sidebarLabel(size: 13, weight: .semibold)
     private let hint = NSTextField.sidebarLabel(size: 13, weight: .semibold)
-    private let keycap = NSView()
-    private let keycapLabel = NSTextField.sidebarLabel(size: 13, weight: .semibold)
+    private let keycap = KeyCapView(.field)
     private let orLabel = NSTextField.sidebarLabel(size: 13, weight: .semibold)
-    private let spaceKeycap = NSView()
-    private let spaceKeycapLabel = NSTextField.sidebarLabel(size: 13, weight: .semibold)
+    private let spaceKeycap = KeyCapView(.field)
     private let divider = NSView()
     /// Under a Tabs or Actions scope's fallback rows: "No open tab matches." (OpenBrowserCore ScopedSearchFallback).
     private let note = NSTextField.sidebarLabel(size: CGFloat(ScopedSearchFallback.noteSize), weight: .regular)
@@ -181,20 +179,12 @@ final class CommandBarView: NSView {
         pill.layer?.shadowRadius = 8
         pill.layer?.shadowOffset = .zero
         pill.addSubview(pillLabel)
-        keycap.wantsLayer = true
-        keycap.layer?.cornerRadius = CommandBarScopeHint.keycapCornerRadius
-        keycap.layer?.cornerCurve = .continuous
-        keycapLabel.stringValue = L10n.tr("Tab")
-        keycap.addSubview(keycapLabel)
+        keycap.key = L10n.tr("Tab")
         orLabel.stringValue = CommandBarScopeHint.connector
-        spaceKeycap.wantsLayer = true
-        spaceKeycap.layer?.cornerRadius = CommandBarScopeHint.keycapCornerRadius
-        spaceKeycap.layer?.cornerCurve = .continuous
-        spaceKeycapLabel.stringValue = L10n.tr("Space")
-        spaceKeycap.addSubview(spaceKeycapLabel)
+        spaceKeycap.key = L10n.tr("Space")
         list.wantsLayer = true
         list.layer?.masksToBounds = true
-        for v in [material, tint, leadingIcon, text.field, info, closeTile, pill, hint, keycap, divider, list, notice, note, footer] as [NSView] { addSubview(v) }
+        for v in [material, tint, leadingIcon, text.field, info, closeTile, pill, hint, keycap, orLabel, spaceKeycap, divider, list, notice, note, footer] as [NSView] { addSubview(v) }
         layer?.addSublayer(border)
         border.zPosition = 10
         shadowLayer.shadowColor = NSColor.black.cgColor
@@ -268,9 +258,9 @@ final class CommandBarView: NSView {
     var debugScopeHint: String {
         guard !hint.isHidden, !keycap.isHidden else { return "-" }
         if !orLabel.isHidden, !spaceKeycap.isHidden {
-            return "\(hint.stringValue) \(keycapLabel.stringValue) \(orLabel.stringValue) \(spaceKeycapLabel.stringValue)"
+            return "\(hint.stringValue) \(keycap.key) \(orLabel.stringValue) \(spaceKeycap.key)"
         }
-        return "\(hint.stringValue) \(keycapLabel.stringValue)"
+        return "\(hint.stringValue) \(keycap.key)"
     }
 
     override var isFlipped: Bool { true }
@@ -422,7 +412,11 @@ final class CommandBarView: NSView {
         }
         shownHighlight = highlight
         shownFieldFill = fieldFill
-        text.setSelectionFill(fieldFill)
+        text.setSelectionFill(fieldFill, ink: Self.labelInk(scope))
+        footer.isHidden = !c.showsReturnHints
+        if !footer.isHidden {
+            footer.show(CommandBarModifierVerb.hints(host: c.modifierHost()), held: c.held, highlight: highlight, dark: dark)
+        }
         // Not in Arc (#457, off by default): the site's colour fills the bar until its search ends. The wash
         // still plays on Tab and fades into it.
         shownFill = if c.isOpen, case .site(let site) = scope {
@@ -461,17 +455,9 @@ final class CommandBarView: NSView {
         spaceKeycap.isHidden = !showsSpace
         if let offered {
             let hintColor = NSColor.labelColor.withAlphaComponent(0.33)
-            let capTextColor = NSColor.labelColor.withAlphaComponent(KeyCapSpec.field.glyph)
-            let capFill = NSColor.labelColor.withAlphaComponent(KeyCapSpec.field.fill).cgColor
             hint.stringValue = offered.text
             hint.textColor = hintColor
-            keycapLabel.textColor = capTextColor
-            keycap.layer?.backgroundColor = capFill
-            if showsSpace {
-                orLabel.textColor = hintColor
-                spaceKeycapLabel.textColor = capTextColor
-                spaceKeycap.layer?.backgroundColor = capFill
-            }
+            orLabel.textColor = hintColor
         }
 
         // Follows the row the arrows moved to; otherwise the top one.
@@ -610,25 +596,19 @@ final class CommandBarView: NSView {
             right = info.frame.minX - 14
         }
         if !keycap.isHidden {
-            let capH = CommandBarScopeHint.keycapHeight
-            let padX = CommandBarScopeHint.keycapPaddingX
-            let kw = ceil(keycapLabel.attributedStringValue.size().width), kh = keycapLabel.intrinsicContentSize.height
+            let capH = KeyCapSpec.field.height
             let hw = ceil(hint.attributedStringValue.size().width), hh = hint.intrinsicContentSize.height
-            let sw = spaceKeycap.isHidden ? 0 : ceil(spaceKeycapLabel.attributedStringValue.size().width)
-            let sh = spaceKeycap.isHidden ? 0 : spaceKeycapLabel.intrinsicContentSize.height
             let frames = CommandBarScopeHint.layout(
                 rightEdge: right, midY: fh / 2,
                 hintSize: CGSize(width: hw, height: hh),
-                tabKeycapSize: CGSize(width: kw + 2 * padX, height: capH),
+                tabKeycapSize: CGSize(width: keycap.fittingWidth, height: capH),
                 connectorSize: spaceKeycap.isHidden ? nil : CGSize(width: ceil(orLabel.attributedStringValue.size().width),
                                                                    height: orLabel.intrinsicContentSize.height),
-                spaceKeycapSize: spaceKeycap.isHidden ? nil : CGSize(width: sw + 2 * padX, height: capH))
+                spaceKeycapSize: spaceKeycap.isHidden ? nil : CGSize(width: spaceKeycap.fittingWidth, height: capH))
             keycap.frame = frames.tabKeycap
-            keycapLabel.frame = NSRect(x: padX - SidebarText.inset, y: (capH - kh) / 2, width: kw + 2 * SidebarText.inset, height: kh)
             if let connFrame = frames.connector, let spaceFrame = frames.spaceKeycap {
                 orLabel.frame = connFrame.insetBy(dx: -SidebarText.inset, dy: 0)
                 spaceKeycap.frame = spaceFrame
-                spaceKeycapLabel.frame = NSRect(x: padX - SidebarText.inset, y: (capH - sh) / 2, width: sw + 2 * SidebarText.inset, height: sh)
             }
             hint.frame = frames.hint.insetBy(dx: -SidebarText.inset, dy: 0)
             right = frames.fieldMaxX

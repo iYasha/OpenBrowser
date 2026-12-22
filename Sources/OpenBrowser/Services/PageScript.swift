@@ -146,18 +146,23 @@ enum PageScript {
       // Capture survives a stop; only roots with playing video need an insertion watch.
       const captured = new WeakSet();
       let roots = new WeakSet();
+      // Visit descendants without allocating a page-sized NodeList. Returning from the
+      // visitor skips one element, so we still reach later shadow hosts.
+      const forEachDescendant = (root, visit) => {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+        for (let element = walker.nextNode(); element; element = walker.nextNode()) visit(element);
+      };
       // Open shadow roots holding a frame, or a shadow host on the way down to one, looked for as the frames change:
       // a frame or host removed from one changes only it. Don't hold detached roots alive until the next frame plays.
       let framed = [];
       const framedRoots = (root, out) => {
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
-        for (let element = walker.nextNode(); element; element = walker.nextNode()) {
+        forEachDescendant(root, element => {
           const shadow = element.shadowRoot;
           if (!shadow) return;
           const before = out.length;
           framedRoots(shadow, out);
           if (out.length > before || shadow.querySelector('iframe, frame')) out.push(new WeakRef(shadow));
-        }
+        });
         return out;
       };
       const findFramed = () => { framed = frames.size ? framedRoots(document, []) : []; };
@@ -262,9 +267,7 @@ enum PageScript {
       };
       const scan = node => {
         if (node instanceof Element) visit(node);
-        if (!node.childElementCount) return;
-        const walker = document.createTreeWalker(node, NodeFilter.SHOW_ELEMENT);
-        for (let element = walker.nextNode(); element; element = walker.nextNode()) visit(element);
+        if (node.childElementCount) forEachDescendant(node, visit);
       };
       const inspectRoot = root => {
         capture(root);

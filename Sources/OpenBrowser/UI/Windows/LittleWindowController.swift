@@ -167,6 +167,7 @@ final class LittleWindowController: NSWindowController, NSWindowDelegate, @preco
     let actions = LittleWindowActions()
     let commandBar: CommandBarController
     var browser: OpenBrowserPage?
+    var addressNavigation = 0
     /// The window's notification observers, removed when it goes.
     let observers = ObserverBag()
     /// The page's view this window hid as OpenBrowser hid, shown again as OpenBrowser unhides (#1912).
@@ -451,7 +452,7 @@ final class LittleWindowController: NSWindowController, NSWindowDelegate, @preco
                 // The grey traffic lights are drawn for the strip: dark aqua's pale discs vanish on a light one.
                 let stripAppearance = NSAppearance(named: tones.light ? .aqua : .darkAqua)
                 window.standardWindowButton(.closeButton)?.superview?.appearance = stripAppearance
-                self.shell.handoffBanner?.appearance = stripAppearance
+                self.shell.stripAppearance = stripAppearance
             }
             shell.setToolbar(bar)
         }

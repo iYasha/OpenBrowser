@@ -38,4 +38,5 @@ wait 0.5
 openbrowser://debug?picks=tabs
 expect-log picks tabs: 4 \S*n=p1, \S*n=t1, \S*n=t2, \S*n=w1$
 openbrowser://debug?tabMenu=2&keep=1&label=home&run=Home
+expect-log tab menu home Move to: Space:\|.*Home\|.*Work\|New Space…\|──\|Open in Container ▸$
 expect-log tab menu home ran Home: pinned: n=p1 today: n=t1 n=t2 n=w1 n=t3 open: n=t1$

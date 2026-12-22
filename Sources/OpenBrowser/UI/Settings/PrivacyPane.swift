@@ -73,8 +73,7 @@ struct PrivacyPane: View {
                 if store.settings.adBlocker == .openbrowser {
                     SettingsCardDivider()
                     SettingsPlainRow("Block lists",
-                                       detail: "Pick lists one by one, add a list by its address or write your own filters."
-                                           + (BlockLists.shared.inUse.map { " " + BlockListCount.inUse(rules: $0.rules, lists: $0.lists) } ?? ""),
+                                       detail: "Pick lists one by one, add a list by its address or write your own filters.".orBlockListsInUse(),
                                        trailing: { Button(L10n.tr("Advanced…")) { showsBlockLists = true } })
                 }
             }

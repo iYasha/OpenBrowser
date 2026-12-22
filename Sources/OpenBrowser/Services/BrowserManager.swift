@@ -141,6 +141,8 @@ final class TabRuntime {
     }
     /// Invalidates a pending sleep probe even when navigation returns to the same URL.
     var navigationRevision: UInt = 0
+    /// The last main-frame navigation that reported an address or finished a reload.
+    var addressNavigation: Int
     /// A page that refused to sleep isn't asked again before this (nil: ask on the next pass).
     var sleepProbeAfter: Date?
     /// Why the page last refused to sleep ("" when it didn't), so the log says it once.
@@ -198,6 +200,7 @@ final class TabRuntime {
     init(tabID: UUID, browser: OpenBrowserPage) {
         self.tabID = tabID
         self.browser = browser
+        addressNavigation = browser.navigationStarts
     }
 }
 
@@ -2556,8 +2559,11 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
         if !rt.isAudible { nowPlaying?.remove(id) }
         // Our own error page is a data: URL; keep the real address in the model.
         if url.hasPrefix("data:text/html;base64,") { return }
-        // A new address in the tab closes its find bar, an anchor on the page included; a reload doesn't (#2149).
-        if FindAfterLoad.closesBar(leaving: store.item(id)?.tab?.url, for: url) { delegate?.browserManager(findPageLeft: id) }
+        let newDocument = browser.navigationStarts != rt.addressNavigation
+        rt.addressNavigation = browser.navigationStarts
+        if FindAfterLoad.closesBar(leaving: store.item(id)?.tab?.url, for: url, newDocument: newDocument) {
+            delegate?.browserManager(findPageLeft: id)
+        }
         rt.style.addressChanged(to: url, in: browser, settings: styleSettings(id))
         // A restored page has no address yet when it is shown.
         if id == visibleTabID { Perf.visibleSite(browser.isIncognito ? nil : SiteNames.siteHost(of: url)) }
@@ -2751,6 +2757,8 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
         guard let id = tabID(of: browser), runtimes[id]?.discarded != true else { return }
         let wasShowingLoad = browser.showsPageLoading
         browser.mainDocumentFinished()
+        // A reload can finish without any address callback.
+        runtimes[id]?.addressNavigation = browser.navigationStarts
         if wasShowingLoad != browser.showsPageLoading { delegate?.browserManagerDidUpdate(id) }
         log(id, "loaded \(site(url, id, browser)) (HTTP \(statusCode))")
         probeReader(id, browser)

@@ -1,6 +1,5 @@
-# Each space uses a profile or tab containers, never both (Discussion #1749, Toni's way 3, Victor 16 Dec 2026). Home is on
-# Default, Acme on the Acme profile. In Home a tab goes in a container (Move to ▸ Open in Container ▸ is on its menu); Acme's
-# menu has none. A link from a Work tab that Air Traffic Control sends to Acme takes Acme's profile, without Work's cookie, and an
+# Each space lists just its profile's containers (#2012). Home uses Default, and Acme has its own profile.
+# A link from a Work tab that Air Traffic Control sends to Acme takes Acme's profile, without Work's cookie, and an
 # ext+container: link (#1716) asked for from Acme opens in Home. When Home gets a profile too, it asks once what to do with
 # its container tabs; Move to a space on Default makes a space on Default (there is none left) and they keep Work.
 budget rss=900 stalls50=10
@@ -30,9 +29,11 @@ openbrowser://debug?rowContainer=routed&row=n=routed
 expect-log row container routed: none bar=none folder=Profile [0-9A-F-]+$
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'routed cookie: ['+document.cookie+']'"}
 expect-log routed cookie: \[\]
-# Acme's tab menu has Move to Container dimmed, with why under it (Macstein23, 18 Dec), and nothing puts its tab in one.
+# Acme can create a container in its own profile. Home's Work container stays out of Acme's submenu.
 openbrowser://debug?tabMenu=1&label=acme
-expect-log tab menu acme: .*\|Duplicate\|Move to ▸\|Move to Container ▸\|Move to Folder ▸\|
+expect-log tab menu acme: .*\|Duplicate\|Move to ▸\|──
+expect-log tab menu acme Move to: .*\|──\|Open in Container ▸$
+expect-log tab menu acme Open in Container: No Container\|──\|New Container$
 openbrowser://debug?rowContainer=refused&row=n=routed&move=Work
 expect-log row container refused: none bar=none folder=Profile [0-9A-F-]+$
 openbrowser://debug?containerSpaces=routed

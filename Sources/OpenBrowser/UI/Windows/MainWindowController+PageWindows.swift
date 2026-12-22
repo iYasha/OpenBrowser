@@ -18,11 +18,7 @@ extension MainWindowController {
             guard findPanel == nil else { return }
             let find = FindBarPanel()
             shell.moveFindBar(to: find)
-            let ask = askOnPage.view
-            ask.frame = find.contentView!.bounds
-            ask.autoresizingMask = [.width, .height]
-            ask.isHidden = true
-            find.contentView!.addSubview(ask)
+            (shell.findHost as? FindBarView)?.ask = askOnPage
             findPanel = find
             find.draw(in: window)
             if overlay.findVisible { find.attach(to: window) }
