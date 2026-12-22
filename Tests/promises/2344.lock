@@ -1,0 +1,5 @@
+#2344  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TypedURLTests.swift::aOneWordHostTypedBeforeIsAnAddress  71517aa27488
+#2344  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TypedURLTests.swift::aOneWordHostWithASlashAtTheEndIsAnAddress  7abbed4683db
+#2344  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TypedURLTests.swift::typedHostsComeFromTheProfilesTypedHistory  3daaec1edb0e
+#2344  Tests/CommandBarIndexTests.swift::oneWordHostFollowsTheProfilesHistory  818b9f6c8599
+#2344  Tests/Scenarios/command-bar-one-word-host.scenario  6c967d8c6808

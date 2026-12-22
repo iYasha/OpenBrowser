@@ -1,0 +1,4 @@
+#1369  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/IncognitoClosedTabsTests.swift::eachIncognitoWindowReopensItsOwnClosedTabsNewestFirst  10a217314c68
+#1369  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/IncognitoClosedTabsTests.swift::theListKeepsTheNewestAndOnlyTabsOfAWindow  46e515349051
+#1369  Tests/Scenarios/incognito-reopen-closed-tab.scenario  88bd4037eda5
+#1369  Tests/StoreTests.swift::incognitoReopensItsClosedTabs  fed6d31de3c1

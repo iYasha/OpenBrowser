@@ -1,0 +1,3 @@
+#2244  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselDoubleClickTests.swift::aDoubleClickOnEmptyCanvasStartsText  1c424d96df51
+#2244  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselDoubleClickTests.swift::theBoxStartsWhereTheTextToolPutsOne  a8a21c4108fd
+#2244  Tests/EaselCanvasTests.swift::doubleClickStartsText  fee71eb02838

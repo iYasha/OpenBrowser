@@ -1,0 +1,8 @@
+#543   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BackgroundTabToastTests.swift::aClosedTabOpensNothing  e9882031ddb5
+#543   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BackgroundTabToastTests.swift::anotherSpaceIsNamed  955212ab6fc9
+#543   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BackgroundTabToastTests.swift::clickOpensTheAnnouncedTab  8a39f7ae6dad
+#543   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BackgroundTabToastTests.swift::clickOpensTheNewestOfSeveral  aefdb13790be
+#543   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BackgroundTabToastTests.swift::hiddenSidebarSaysSo  2224598edf9b
+#543   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BackgroundTabToastTests.swift::sidebarOutShowsTheRowInstead  816251570879
+#543   Tests/BrowserManagerLifecycleTests.swift::backgroundTabToastCase  d4a548b0649d
+#543   Tests/Scenarios/background-tab-toast.scenario  a57da69e7ae4

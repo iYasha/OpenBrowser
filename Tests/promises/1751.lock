@@ -1,0 +1,3 @@
+#1751  Tests/Scenarios/peek-option-command-click-little-window.scenario  43b7a06d3c34
+#1751  Tests/Scenarios/tab-container-split-little.scenario  9c2cffd3ebdb
+#1751  Tests/StoreTests.swift::aSplitPaneALinkOpensStaysInItsContainer  3e0792f04970

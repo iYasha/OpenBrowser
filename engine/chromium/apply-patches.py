@@ -43,7 +43,7 @@ NOTIFIER = '''  main_parts->AddParts(
           std::move(threads_ready_closure)));'''
 MAC = "chrome/browser/chrome_browser_main_mac.mm"
 # The bridge's Objective-C classes (OpenBrowserCEF.h), which OpenBrowser's app links against: data, after every function.
-CLASSES = ["CraApplication", "CraBrowser", "CraCEFRuntime", "CraDownloadInfo", "CraSSLStatus"]
+CLASSES = ["CraApplication", "CraBrowser", "CraEngineRuntime", "CraDownloadInfo", "CraSSLStatus"]
 OBJC = "".join(f"_OBJC_CLASS_$_{c}\n_OBJC_METACLASS_$_{c}\n" for c in CLASSES)
 HOOKS = [
     ("chrome/browser/chrome_browser_main.cc", NOTIFIER, NOTIFIER + '''

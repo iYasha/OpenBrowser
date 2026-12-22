@@ -1,0 +1,4 @@
+#1404  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarBackdropTests.swift::floatingCoverIsOpaqueUnlessGlassIsEnabled  58fb4ac1eef8
+#1404  Tests/FloatingSidebarTests.swift::backdropReconcilesAfterPageHandoff  24cc271f7ea6
+#1404  Tests/FloatingSidebarTests.swift::opaqueCoverSurvivesPaletteChanges  b86ea1db0dbf
+#1404  Tests/Scenarios/floating-sidebar-opacity.scenario  9553dc15f067

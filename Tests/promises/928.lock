@@ -1,0 +1,3 @@
+#928   Tests/Scenarios/bookmarks-file-import.scenario  6097a345b6a4
+#928   Tests/StoreTests.swift::bookmarksFileImport  6e9d18c694c8
+#928   Tests/StoreTests.swift::bookmarksFileIsAlwaysOfferedAndTakesAFile  4eb530973746

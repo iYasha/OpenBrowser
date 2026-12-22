@@ -1,0 +1,29 @@
+# promise: #1818
+# A tab left with its video playing goes into Picture in Picture, and the sidebar player shows no card for it on the
+# way: before, the card came up for about a second until the Picture in Picture window opened, then went (giladgd,
+# 18 Dec 2026). A tab whose page opens nothing (sound without a video) still gets its card (player-paused-tab-no-card).
+requires screen
+env OPENBROWSER_TEST_BACKGROUND=0
+budget rss=900 stalls50=40
+pace 0.2
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false}
+openbrowser://debug?windowSize=1000x700
+openbrowser://open?url=${ORIGIN}/sound-video.html
+expect-log loaded 127\.0\.0\.1
+wait 1
+openbrowser://debug?activate=1
+wait 1
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"unmute()","userGesture":true,"awaitPromise":true}
+expect-log OpenBrowser cdp Runtime.evaluate .*"value":"unmuted"
+wait 2
+
+# Left playing: no card while its Picture in Picture opens, nor once it is open. The watch starts before the switch
+# and reads the cards every 10 ms.
+openbrowser://debug?nowPlaying=state&watch=3&label=switch
+openbrowser://open?url=${PAGE}?n=other
+expect-log enters Picture in Picture
+expect-log OpenBrowser nowPlaying\[switch\] watch done
+openbrowser://debug?nowPlaying=state&label=in-pip
+expect-log OpenBrowser nowPlaying\[in-pip\] 127\.0\.0\.1 playing=1 .*pip=1
+reject-log OpenBrowser nowPlaying\[switch\] watch cards=[1-9]
+reject-log OpenBrowser nowPlaying\[in-pip\] card

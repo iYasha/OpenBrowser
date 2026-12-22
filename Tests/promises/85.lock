@@ -1,0 +1,9 @@
+#85    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FolderPeekTests.swift::closingAFolderKeepsOnlyTheOpenTab  24605ef3a15e
+#85    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FolderPeekTests.swift::closingATabDropsItFromEveryPeek  7903854f42ca
+#85    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FolderPeekTests.swift::listedRowsFollowTheSidebarAndSkipTabsThatLeft  675f1231fe57
+#85    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FolderPeekTests.swift::openingATabInClosedFoldersPeeksItUnderTheOutermost  30925a3f4fa8
+#85    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FolderPeekTests.swift::openingATabInOpenFoldersPeeksNothing  755d9a551f1d
+#85    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FolderPeekTests.swift::openingTheFolderDropsItsPeekClosingKeepsTheOpenTab  0c995a7d69b8
+#85    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FolderPeekTests.swift::outermostClosedFolderHostsTheTab  aedb71019b71
+#85    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KeyChordTests.swift::commandReturn  a82e2aa59771
+#85    Tests/StoreTests.swift::folderPeek  881cfa7358e9

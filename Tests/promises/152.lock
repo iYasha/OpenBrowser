@@ -1,0 +1,5 @@
+#152   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KeyChordTests.swift::capsSplitTheDisplay  f8dbb07ac6a5
+#152   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShippedThemesTests.swift::cloudDevTipTakesArcsTones  6bdb8a98dcb2
+#152   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ThemeTonesTests.swift::shadedDarkKeepsTheHueAtTenPercentLuminance  ef2c02ef31ff
+#152   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ThemeTonesTests.swift::tonesAreArcsPaletteSlots  a779ca7476f5
+#152   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ThemeTonesTests.swift::victorsThemeRebuildsArcsShade  b808cb928106

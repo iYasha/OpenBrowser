@@ -8,7 +8,8 @@ expect-log GET /page\.html\?n=before
 openbrowser://debug?updateNotice=before
 expect-log update notice before: none
 replace-app
-wait 5
+# As when OpenBrowser comes forward: the 30 s check runs only while OpenBrowser is active (#1994), and this copy stays behind.
+openbrowser://debug?updateNotice=check
 expect-log updater: OpenBrowser\.app on disk is .*\.1 \(999999999999\), not this copy; restart offered
 openbrowser://debug?updateNotice=after
 expect-log update notice after: An update is ready! Click to restart \(.*\.1\)

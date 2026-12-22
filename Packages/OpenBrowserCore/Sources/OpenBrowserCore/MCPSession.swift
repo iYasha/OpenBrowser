@@ -21,6 +21,7 @@ public final class MCPSession {
     public init() {}
 
     public func receive(_ data: Data,
+                        parsedObject: Any? = nil,
                         perform: (String, [String: Any], @escaping ([String: Any]) -> Void) -> Void,
                         completion: @escaping (Data?) -> Void) {
         func send(_ object: [String: Any], batch: Bool = false) {
@@ -44,7 +45,7 @@ public final class MCPSession {
                 completion(encoded)
             }
         }
-        guard let raw = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]) else {
+        guard let raw = parsedObject ?? (try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])) else {
             send(MCPProtocol.error(id: NSNull(), code: -32700, message: "Parse error"))
             return
         }
@@ -58,9 +59,7 @@ public final class MCPSession {
             completion(nil)
             return
         }
-        let validID = (id as? String).map { $0.utf8.count <= 256 }
-            ?? (id is NSNumber && CFGetTypeID(id as CFTypeRef) != CFBooleanGetTypeID())
-        guard validID else {
+        guard MCPProtocol.isValidRequestID(id) else {
             send(MCPProtocol.error(id: NSNull(), code: -32600, message: "Invalid request ID"))
             return
         }
@@ -92,12 +91,28 @@ public final class MCPSession {
             }
             var capabilities: [String: Any] = ["tools": [:] as [String: Any]]
             if let offered = params["capabilities"] as? [String: Any],
-               let experimental = offered["experimental"] as? [String: Any], experimental["openbrowser.payload"] != nil {
+               let experimental = offered["experimental"] as? [String: Any] {
+                var advertised: [String: Any] = [:]
                 let disabled = disabledTools()
-                let features = ["page_read.links", "page_read.maxChars", "page_batch.compact"].filter {
-                    !disabled.contains(String($0.prefix { $0 != "." }))
+                if experimental["openbrowser.payload"] != nil {
+                    let features = ["page_read.links", "page_read.maxChars", "page_batch.compact"].filter {
+                        !disabled.contains(String($0.prefix { $0 != "." }))
+                    }
+                    advertised["openbrowser.payload"] = ["features": features]
                 }
-                capabilities["experimental"] = ["openbrowser.payload": ["features": features]]
+                if experimental["openbrowser.disabledTools"] != nil {
+                    let entries: [[String: String]] = disabled.sorted().map { tool in
+                        var entry = ["name": tool]
+                        if let setting = MCPSettings.setting(forDisabledTool: tool) {
+                            entry["setting"] = setting
+                        }
+                        return entry
+                    }
+                    advertised["openbrowser.disabledTools"] = ["tools": entries]
+                }
+                if !advertised.isEmpty {
+                    capabilities["experimental"] = advertised
+                }
             }
             send(MCPProtocol.result(id: id, value: [
                 "protocolVersion": versions.contains(requested) ? requested : MCPProtocol.version,
@@ -124,7 +139,8 @@ public final class MCPSession {
                 }
                 if disabledTools().contains(name) {
                     let rejected = MCPProtocol.content(offReason(name), failed: true)
-                    send(MCPProtocol.result(id: id, value: MCPInputOutcome.rejected(rejected, for: name, code: .toolDisabled)))
+                    let setting = MCPSettings.setting(forDisabledTool: name)
+                    send(MCPProtocol.result(id: id, value: MCPInputOutcome.rejected(rejected, for: name, code: .toolDisabled, setting: setting)))
                     return
                 }
                 if let problem = MCPProtocol.problem(name: name, arguments: arguments) {

@@ -1,0 +1,3 @@
+#1332  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkDropActivationTests.swift::fromAnotherAppAsArc  53d29b40508c
+#1332  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkDropActivationTests.swift::insideOpenBrowserNothingChanges  7ad3c5f982b0
+#1332  Tests/Scenarios/link-drop-from-another-app.scenario  96e899184c5a

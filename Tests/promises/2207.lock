@@ -1,0 +1,5 @@
+#2207  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LaunchShimmerTests.swift::itRisesEasingOut  a3bfdbad893e
+#2207  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LaunchShimmerTests.swift::itStartsAndEndsOutOfSight  89c1ba2ace89
+#2207  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LaunchShimmerTests.swift::onlyTheWindowsALaunchShows  8e13774d5ce3
+#2207  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LaunchShimmerTests.swift::theBandMatchesArcsRecording  3412152e53af
+#2207  Tests/Scenarios/launch-shimmer.scenario  26ffe1939101

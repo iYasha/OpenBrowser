@@ -1,0 +1,4 @@
+#392   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ArcThemeImportTests.swift::darkColoursKeepTheirOwnTone  1fdbfc09ea10
+#392   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ArcThemeImportTests.swift::darkGradientFollowsTheSlider  69498047de76
+#392   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ArcThemeImportTests.swift::greysStayNeutralInTheDark  734ad8f6e20c
+#392   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ArcThemeImportTests.swift::lightAndDarkKeepThePickedColourAsArcDoes  5b2e6797bec8

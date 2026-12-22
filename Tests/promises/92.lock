@@ -1,0 +1,3 @@
+#92    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceWindowTests.swift::aWindowShowingTheSpaceTakesThePage  dc8e72a503a8
+#92    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceWindowTests.swift::otherwiseTheWindowInUseLastSwitches  f39c2b1bda25
+#92    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceWindowTests.swift::severalWindowsOnTheSpace  367a2261d2ae

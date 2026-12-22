@@ -1,0 +1,8 @@
+#988   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/NarrowSidebarTests.swift::aWideSidebarsTilesKeepTheirHeight  96902916998c
+#988   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/NarrowSidebarTests.swift::fourSquareFavoritesPerRow  6001e4c1c853
+#988   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/NarrowSidebarTests.swift::iconsShrinkWithTheirCell  b1949167c222
+#988   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/NarrowSidebarTests.swift::sevenPinnedExtensionsTakeOneRow  c6ef96b0992d
+#988   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/NarrowSidebarTests.swift::sixSpacesShowTheirIcons  7cf3b12fcbf2
+#988   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/NarrowSidebarTests.swift::theSettingIsOffByDefault  7b5c29c168d9
+#988   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/NarrowSidebarTests.swift::tooManySpacesStillSqueeze  d65ca4b626a8
+#988   Tests/Scenarios/narrow-sidebar.scenario  cd0c713fe82c

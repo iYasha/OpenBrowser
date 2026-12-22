@@ -36,7 +36,7 @@ Commands for each piece are in [development.md](development.md#tests).
    kept binary at once (`OPENBROWSER_TEST_KEEP`): two checks passed alone and failed most of those runs.
 8. **What a closed issue shipped is pinned.** The test that proves an issue's fix carries
    `.bug("https://github.com/VictorKildahl/cra/issues/<n>")` (`// promise: #<n>` above a harness
-   func or an iPhone UI test in iOS/OpenBrowserUITests), and `Tests/promises.lock` holds a
+   func or an iPhone UI test in iOS/OpenBrowserUITests), and `Tests/promises/` holds a
    hash of each such test (`scripts/promises.py`, run by `scripts/test.sh` and by a hook before
    every `git push`). Changing, renaming or deleting one fails until `scripts/promises.py --update`;
    do that only when the issue's behaviour is meant to change, say why in the commit and tell the
@@ -121,6 +121,12 @@ a finding fails, and when one loses a finding the baseline comes down
 - `ui-ascii-ellipsis`: a string literal in the Mac app, OpenBrowserCore or the iPhone app with three periods after a
   word ("Search Spaces...") where the app writes "…". Arc's own three-period strings ("Find in page...", #1812) are
   listed in `ARC_ELLIPSES` with where each was measured.
+- `design-raw-radius`, `design-raw-duration`, `design-raw-font-size`, `design-raw-ink`: a number for one of those in a
+  view under `Sources/OpenBrowser/UI`, where OpenBrowserCore's `Design` tokens or the surface's measured enum belong
+  ([design-system.md](design-system.md)).
+- `design-circular-corner`: `NSBezierPath`/`CGPath` rounded rects, or a layer's corner with no `cornerCurve`.
+- `reduce-motion-direct-read`: Reduce Motion read around `ReduceMotion.isOn`, which scenarios can't switch.
+- `wait-before-readout`: a scenario's fixed `wait` before a readout that `until-log` can poll (see Scenarios).
 
 ## Faults
 
@@ -133,7 +139,7 @@ one. Every launch checks the sidebar and logs a fault for each broken link.
 
     scripts/scenario.sh fifty-tabs      # one
     scripts/scenario.sh all             # every one, about 6 minutes
-    OPENBROWSER_SCENARIO_SHARD=2/4 scripts/scenario.sh all   # every 4th from the 2nd (Nightly runs 4 per backdrop)
+    OPENBROWSER_SCENARIO_SHARD=2/6 scripts/scenario.sh all   # every 6th from the 2nd (Nightly runs 6 per backdrop)
     OPENBROWSER_LANES=3 scripts/scenario.sh all # the ones that don't take the screen 3 at a time, then the rest
     scripts/scenario.sh web-features    # what pages ask the browser for: a release's gate
 
@@ -143,6 +149,18 @@ directives (`wait`, `repeat`, `budget`, `helpers`, `relaunch`, `expect-log`, `sn
 folder, behind your windows (`OPENBROWSER_TEST_BACKGROUND`), with the fixture pages served from
 127.0.0.1. Logs, hitch log and snapshots land in `build/scenarios/<name>/`. Adding a journey
 is a text file; the invariants come for free.
+
+Read a state back with `until-log`, not a `wait` and `expect-log`. It asks again until the line comes, so a busy Mac
+gets the time it needs and any other goes on at once, and it prints how long it took:
+
+    # not this                                  # but this
+    wait 1.5                                    until-log openbrowser://debug?littleOrder=back little order back: little0 main0
+    openbrowser://debug?littleOrder=back
+    expect-log little order back: little0 main0
+
+Three cases keep a `wait`, with a comment on its line that says why: the passing time is the test (a tab sleeps,
+nothing may change), the line would match before the step too, so `until-log` would pass at once, or the command
+does something (a click, a `cdp` script), which `until-log` would do again.
 
 `web-features` runs the scenarios `Tests/web-features.tsv` names: every way a page reaches its browser (file
 pickers, print, dialogs, permission prompts, device choosers, full screen, sharing, payments, passkeys), each
@@ -204,10 +222,19 @@ compare that view with Arc 1:1 on screen, and put both in the PR.
 
 `.github/workflows/nightly.yml`: every scenario on both backdrop paths, the harnesses under
 AddressSanitizer, ThreadSanitizer and UBSan (`OPENBROWSER_TEST_SWIFTC_FLAGS`), 400 000 fuzzed inputs
-(`scripts/fuzz.sh`), and on Mondays mutation testing. Xcode's toolchain has no libFuzzer on
+(`scripts/fuzz.sh`), and on Sunday nights mutation testing. Xcode's toolchain has no libFuzzer on
 macOS, so the fuzzer mutates the fixtures itself with a fixed seed; a crash leaves its input
 in `build/fuzz/crash-input`. One job builds the release app and the eight scenario jobs share
 it; each runs its off-screen scenarios three at a time (`OPENBROWSER_LANES=3`).
+
+On a pull request, CI's debug build also runs the scenarios the change adds or edits, and for MCP
+code (`Sources/OpenBrowser/Services/MCP*`, OpenBrowserCore's `MCP*`, `Sources/OpenBrowserCLI/`) the real-app suites
+`Tests/mcp_integration.py`, `mcp_extended.py`, `mcp_agent.py` and `mcp_cli.py`
+(`scripts/ci-changes.sh` picks them). Neither blocks yet; their results are in the build job's
+summary, so a reviewer reads them there before running them again on a Mac.
+It also runs the scenarios `Tests/scenario-paths.tsv` maps to code the change touches (content
+blocking runs the blocked-frame and filter-list scenarios), since a PR rarely edits the scenarios
+that cover what it changes. When a PR breaks something its CI didn't run, add a row there.
 
 On GitHub's runners the scenarios run with `OPENBROWSER_BUDGETS=report`: budgets (stalls, memory, the
 recorder's cost) and snapshot differences go in the job summary but don't fail the job, because

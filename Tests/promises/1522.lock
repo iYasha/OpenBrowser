@@ -1,0 +1,4 @@
+#1522  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneLookTests.swift::glowFollowsTheSpaceColoursNotTheGlass  b61b09a995f3
+#1522  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneLookTests.swift::noGlowElsewhere  91d318b74e02
+#1522  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneLookTests.swift::theFocusedPaneGlowsOnADarkSpace  cd7a3434ed38
+#1522  Tests/Scenarios/split-gap-and-glow.scenario  1848d7ce735f

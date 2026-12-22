@@ -1846,6 +1846,38 @@ final class BrowseFollowUpTests: BrowserTestCase {
         XCTAssertTrue(app.staticTexts["browse-query"].waitForExistence(timeout: 8))
         XCTAssertEqual(app.staticTexts["browse-query"].label, "best pizza ovens")
     }
+
+    // promise: #2064
+    /// An elliptical follow-up chip ("what about next year" after "when is thanksgiving") carries
+    /// the earlier question's context into its search, answer and editable query capsule (#2064).
+    func testAnEllipticalFollowUpKeepsTheFirstQuestionsContext() {
+        launch(["-OpenBrowserFakeModel", "YES"])
+        let field = app.textFields["search-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.typeText("when is thanksgiving")
+        let chip = app.buttons["browse-for-me"].firstMatch
+        XCTAssertTrue(chip.waitForExistence(timeout: 5))
+        chip.tap()
+        XCTAssertTrue(app.webViews.staticTexts["About when is thanksgiving"].waitForExistence(timeout: 15))
+        let followUp = app.webViews.links["what about next year"]
+        for _ in 0..<4 where !followUp.isHittable { app.webViews.firstMatch.swipeUp() }
+        XCTAssertTrue(followUp.waitForExistence(timeout: 5), "the elliptical follow-up is offered")
+        settle(followUp)
+        followUp.tap()
+        XCTAssertTrue(app.staticTexts["browse-query"].waitForExistence(timeout: 8))
+        XCTAssertEqual(app.staticTexts["browse-query"].label, "what about next year")
+        XCTAssertTrue(app.webViews.staticTexts["About when is thanksgiving what about next year"].waitForExistence(timeout: 15),
+                      "the follow-up answer keeps the first question's context")
+        XCTAssertTrue(app.webViews.staticTexts["Alpha on when is thanksgiving what about next year"].exists,
+                      "the search query carried the first question's context")
+        let capsule = app.webViews.links["what about next year"].firstMatch
+        XCTAssertTrue(capsule.waitForExistence(timeout: 5))
+        settle(capsule)
+        capsule.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertEqual(field.value as? String, "when is thanksgiving what about next year",
+                       "editing the follow-up capsule keeps the full contextual query")
+    }
 }
 
 final class BrowseQueryEditTests: BrowserTestCase {
@@ -2196,6 +2228,27 @@ final class SpacesTests: BrowserTestCase {
             XCTAssertTrue(app.buttons["space-tab-Docs"].waitForExistence(timeout: 2))
             XCTAssertEqual(work.value as? String, "Open, star inside")
             keep("spaces-folder-icons-\(appearance)")
+            app.terminate()
+        }
+    }
+
+    /// A Space whose icon is a picture shows it in the bar, tinted as the Mac tints it, and a GitHub live folder wears
+    /// GitHub's mark as on the Mac. The bar showed "•" for the picture and the folder was plain.
+    func testPictureSpaceIconsAndLiveFolderIconsShowInTheSpaces() {
+        for appearance in ["light", "dark"] {
+            launch(["-OpenBrowserOpenURL", Self.page("First"), "-OpenBrowserSearch", "NO", "-OpenBrowserSyncDir", "demo", "-OpenBrowserDemoFolderIcons", "YES",
+                    "-OpenBrowserFolderGlyphReadout", "YES", "-OpenBrowserAppearance", appearance])
+            waitForPage("First")
+            app.buttons["bar-tabs"].tap()
+            XCTAssertTrue(app.buttons["bar-spaces"].waitForExistence(timeout: 5))
+            app.buttons["bar-spaces"].tap()
+            let noThanks = app.buttons["share-prompt-no-thanks"]
+            if noThanks.waitForExistence(timeout: 5) { noThanks.tap() }
+            let pulls = app.buttons["space-folder-Pull Requests"]
+            XCTAssertTrue(pulls.waitForExistence(timeout: 5))
+            XCTAssertEqual(pulls.value as? String, "Closed, openbrowser.github inside")
+            XCTAssertEqual(app.buttons["space-icon-Play"].value as? String, "picture, tinted")
+            keep("spaces-live-folder-picture-icon-\(appearance)")
             app.terminate()
         }
     }
@@ -2935,6 +2988,41 @@ final class PageBasicsTests: BrowserTestCase {
         XCTAssertGreaterThan(brightness, 200, "the page is white, not the app's black")
     }
 
+    // promise: #2245
+    /// A link to a Wallet pass named without .pkpass: the pass is known by its type, so it lands as a .pkpass. The pass is
+    /// unsigned (only Apple's certificate chain signs one Wallet takes), so it can't go to the Add Pass sheet and is
+    /// announced instead, still in Downloads. A real pass going straight to the sheet is on the release checklist.
+    func testAWalletPassIsKnownByItsTypeAndAnUnsignedOneIsStillKept() {
+        let page = "data:text/html,<meta name=viewport content=width=device-width><title>Check In</title><h1>Check In</h1>"
+            + "<a href=data:application/vnd.apple.pkpass;base64,UEsDBBQAAAAAAKailF1E0uIDEwAAABMAAAAJAAAAcGFzcy5qc29ueyJmb3JtYXRWZXJzaW9uIjoxfVBLAQIUAxQAAAAAAKailF1E0uIDEwAAABMAAAAJAAAAAAAAAAAAAACAAQAAAABwYXNzLmpzb25QSwUGAAAAAAEAAQA3AAAAOgAAAAAA download=boardingpass style=font-size:40px>Add to Wallet</a>"
+        launch(["-OpenBrowserOpenURL", page, "-OpenBrowserSearch", "NO"])
+        waitForPage("Check In")
+        app.webViews.links["Add to Wallet"].tap()
+        let toast = app.buttons["download-toast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 10), "a pass Wallet can't take is announced, not lost")
+        // A run before may have left one, so this one may be numbered.
+        XCTAssertTrue(toast.label.contains("boardingpass") && toast.label.hasSuffix(".pkpass"), toast.label)
+        keep("wallet-pass-unsigned")
+    }
+
+    // promise: #2282
+    /// A link to a bundle of Wallet passes (application/vnd.apple.pkpasses, a zip with one pass per passenger), as an
+    /// airline's "Add all to Apple Wallet" serves: both passes come out of it into one Add Passes sheet, as in Safari.
+    /// OpenBrowser only previewed the bundle. Wallet takes only passes Apple's chain signed, so `-OpenBrowserFakeWallet` stands an alert
+    /// in for the sheet that says how many passes it got; a real bundle going to Wallet is on the release checklist.
+    func testABundleOfWalletPassesFromThePageGoesToOneAddPassesSheet() {
+        let page = "data:text/html,<meta name=viewport content=width=device-width><title>Trip</title><h1>Trip</h1>"
+            + "<a href=data:application/vnd.apple.pkpasses;base64,UEsDBBQAAAAAAAAAIQBci3k9JAAAACQAAAARAAAAcGFzc2VuZ2VyMS5wa3Bhc3NQQVNTIE9ORSBQQVNTIE9ORSBQQVNTIE9ORSBQQVNTIE9ORSBQSwMEFAAAAAgAAAAhACfYINEQAAAAaAEAABYAAABsZWdzL3Bhc3NlbmdlcjIucGtwYXNzC3AMDlYICfdXCBhl0JIBAFBLAwQUAAAAAAAAACEA3o9Jzw0AAAANAAAAHAAAAF9fTUFDT1NYLy5fcGFzc2VuZ2VyMS5wa3Bhc3NyZXNvdXJjZSBmb3JrUEsDBBQAAAAAAAAAIQD1TISlCgAAAAoAAAAKAAAAcmVhZG1lLnR4dG5vdCBhIHBhc3NQSwECFAMUAAAAAAAAACEAXIt5PSQAAAAkAAAAEQAAAAAAAAAAAAAAgAEAAAAAcGFzc2VuZ2VyMS5wa3Bhc3NQSwECFAMUAAAACAAAACEAJ9gg0RAAAABoAQAAFgAAAAAAAAAAAAAAgAFTAAAAbGVncy9wYXNzZW5nZXIyLnBrcGFzc1BLAQIUAxQAAAAAAAAAIQDej0nPDQAAAA0AAAAcAAAAAAAAAAAAAACAAZcAAABfX01BQ09TWC8uX3Bhc3NlbmdlcjEucGtwYXNzUEsBAhQDFAAAAAAAAAAhAPVMhKUKAAAACgAAAAoAAAAAAAAAAAAAAIAB3gAAAHJlYWRtZS50eHRQSwUGAAAAAAQABAAFAQAAEAEAAAAA download=trip style=font-size:40px>Add all to Wallet</a>"
+        launch(["-OpenBrowserOpenURL", page, "-OpenBrowserSearch", "NO", "-OpenBrowserFakeWallet", "YES"])
+        waitForPage("Trip")
+        app.webViews.links["Add all to Wallet"].tap()
+        XCTAssertTrue(app.alerts["Add 2 Passes"].waitForExistence(timeout: 10),
+                      "the bundle's two passes, one stored and one deflated, go to one sheet, not a preview")
+        XCTAssertFalse(app.buttons["download-toast"].exists, "offered to Wallet, not only announced")
+        keep("wallet-passes-sheet")
+        app.alerts["Add 2 Passes"].buttons["Cancel"].tap()
+    }
+
     /// A download link saves the file, says so above the bar, and lists it under Settings ▸ Downloads;
     /// downloading it again keeps both, the second one numbered.
     func testADownloadIsSavedAnnouncedAndListed() {
@@ -2957,7 +3045,11 @@ final class PageBasicsTests: BrowserTestCase {
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'download-row-hello'"))
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 5))
         XCTAssertEqual(rows.count, 2)
-        XCTAssertTrue(app.buttons["download-row-hello 2.txt"].exists, "the second copy is numbered, not written over the first")
+        // The simulator's Downloads folder outlives a run, so a run before may have left hello.txt and numbered copies:
+        // the number is whatever is free, not always 2.
+        let names = rows.allElementsBoundByIndex.map(\.identifier)
+        XCTAssertEqual(Set(names).count, 2, "the second copy is numbered, not written over the first: \(names)")
+        XCTAssertTrue(names.contains { $0.range(of: #"^download-row-hello [0-9]+\.txt$"#, options: .regularExpression) != nil }, "\(names)")
         keep("downloads")
     }
 
@@ -3456,11 +3548,13 @@ final class WidgetGuideTests: BrowserTestCase {
         keep("widget-guide-1")
         app.buttons["widget-guide-next"].tap()
         sleep(2)
-        XCTAssertTrue(title.label.hasPrefix("Start by holding"))
+        // The whole sentence: a prefix let the italic word's debug dump through (Discussion #240).
+        XCTAssertEqual(title.label, "Start by holding anywhere on your home screen")
         keep("widget-guide-2")
         app.buttons["widget-guide-next"].tap()
         sleep(3)
-        XCTAssertTrue(title.label.contains("Add Widget"))
+        XCTAssertTrue(title.label.hasPrefix("Tap ") && title.label.hasSuffix(" Edit and select Add Widget"), title.label)
+        XCTAssertFalse(title.label.contains("("), "the hand is drawn, not described: \(title.label)")
         keep("widget-guide-3")
         app.buttons["widget-guide-next"].tap()
         XCTAssertFalse(title.waitForExistence(timeout: 2), "Done! closes the guide")

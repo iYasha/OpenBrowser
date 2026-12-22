@@ -1,0 +1,11 @@
+#287   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarHeaderLayoutTests.swift::moreMenuTones  7a9860447a0e
+#287   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarHeaderLayoutTests.swift::narrowAt208AndDown  0acf751de10f
+#287   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarHeaderLayoutTests.swift::regularDownTo214  41e084e26e84
+#287   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarHeaderLayoutTests.swift::switchesBetween212And211  2ed2d71a6b14
+#287   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarResizeTests.swift::aFastDragDoesNotSnap  c03fe38e45c8
+#287   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarResizeTests.swift::hidesUnder82AndComesBack  bf75b7fd9302
+#287   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarResizeTests.swift::snapsOnceItReaches228OnTheWayUp  24d244e3a59c
+#287   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarResizeTests.swift::snapsTo228OnTheWayDown  cb79f36fbf1d
+#287   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarResizeTests.swift::widthIsStartPlusDrag  cbccc015856c
+#287   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarWidthTests.swift::goesAsNarrowAsArc  30340528a3ff
+#287   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarWidthTests.swift::stopsWhereArcStops  ae33b5e97cd2

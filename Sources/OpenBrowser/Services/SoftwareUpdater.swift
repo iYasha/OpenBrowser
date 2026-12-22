@@ -101,6 +101,12 @@ final class SoftwareUpdater: NSObject {
 
     @ObservationIgnored private var bundleCheck: ScheduledWork?
 
+    @ObservationIgnored private var bundleCheckClock: Scheduler?
+
+    @ObservationIgnored private var bundleCheckIsActive: @MainActor () -> Bool = { NSApp?.isActive ?? false }
+
+    @ObservationIgnored private var bundleObservers: [NSObjectProtocol] = []
+
     /// "Downloads in progress" is up for Install and Relaunch.
     @ObservationIgnored private var askingAboutDownloads = false
 }
@@ -120,6 +126,10 @@ extension SoftwareUpdater {
     /// Shows the "An update is ready!" banner for `version` (screenshots, openbrowser://debug?bannerReady=).
     func debugReady(_ version: String?) { readyRelease = version.map { Release(version: $0, build: $0) } }
 
+    /// Shows "New OpenBrowser Version Available" for `version` as a scheduled check found it, with no answer for Sparkle
+    /// pending, as after Sparkle ended its session (dismissUpdateInstallation): openbrowser://debug?bannerFound= (#2002).
+    func debugFound(_ version: String?) { foundRelease = version.map { Release(version: $0, build: $0) } }
+
     /// What the "ready" banner says, and the toast says for a window whose sidebar is hidden.
     var notice: UpdateNotice? {
         UpdateNotice.current(ready: readyRelease?.version ?? replacedBy, found: foundRelease?.version, dismissed: bannerDismissed)
@@ -138,9 +148,9 @@ extension SoftwareUpdater {
 
     /// System ▸ About, next to Check for Updates while idle.
     var lastCheckSummary: String {
-        guard isAvailable else { return "Development builds don’t update." }
-        guard let date = updater?.lastUpdateCheckDate else { return "Not checked yet." }
-        return "Last checked " + RelativeDateTimeFormatter().localizedString(for: date, relativeTo: Date()) + "."
+        guard isAvailable else { return L10n.tr("Development builds don’t update.") }
+        guard let date = updater?.lastUpdateCheckDate else { return L10n.tr("Not checked yet.") }
+        return L10n.tr("Last checked \(RelativeDateTimeFormatter().localizedString(for: date, relativeTo: Date())).")
     }
 
     /// What's new on the "OpenBrowser updated!" card, tagged so the site can count visits from it.
@@ -187,6 +197,7 @@ extension SoftwareUpdater {
         watchInstalledBundle(clock: app.composition.clock)
         let d = UserDefaults.standard
         launchedByAutoUpdate = d.bool(forKey: Keys.autoRelaunch)
+            || ProcessInfo.processInfo.environment["OPENBROWSER_TEST_AUTO_UPDATE_LAUNCH"] == "1"
         d.removeObject(forKey: Keys.autoRelaunch)
         if let build = d.string(forKey: Keys.pendingBuild) {
             d.removeObject(forKey: Keys.pendingBuild)
@@ -221,26 +232,65 @@ extension SoftwareUpdater {
     /// Development builds too: scripts/build.sh replaces build/OpenBrowser.app under a running copy the same way.
     private func watchInstalledBundle(clock: Scheduler) {
         let info = Bundle.main.infoDictionary
-        runningBundle = (info?["CFBundleShortVersionString"] as? String).flatMap { short in
+        let version = (info?["CFBundleShortVersionString"] as? String).flatMap { short in
             (info?["CFBundleVersion"] as? String).map { InstalledBundle.Version(short: short, build: $0) }
         }
-        bundleCheck = clock.every(30) { [weak self] in self?.checkInstalledBundle() }
-        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.checkInstalledBundle() }
+        watchInstalledBundle(clock: clock, running: version)
+    }
+
+    func watchInstalledBundle(clock: Scheduler, running: InstalledBundle.Version?,
+                              isActive: @escaping @MainActor () -> Bool = { NSApp?.isActive ?? false }) {
+        bundleObservers.forEach(NotificationCenter.default.removeObserver)
+        bundleObservers.removeAll()
+        bundleCheck?.cancel()
+        bundleCheck = nil
+        runningBundle = running
+        bundleCheckClock = clock
+        bundleCheckIsActive = isActive
+        guard runningBundle != nil else { return }
+        updateBundleCheckTimer(active: isActive())
+        let nc = NotificationCenter.default
+        bundleObservers = [
+            nc.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.updateBundleCheckTimer(active: true)
+                    self?.checkInstalledBundle()
+                }
+            },
+            nc.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.updateBundleCheckTimer(active: false) }
+            },
+        ]
+    }
+
+    private func updateBundleCheckTimer(active: Bool) {
+        if active {
+            guard bundleCheck == nil, runningBundle != nil, let clock = bundleCheckClock else { return }
+            bundleCheck = clock.every(30) { [weak self] in
+                guard let self, self.bundleCheckIsActive() else { return }
+                self.checkInstalledBundle()
+            }
+        } else {
+            bundleCheck?.cancel()
+            bundleCheck = nil
         }
     }
 
-    /// Reads OpenBrowser.app's Info.plist on disk: every 30 s, when OpenBrowser comes forward, and at once when a page's
+    /// Reads OpenBrowser.app's Info.plist on disk: every 30 s while active, when OpenBrowser comes forward, and at once when a page's
     /// process ended (PerfCEF): one that can't start is how a replaced bundle shows itself first.
     func checkInstalledBundle() {
         guard let runningBundle else { return }
         let plist = Bundle.main.bundleURL.appendingPathComponent("Contents/Info.plist")
-        let onDisk = (try? Data(contentsOf: plist)).flatMap(InstalledBundle.Version.init(infoPlist:))
-        let version = InstalledBundle.replacement(running: runningBundle, onDisk: onDisk)
-        guard version != replacedBy else { return }
-        replacedBy = version
-        if let version {
-            OpenBrowserLog.note("updater: OpenBrowser.app on disk is \(version) (\(onDisk?.build ?? "")), not this copy; restart offered")
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let onDisk = (try? Data(contentsOf: plist)).flatMap(InstalledBundle.Version.init(infoPlist:))
+            let version = InstalledBundle.replacement(running: runningBundle, onDisk: onDisk)
+            DispatchQueue.main.async {
+                guard let self, version != self.replacedBy else { return }
+                self.replacedBy = version
+                if let version {
+                    OpenBrowserLog.note("updater: OpenBrowser.app on disk is \(version) (\(onDisk?.build ?? "")), not this copy; restart offered")
+                }
+            }
         }
     }
 
@@ -336,12 +386,15 @@ extension SoftwareUpdater {
     }
 
     /// The banner's close button. A found update is answered "later" so Sparkle goes back
-    /// to its schedule; the others hide until the next launch.
+    /// to its schedule; the others hide until the next launch. The found one goes whether or
+    /// not Sparkle still waits for that answer: once its session was over there was nothing to
+    /// answer, and the banner couldn't be dismissed (#2002).
     func dismissBanner() {
         if readyRelease != nil {
             bannerDismissed = true
         } else if foundRelease != nil {
             dismissWindowAction()
+            foundRelease = nil
         } else {
             updatedTo = nil
         }
@@ -453,7 +506,7 @@ extension SoftwareUpdater {
             let started = Date()
             let poll = Timer(timeInterval: 0.25, repeats: true) { timer in
                 MainActor.assumeIsolated {
-                    guard let dialog = AppDialog.presented, dialog.title == "Downloads in progress", let panel = dialog.window else {
+                    guard let dialog = AppDialog.presented, dialog.title == L10n.tr("Downloads in progress"), let panel = dialog.window else {
                         if Date().timeIntervalSince(started) > 5 { timer.invalidate(); OpenBrowserLog.note("\(label): no question") }
                         return
                     }

@@ -1,0 +1,5 @@
+#1649  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabGroupEditsTests.swift::newFolderGoesLastInPinned  59c4add40a6e
+#1649  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabGroupEditsTests.swift::newFoldersAtTheTopIsOffUnlessChosen  7fb23d553893
+#1649  Tests/Scenarios/new-folder-at-top-setting.scenario  170f4beb984b
+#1649  Tests/Scenarios/new-folder-end-of-pinned.scenario  4554a2cb425f
+#1649  Tests/StoreTests.swift::newFolderGoesToTheEndOfPinned  d2634eb90664

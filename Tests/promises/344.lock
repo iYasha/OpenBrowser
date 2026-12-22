@@ -1,0 +1,6 @@
+#344   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarAddressEditTests.swift::aPinnedTabSendsAnotherHostToANewTab  819eca7bd59d
+#344   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarAddressEditTests.swift::clickEditsInPlaceOnlyWhenTurnedOnAndATabIsSelected  7ce859aa5f0a
+#344   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarAddressEditTests.swift::returnLoadsAnAddressOrASearchInTheTab  6f7752bd45a0
+#344   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarAddressEditTests.swift::settingDefaultsOffAndRoundTrips  404fb5a70c06
+#344   Tests/Scenarios/sidebar-address-edit-in-place.scenario  0b7674a4912f
+#344   Tests/Scenarios/sidebar-address-opens-command-bar.scenario  a261281a1bf8

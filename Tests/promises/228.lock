@@ -1,0 +1,4 @@
+#228   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarModelTests.swift::localServersStartInDeveloperMode  592b5dc1c206
+#228   Tests/Scenarios/localhost-developer-mode.scenario  5b36b4682619
+#228   Tests/Scenarios/manifest-v2-extensions.scenario  7b3b0c59b17b
+#228   Tests/StoreTests.swift::chromiumManifestV2Import  bf235b11b6d1

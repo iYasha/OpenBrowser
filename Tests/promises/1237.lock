@@ -1,0 +1,4 @@
+#1237  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoriteTileShadowTests.swift::theOpenTileCastsArcsSoftShadow  d68ef46881e2
+#1237  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoriteTileShadowTests.swift::theShadowNeverShowsUnderTheTile  98ac0530a5d6
+#1237  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoriteTileShadowTests.swift::tilesThatArentOpenCastNone  018dde66a35a
+#1237  Tests/Scenarios/favorite-tile-shadow.scenario  56fa502c9d9b

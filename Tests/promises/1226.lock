@@ -1,0 +1,6 @@
+#1226  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EmptyPaneBarTests.swift::aBarNotOpenedForAnEmptyPaneClosesNothing  34d4802add9c
+#1226  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EmptyPaneBarTests.swift::aPaneThatHasAPageStays  2ccb0837b31f
+#1226  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EmptyPaneBarTests.swift::aPickLeavesThePaneToBeFilled  8ccab59dcfd4
+#1226  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EmptyPaneBarTests.swift::dismissingTheBarClosesTheEmptyPane  ac3a66d08801
+#1226  Tests/Scenarios/split-empty-pane-click.scenario  171b1873c0ef
+#1226  Tests/Scenarios/split-empty-pane-escape.scenario  e336015d8c66

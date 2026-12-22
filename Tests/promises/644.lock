@@ -1,0 +1,4 @@
+#644   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FileMenuTests.swift::closeTabClosesWhatIsInFront  b819c9435ef5
+#644   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ModelFixtureTests.swift::newWindowsTakeTheLastSidebarChoice  87e1f3801f3d
+#644   Tests/Scenarios/new-window-sidebar.scenario  d84dde7cebb5
+#644   Tests/StoreTests.swift::newWindowsTakeTheLastSidebarChoice  850dee2335df

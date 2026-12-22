@@ -1,0 +1,5 @@
+#2247  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselHoverTests.swift::aTextBoxIsOutlinedRoundItsTextNotItsBox  a9b485b36492
+#2247  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselHoverTests.swift::emptyLinesBelowTheTextAreLeftOut  34e8cc293d1c
+#2247  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselHoverTests.swift::everyItemShowsTheHandWithThePointerTool  da0322d54fef
+#2247  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselHoverTests.swift::onlyAnUnpickedTextBoxUnderThePointerToolIsOutlined  f49b80815164
+#2247  Tests/EaselCanvasTests.swift::hoverLikeArc  28a4ce006bf6

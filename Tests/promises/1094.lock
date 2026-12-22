@@ -1,0 +1,4 @@
+#1094  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarKeepOutTests.swift::aSecondRevealCurrentTabSlidesItBack  0353f6f89f88
+#1094  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarKeepOutTests.swift::escOrAClickOutsideSlidesARevealBack  02e97abe03fd
+#1094  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarKeepOutTests.swift::revealCurrentTabHoldsItThreeSeconds  69978b10c434
+#1094  Tests/Scenarios/reveal-tab-hidden-sidebar.scenario  a80f6ad5246a

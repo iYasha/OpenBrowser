@@ -1,0 +1,10 @@
+#1400  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarAddressFieldTests.swift::aPagesAddressHasNoMagnifier  2c3083c2cc15
+#1400  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarAddressFieldTests.swift::anEmptyFieldReadsSearchBehindAMagnifier  73b9c7984760
+#1400  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarAddressFieldTests.swift::theMagnifiersHandleIsShort  a28a894d10d3
+#1400  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarAddressFieldTests.swift::thePlaceholderIsDimmed  8527718cf1b4
+#1400  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarAddressFieldTests.swift::thePlaceholderIsMediumAndAnAddressRegular  ba28c75eab86
+#1400  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarHeaderLayoutTests.swift::theNarrowHeadersNavSits4ptIn  61641051fd60
+#1400  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToolbarCompositionTests.swift::theAddressPillsButtonsTakeTheNavigationsWeight  c49de6b7cb69
+#1400  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToolbarCompositionTests.swift::theEmptyBarsPlaceholderIsMedium  0d6a10ee1a4d
+#1400  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToolbarCompositionTests.swift::theNavigationGlyphsAreBiggerAndHeavier  b067897547ad
+#1400  Tests/Scenarios/sidebar-empty-search-field.scenario  2cff00ac6c97

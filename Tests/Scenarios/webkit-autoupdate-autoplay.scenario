@@ -1,0 +1,27 @@
+# promise: #2298
+# An unattended automatic update restart keeps WebKit pages suspended until the user clicks or presses a key inside
+# them, so a paused video tab never resumes playing audio while OpenBrowser is in the background. Activating OpenBrowser alone disarms
+# the guard for future pages without unsuspending already-restored tabs.
+requires screen
+env OPENBROWSER_TEST_AUTO_UPDATE_LAUNCH=1
+budget rss=900 stalls50=40
+pace 0.5
+seed settings.json {"hasSeenImportPrompt":true,"toolbarDefaultMigrated":true,"showToolbar":false}
+openbrowser://debug?windowSize=1200x800
+openbrowser://open?url=${WEBKIT}/autoplay-sound.html?autoupdate
+expect-log webkit media: suspended on automatic update launch until user interacts
+expect-log POST /autoupdate-autoplay-NotAllowedError
+reject-log POST /autoupdate-autoplay-allowed
+wait 1
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"document.getElementById('v').paused"}
+expect-log OpenBrowser cdp Runtime.evaluate .*"value":true
+openbrowser://debug?activate=1
+wait 1
+reject-log webkit media: resumed
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"document.getElementById('v').paused"}
+expect-log OpenBrowser cdp Runtime.evaluate .*"value":true
+openbrowser://debug?clickAt=760,400
+expect-log webkit media: resumed after user interaction
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"document.getElementById('v').play().then(()=>'playing',e=>e.name)","awaitPromise":true}
+expect-log OpenBrowser cdp Runtime.evaluate .*"value":"playing"
+reject-log fault:

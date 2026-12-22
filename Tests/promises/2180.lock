@@ -1,0 +1,5 @@
+#2180  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TidyTabsTests.swift::manualHeaderRequiresLooseTodayTabsAndKeepsSidebarOrder  d5ed6de1b84a
+#2180  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TidyTabsTests.swift::manualHeaderSettingIsOptInAndSurvivesSavingAndSync  d5e78e2855af
+#2180  Tests/Scenarios/manual-tab-header-default.scenario  5506b1cd5b08
+#2180  Tests/Scenarios/manual-tab-header.scenario  e88e16202474
+#2180  Tests/TidyTabsServiceTests.swift::manualHeaders  942be6e442e7

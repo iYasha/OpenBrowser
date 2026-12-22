@@ -29,15 +29,25 @@ struct UpdatePrewarmTests {
         #expect(UpdatePrewarm.pick([], version: "0.1.42", bundleID: id) == nil)
     }
 
-    @Test func helpersRunToo() {
+    @Test(.bug(id: "crash-update-relaunch-library-denied"))
+    func helpersRunToo() {
         // Each helper app is its own program, checked on its first start; frameworks are not run.
-        let entries = ["Chromium Embedded Framework.framework", "OpenBrowser Helper (GPU).app", "OpenBrowser Helper.app",
-                       "Sparkle.framework", "OpenBrowser Helper (Renderer).app"]
-        #expect(UpdatePrewarm.helperExecutables(frameworkEntries: entries) == [
-            "Contents/Frameworks/OpenBrowser Helper (GPU).app/Contents/MacOS/OpenBrowser Helper (GPU)",
-            "Contents/Frameworks/OpenBrowser Helper (Renderer).app/Contents/MacOS/OpenBrowser Helper (Renderer)",
-            "Contents/Frameworks/OpenBrowser Helper.app/Contents/MacOS/OpenBrowser Helper",
+        // They are in the framework's Helpers folder, beside Chrome's tools, which aren't run.
+        let entries = ["OpenBrowser Helper (Aperitif Renderer).app", "OpenBrowser Helper (GPU).app", "OpenBrowser Helper.app",
+                       "app_mode_loader", "chrome_crashpad_handler", "web_app_shortcut_copier"]
+        let helpers = "Contents/Frameworks/OpenBrowser Framework.framework/Versions/Current/Helpers"
+        #expect(UpdatePrewarm.helpersFolder(framework: "OpenBrowser Framework") == helpers)
+        #expect(UpdatePrewarm.helperExecutables(in: helpers, entries: entries) == [
+            "\(helpers)/OpenBrowser Helper (Aperitif Renderer).app/Contents/MacOS/OpenBrowser Helper (Aperitif Renderer)",
+            "\(helpers)/OpenBrowser Helper (GPU).app/Contents/MacOS/OpenBrowser Helper (GPU)",
+            "\(helpers)/OpenBrowser Helper.app/Contents/MacOS/OpenBrowser Helper",
         ])
+        let vendor = UpdatePrewarm.helpersFolder(framework: "Cra Framework")
+        #expect(UpdatePrewarm.helperExecutables(in: vendor, entries: ["Cra Helper.app"]) == [
+            "Contents/Frameworks/Cra Framework.framework/Versions/Current/Helpers/Cra Helper.app/Contents/MacOS/Cra Helper"
+        ])
+        // Started without it, a helper would start a browser.
+        #expect(UpdatePrewarm.helperArguments == ["--version"])
     }
 
     @Test func runsAtOnceThenEveryTwentyMinutes() {

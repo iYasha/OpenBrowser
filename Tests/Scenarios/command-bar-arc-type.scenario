@@ -19,7 +19,7 @@ wait 1
 openbrowser://debug?commandBarRows=open
 expect-log OpenBrowser command bar rows open: open=1 mode=newTab selected=0 tab:\S+n=first
 openbrowser://debug?commandBarType=0
-expect-log command bar type 0: field=18 medium selection=row title=13 medium trailing=13 medium arrow=arc 12\.1x12\.4$
+expect-log command bar type 0: field=18 medium selection=subtitle title=13 medium trailing=13 medium arrow=arc 12\.1x12\.4$
 
 # ⌃Tab with ⌃ held: the bar closes as the switcher comes up.
 openbrowser://debug?switcherKeysHeld=control

@@ -1,0 +1,3 @@
+#345   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PinnedIconClickTests.swift::doubleClickGoesBackWithoutRenaming  f5a63de2bbd3
+#345   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PinnedIconClickTests.swift::otherClicksAreTheRows  e275e62fc4df
+#345   Tests/Scenarios/pinned-icon-double-click.scenario  bba061cd4dcd

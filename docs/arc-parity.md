@@ -729,9 +729,8 @@ space, read frame by frame (OpenBrowserCore `NewSpaceSwipe`; the app's `NewSpace
   D(1 − 1/(0.15 x / D + 1)) with x half the fingers' travel). It is about a quarter as giving as the
   band OpenBrowser's space swipe has past its other end, so the ring fills slowly: about 330 pt of fingers
   in a 254 pt sidebar. OpenBrowser uses it past the last space (`NewSpaceSwipe.overscroll`).
-- The disc's colours follow the app's appearance, not the space's: in macOS Dark Mode it is white
-  on every space (the recording's dark space, and other spaces by the report of the Arc user this
-  was built with). The catalog's light variant wasn't seen.
+- A partial pull on a dark purple Space showed a blue disc and a near-white plus.
+  The colour rule remains open. See the [edge feedback measurements](arc-reverse-engineering.md#pulling-past-the-last-space-arc-1177-19-dec-2026).
 - Not known: the strip's width in Arc's layout, and whether that band's D is the page's width (the
   fit gave 215 pt; over this range it hardly matters).
 

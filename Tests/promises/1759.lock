@@ -1,0 +1,7 @@
+#1759  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CommandBarShortcutTests.swift::theTabSwitchersShortcutsCloseTheBarAtOnce  72948becc763
+#1759  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CommandBarTypeTests.swift::rowsAreThirteenPointMediumAsInArc  3dee47edb30b
+#1759  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CommandBarTypeTests.swift::theArrowIsArcsSizeAndCentredOnItsTile  e3a83d95b735
+#1759  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CommandBarTypeTests.swift::theArrowPointsRightWithArmsAtFortyFiveDegrees  d6301aa26f84
+#1759  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CommandBarTypeTests.swift::theFieldKeepsArcsEighteenPointMedium  180c48957a86
+#1759  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CommandBarTypeTests.swift::theFieldsSelectionTakesTheSpacesSubtitleColour  962226e7813b
+#1759  Tests/Scenarios/command-bar-arc-type.scenario  a0168ac4f317

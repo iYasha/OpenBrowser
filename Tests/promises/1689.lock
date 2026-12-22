@@ -1,0 +1,5 @@
+#1689  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarBackdropTests.swift::theBaseCoversOnlyTheReveal  a8783cd4cc4e
+#1689  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarBackdropTests.swift::theBaseIsGoneWhileThePanelStillSlides  d3f9a890a562
+#1689  Tests/FloatingSidebarTests.swift::groundBaseLeavesOnceOut  96c0d8a3a677
+#1689  Tests/Scenarios/floating-sidebar-page-tint.scenario  8393aa5b66bd
+#1689  Tests/Scenarios/floating-sidebar-tinted-while-sliding.scenario  a05912bff502

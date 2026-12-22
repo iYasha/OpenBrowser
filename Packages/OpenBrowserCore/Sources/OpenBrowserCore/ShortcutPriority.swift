@@ -5,8 +5,8 @@ import Foundation
 /// (`overrideWebView`, `promptAfterConsumedByWebView`, `low`), as keybindings.json stores them.
 ///
 /// OpenBrowser hears a key twice around the page (engine/chromium/openbrowser/bridge.mm, patches/openbrowser-keys.patch): before the
-/// page sees it (as CEF's OnPreKeyEvent gave it), and again if the page left it alone (OnKeyEvent). Prefer OpenBrowser takes it
-/// at the first point; Prefer Websites only at the second; Use Both gives the page the first press
+/// page sees it (the delegate's handleKeyEvent), and again if the page left it alone (handleUnhandledKeyEvent).
+/// Prefer OpenBrowser takes it at the first point; Prefer Websites only at the second; Use Both gives the page the first press
 /// and takes the next one when the page kept the first (UseBothPresses).
 public enum ShortcutPriority: String, CaseIterable, Codable, Hashable, Sendable {
     case preferOpenBrowser = "overrideWebView"
@@ -16,18 +16,18 @@ public enum ShortcutPriority: String, CaseIterable, Codable, Hashable, Sendable 
     /// The pop-up's item: Arc's names, with OpenBrowser for Arc.
     public var title: String {
         switch self {
-        case .preferOpenBrowser: "Prefer OpenBrowser"
-        case .useBoth: "Use Both"
-        case .preferWebsites: "Prefer Websites"
+        case .preferOpenBrowser: L10n.tr("Prefer OpenBrowser")
+        case .useBoth: L10n.tr("Use Both")
+        case .preferWebsites: L10n.tr("Prefer Websites")
         }
     }
 
     /// The line under the pop-up: Arc's wording, with OpenBrowser for Arc.
     public var subtitle: String {
         switch self {
-        case .preferOpenBrowser: "When shortcuts conflict, OpenBrowser wins."
-        case .useBoth: "Press this shortcut once to use the website’s shortcut. Press it twice to use OpenBrowser’s shortcut."
-        case .preferWebsites: "When shortcuts conflict, the website wins."
+        case .preferOpenBrowser: L10n.tr("When shortcuts conflict, OpenBrowser wins.")
+        case .useBoth: L10n.tr("Press this shortcut once to use the website’s shortcut. Press it twice to use OpenBrowser’s shortcut.")
+        case .preferWebsites: L10n.tr("When shortcuts conflict, the website wins.")
         }
     }
 
@@ -42,12 +42,34 @@ public enum ShortcutPriority: String, CaseIterable, Codable, Hashable, Sendable 
         }
     }
 
-    /// Each action's priority until the user picks one: what OpenBrowser did before the choice existed.
-    /// The actions OpenBrowser took before the page (Chrome calls them reserved) prefer OpenBrowser, the rest prefer
-    /// websites, as in Chrome.
-    public static func defaultPriority(for action: String) -> ShortcutPriority {
-        preferOpenBrowserByDefault.contains(action) ? .preferOpenBrowser : .preferWebsites
+    /// Does OpenBrowser take a press of `action` typed in DevTools before they see it? Only the shortcut that closes them, also
+    /// with Use Both: DevTools are no website whose shortcut comes first, and ⇧⌘D is their "Restore last dock
+    /// position", so the first press moved them and only the second closed them (#2414). The rest of a Use Both
+    /// shortcut's presses go to DevTools first, as to a page.
+    public func takesBeforeDevTools(_ action: String) -> Bool {
+        self != .preferWebsites && action == "devTools"
     }
+
+    /// Each action's priority until the user picks one: Arc's for the actions Arc has (`arcDefaults`, #2135).
+    /// OpenBrowser's own do what OpenBrowser did before the choice existed: the ones it took before the page (Chrome calls
+    /// them reserved) prefer OpenBrowser, the rest prefer websites, as in Chrome.
+    public static func defaultPriority(for action: String) -> ShortcutPriority {
+        arcDefaults[action] ?? (preferOpenBrowserByDefault.contains(action) ? .preferOpenBrowser : .preferWebsites)
+    }
+
+    /// Where Arc 1.178's Settings ▸ Shortcuts has each shortcut that differs from OpenBrowser's rule above, read row
+    /// by row in Arc on 19 Dec 2026 (GitHub #2135, giladgd). The rest of Arc's match the rule already.
+    /// Go Back and Forward stay Prefer Websites: OpenBrowser gives an action one priority, and Arc's alternates
+    /// (⌘← and ⌘→, which move the caret in a text field) prefer websites; ⌘[ and ⌘] prefer Arc there.
+    public static let arcDefaults: [String: ShortcutPriority] = {
+        var d: [String: ShortcutPriority] = [:]
+        for a in ["toggleSidebar", "toggleToolbar", "addSplitView", "closeSplitPane", "devTools", "inspectElement",
+                  "pinTab", "print", "viewSource", "joinNextMeeting", "toggleDeveloperMode", "revealTab"] { d[a] = .useBoth }
+        d["copyURLQuote"] = .preferOpenBrowser
+        for a in ["nextSpace", "previousSpace", "settings", "newBlankWindow", "jsConsole", "openLibrary", "clearToday",
+                  "viewArchive"] + (1...9).flatMap({ ["item\($0)", "space\($0)"] }) { d[a] = .preferWebsites }
+        return d
+    }()
 
     /// The shortcuts OpenBrowser took before the page saw them before #374 (AppDelegate.reservedActions).
     /// Copy URL is among them like Arc's: Google Docs takes ⇧⌘C for its word count (GitHub #194).
@@ -66,17 +88,21 @@ public enum ShortcutPriority: String, CaseIterable, Codable, Hashable, Sendable 
 
 /// Use Both's memory between key presses (Arc's `promptAfterConsumedByWebView`, #374). The first press
 /// of a shortcut goes to the page. If the page leaves it, it comes back and OpenBrowser runs it as with Prefer
-/// Websites. If the page keeps it (nothing came back `answerTime` after the press), OpenBrowser says so with
+/// Websites. If the page keeps it (nothing came back `offerAfter` after the press), OpenBrowser says so with
 /// a toast ("Press ⌘W again to Close Tab"), and the next press of that shortcut while the offer stands
 /// is OpenBrowser's, taken before the page sees it.
 ///
-/// Chromium has no signal for a key the page used; a key it didn't use comes back through CEF's
-/// OnKeyEvent right after the renderer answers, so a press that hasn't come back by `answerTime`
+/// Chromium has no signal for a key the page used; a key it didn't use comes back through the delegate's
+/// handleUnhandledKeyEvent right after the renderer answers, so a press that hasn't come back by `offerAfter`
 /// counts as kept. If a slow page's answer comes later after all, OpenBrowser still runs the shortcut then
 /// and drops the offer (`pageLeft`).
 public struct UseBothPresses: Equatable, Sendable {
-    /// How long a page has to hand a press back before OpenBrowser counts it as the page's.
+    /// How long a page has to hand a press back before OpenBrowser counts it as the page's (the Peek's Esc waits as long, #520).
     public static let answerTime: TimeInterval = 0.5
+    /// When the toast offers the shortcut: Arc's comes about at once, OpenBrowser's came only after `answerTime` (#2135).
+    /// Chromium hands a key the page left alone back as soon as the renderer has run its handlers, well inside
+    /// this; a slower page's answer still runs the shortcut and takes the toast away (`pageLeft`).
+    public static let offerAfter: TimeInterval = 0.2
 
     struct Press: Equatable, Sendable {
         var action: String
@@ -106,12 +132,22 @@ public struct UseBothPresses: Equatable, Sendable {
 
     /// The page left the press of `action` alone (OnKeyEvent): OpenBrowser runs the shortcut, and there is
     /// nothing to offer.
-    public mutating func pageLeft(_ action: String) {
+    /// Returns true when an offer of it stood: the toast that made it goes too (#2135).
+    @discardableResult
+    public mutating func pageLeft(_ action: String) -> Bool {
         if waiting?.action == action { waiting = nil }
-        if offered?.action == action { offered = nil }
+        guard offered?.action == action else { return false }
+        offered = nil
+        return true
     }
 
-    /// `answerTime` after the press of `action` at `pressedAt`: true when the page kept it. OpenBrowser then
+    /// The toast's words after the keys' cap, as Arc's "[⌘S] again to Hide Sidebar" (#2135): the action's
+    /// name without a menu's "…".
+    public static func againText(_ action: String) -> String {
+        "again to " + action.trimmingCharacters(in: CharacterSet(charactersIn: "…"))
+    }
+
+    /// `offerAfter` after the press of `action` at `pressedAt`: true when the page kept it. OpenBrowser then
     /// offers the shortcut until `now + offerTime` (the toast's time on screen).
     public mutating func pageKept(_ action: String, pressedAt: TimeInterval, now: TimeInterval, offerTime: TimeInterval) -> Bool {
         guard let w = waiting, w == Press(action: action, time: pressedAt) else { return false }

@@ -1,0 +1,8 @@
+#495   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BackToReferrerTests.swift::backOnALittleWindowsFirstPageClosesIt  2555aa88aabe
+#495   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BackToReferrerTests.swift::fingersRightGoBackLeftGoForward  73742ed90c9d
+#495   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BackToReferrerTests.swift::historyComesFirstAndNothingElseCloses  d27de1fdaa3f
+#495   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BackToReferrerTests.swift::shortVerticalOrTakenBackSwipesDoNothing  29eee105cac3
+#495   Tests/Scenarios/little-window-back-inactive.scenario  4f0615902cd2
+#495   Tests/Scenarios/little-window-bar-swipe.scenario  7da96caf994a
+#495   Tests/Scenarios/little-window-swipe-back.scenario  205b9e41eed8
+#495   Tests/Scenarios/little-window-typed-back.scenario  c393d7c848d0

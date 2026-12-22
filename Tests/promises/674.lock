@@ -1,0 +1,2 @@
+#674   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileTests.swift::appSettingsUsesFullHeightOnIPadAndKeepsMediumOnIPhone  103232c8c4cf
+#674   iOS/OpenBrowserUITests/BrowserTests.swift::testAppSettingsOpensTallOnIPadAndHalfOnIPhone  090218016f37

@@ -20,7 +20,7 @@ expect-log work cookie: \[who=work\]
 openbrowser://debug?tabMenu=1&label=home
 expect-log tab menu home Move to: .*\|──\|Open in Container ▸$
 openbrowser://debug?containerSpaces=start
-expect-log container spaces start: Home profile=Default offers=1 containerTabs=1 \| Acme profile=Acme offers=0 containerTabs=0$
+expect-log container spaces start: Home profile=Default offers=1 containerTabs=1 \| Acme profile=Acme offers=1 containerTabs=0$
 # Air Traffic Control sends the Work tab's link to Acme: it loads in Acme's profile, not in Work.
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"String(!!window.open('${PAGE}?n=routed'))","userGesture":true}
 wait 3
@@ -30,15 +30,13 @@ openbrowser://debug?rowContainer=routed&row=n=routed
 expect-log row container routed: none bar=none folder=Profile [0-9A-F-]+$
 openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"'routed cookie: ['+document.cookie+']'"}
 expect-log routed cookie: \[\]
-# Acme's tab menu has no Open in Container ▸, and nothing puts its tab in one.
+# Acme's tab menu has Move to Container dimmed, with why under it (Macstein23, 18 Dec), and nothing puts its tab in one.
 openbrowser://debug?tabMenu=1&label=acme
-expect-log tab menu acme: .*\|Duplicate\|Move to ▸\|──
-expect-log tab menu acme Move to: Space:.*\|Folder:\|New Folder$
-reject-log tab menu acme Move to: .*Open in Container
+expect-log tab menu acme: .*\|Duplicate\|Move to ▸\|Move to Container ▸\|Move to Folder ▸\|
 openbrowser://debug?rowContainer=refused&row=n=routed&move=Work
 expect-log row container refused: none bar=none folder=Profile [0-9A-F-]+$
 openbrowser://debug?containerSpaces=routed
-expect-log container spaces routed: Home profile=Default offers=1 containerTabs=1 \| Acme profile=Acme offers=0 containerTabs=0$
+expect-log container spaces routed: Home profile=Default offers=1 containerTabs=1 \| Acme profile=Acme offers=1 containerTabs=0$
 # An ext+container: link asked for while Acme is in front opens in Home, the space on Default.
 openbrowser://debug?externalURL=ext%2Bcontainer%3Aname%3Dwork%26url%3D${PAGE}%253Fn%253Dlinked
 expect-log container link from another app offers 127\.0\.0\.1 in existing container$
@@ -58,7 +56,7 @@ wait 1
 openbrowser://debug?answerDialog=Move to a space on Default
 expect-log container question Home: moved 2 to Containers profile=Default$
 openbrowser://debug?containerSpaces=moved
-expect-log container spaces moved: Home profile=Acme offers=0 containerTabs=0 \| Acme profile=Acme offers=0 containerTabs=0 \| Containers profile=Default offers=1 containerTabs=2$
+expect-log container spaces moved: Home profile=Acme offers=1 containerTabs=0 \| Acme profile=Acme offers=1 containerTabs=0 \| Containers profile=Default offers=1 containerTabs=2$
 # Air Traffic Control asked nothing about Acme: its link took Acme's profile, as Toni asked.
 reject-log container question Acme:
 reject-log fault:

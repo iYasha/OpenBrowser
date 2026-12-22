@@ -32,6 +32,7 @@ enum DialogTests {
         checkKeyBadges()
         checkReturnGlyphAtEveryScale()
         checkLightSheet()
+        checkPanelDrawnInAnotherWindow()
         let parent = NSWindow(contentRect: NSRect(x: -10000, y: -10000, width: 900, height: 700),
                               styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         parent.isReleasedWhenClosed = false
@@ -120,6 +121,7 @@ enum DialogTests {
         }
         expect(confirmation.runModal(over: parent) == .alertSecondButtonReturn, "a synchronous sheet returns Cancel after native dismissal")
         expect(parent.attachedSheet == nil, "the synchronous sheet leaves no attached modal behind")
+        checkQuitKeyAgain(over: parent)
 
         let externallyDismissed = AppDialog(title: "Rename your Profile", actions: [DialogAction("Save"), .cancel], input: "Work")
         var externalResponse: NSApplication.ModalResponse?
@@ -177,6 +179,26 @@ enum DialogTests {
         RunLoop.current.perform(inModes: [.modalPanel]) { MainActor.assumeIsolated { errorWindow.sendEvent(key(53, window: errorWindow)) } }
         expect(error.runModal(over: nil) == .alertFirstButtonReturn, "Escape acknowledges a one-button error")
         print("Dialogs: \(checks) checks passed")
+    }
+
+    /// A panel whose content is drawn in another window (the floating sidebar in the browser window) hangs a sheet asked
+    /// from it on that window, and the sheet still counts as asked from the sidebar, which keeps it out under the dim
+    /// (#1519). Asked over the window, it hung there as any sheet does and sent the sidebar away (#1841's rule).
+    @MainActor
+    private static func checkPanelDrawnInAnotherWindow() {
+        let browser = NSWindow(contentRect: NSRect(x: -10000, y: -10000, width: 900, height: 700),
+                               styleMask: [.titled], backing: .buffered, defer: false)
+        browser.isReleasedWhenClosed = false
+        let panel = DrawnElsewherePanel(contentRect: NSRect(x: 0, y: 0, width: 260, height: 600), styleMask: [.borderless],
+                                        backing: .buffered, defer: false)
+        panel.drawnIn = browser
+        expect(DialogPanel.host(for: panel) === browser, "a panel drawn in the browser window hands its sheets to that window")
+        let sheet = DialogPanel(over: panel, content: Text("Delete?"))
+        expect(sheet.askedFromSidebar, "a sheet asked from a panel drawn in the window counts as asked from the sidebar")
+        let plain = DialogPanel(over: browser, content: Text("Quit?"))
+        expect(!plain.askedFromSidebar, "a sheet asked over the window itself doesn't")
+        panel.drawnIn = nil
+        expect(DialogPanel.host(for: panel) === panel, "drawn in no other window, the panel keeps its own sheets")
     }
 
     @MainActor
@@ -633,6 +655,29 @@ enum DialogTests {
         return window
     }
 
+    /// ⌘Q again while "Quit OpenBrowser?" runs modal answers Quit, as Arc's "Quit Arc?" takes it; the Quit menu item is off
+    /// meanwhile, so the sheet reads the key. A held first ⌘Q's auto-repeats don't: the question stays for an answer.
+    @MainActor
+    private static func checkQuitKeyAgain(over parent: NSWindow) {
+        func commandQ(_ window: NSWindow, repeat: Bool) -> NSEvent {
+            NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 1, windowNumber: window.windowNumber,
+                             context: nil, characters: "q", charactersIgnoringModifiers: "q", isARepeat: `repeat`, keyCode: 12)!
+        }
+        let quit = AppDialog(title: "Quit OpenBrowser?", actions: [DialogAction("Quit"), .cancel, DialogAction("Quit, and don’t ask again", role: .secondary)],
+                             icon: .application, buttonSpacing: 45.5)
+        quit.firstButtonKey = { $0.modifierFlags.contains(.command) && $0.charactersIgnoringModifiers == "q" }
+        RunLoop.current.perform(inModes: [.modalPanel]) {
+            MainActor.assumeIsolated {
+                let window = sheet(over: parent)
+                expect(window.handleKey?(commandQ(window, repeat: true)) == false && !window.isDismissing,
+                       "a held ⌘Q's auto-repeat leaves Quit OpenBrowser? open")
+                expect(window.handleKey?(commandQ(window, repeat: false)) == true, "⌘Q again is the sheet's to answer")
+            }
+        }
+        expect(quit.runModal(over: parent) == .alertFirstButtonReturn, "⌘Q again while Quit OpenBrowser? runs modal answers Quit")
+        expect(parent.attachedSheet == nil, "⌘Q's answer takes the sheet down")
+    }
+
     @MainActor
     private static func key(_ code: UInt16, window: NSWindow) -> NSEvent {
         NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 1, windowNumber: window.windowNumber,
@@ -653,4 +698,10 @@ enum DialogTests {
         }
         return nil
     }
+}
+
+/// A panel drawn in another window, as the floating sidebar's is in the browser window (checkPanelDrawnInAnotherWindow).
+private final class DrawnElsewherePanel: NSPanel, DialogHostingPanel {
+    weak var drawnIn: NSWindow?
+    var dialogHost: NSWindow? { drawnIn }
 }

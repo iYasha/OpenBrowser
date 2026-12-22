@@ -1,0 +1,9 @@
+#1387  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarKeyRingTests.swift::aRingOnAGoneRowStartsFromAnEnd  8caaa9238b3c
+#1387  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarKeyRingTests.swift::arrowsWalkTheSidebarAndGoRound  547f15038e61
+#1387  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarKeyRingTests.swift::keysAsTheSidebarsFieldTakesThem  76fc1345b5b8
+#1387  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarKeyRingTests.swift::onlyTheSidebarsAddressStartsTheRing  16c6b4bbfab1
+#1387  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarKeyRingTests.swift::theFieldReadsSearchWhileTheRingIsUp  b630e9bbec9c
+#1387  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarKeyRingTests.swift::theRingStartsOnTheOpenTab  6d597c486126
+#1387  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarKeyRingTests.swift::theStopsAreTheSidebarInOrder  c67fd3382278
+#1387  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarKeyRingTests.swift::whatEachKeyDoes  ff9b9393886c
+#1387  Tests/Scenarios/sidebar-key-ring.scenario  675489a13c9c

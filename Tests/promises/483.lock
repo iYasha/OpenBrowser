@@ -1,0 +1,11 @@
+#483   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CardVeilTests.swift::aWindowWithNoTabShowsAWhiteCard  8df8d9497fae
+#483   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CardVeilTests.swift::anEmptyPaneKeepsItsFaintVeil  a0209389435c
+#483   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarPresentationTests.swift::aSelectedTabEndsTheHold  9ab8a252631b
+#483   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarPresentationTests.swift::aWindowWithNoTabHoldsItsHiddenSidebarOpen  a1dc4b7b1a30
+#483   Tests/FloatingSidebarTests.swift::anEmptyWindowKeepsItOut  3032c131a868
+#483   Tests/FloatingSidebarTests.swift::dockingARevealedSidebarCanBeSuperseded  396e400e26b7
+#483   Tests/FloatingSidebarTests.swift::dockingFromHeldOpenHasOneOwner  79224a679332
+#483   Tests/FloatingSidebarTests.swift::heldOpenComesOutInPlace  cecb3cc9f3a7
+#483   Tests/Scenarios/empty-window-card.scenario  0ad863dafb2b
+#483   Tests/Scenarios/sidebar-dock-floating.scenario  2084524d4364
+#483   Tests/Scenarios/sidebar-empty-held-open.scenario  90753fa44120

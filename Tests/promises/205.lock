@@ -1,0 +1,4 @@
+#205   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ModelFixtureTests.swift::stackedSpaceIconLoadsAsItsSymbol  fe74f9c80397
+#205   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceIconTests.swift::iconsNeverStack  1903c14cc872
+#205   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceIconTests.swift::readingTheStoredPair  acb34b2ec81c
+#205   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceIconTests.swift::savingTheIconItReadsChangesNothing  8efbe0f30e6c

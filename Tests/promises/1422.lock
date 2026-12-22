@@ -1,0 +1,3 @@
+#1422  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AutoArchiveNoticeTests.swift::offArchivesSilently  e93c88c1dbff
+#1422  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AutoArchiveNoticeTests.swift::onByDefaultAndSaved  cd5beb826d97
+#1422  Tests/Scenarios/auto-archive-toast-off.scenario  c611cd6db4cf

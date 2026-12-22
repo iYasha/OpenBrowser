@@ -1,0 +1,22 @@
+# promise: #2334
+# A site's app opened on its own, with OpenBrowser quit, starts OpenBrowser with no Dock icon and no browser window. When the app's
+# window closes nothing of OpenBrowser is left to see, so OpenBrowser quits by itself instead of running on hidden.
+requires screen
+home
+budget perfcpu=0.2   # the relaunched OpenBrowser's recorder, as in web-app-launch-no-browser-window
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
+openbrowser://open?url=${ORIGIN}/webapp/index.html
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+wait 1
+openbrowser://debug?installApp=
+expect-log installed apps: Fixture App \(Default, launcher in OpenBrowser Apps\)
+relaunch openbrowser://debug?relaunch=webApp
+expect-log launch: a web app's launcher started OpenBrowser, browser windows wait until OpenBrowser is opened
+openbrowser://debug?openApp=Fixture%20App
+expect-log app launchers: an app opened, 1 running
+wait 3
+openbrowser://debug?appsAlone=app
+expect-log apps alone app: launchers=1 staying=0 away=0 heldBack=1 dock=accessory browser shown=0 of 1
+openbrowser://debug?clickInApp=%23close
+expect-log app launchers: an app closed, 0 running
+expect-exit apps: the last app closed, OpenBrowser was running only for the apps and quits

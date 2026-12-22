@@ -1,0 +1,23 @@
+# promise: #2387
+budget rss=1100 stalls50=40
+pace 0.5
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": true}
+
+openbrowser://debug?windowSize=1200x800
+openbrowser://open?url=about:blank
+wait 1
+openbrowser://action/addSplitView
+openbrowser://navigate?url=${PAGE}?n=two
+expect-log GET /page.html\?n=two
+wait 2
+openbrowser://debug?paneBars=split
+expect-log pane bars split: bar=32 page=32 \| bar=32 page=32$
+
+openbrowser://action/toggleDeveloperMode
+wait 1
+openbrowser://debug?paneBars=mixed
+expect-log pane bars mixed: bar=32 page=32 \| bar=40 page=40$
+openbrowser://action/toggleDeveloperMode
+wait 1
+openbrowser://debug?paneBars=restored
+expect-log pane bars restored: bar=32 page=32 \| bar=32 page=32$

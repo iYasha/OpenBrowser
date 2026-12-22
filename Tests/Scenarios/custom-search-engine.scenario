@@ -1,0 +1,87 @@
+# Settings ▸ Profiles' search engines (CustomSearchEngine): one field, the address with %s, adds an engine to OpenBrowser's one
+# list for the whole app, and OpenBrowser makes its name and keyword from the host. Its keyword takes Tab in ⌘T as Site Search
+# does, and Return searches its address. The pencil's new keyword takes Tab and the old one doesn't. Picked on Default's
+# Search engine menu, typed searches go to it across a relaunch, and a change made with the pencil reaches that default
+# (Chromium keeps the engine's GUID). Removed, its keyword takes Tab no more. The decisions are OpenBrowserCore's
+# CustomSearchEngineTests; this is the wiring, through the calls the card's rows make (openbrowser://debug?customSearchEngine=).
+# The fixture server stands in for a search engine, so Return's search is a request it answers. openbrowser://debug?suggest=
+# logs the Tab offer for its text, so each check of an offer has a line of its own.
+budget rss=650 stalls50=12
+seed settings.json {"hasSeenImportPrompt":true,"toolbarDefaultMigrated":true,"showToolbar":false,"searchSuggestions":false}
+
+pace 0.5
+openbrowser://open?url=${PAGE}?n=home
+expect-log GET /page\.html\?n=home
+wait 2
+
+# Add's call refuses an address without %s (the card keeps Add off until it has one), and takes one with it: the name
+# and the keyword come from the host.
+openbrowser://debug?customSearchEngine=add&address=https%3A%2F%2Fsearch.example.test%2Ffind%3Fq%3D
+expect-log search engines: not added, noQuery
+openbrowser://debug?customSearchEngine=add&address=https%3A%2F%2Fsearch.example.test%2Ffind%3Fq%3D%25s
+expect-log search engines: added Example as search\.example\.test, https://search\.example\.test/find\?q=\{searchTerms\}
+openbrowser://debug?customSearchEngine=add&address=${ORIGIN}/page.html%3Fn%3D%25s
+expect-log search engines: added 127\.0\.0\.1 as 127\.0\.0\.1, http://127\.0\.0\.1:[0-9]+/page\.html\?n=\{searchTerms\}
+
+# The keyword made from the host takes Tab, and the search goes to its address.
+openbrowser://debug?suggest=search.example.test
+expect-log OpenBrowser suggest search\.example\.test .*scope=Example
+openbrowser://commandbar?query=search.example.test
+wait 1
+openbrowser://debug?commandBarScope=enter
+expect-log command bar scope enter: Example,
+openbrowser://commandbar?query=swift%20testing
+wait 1
+openbrowser://debug?commandBarRows=example
+expect-log OpenBrowser command bar rows example: open=1 .*other:https://search\.example\.test/find\?q=swift%20testing
+openbrowser://debug?commandBarScope=leave
+openbrowser://dismiss
+
+# The pencil: a short keyword and a name. The new keyword takes Tab, Return loads the search, and the old one is gone.
+openbrowser://debug?customSearchEngine=edit&keyword=127.0.0.1&name=Fixture&newKeyword=fx
+expect-log search engines: changed to Fixture as fx; the default in 0 profile\(s\)
+openbrowser://commandbar?query=fx
+wait 1
+openbrowser://debug?commandBarScope=enter
+expect-log command bar scope enter: Fixture,
+openbrowser://commandbar?query=swift%20testing
+wait 1
+openbrowser://debug?commandBarReturn=fx
+expect-log GET /page\.html\?n=swift%20testing
+wait 1
+openbrowser://debug?suggest=127.0.0.1
+expect-log OpenBrowser suggest 127\.0\.0\.1 .*scope=none
+
+# A keyword another engine of the list has is refused.
+openbrowser://debug?customSearchEngine=edit&keyword=fx&newKeyword=search.example.test
+expect-log search engines: not changed, keywordTaken\("Example"\)
+
+# Default's Search engine menu picks it, and Chromium keeps it as the default across a relaunch.
+openbrowser://debug?searchEngine=fx
+wait 1
+openbrowser://debug?suggest=openbrowser%20default
+expect-log OpenBrowser suggest openbrowser default .*search=http://127\.0\.0\.1:[0-9]+/page\.html\?n=openbrowser%20default
+relaunch
+wait 3
+openbrowser://debug?suggest=openbrowser%20relaunched
+expect-log OpenBrowser suggest openbrowser relaunched .*search=http://127\.0\.0\.1:[0-9]+/page\.html\?n=openbrowser%20relaunched
+
+# A change with the pencil reaches the default, which Chromium holds as its own copy of the engine (same GUID).
+openbrowser://debug?customSearchEngine=edit&keyword=fx&newKeyword=fix
+expect-log search engines: changed to Fixture as fix; the default in 1 profile\(s\)
+wait 1
+openbrowser://debug?suggest=fix
+expect-log OpenBrowser suggest fix .*scope=Fixture
+openbrowser://debug?suggest=fx
+expect-log OpenBrowser suggest fx .*scope=none
+openbrowser://debug?suggest=openbrowser%20changed
+expect-log OpenBrowser suggest openbrowser changed .*search=http://127\.0\.0\.1:[0-9]+/page\.html\?n=openbrowser%20changed
+
+# Removed, the engine that was never a default takes Tab no more.
+openbrowser://debug?customSearchEngine=remove&keyword=search.example.test
+expect-log search engines: removed Example \(search\.example\.test\)
+openbrowser://debug?suggest=search.example.test
+expect-log OpenBrowser suggest search\.example\.test .*scope=none
+openbrowser://debug?searchEngine=google.com
+wait 1
+reject-log fault:

@@ -24,10 +24,8 @@ you can send. Code is welcome too, within the few rules below.
   search queries go to the search engine as a normal search would), shown only when Apple
   Intelligence is turned on. On the iPhone: Browse for Me and Summarize, shown on every iPhone
   that can run Apple Intelligence and asking to turn it on when it's off.
-- **English only, for now.** Like Arc, the interface isn't translated: keeping every
-  language in step with a UI that changes most days is more than one maintainer can carry.
-  Web pages and Chromium's own dialogs already follow the system language. Suggest languages in
-  [Ideas](https://github.com/iYasha/openbrowser/discussions/categories/ideas).
+- **Languages.** OpenBrowser uses the system language for supported translations and falls back to
+  English for missing text. See [Translating OpenBrowser](#translating-openbrowser).
 - **Privacy.** OpenBrowser has no usage reporting or automatic crash uploads.
   Document network services in [the privacy notes](docs/sharing.md).
 - **Native first.** The app is AppKit and SwiftUI; web content is Chromium, Chrome's own framework with a thin layer of OpenBrowser's.
@@ -55,8 +53,7 @@ new feature fits when:
 - **It stays out of the way.** People who never use it don't see new settings, badges or
   prompts.
 - **One person can keep it working.** OpenBrowser has one maintainer and a UI that changes most
-  days, which counts against anything that needs constant upkeep (it's why translations are
-  "not now").
+  days, which counts against anything that needs constant upkeep.
 
 What feels out of place: anything that needs a sign-in or a server, AI that sends pages
 away, a second design language, or a feature that's mostly settings.
@@ -98,10 +95,10 @@ for either app use the same issue forms, which ask which app it is.
 1. Fork, branch from `main`, keep the change to one thing.
 2. Match the code around you: naming, comments and structure. Doc comments say *why*,
    not what.
-3. Run it, and `scripts/test.sh`. CI builds and signs OpenBrowser, runs those tests and launches the
-   app, but none of that sees the screen: say in the PR how you tested it, and add a
-   screenshot or a short clip for anything visible. A fix for a bug that a test could
-   have caught comes with that test ([docs/development.md](docs/development.md#tests)).
+3. Run the app, `scripts/test.sh` and `scripts/coverage.py`. Describe what you tested and
+   attach a screenshot or short clip for visible changes. For performance work include before
+   and after measurements. Add a regression test for a fix that a test could have caught.
+   See [the testing guide](docs/testing.md).
 4. Don't touch the release pipeline, signing or the engine pin unless that's the point of
    the PR. Releases are cut by the maintainer.
 
@@ -109,6 +106,23 @@ for either app use the same issue forms, which ask which app it is.
 
 A Boost for the local gallery needs no Swift: one `boost.json` in
 [boosts/](boosts/README.md), which says what a gallery Boost may do and how to send one.
+
+## Translating OpenBrowser
+
+OpenBrowser follows the system language on Mac and iPhone. Websites choose their own language.
+A translation joins `resources/l10n/shipped.txt` when it covers 90% of the text on that platform.
+A language code alone enables both platforms. Append `mac` or `ios` for just one.
+
+1. Run `scripts/l10n.py update <code>` with a language code such as `pt-BR`.
+   Edit `resources/l10n/<code>.lproj/Localizable.strings`. Keep the English key and each
+   placeholder. Use `%1$@` and `%2$@` to reorder two values.
+2. For plurals, copy the English entry from `resources/l10n/en.lproj/Localizable.stringsdict`
+   and translate the forms your language uses.
+3. Launch a local build with `OPENBROWSER_L10N_LANGUAGE=<code>` to preview it.
+   Set `OPENBROWSER_PSEUDO_L10N=1` to highlight clipping or missing translations.
+4. Run `scripts/l10n.py check` and `scripts/l10n.py status <code>` before submitting.
+
+In Swift, use `L10n.tr` for visible text and `L10n.plural` for counts.
 
 ## Chromium
 

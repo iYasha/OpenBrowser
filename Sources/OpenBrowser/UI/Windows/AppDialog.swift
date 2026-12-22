@@ -47,6 +47,9 @@ final class AppDialog {
     /// The default button is off, and Return does nothing, while this is set: the install sheet's first half second (#998).
     var holdsDefault = false
 
+    /// A key besides Return that presses the first button, auto-repeats aside: ⌘Q again on "Quit OpenBrowser?", as in Arc.
+    var firstButtonKey: ((NSEvent) -> Bool)?
+
     /// Arc's sheet in the app's appearance, read when its window is made: dark in Dark mode, light in Light (#990).
     private(set) var palette = DialogPalette.dark
 
@@ -58,7 +61,7 @@ final class AppDialog {
 
     private var result = NSApplication.ModalResponse.abort
 
-    init(title: String, message: String = "", actions: [DialogAction] = [DialogAction("OK")],
+    init(title: String, message: String = "", actions: [DialogAction] = [DialogAction(L10n.tr("OK"))],
          input: String? = nil, placeholder: String = "", requiresInput: Bool = false, suppressionTitle: String? = nil,
          icon: Icon = .mark, list: ListBox? = nil, messageSpacing: CGFloat? = nil, width: CGFloat = 450, buttonSpacing: CGFloat = 38,
          buttonOutset: CGFloat = 10.5, older: Bool = false, top: CGFloat? = nil, inputSpacing: CGFloat = 18) {
@@ -110,7 +113,7 @@ extension AppDialog {
     static func easelDeletion() -> AppDialog {
         AppDialog(title: "Delete this Easel?",
                   message: "It goes away for good, with everything on it.",
-                  actions: [DialogAction("Delete", role: .destructive), .cancel])
+                  actions: [DialogAction(L10n.tr("Delete"), role: .destructive), .cancel])
     }
 
     /// The Boost editor's Delete this Boost, in the words its NSAlert had: the host whose changes go.
@@ -144,9 +147,9 @@ extension AppDialog {
 
     /// Arc's question before a capture on an easel shows the live website (easel.liveWebCardEduDialogSeen), word for word.
     static func easelLive() -> AppDialog {
-        AppDialog(title: "Replace this screenshot with the live website?",
-                  message: "See an up-to-date, interactive view of whatever you've captured. This does not work on all sites. You can always flip back to the screenshot from this menu.",
-                  actions: [DialogAction("Show Live Website"), .cancel])
+        AppDialog(title: L10n.tr("Replace this screenshot with the live website?"),
+                  message: L10n.tr("See an up-to-date, interactive view of whatever you've captured. This does not work on all sites. You can always flip back to the screenshot from this menu."),
+                  actions: [DialogAction(L10n.tr("Show Live Website")), .cancel])
     }
 
     /// Arc's privacy warning before a share link is made (Share Folder…, Share N Items…; #356,
@@ -155,8 +158,8 @@ extension AppDialog {
     /// Arc's warning before a share link, worded for what is shared: "Folder", or "Split View" (#600).
     static func shareLink(kind: String = "Folder") -> AppDialog {
         AppDialog(title: "Share this \(kind) with another OpenBrowser user.",
-                  message: "Anyone with this link can view your \(kind). Viewers won’t receive future updates and this permalink cannot be deleted.",
-                  actions: [DialogAction("Copy Link to \(kind)"), .cancel], suppressionTitle: "Never show me this again.",
+                  message: L10n.tr("Anyone with this link can view your \(kind). Viewers won’t receive future updates and this permalink cannot be deleted."),
+                  actions: [DialogAction(L10n.tr("Copy Link to \(kind)")), .cancel], suppressionTitle: L10n.tr("Never show me this again."),
                   icon: .envelope, width: 560, buttonSpacing: 32, buttonOutset: 21, older: true)
     }
 
@@ -246,6 +249,10 @@ extension AppDialog {
         // The panel sees a key before its field and the field's input method do.
         window.handleKey = { [weak self] event in
             guard let self else { return false }
+            if !event.isARepeat, firstButtonKey?(event) == true {
+                select(0)
+                return true
+            }
             let hasMarkedText = (event.window?.firstResponder as? NSTextInputClient)?.hasMarkedText() == true
             switch actions.keyOutcome(keyCode: event.keyCode, modifiers: event.modifierFlags.rawValue, hasMarkedText: hasMarkedText) {
             case .press(let index):

@@ -1,0 +1,11 @@
+#411   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerCardSessionTests.swift::aDingAfterAPauseLeavesThePausedCard  74e1d7142e47
+#411   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerCardSessionTests.swift::aDingAfterAnEndLeavesTheCardGoing  177dd71b2884
+#411   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerCardSessionTests.swift::aDingOrWebAudioAloneMakesNoCard  e4a1b8d8f92b
+#411   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerCardSessionTests.swift::aNewTrackWithinTheWaitKeepsTheCard  477f5b252fd1
+#411   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerCardSessionTests.swift::aPauseKeepsThePausedCard  faf6309c3eba
+#411   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerCardSessionTests.swift::aTrackThatEndsRemovesTheCardAfterTheWait  893654c4567a
+#411   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerCardSessionTests.swift::mediaPlayingMakesAPlayingCard  5135dc656f9d
+#411   Tests/BrowserManagerLifecycleTests.swift::nowPlayingFollowsMediaSessionCase  a35d831887cc
+#411   Tests/BrowserManagerLifecycleTests.swift::nowPlayingSkipsUncontrollableSoundCase  834fe4ecbf39
+#411   Tests/Scenarios/player-follows-session.scenario  2194ee26e8da
+#411   Tests/Scenarios/player-skips-dings.scenario  884f1037ddf0

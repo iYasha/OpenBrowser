@@ -1,0 +1,7 @@
+#533   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowCoverageTests.swift::covered  88d2e7482512
+#533   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowCoverageTests.swift::pageHostWindowInFrontIsTheWindowsOwn  1118131811bd
+#533   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowCoverageTests.swift::summaryNamesWhatIsOverIt  14da7215d9c1
+#533   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowCoverageTests.swift::theDocksWindowCoversNothing  c8c11646ccc6
+#533   Tests/Scenarios/pip-window-covered.scenario  5560282b9dc7
+#533   Tests/Scenarios/pip-window-minimised.scenario  143fe1625922
+#533   Tests/Scenarios/window-coverage-own-parts.scenario  c7c593fb6e77

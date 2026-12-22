@@ -147,6 +147,13 @@ extension AppDelegate {
             OpenBrowserLog.note("command bar target \(label): \(main.commandBar.debugTarget)")
             return true
         }
+        // commandBarDeleteLook=<label>[&pointer=1] (#2048): the selected row's ✕ as drawn, "command bar delete look <label>:
+        // fill=<white alpha> mark=<white alpha>", with the pointer put on it for pointer=1, or "none".
+        if let label = dict["commandBarDeleteLook"] {
+            let look = main.debugCommandBarDeleteLook(main.commandBar.selectedIndex, hover: dict["pointer"] == "1")
+            OpenBrowserLog.note("command bar delete look \(label): \(look ?? "none")")
+            return true
+        }
         // commandBarDelete=<text> (#779): the open bar's row whose address holds <text> selected, then "command bar
         // delete point: <x> <y>", its ✕ in top-left screen points for scenario.sh's `click bar-delete <text>`, or "none".
         if let text = dict["commandBarDelete"] {
@@ -180,6 +187,14 @@ extension AppDelegate {
                 }
             }
             OpenBrowserLog.note("command bar key \(ctrl ? "ctrl-" : "")\(letter): responder=\(panel.firstResponder.map { String(describing: type(of: $0)) } ?? "none")")
+            return true
+        }
+        // crashedPage=<label> (#2360): what the shown tab's crashed card says and where it is, "none" without one.
+        // &reload=1 presses its link. &ended=killed&code=15 first shows the card as the engine's callback does.
+        if let label = dict["crashedPage"] {
+            guard let browser = main.currentBrowser else { OpenBrowserLog.note("crashed page \(label): no page"); return true }
+            if let ended = dict["ended"] { CrashedPageView.update(browser, ended: ended, code: Int(dict["code"] ?? "") ?? 0) }
+            OpenBrowserLog.note("crashed page \(label): \(CrashedPageView.shown(on: browser)?.debugReadout(pressReload: dict["reload"] == "1") ?? "none")")
             return true
         }
         // commandBarReturn=<label>: Return in the browser window's open bar, on the selected row (#667).
@@ -314,10 +329,19 @@ extension AppDelegate {
         }
         // commandBarLook=<label>: whether the front window's bar is open and draws dark, and its tint over the material
         // ("#RRGGBB at <alpha>"): an Incognito window's bar is dark whatever View ▸ Appearance says (#1702).
+        // commandBarGlass=<label>[&set=0|1]: whether the bar wears Liquid Glass (Discussion #2011), and its tint over it;
+        // set= turns Settings' switch off or on first.
+        if let label = dict["commandBarGlass"] {
+            if let set = dict["set"] { store.settings.liquidGlassCommandBar = set == "1" }
+            OpenBrowserLog.note("command bar glass \(label): open=\(main.commandBar.isOpen ? 1 : 0) \(main.commandHost.debugGlass) panel=\(main.commandHost.debugPanel)")
+            return true
+        }
         if let label = dict["commandBarLook"] {
             let dark = main.commandPanel.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            // pixel=: the middle of the bar's own window as the window server has it ("RRGGBBAA"), what a person sees.
-            let pixel = WindowColourProbe.ownPixel(main.commandPanel) ?? "-"
+            // pixel=: the middle of the bar's own window as the window server has it ("RRGGBBAA"), what a person sees; drawn
+            // in the browser window (#1927), the middle of the bar there as the screen shows it ("RRGGBB").
+            let panel: CommandBarPanel = main.commandPanel
+            let pixel = (panel.hosted ? panel.content.flatMap(WindowColourProbe.colour(at:)) : WindowColourProbe.ownPixel(panel)) ?? "-"
             OpenBrowserLog.note("command bar look \(label): open=\(main.commandBar.isOpen ? 1 : 0) dark=\(dark ? 1 : 0) panel=\(main.commandHost.debugPanel) pixel=\(pixel)")
             return true
         }
@@ -354,6 +378,17 @@ extension AppDelegate {
         }
         if let label = dict["commandBarField"] {
             OpenBrowserLog.note("command bar field \(label): \(main.commandBar.previewText ?? main.commandBar.query)")
+            return true
+        }
+        // commandBarClose=<label>[&press=1]: whether each command bar's field row ends in the ✕ tile, the browser window's
+        // and each Little Window's ("main", "little", "peek"); press=1 presses the Little Windows' tiles, then "open=0|1".
+        if let label = dict["commandBarClose"] {
+            OpenBrowserLog.note("command bar close \(label) main: shown=\(main.commandHost?.debugCloseShown == true ? 1 : 0)")
+            for w in littleWindows {
+                let pressed = dict["press"] == "1" && w.commandHost.debugPressClose()
+                OpenBrowserLog.note("command bar close \(label) \(w.isPeek ? "peek" : "little"): shown=\(w.commandHost.debugCloseShown ? 1 : 0)"
+                            + (dict["press"] == "1" ? " pressed=\(pressed ? 1 : 0) open=\(w.commandBar.isOpen ? 1 : 0)" : ""))
+            }
             return true
         }
         if let label = dict["commandBarRows"] {
@@ -535,6 +570,71 @@ extension AppDelegate {
             OpenBrowserLog.note("menu rows \(dict["label"] ?? title): \(rows.joined(separator: "|"))")
             return true
         }
+        // servicesMenu=<label> (#2205): whether AppKit has OpenBrowser's Services menu (NSApp.servicesMenu), the menu macOS
+        // routes Services and Shortcuts-app keyboard shortcuts through, and whether it is the OpenBrowser menu's Services row.
+        if let label = dict["servicesMenu"] {
+            let services = NSApp.servicesMenu
+            let openbrowserMenu = NSApp.mainMenu?.items.first { $0.title == "OpenBrowser" }?.submenu
+            let row = openbrowserMenu?.items.first { $0.title == AppMenu.servicesTitle }
+            let same = row?.submenu != nil && row?.submenu === services
+            OpenBrowserLog.note("services menu \(label): registered=\(services == nil ? 0 : 1) row=\(row == nil ? "none" : same ? "Services" : "other")")
+            return true
+        }
+        // rowLook=<label> (#2206): "row look <label>: <title>{icon=<square|globe|favicon> gap=<pt>}|… newTab gap=<pt>
+        // toggle x=<pt> drop=<pt>", what each tab row in the window's sidebar draws for its icon and where its name starts
+        // after it, top to bottom, the New Tab row's, and the sidebar toggle's box and glyph drop. Only without `label=`:
+        // `rowLook=<id>&label=<label>` is one row's fill and lift (#831, AppDelegate+DebugURL5), which this ran before.
+        if let label = dict["rowLook"], dict["label"] == nil {
+            func views<T: NSView>(_ type: T.Type, in v: NSView?) -> [T] {
+                guard let v, !v.isHidden else { return [] }
+                return (v as? T).map { [$0] } ?? v.subviews.flatMap { views(type, in: $0) }
+            }
+            let root = main.window?.contentView
+            let rows = views(TabRowView.self, in: root).filter { $0.window != nil }
+                .sorted { $0.convert($0.bounds, to: nil).maxY > $1.convert($1.bounds, to: nil).maxY }
+            let tabs = rows.map { "\($0.text){\($0.debugIconLook)}" }.joined(separator: "|")
+            let newTab = views(NewTabRowView.self, in: root).first.map { String(format: "%g", $0.debugTitleGap) } ?? "none"
+            let toggle = views(SidebarTopBarView.self, in: root).first?.sidebarToggleButton
+            let t = toggle.map { "x=\(String(format: "%g", $0.frame.minX)) drop=\(String(format: "%g", $0.glyphDrop))" } ?? "none"
+            OpenBrowserLog.note("row look \(label): \(tabs) newTab gap=\(newTab) toggle \(t)")
+            return true
+        }
+        // labelPixels=<label>[&scale=<n>] (#2374): "label pixels <label>: <off>/<all>[ <first off>]", the names showing in the
+        // main window and how many sit between a 1x screen's pixels. scale has them settle as macOS 15 needs it there (off: as
+        // this Mac draws them) and stays until the next.
+        if let label = dict["labelPixels"] {
+            SidebarLabel.debugScale = dict["scale"].flatMap(Double.init).map { CGFloat($0) }
+            func labels(in v: NSView?) -> [SidebarLabel] {
+                guard let v, !v.isHidden else { return [] }
+                return ((v as? SidebarLabel).map { [$0] } ?? []) + v.subviews.flatMap { labels(in: $0) }
+            }
+            let all = labels(in: main.window?.contentView).filter { !$0.stringValue.isEmpty && $0.frame.height > 0 }
+            all.forEach { $0.viewDidChangeBackingProperties() }
+            let off = all.filter { let y = $0.convert($0.bounds, to: nil).minY; return abs(y - y.rounded()) > 0.01 }
+            OpenBrowserLog.note("label pixels \(label): \(off.count)/\(all.count)" + (off.first.map { " \($0.stringValue)" } ?? ""))
+        }
+        // rowTops=<label>[&scale=<n>] (#2206): "row tops <label>: <title>=<pt>|… newTab=<pt>", how far down its row each
+        // tab row's name starts in the window's sidebar, top to bottom, and "New Tab"'s. scale lays the rows out for a
+        // screen of that scale first (1: a 1x screen's, on this one) and stays until the next.
+        if let label = dict["rowTops"] {
+            if let scale = dict["scale"].flatMap(Double.init) {
+                SidebarRowView.debugScale = CGFloat(scale)
+                func relayout(_ v: NSView) { if v is SidebarRowView { v.needsLayout = true }; v.subviews.forEach(relayout) }
+                main.window?.contentView.map(relayout)
+                main.window?.contentView?.layoutSubtreeIfNeeded()
+            }
+            func views<T: NSView>(_ type: T.Type, in v: NSView?) -> [T] {
+                guard let v, !v.isHidden else { return [] }
+                return (v as? T).map { [$0] } ?? v.subviews.flatMap { views(type, in: $0) }
+            }
+            let root = main.window?.contentView
+            let tabs = views(TabRowView.self, in: root).filter { $0.window != nil }
+                .sorted { $0.convert($0.bounds, to: nil).maxY > $1.convert($1.bounds, to: nil).maxY }
+                .map { "\($0.text)=\($0.debugTitleTop)" }.joined(separator: "|")
+            let newTab = views(NewTabRowView.self, in: root).first?.debugTitleTop ?? "none"
+            OpenBrowserLog.note("row tops \(label): \(tabs) newTab=\(newTab)")
+            return true
+        }
         // exportData=1: Settings ▸ Advanced ▸ Export Data's click (#1200). With OPENBROWSER_TEST_EXPORT_DATA the file goes to
         // the data folder instead of the save panel.
         if dict["exportData"] != nil { SidebarExport.runDataExport(store, in: nil); return true }
@@ -551,7 +651,8 @@ extension AppDelegate {
         }
         // calendarMeeting=now (#758): the Calendar favorite reads a call that started a minute ago and has a Join
         // link; calendarTick=1 is what the 30 s timer does (the countdown and the Join card move on); meetingCard=
-        // <label> says whether the Join card is up and how many other apps' windows are over the browser window.
+        // <label> says whether the Join card is up and how many other apps' windows are over the browser window, then
+        // where the card is beside its tile (#1983).
         if dict["calendarMeeting"] == "now" {
             let now = Date()
             LiveCalendarClient.shared.setDemo([CalendarPreview.Event(title: "Weekly sync", start: now.addingTimeInterval(-60),
@@ -563,7 +664,7 @@ extension AppDelegate {
         if let label = dict["meetingCard"] {
             let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
             let mainOver = main.window.map { String(LittleWindowRaise.othersOver($0.windowNumber, in: info)) } ?? "-"
-            OpenBrowserLog.note("meeting card \(label): \(MeetingReminder.shared.debugState) active=\(NSApp.isActive ? 1 : 0) mainOver=\(mainOver)")
+            OpenBrowserLog.note("meeting card \(label): \(MeetingReminder.shared.debugState) active=\(NSApp.isActive ? 1 : 0) mainOver=\(mainOver)\(MeetingReminder.shared.debugPlace)")
             return true
         }
         // pageWindows=<label>: the page windows Chromium has shown, how many it showed away from every
@@ -644,11 +745,14 @@ extension AppDelegate {
             OpenBrowserLog.note("window rim \(label): " + (main.windowRim?.readout ?? "drawn=false"))
             return true
         }
-        // shadowMacOS=<n>: the window's shadow as OpenBrowser picks it on macOS <n> (WindowShadow.drawsShadow, #1672); 0 goes back
-        // to the macOS it runs on.
-        if let v = dict["shadowMacOS"].flatMap(Int.init) {
-            DrawnWindowShadow.macOSMajorOverride = v > 0 ? v : nil
-            main.refreshShadow()
+        // shadowMacOS=<n> or <n>.<m>: the window's shadow as OpenBrowser picks it on that macOS (WindowShadow.drawsShadow, #1672,
+        // #2266; 27 is 27.0); 0 goes back to the macOS it runs on.
+        if let raw = dict["shadowMacOS"] {
+            let parts = raw.split(separator: ".").map { Int($0) }
+            if let major = parts.first ?? nil, parts.count <= 2, !parts.contains(nil) {
+                DrawnWindowShadow.macOSOverride = major > 0 ? (major, parts.count == 2 ? parts[1]! : 0) : nil
+                main.refreshShadow()
+            }
             return true
         }
         // windowOutline=<label>: "window outline <label>: hugs=true|false left=… right=… top=… bottom=…", how far Mission
@@ -711,6 +815,8 @@ extension AppDelegate {
         if let name = dict["pipButton"] { PictureInPictureChrome.shared.debugPress(name); return true }
         // pipForget=1: OpenBrowser forgets the open Picture in Picture videos as if it never heard them open (#1061).
         if dict["pipForget"] != nil { for w in mainWindows { w.browsers.debugForgetPictureInPicture() }; return true }
+        // pipLoseWindow=1: the open Picture in Picture windows close without OpenBrowser hearing it (#2210).
+        if dict["pipLoseWindow"] != nil { for w in mainWindows { w.browsers.debugLosePictureInPictureWindow() }; return true }
         if dict["pipShow"] != nil { PictureInPictureChrome.shared.debugShow(); return true }
         if let what = dict["pipPointer"] { PictureInPictureChrome.shared.debugPointer(what); return true }
         if let how = dict["pipKey"] { PictureInPictureChrome.shared.debugTakeKey(how); return true }
@@ -723,6 +829,15 @@ extension AppDelegate {
             PictureInPictureChrome.shared.debugPinchCorner(corner); return true
         }
         if let steps = dict["pipPinch"] { PictureInPictureChrome.shared.debugPinch(steps.split(separator: ",").compactMap { Double($0) }.map { CGFloat($0) }); return true }
+        // peekBounce=<label>: the next Peek logs how far past its place its card goes as it opens, and where it rests (#2363).
+        if let label = dict["peekBounce"] { PeekTransition.bounceLabel = label }
+        // peekMotion=<label>|off: each Peek logs how it opens and closes (PeekTransition.motionLabel).
+        if let label = dict["peekMotion"] { PeekTransition.motionLabel = label == "off" ? nil : label; return true }
+        // peekHover=<label>[&hold=1]: the fills under the pointer on the newest Peek's own bar (PeekBarView.debugHover).
+        if let label = dict["peekHover"] {
+            OpenBrowserLog.note("peek hover \(label): " + (littleWindows.last?.shell.debugPeekBar?.debugHover(hold: dict["hold"] == "1") ?? "no bar"))
+            return true
+        }
         // peekShown=<label>: the page behind a Peek in each window, faded and drawn back or whole (PR #221).
         if let label = dict["peekShown"] {
             for m in mainWindows { NSLog("OpenBrowser peek shown %@: %@", label, m.peekBackdropShown()) }
@@ -740,10 +855,34 @@ extension AppDelegate {
             OpenBrowserLog.note("peek expand \(how): selected=\(tab?.url ?? "-") home=\(tab?.savedURL ?? "-") today=\(today)")
             return true
         }
+        // peekAddToSplit=<label> (#2004): the front window's Peek's Add To Split button, then the window's selected tab and
+        // its split's pages (the `split=` readout's), and whether the tab is pinned.
+        if let label = dict["peekAddToSplit"] {
+            guard let peek = littleWindows.first(where: { $0.isPeek && !$0.isParked && $0.peekParent === main }) else {
+                OpenBrowserLog.note("peek add to split \(label): no Peek"); return true
+            }
+            peek.promoteToSplit()
+            DispatchQueue.main.async { [self] in
+                let selected = main.selectedTab
+                let panes = selected.map { store.paneTabIDs(for: $0.id) } ?? []
+                let urls = panes.compactMap { store.item($0)?.tab?.url }.joined(separator: " | ")
+                OpenBrowserLog.note("peek add to split \(label): panes=\(urls) pinned=\(selected.map { store.isPinned($0.id) } ?? false)")
+            }
+            return true
+        }
         // peekClose=<label>[&attempt=closeButton|closeShortcut|escape|background]: the front window's
         // Peek after that close attempt: whether it is still open, whether its page uses the camera or
         // microphone, and its Close button, round or Arc's red Confirm pill (#425).
         if let v = dict["peekWait"] { PeekSource.forcedWait = v == "off" ? nil : Double(v); return true }
+        if let v = dict["peekOpening"] { PeekSource.forcedOpening = v == "off" ? nil : Double(v); return true }
+        // peekShadow=<label> (#2005): "peek shadow <label>: system=0|1 drawn=<w>x<h> off the card by …|none", whether the
+        // window server shadows the front window's Peek card, and the shadow its dim panel casts for it.
+        if let label = dict["peekShadow"] {
+            let peek = littleWindows.first { $0.isPeek && !$0.isParked && $0.peekParent === main }
+            let text = peek.map { p in "system=\(p.window?.hasShadow == true ? 1 : 0) drawn=\(p.dim?.shadowReadout ?? "none")" } ?? "no Peek"
+            OpenBrowserLog.note("peek shadow \(label): \(text)")
+            return true
+        }
         // peekControls=<label>: "peek controls <label>: fill=… ink=…, …", the round buttons beside the Peek, top first (#1869).
         if let label = dict["peekControls"] {
             let peek = littleWindows.first { $0.isPeek && !$0.isParked && $0.peekParent === main }
@@ -765,16 +904,19 @@ extension AppDelegate {
             OpenBrowserLog.note("peek close \(label): \(peek.peekCloseReadout())")
             return true
         }
-        // peekSwipe=<label>&fingers=right|left[&points=n][&begin=0][&lift=0]: two fingers across the page around the
-        // front window's Peek, `n` points (default 100) in 10 pt steps, touching down first and letting go at the end
-        // unless told not to; then the swipe's readout (#944). peekSwipeLook=<label>: the readout alone.
+        // peekSwipe=<label>&fingers=right|left[&points=n][&begin=0][&lift=0][&speed=pt/s][&rest=s]: two fingers across
+        // the page around the front window's Peek, `n` points (default 100) in 10 pt steps at `speed` (default 600 pt/s),
+        // touching down first and letting go `rest` seconds after the last step (default 0) unless told not to; then the
+        // swipe's readout (#944, #1826). peekSwipeLook=<label>: the readout alone.
         if let label = dict["peekSwipe"] ?? dict["peekSwipeLook"] {
             guard let peek = littleWindows.first(where: { $0.isPeek && !$0.isParked && $0.peekParent === main }) else {
                 OpenBrowserLog.note("peek swipe \(label): no Peek"); return true
             }
             if dict["peekSwipe"] != nil {
                 peek.debugSwipe(label, fingersRight: dict["fingers"] != "left", points: dict["points"].flatMap(Double.init).map { CGFloat($0) } ?? 100,
-                                begin: dict["begin"] != "0", lift: dict["lift"] != "0")
+                                begin: dict["begin"] != "0", lift: dict["lift"] != "0",
+                                speed: dict["speed"].flatMap(Double.init).map { CGFloat($0) } ?? 600,
+                                rest: dict["rest"].flatMap(Double.init) ?? 0)
             } else {
                 OpenBrowserLog.note("peek swipe \(label): \(peek.swipeReadout())")
             }
@@ -1106,12 +1248,13 @@ extension AppDelegate {
             }
             return true
         }
-        // peekFrom=<label>&x=&y=[&clicked=1]: where a Peek from the selected tab would grow from with
+        // peekFrom=<label>&x=&y=[&clicked=1][&place=1]: where a Peek from the selected tab would grow from with
         // the pointer at x, y (fractions of the page, y down), just clicked or resting: "link W×H",
-        // "click W×H" or "area" (#359).
+        // "click W×H" or "area" (#359); with place=1, "link W×H at X,Y", its top left in points from the page's
+        // top left (#1771).
         if let label = dict["peekFrom"] {
             let x = dict["x"].flatMap(Double.init) ?? 0.5, y = dict["y"].flatMap(Double.init) ?? 0.5
-            main.peekSourceReadout(x: x, y: y, clicked: dict["clicked"] == "1") { OpenBrowserLog.note("peek from \(label): \($0)") }
+            main.peekSourceReadout(x: x, y: y, clicked: dict["clicked"] == "1", place: dict["place"] == "1") { OpenBrowserLog.note("peek from \(label): \($0)") }
             return true
         }
         // peekCatcher=<label>: whether the shown Peek's click catcher leaves the sidebar alone (#242).
@@ -1119,8 +1262,19 @@ extension AppDelegate {
             for m in mainWindows { NSLog("OpenBrowser peek catcher %@: %@", label, m.peekCatcherReadout()) }
             return true
         }
+        // relaunch=webApp: started again as a web app's launcher starts OpenBrowser while it is quit (Chrome's app shim:
+        // --user-data-dir, --no-startup-window), #2072.
+        if dict["relaunch"] == "webApp" {
+            relaunch(arguments: ["--user-data-dir=" + AppPaths.chromiumCache.path, WebAppLaunch.noStartupWindow])
+            return true
+        }
         if dict["relaunch"] != nil { relaunch(); return true }
         // quit=1 quits for real, as the menu bar item's Quit; quit=menu is ⌘Q (#231).
+        // quit=menuClick is ⌘Q from the run loop, as a click on the menu comes, with nothing held while it asks.
+        if dict["quit"] == "menuClick" {
+            RunLoop.main.perform(inModes: [.common]) { MainActor.assumeIsolated { NSApp.terminate(nil) } }
+            return true
+        }
         if let q = dict["quit"] { q == "menu" ? NSApp.terminate(nil) : quitFromMenuBar(); return true }
         // emptyCard=<label>: the front window's card while no tab is selected, its veil and shadow (#483).
         if let label = dict["emptyCard"] {

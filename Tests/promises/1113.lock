@@ -1,0 +1,5 @@
+#1113  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitCopyPageTests.swift::nothingLiveToHandOver  e63982f3f075
+#1113  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitCopyPageTests.swift::pictureInPictureStaysWithItsTab  bd2f2e410e6f
+#1113  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitCopyPageTests.swift::theCopyTakesThePinnedTabsLivePage  deab593c6cec
+#1113  Tests/BrowserManagerLifecycleTests.swift::splitCopySleepsPinnedTabCase  02a05af9aace
+#1113  Tests/Scenarios/split-pinned-keeps-page.scenario  53ff23045766

@@ -1,0 +1,9 @@
+#1318  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FullScreenEntryTests.swift::aFailedEntryFromBeforeTheWindowShowedIsTriedOnceMore  e88a1f182302
+#1318  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FullScreenEntryTests.swift::aNewWindowMeantForFullScreenGoesThereBeforeItShows  ed4a8ecaa5ef
+#1318  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FullScreenEntryTests.swift::newWindowTransition  c21be3f36016
+#1318  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FullScreenEntryTests.swift::onlyAWindowMeantForFullScreenAndNotOnItsWayGoesThereBeforeItShows  efeea8f1ddac
+#1318  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FullScreenEntryTests.swift::theHeldOutSidebarWaitsForTheEntry  1b082f1fd260
+#1318  Tests/Scenarios/fullscreen-entry-floating-sidebar-out.scenario  8a0ee49ee0eb
+#1318  Tests/Scenarios/new-window-fullscreen-straight-in.scenario  3e1a1d963b0a
+#1318  Tests/Scenarios/new-window-fullscreen-typing.scenario  358b99cf292b
+#1318  Tests/Scenarios/new-window-fullscreen.scenario  a3b8f3abf955

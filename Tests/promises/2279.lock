@@ -1,0 +1,5 @@
+#2279  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarCreationMenuLayoutTests.swift::theMenuStaysInsideTheWindow  6553e8f3fb43
+#2279  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarCreationMenuLayoutTests.swift::theMenuStaysInsideTheWindowsRightEdge  94a88a59b3cd
+#2279  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarCreationMenuLayoutTests.swift::theScreenStillWins  f092ae51b52b
+#2279  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarCreationMenuLayoutTests.swift::withRoomTheMenuHangsWhereArcHangsIt  840a70a63591
+#2279  Tests/Scenarios/plus-menu-inside-window.scenario  1ca9ffd0bcc9

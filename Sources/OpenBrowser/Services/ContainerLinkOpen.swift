@@ -13,7 +13,7 @@ enum ContainerLinkOpen {
         guard let parsed = ContainerLink.parse(link) else {
             OpenBrowserLog.note("container link from \(source) refused: no name, or not an http or https page")
             AppDialog(title: "OpenBrowser can’t open this container link",
-                      message: "It needs a container name and a web page (http or https).").present(over: window) { _ in }
+                      message: L10n.tr("It needs a container name and a web page (http or https).")).present(over: window) { _ in }
             return
         }
         // One question at a time: another link while one is up gets nothing.
@@ -24,11 +24,11 @@ enum ContainerLinkOpen {
         let store = app.store
         let existing = parsed.existing(in: store.tabContainers)
         let site = URL(string: parsed.url)?.host ?? parsed.url
-        let message = existing.map { "Another app asked to open \(parsed.url) in the “\($0.name)” container, with its sign-ins." }
-            ?? "Another app asked to open \(parsed.url) in a new container named “\(parsed.name)”. OpenBrowser makes it for this page."
+        let message = existing.map { L10n.tr("Another app asked to open \(parsed.url) in the “\($0.name)” container, with its sign-ins.") }
+            ?? L10n.tr("Another app asked to open \(parsed.url) in a new container named “\(parsed.name)”. OpenBrowser makes it for this page.")
         OpenBrowserLog.note("container link from \(source) offers \(site) in \(existing == nil ? "new" : "existing") container")
-        AppDialog(title: "Open \(site) in “\(existing?.name ?? parsed.name)”?", message: message,
-                  actions: [DialogAction("Open"), .cancel]).present(over: window) { response in
+        AppDialog(title: L10n.tr("Open \(site) in “\(existing?.name ?? parsed.name)”?"), message: message,
+                  actions: [DialogAction(L10n.tr("Open")), .cancel]).present(over: window) { response in
             guard response == .alertFirstButtonReturn else {
                 OpenBrowserLog.note("container link: cancelled, \(store.tabContainers.count) containers")
                 return
@@ -36,8 +36,8 @@ enum ContainerLinkOpen {
             // The list may have changed while the question was up.
             let container = parsed.existing(in: store.tabContainers)
                 ?? store.addContainer(name: parsed.name, color: parsed.colorForNew(among: store.tabContainers))
-            // In a space on Default: a space on a profile has no containers (Discussion #1749).
-            let (normal, space) = app.useContainerSpace()
+            // In a space on the container's profile (#2012); a new one is Default's, as Firefox's are.
+            let (normal, space) = app.useContainerSpace(containerProfile: container.profileID)
             _ = store.createTab(url: parsed.url, in: space, select: true, window: normal.windowID, container: container.id)
             normal.showWindow(nil)
             OpenBrowserLog.note("container link: opened \(site) in \(container.name) (\(container.color.rawValue)), \(store.tabContainers.count) containers")

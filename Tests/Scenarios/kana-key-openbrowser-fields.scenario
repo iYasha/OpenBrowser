@@ -21,7 +21,7 @@ openbrowser://commandbar?query=
 wait 1.5
 openbrowser://debug?appKey=104
 expect-log app key 104 to NSTextView
-expect-log OpenBrowser: Kana key to the input method
+expect-log (OpenBrowser|Cra): Kana key to the input method
 openbrowser://debug?appKey=102
-expect-log OpenBrowser: Eisu key to the input method
+expect-log (OpenBrowser|Cra): Eisu key to the input method
 openbrowser://dismiss

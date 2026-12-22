@@ -1,0 +1,12 @@
+#2206  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowLookTests.swift::aPageWithNoIconShowsArcsSquare  aff0e18babe1
+#2206  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowLookTests.swift::namesSitWhereArcsDoOnA1xScreen  2121b5be8735
+#2206  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowLookTests.swift::namesStartWhereArcsDo  72962f451e58
+#2206  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarRowLookTests.swift::theToggleSitsWhereArcsDoes  f4e1a269e4c7
+#2206  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceColorPresetsTests.swift::swatchRowAsArcs  c55169fe788f
+#2206  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceStyleControlsTests.swift::aClickOnTheDialCyclesTexturesThenOffThenEightyPercent  3df358e7cd3f
+#2206  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceStyleControlsTests.swift::aStepTicksOnceWhenADragStopsOnItAndGoesOn  91faa78c028e
+#2206  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceStyleControlsTests.swift::theDialTurnsInTwentyStepsAndTicksAtEach  c10af1a1dcc9
+#2206  Tests/Scenarios/sidebar-arc-row-pixels.scenario  b996c49004d5
+#2206  Tests/Scenarios/sidebar-row-names-1x.scenario  a83d8d0a4e95
+#2206  Tests/Scenarios/theme-editor-dial-click.scenario  0753a0c06747
+#2206  Tests/Scenarios/theme-editor-swatch-pages.scenario  63bbe7cffd29

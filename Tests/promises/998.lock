@@ -1,0 +1,16 @@
+#998   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DialogActionsTests.swift::aHeldDefaultIsOffAndNothingElseIs  53e19f2afb48
+#998   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DialogPaletteTests.swift::theInstallSheetsArrowAndBoxAreMixesOfTheInk  a69763a13f9b
+#998   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionInstallAskTests.swift::aMissingTypeIsOther  e3bc1a863e61
+#998   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionInstallAskTests.swift::aPromptOpenBrowserCantReadIsNone  fa50fbf34d89
+#998   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionInstallAskTests.swift::addWaitsChromiumsHalfSecond  eb204e47b346
+#998   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionInstallAskTests.swift::eachTypeIsItsKind  9642a2e3a092
+#998   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionInstallAskTests.swift::foundationTypesRead  65b0db849236
+#998   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionInstallAskTests.swift::onlyAPlainInstallIsTaken  152805816814
+#998   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionInstallAskTests.swift::theEngineHooksDictionaryReads  ae75aba2ecd9
+#998   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionInstallAskTests.swift::theEnginesDictionaryReads  1fa8760d6a4f
+#998   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionInstallAskTests.swift::withNoPermissionsItSaysArcsLine  1a0bf69317c4
+#998   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionInstallAskTests.swift::withPermissionsItListsThemUnderItCan  6fb2b3691816
+#998   Tests/DialogTests.swift::checkExtensionInstallSheet  3a1dbf9e6111
+#998   Tests/Scenarios/extension-install-dialog-drawn.scenario  2ee6a9823b31
+#998   Tests/Scenarios/extension-install-engine-prompt-escape-close.scenario  6a6a653fc2df
+#998   Tests/Scenarios/extension-install-engine-prompt.scenario  b6e53c9068a2

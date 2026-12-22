@@ -54,6 +54,21 @@ import Testing
         #expect(!ChromiumStartFeatures.notificationCenterUsable(bundleIdentifier: "io.github.iyasha.openbrowser", bundlePath: "/tmp/build"))
     }
 
+    /// An installed site's notifications are posted by its own launcher in Applications ▸ OpenBrowser Apps, so macOS shows
+    /// the site's icon and name, as Chrome's and Safari's web apps do, instead of OpenBrowser's icon with the site's host under
+    /// the title. Chrome turns its switch for that on by field trial, which OpenBrowser doesn't get. The launcher asks macOS
+    /// under its own bundle identifier, so this doesn't hang on whether OpenBrowser's own process can use the center.
+    @Test(Upstream.issue(2071))
+    func installedSitesNotifyUnderTheirOwnIcon() {
+        for major in [14, 15, 26, 27] {
+            for usable in [true, false] {
+                #expect(ChromiumStartFeatures.forEngine(macOSMajor: major, notificationCenterUsable: usable)
+                    == ChromiumStartFeatures.atStart(macOSMajor: major, notificationCenterUsable: usable)
+                        + ["AppShimNotificationAttribution"])
+            }
+        }
+    }
+
     @Test func aScenarioCanSayWhichMacOSItIs() {
         #expect(ChromiumStartFeatures.macOSMajor(environment: ["OPENBROWSER_MACOS_MAJOR": "27"], actual: 26) == 27)
         #expect(ChromiumStartFeatures.macOSMajor(environment: [:], actual: 26) == 26)
@@ -61,5 +76,15 @@ import Testing
         #expect(ChromiumStartFeatures.major(productVersion: "27.2.1") == 27)
         #expect(ChromiumStartFeatures.major(productVersion: "26.7") == 26)
         #expect(ChromiumStartFeatures.major(productVersion: "") == nil)
+    }
+
+    @Test func launchAddsBackgroundWebGLMemoryFeatures() {
+        for major in [14, 15, 26, 27] {
+            for usable in [true, false] {
+                #expect(ChromiumStartFeatures.launch(macOSMajor: major, notificationCenterUsable: usable)
+                    == ChromiumStartFeatures.forEngine(macOSMajor: major, notificationCenterUsable: usable)
+                        + ["WebGLDeleteBuffersInBackground", "WebGLDiscardBackBuffer", "OffscreenCanvasPropagateVisibility"])
+            }
+        }
     }
 }

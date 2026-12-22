@@ -1,0 +1,4 @@
+#744   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionCommandsTests.swift::anExtensionGetsAKeyWhoseOpenBrowserRowIsDimmed  c870122f90dc
+#744   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionCommandsTests.swift::anExtensionsKeyComesBeforeThePage  6b333f42eb2f
+#744   Tests/Scenarios/extension-shortcut-in-page.scenario  de916eeafbda
+#744   Tests/Scenarios/extension-shortcut-over-openbrowser.scenario  41d5759ab4f9

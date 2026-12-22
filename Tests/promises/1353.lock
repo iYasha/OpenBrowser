@@ -1,0 +1,3 @@
+#1353  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileTests.swift::readerModeTakesSummarizesSlotWithoutTheModel  dca8e81efc34
+#1353  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileTests.swift::theReaderModeTileTicksOnPressOnly  32b7a4eee1f1
+#1353  iOS/OpenBrowserUITests/BrowserTests.swift::testReaderModeTileTakesSummarizesSlot  ab05bd643d3a

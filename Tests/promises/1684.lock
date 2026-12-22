@@ -1,0 +1,10 @@
+#1684  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HomeBackgroundTests.swift::choosingAPictureReplacesTheCopy  e1219b210886
+#1684  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HomeBackgroundTests.swift::choosingKeepsThePicture  b0e375b51e69
+#1684  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HomeBackgroundTests.swift::lookOnThePicture  14553d2b4117
+#1684  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HomeBackgroundTests.swift::menu  c5a456ed5658
+#1684  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HomeBackgroundTests.swift::noPictureWritesNothing  6210f352de61
+#1684  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HomeBackgroundTests.swift::onlyOpenBrowsersOwnFileNames  0b1f28445241
+#1684  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HomeBackgroundTests.swift::sidebarLoadsAsRecorded  86843e4d1770
+#1684  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HomeBackgroundTests.swift::storedSize  32d05d124ec3
+#1684  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/HomeBackgroundTests.swift::unusedFiles  f164c05dc295
+#1684  Tests/Scenarios/home-page-background.scenario  6de6d7d56073

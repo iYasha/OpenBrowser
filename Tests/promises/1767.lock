@@ -1,0 +1,6 @@
+#1767  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritePeekBadgeMotionTests.swift::aDoubleClickIsItsCloseButton  5895807d6af4
+#1767  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritePeekBadgeMotionTests.swift::itSpringsInAndEasesOutQuickly  7722a7ad9179
+#1767  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritePeekBadgeMotionTests.swift::itStartsAndEndsAtTheTilesMiddle  14bc459a4f9c
+#1767  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritePeekBadgeMotionTests.swift::theIconFollowsThePeeksPage  d1ebc8a9e4eb
+#1767  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritePeekBadgeMotionTests.swift::withoutAnIconItHoldsAGreySquare  2135866472ad
+#1767  Tests/Scenarios/favorite-peek-badge-motion.scenario  e83fba54ef96

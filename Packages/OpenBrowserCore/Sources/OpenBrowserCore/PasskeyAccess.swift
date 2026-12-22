@@ -44,13 +44,13 @@ public enum PasskeyAccess: Equatable, Sendable {
         case .needsEntitlement:
             return "This copy can’t use the Mac’s passkeys."
         case .notSetUp:
-            return "Set up a passkey app in System Settings ▸ AutoFill & Passwords."
+            return L10n.tr("Set up a passkey app in System Settings ▸ AutoFill & Passwords.")
         case .notAsked:
-            return "Let websites use the passkeys saved on this Mac."
+            return L10n.tr("Let websites use the passkeys saved on this Mac.")
         case .allowed:
-            return "Websites can use the passkeys saved on this Mac."
+            return L10n.tr("Websites can use the passkeys saved on this Mac.")
         case .denied:
-            return "Allow OpenBrowser in Privacy & Security ▸ Passkeys Access for Web Browsers."
+            return L10n.tr("Allow OpenBrowser in Privacy & Security ▸ Passkeys Access for Web Browsers.")
         }
     }
 

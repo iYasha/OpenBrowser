@@ -1,0 +1,5 @@
+#647   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileTests.swift::aPickedTabMovesToTheNewestEnd  b88121e3a99a
+#647   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileTests.swift::archivingAPopupReturnsToItsOpener  60bd6271b8c0
+#647   iOS/OpenBrowserUITests/TabOrderTests.swift::testAFlickUpOnTheTabButtonMovesItsTabToTheEndOfTheRow  59d4676c7508
+#647   iOS/OpenBrowserUITests/TabOrderTests.swift::testAPickedTabMovesToTheEndOfTheRow  8c2d3a85197a
+#647   iOS/OpenBrowserUITests/TabOrderTests.swift::testSwipingAPopupAwayReturnsToItsOpener  31cfa21fee35

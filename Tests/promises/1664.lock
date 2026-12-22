@@ -1,0 +1,6 @@
+#1664  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ModelFixtureTests.swift::eachWindowLoadsItsOwnFolders  a8a2626cfa31
+#1664  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowFoldersTests.swift::aFileFromBeforeGivesEveryWindowTheSharedFolders  0078857022c3
+#1664  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowFoldersTests.swift::aFolderClosedInOneWindowStaysOpenInTheOther  911d5d36386e
+#1664  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowFoldersTests.swift::eachWindowsFoldersAreSaved  5ae5ba9cc178
+#1664  Tests/Scenarios/folder-per-window.scenario  ecfb78acecac
+#1664  Tests/StoreTests.swift::foldersArePerWindow  a7f1d9fd55f0

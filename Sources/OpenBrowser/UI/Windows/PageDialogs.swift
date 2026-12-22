@@ -89,7 +89,11 @@ enum PageDialogs {
     /// OpenBrowser's windows on screen, panels included, in the window server's order, front first.
     private static func frontToBack() -> [NSWindow] {
         var seen = Set<ObjectIdentifier>()
-        return (NSWindow.windowNumbers(options: []) ?? []).compactMap { number in
+        // A background test copy may have no windows on the active Space, even while a sheet
+        // waits for an answer. Keep the window server’s ordering, restricted to this app.
+        let active = NSWindow.windowNumbers(options: []) ?? []
+        let numbers = active.isEmpty ? NSWindow.windowNumbers(options: .allSpaces) ?? [] : active
+        return numbers.compactMap { number in
             guard let window = NSApp.window(withWindowNumber: number.intValue) else { return nil }
             // AppKit can list only the glass child of a sheet or app-modal alert.
             // The parent owns the controls and occupies that position in the window order.

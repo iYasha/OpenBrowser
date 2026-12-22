@@ -1,0 +1,5 @@
+#870   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CloseSuccessorTests.swift::aFavoriteClosedWithCmdWIsNotSomewhereToGoBackTo  014a5f78d30e
+#870   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CloseSuccessorTests.swift::repeatedCmdWOnFavoritesWalksBackThroughTheOnesVisitedBefore  7976693cc644
+#870   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CloseSuccessorTests.swift::shownTabsKeepsEachTabOnceNewestFirst  2e3c23a081c7
+#870   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CloseSuccessorTests.swift::theWalkSkipsWhatIsNotOpen  0fff23235033
+#870   Tests/Scenarios/favorite-close-walks-back.scenario  8f125cf1264e

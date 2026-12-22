@@ -1,0 +1,6 @@
+#1498  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionPopupFocusTests.swift::aSheetOnASheetReachesThePopup  96e453a21e03
+#1498  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionPopupFocusTests.swift::otherFrameworksWindowsStillCloseIt  a0377406dde3
+#1498  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionPopupFocusTests.swift::thePasskeyPromptKeepsThePopupWhereverItHangs  72ca89e83f83
+#1498  Tests/ExtensionPopupWindowTests.swift::staysOpenForASheetOnASheetOnIt  e253efad8100
+#1498  Tests/Scenarios/extension-popup-close-reason-little.scenario  64745f1e9f1e
+#1498  Tests/Scenarios/extension-popup-close-reason.scenario  1cf4ecc3a806

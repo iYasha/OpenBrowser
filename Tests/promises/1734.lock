@@ -1,0 +1,7 @@
+#1734  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileDuoLayoutTests.swift::onlyTheDuoOffersTheSetting  eb9309d551e0
+#1734  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileDuoLayoutTests.swift::settingsKeepTheLayoutAndOlderFilesLoadTheSideColumn  e3829d6da5fb
+#1734  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileDuoLayoutTests.swift::theBottomBarGivesTheDuoNoRail  0caa21cc8006
+#1734  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileDuoLayoutTests.swift::theBottomBarStillGivesPagesNoRoomToSlideSideways  117fb1335dda
+#1734  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileDuoLayoutTests.swift::theSideColumnKeepsTheRail  731ea5feba42
+#1734  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobilePageSideScrollTests.swift::theOpenDuoGivesPagesNoRoomToSlideSideways  865f8ab2621d
+#1734  iOS/OpenBrowserUITests/SideRailTests.swift::testDuoLayoutPicksTheBottomBarOrTheSideColumn  a8dc6de7f07a

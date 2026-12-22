@@ -1,0 +1,3 @@
+#1723  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SettingsMergeTests.swift::currentBundleCanResetToDefaultsAndClearOptionalValues  c187e2751094
+#1723  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SettingsMergeTests.swift::olderBundleCannotResetFieldsItNeverWrote  17d6274c63ce
+#1723  Tests/StoreTests.swift::syncKeepsGlassWhenAnOlderMacOmitsIt  28f125ddc6cb

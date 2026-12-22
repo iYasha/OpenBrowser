@@ -1,0 +1,5 @@
+#693   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ProfileAutoArchiveTests.swift::aProfileNeverSetArchivesAsBeforeAndDefaultsChangeLeavesIt  46c5cd097c6c
+#693   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ProfileAutoArchiveTests.swift::dueTabsFollowTheirSpacesTimer  6ee0d5e77012
+#693   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ProfileAutoArchiveTests.swift::eachProfileKeepsItsOwnTimer  f49f6925dd24
+#693   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ProfileAutoArchiveTests.swift::theTimersSurviveTheFileAndAnUnknownOneArchivesLater  e9286640f74b
+#693   Tests/StoreTests.swift::profileAutoArchive  3915a5e88140

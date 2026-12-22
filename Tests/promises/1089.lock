@@ -1,0 +1,9 @@
+#1089  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SettingsSearchTests.swift::aRowWithTheSameTitleOnATabShowsOnce  85f57884ef42
+#1089  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SettingsSearchTests.swift::caseAccentsAndPunctuationDontCount  41ea2227ad98
+#1089  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SettingsSearchTests.swift::everyWordStartsAWord  435f9fc37efd
+#1089  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SettingsSearchTests.swift::pickingGoesToTheRowOrItsSection  0a4eca18cb96
+#1089  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SettingsSearchTests.swift::shortcutGlyphsAreWords  3c279687cdd3
+#1089  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SettingsSearchTests.swift::theIndexKnowsEveryTabAndCommonRows  56b6c0deaccb
+#1089  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SettingsSearchTests.swift::theTabsNameFindsItsRows  a5e663a9bd0b
+#1089  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SettingsSearchTests.swift::titlesRankAboveSectionsAboveDetails  d8f83a92d370
+#1089  Tests/Scenarios/settings-search.scenario  796d86f5098b

@@ -51,7 +51,7 @@ enum EaselCards {
         EaselLook.color(t.cardChip).setFill()
         NSBezierPath(roundedRect: chip, xRadius: 8, yRadius: 8).fill()
         let config = NSImage.SymbolConfiguration(pointSize: 17, weight: .semibold).applying(.init(paletteColors: [EaselLook.color(t.cardChipGlyph)]))
-        if let glyph = NSImage(systemSymbolName: "arrow.up.forward", accessibilityDescription: "Open")?.withSymbolConfiguration(config) {
+        if let glyph = NSImage(systemSymbolName: "arrow.up.forward", accessibilityDescription: L10n.tr("Open"))?.withSymbolConfiguration(config) {
             glyph.draw(in: NSRect(x: chip.midX - glyph.size.width / 2, y: chip.midY - glyph.size.height / 2, width: glyph.size.width, height: glyph.size.height))
         }
         let style = NSMutableParagraphStyle()
@@ -112,9 +112,9 @@ enum EaselCards {
             chipFill.setFill()
             NSBezierPath(roundedRect: chip, xRadius: 5, yRadius: 5).fill()
             let (symbol, label, size): (String, String, CGFloat) = switch button {
-            case .open: ("arrow.up.right", "Open", 11)
-            case .showLive: ("play.fill", "Show Live Website", 9)
-            case .showScreenshot: ("pause.fill", "Show Screenshot", 9)
+            case .open: ("arrow.up.right", L10n.tr("Open"), 11)
+            case .showLive: ("play.fill", L10n.tr("Show Live Website"), 9)
+            case .showScreenshot: ("pause.fill", L10n.tr("Show Screenshot"), 9)
             }
             let config = NSImage.SymbolConfiguration(pointSize: size, weight: .semibold).applying(.init(paletteColors: [NSColor(white: 1, alpha: 0.7)]))
             if let glyph = NSImage(systemSymbolName: symbol, accessibilityDescription: label)?.withSymbolConfiguration(config) {
@@ -241,5 +241,5 @@ final class EaselColorPicker: NSView {
 
     override func isAccessibilityElement() -> Bool { true }
     override func accessibilityRole() -> NSAccessibility.Role? { .group }
-    override func accessibilityLabel() -> String? { "Color" }
+    override func accessibilityLabel() -> String? { L10n.tr("Color") }
 }

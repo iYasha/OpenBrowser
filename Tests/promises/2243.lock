@@ -1,0 +1,4 @@
+#2243  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselSizePillTests.swift::plusAaAndMinusSitInThreeRows  edae5214a8bb
+#2243  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselSizePillTests.swift::thePillFollowsTheAppearance  a940783f15bc
+#2243  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselSizePillTests.swift::thePillIsArcsSizeBesideTheBox  f34e5a5686ac
+#2243  Tests/EaselCanvasTests.swift::sizePillLikeArc  7c127131da2a

@@ -1,0 +1,4 @@
+#990   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DialogPaletteTests.swift::inDarkModeTheSheetStaysAsItWas  4d09033ecd0f
+#990   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DialogPaletteTests.swift::inLightModeTheSheetIsArcsLightOne  d38325eab12e
+#990   Tests/DialogTests.swift::checkLightSheet  6d6025b9e435
+#990   Tests/Scenarios/dialog-appearance.scenario  39c79b024600

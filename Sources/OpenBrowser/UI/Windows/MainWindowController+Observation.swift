@@ -47,7 +47,7 @@ extension MainWindowController {
                                                          batteryLevel: PowerSource.shared.batteryLevel)
         let kind = WindowShadow.kind(seeThrough: !w.isOpaque, powerSaving: saving,
                                      fullScreen: w.styleMask.contains(.fullScreen) || fullScreenTransitioning, liveResize: w.inLiveResize,
-                                     macOSMajor: DrawnWindowShadow.macOSMajor)
+                                     macOSMajor: DrawnWindowShadow.macOS.major, macOSMinor: DrawnWindowShadow.macOS.minor)
         // A closed window's children are gone (teardown); a late call doesn't hang a shadow on it again.
         if isTornDown { drawnShadow?.hide(); return }
         // The new shadow goes on before the old one comes off, so no frame shows the window without one.
@@ -136,6 +136,8 @@ extension MainWindowController {
         if shell.focusRingColor != ring { shell.focusRingColor = ring }
         browsers.pruneMissingTabs()
         let selected = selectedTabID
+        // A tab or another space ends ⌘S's hide in an empty window: becoming empty again holds the sidebar open (#2297).
+        if sidebarHiddenInEmptySpace != nil, selected != nil || sidebarHiddenInEmptySpace != focusedSpaceID { sidebarHiddenInEmptySpace = nil }
         // The switcher's ring goes once another tab is selected (#1526).
         if let ringed = sidebarUI.keyboardFocusID,
            !TabSwitcherRing.stays(on: ringed, isTab: store.item(ringed)?.isTab == true, selected: selected) {
@@ -175,7 +177,7 @@ extension MainWindowController {
                        stacks: store.settings.splitStacks ? split?.split?.stacks : nil, focused: selected, empty: empty, animated: true)
         syncHomePage(panes: panes, inSplit: split != nil)
         // A page is on screen in one window at a time. Arc keeps the tab selected in every window
-        // that has it open: the window in use holds the page, the others show a blurred snapshot
+        // that has it open: the window in use holds the page, the others show its snapshot dimmed
         // until they are used again (windowDidBecomeKey takes the page back).
         let elsewhere = Set(panes.filter(showsElsewhere))
         let live = panes.filter { !elsewhere.contains($0) }
@@ -183,9 +185,9 @@ extension MainWindowController {
         for c in shell.paneCards {
             c.showsElsewhere = elsewhere.contains(c.tabID)
             c.elsewhereSnapshot = c.showsElsewhere || c.videoAway != nil ? app.runtime(for: c.tabID)?.snapshot : nil
+            requestElsewhereViewport(for: c)
         }
         syncVideoSpaceStandIns()
-        syncElsewhereStandIns()
         askAboutContainerTabsSoon()
         sidebarUI.splitPaneIDs = panes.count > 1 ? panes : []
         // Arc keeps the find bar with the tab it was opened on: it goes when you switch away (before
@@ -210,6 +212,8 @@ extension MainWindowController {
         // Chrome keeps an extension's side panel opened for one tab to that tab: it hides when
         // another tab comes to the front and comes back with its tab.
         sidePanel.followSelectedTab()
+        // The Safari engine notice is its tab's too: it goes when another tab comes to the front or its tab closes.
+        followEngineNotice()
         // One pill per window (#579): the whole pill only over the agent's tab, from the moment it is in front.
         followAgentPill()
         syncHeaderOverrideBanners()
@@ -227,7 +231,7 @@ extension MainWindowController {
         window?.title = selectedTab?.displayTitle ?? space.title
 
         // Another space came to the front (a shortcut, the menu) while one was being made: the page goes.
-        if let origin = creationOrigin, sidebarUI.spaceCreation != nil, focusedSpaceID != origin { cancelSpaceCreation() }
+        if let origin = creationOrigin, sidebarUI.spaceCreation != nil, focusedSpaceID != origin { leaveSpaceCreation() }
         if sidebarVisible != lastSidebarVisible {
             lastSidebarVisible = sidebarVisible
             if lastSidebarVisible, !shell.contentFullscreen, let floating = floatingSidebar, floating.beginDock() {
@@ -245,13 +249,29 @@ extension MainWindowController {
                                          (self.window as? OpenBrowserWindow)?.trafficLightsHidden = !self.lastSidebarVisible
                                      })
             } else {
-                (window as? OpenBrowserWindow)?.trafficLightsHidden = !lastSidebarVisible
-                // Anchoring while the sidebar floats: bring it home first so it slides from there.
-                if lastSidebarVisible { floatingSidebar?.prepareForAnchoring() }
                 // Hidden in a window with no tab, the sidebar is held open over it (#483): the shell lays
                 // out for a floating sidebar, so its flags match the panel the sidebar is about to be in.
                 let heldOpen = sidebarPresentation.mode == .heldOpen
-                shell.animateSidebar(visible: lastSidebarVisible, floating: heldOpen, fullscreen: shell.contentFullscreen, width: shell.sidebarWidth)
+                // ⌘S between docked and hidden: the window's buttons ride the slide in the sidebar's top row, as the
+                // icons under them do, instead of fading where they rest (#2022). Into the floating panel, or with a
+                // page in full screen, they fade as before.
+                let rides = TrafficLightLayout.windowButtonsRideSlide(sidebarFloats: heldOpen, pageFullScreen: shell.contentFullscreen)
+                let openbrowserWindow = window as? OpenBrowserWindow
+                if !rides { openbrowserWindow?.trafficLightsHidden = !lastSidebarVisible }
+                // Anchoring while the sidebar floats: bring it home first so it slides from there.
+                if lastSidebarVisible { floatingSidebar?.prepareForAnchoring() }
+                // Sliding out they go once it has taken them out of the window; a slide back in before then keeps them.
+                let hideAfterSlide: (() -> Void)? = rides && !lastSidebarVisible ? { [weak self] in
+                    guard let self, !self.lastSidebarVisible else { return }
+                    (self.window as? OpenBrowserWindow)?.setTrafficLightsHidden(true, fading: false)
+                } : nil
+                shell.animateSidebar(visible: lastSidebarVisible, floating: heldOpen, fullscreen: shell.contentFullscreen, width: shell.sidebarWidth,
+                                     completion: hideAfterSlide)
+                // Sliding in they show at once, now that the slide has them at the window's edge with the sidebar.
+                if rides, lastSidebarVisible {
+                    openbrowserWindow?.setTrafficLightsHidden(false, fading: false)
+                    openbrowserWindow?.positionTrafficLights()
+                }
             }
             floatingSidebar?.sidebarVisibilityChanged()
         }
@@ -281,6 +301,7 @@ extension MainWindowController {
             // A swipe in the floating sidebar changes space under it (issue #12).
             floatingSidebar?.refreshBackdrop()
             shell.isDarkTheme = palette.isDark
+            shell.glowSpaceDark = SplitPaneLook.glowSpaceIsDark(shown: theme.shown)
             shell.cardGround = theme.emptyCardGround
             // The space's light or dark goes to the window's content (sidebar, toolbar, pages'
             // frame), not to the window: AppKit hands a window's appearance to every menu, sheet,
@@ -492,7 +513,7 @@ extension MainWindowController {
     }
 
     /// For test hooks: a menu's rows, "|" between rows, "──" for a separator, "▸" after a submenu,
-    /// " (off)" after a dimmed row, " ⌥" after a row ⌥ shows in place of the one before it.
+    /// " (off)" after a dimmed row, " ⌥" after a row ⌥ shows in place of the one before it, a row's subtitle in “ ” after it.
     static func menuReadout(_ menu: NSMenu, icons: Bool = false) -> String {
         menu.items.map { menuRow($0, icons: icons) }.joined(separator: "|")
     }
@@ -635,7 +656,7 @@ extension MainWindowController {
             return
         }
         let anchor = shell.sidebarHost
-        guard let panel = side.panelWindow, anchor.window === panel,
+        guard let panel = side.panelWindow, anchor.floatingSidebarPanel === panel,
               let menu = SpaceMenu.make(spaceID: focusedSpaceID, store: store, ui: sidebarUI,
                                         actions: sidebarActions, anchor: anchor),
               let row = menu.items.firstIndex(where: { $0.title == "Edit Theme Color…" }) else {
@@ -665,7 +686,7 @@ extension MainWindowController {
         }
         window?.contentView.map(collect)
         // The floating sidebar's list is in its own panel (#1487).
-        floatingSidebar?.panelWindow?.contentView.map(collect)
+        floatingSidebar?.contentRoot.map(collect)
         guard let menu = lists.first?.listMenu() else { OpenBrowserLog.note("list menu \(label): no list"); return }
         OpenBrowserLog.note("list menu \(label): \(Self.menuReadout(menu))")
         guard let run, let index = menu.items.firstIndex(where: { $0.title == run }) else { return }
@@ -779,19 +800,7 @@ extension MainWindowController {
         return "live=\(live.isEmpty ? "-" : live) blurred=\(blurred.isEmpty ? "-" : blurred)"
     }
 
-    /// Each card blurred because another window has its page says so, with Show Here; a full-screen video's card wins.
-    private func syncElsewhereStandIns() {
-        for c in shell.paneCards {
-            let wants = c.showsElsewhere && c.videoAway == nil
-            if wants, c.elsewhereCard == nil {
-                c.elsewhereCard = NSHostingView(rootView: ElsewhereStandIn(showHere: { [weak self] in self?.showPageHere() }))
-            } else if !wants, c.elsewhereCard != nil {
-                c.elsewhereCard = nil
-            }
-        }
-    }
-
-    /// Show Here: this becomes the window in use, as a click on it does, so its blurred pages come back to it.
+    /// Scenarios: this becomes the window in use, as a click on it does, so its dimmed pages come back to it.
     func showPageHere() {
         store.activeWindowID = windowID
         showWindow(nil)
@@ -799,11 +808,31 @@ extension MainWindowController {
         refresh()
     }
 
-    /// `openbrowser://debug?elsewhereCard=` (Discord, Abid): the pages whose card says another window has them, "-" for none.
+    /// `openbrowser://debug?elsewhereCard=` (#2290): the pages another window has with a card over them, "-" for none, as in Arc.
     var debugElsewhereCards: String {
         let name = { (id: UUID) in URL(string: self.store.item(id)?.tab?.url ?? "")?.query ?? id.uuidString.prefix(8).description }
-        let cards = shell.paneCards.filter { $0.elsewhereCard != nil }.map { name($0.tabID) }.joined(separator: ",")
+        let cards = shell.paneCards.filter(\.debugCardOverElsewhere).map { name($0.tabID) }.joined(separator: ",")
         return "cards=\(cards.isEmpty ? "-" : cards)"
+    }
+
+    /// Arc draws the page another window has sharp (#2290): its whole viewport at full size, taken once from the window
+    /// that shows it, for as long as this card shows it elsewhere.
+    private func requestElsewhereViewport(for card: PaneCardView) {
+        guard card.showsElsewhere, card.videoAway == nil, !card.elsewhereViewportRequested,
+              let rt = app.runtime(for: card.tabID) else { return }
+        card.elsewhereViewportRequested = true
+        let tabID = card.tabID
+        BrowserManager.captureViewport(of: rt) { [weak card] image in
+            guard let card, card.tabID == tabID, card.showsElsewhere, card.elsewhereViewportRequested else { return }
+            if let image { card.elsewhereViewport = image } else { card.elsewhereViewportRequested = false }
+        }
+    }
+
+    /// `openbrowser://debug?elsewhereLook=` (#2290): how each card draws a page another window has, "<page>:<look>", "-" for none.
+    var debugElsewhereLook: String {
+        let name = { (id: UUID) in URL(string: self.store.item(id)?.tab?.url ?? "")?.query ?? id.uuidString.prefix(8).description }
+        let looks = shell.paneCards.map { ($0.tabID, $0.debugElsewhereLook) }.filter { $0.1 != "-" }
+        return looks.isEmpty ? "-" : looks.map { "\(name($0.0)):\($0.1)" }.joined(separator: ",")
     }
 
     /// PageElsewhere (#1499): a window that holds the page but has switched away gives it back, so the blur goes.
@@ -851,6 +880,10 @@ extension MainWindowController {
         // A colour read while the page is up (its load ended, a reload) reaches the sidebar too.
         if syncPageTint() { refreshSpaceAppearance(for: focusedSpace) }
         for (id, rt) in browsers.runtimes where sidebarUI.progress[id] != rt.progress { sidebarUI.progress[id] = rt.progress }
+        // A closed page's progress goes with it.
+        if sidebarUI.progress.count > browsers.runtimes.count {
+            sidebarUI.progress = sidebarUI.progress.filter { browsers.runtimes[$0.key] != nil }
+        }
         syncNavStates(browsers.visibleTabIDs)
     }
 
@@ -887,10 +920,8 @@ extension MainWindowController {
                                   reader: rt.reader != nil ? .open : ReaderArticle.offersReader(score: rt.readerScore) ? .offered : .none)
         }
         if nav != sidebarUI.navStates { sidebarUI.navStates = nav }
-        // A page switched for one video was just answered for: no "plays with Safari's engine" toast on top.
-        if let id = browsers.visibleTabID, let service = nav[id]?.protectedMedia, PageEngines.videoPages.switched[id] == nil {
-            tellAboutProtectedMedia(service)
-        }
+        // The Safari engine notice follows the page in front: it leaves with its tab, and a first visit offers it.
+        followEngineNotice()
         syncProtectedVideoPrompt()
     }
 }

@@ -1,0 +1,5 @@
+#588   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ProtectedVideosTests.swift::aFramesRequestCountsForItsPage  afb3039d07b3
+#588   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ProtectedVideosTests.swift::fandangoAtHomeIsMixed  12748018fdc9
+#588   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ProtectedVideosTests.swift::fandangoPageIsItsPlayPath  bf4277af66a6
+#588   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ProtectedVideosTests.swift::fandangoSessionCookiesAreCopied  f2c1f40af091
+#588   Tests/Scenarios/widevine-in-a-frame.scenario  2e29ee0795b7

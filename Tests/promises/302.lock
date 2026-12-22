@@ -1,0 +1,5 @@
+#302   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LibraryWidthTests.swift::libraryIsArcsWidth  0ea3431f436b
+#302   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LibraryWidthTests.swift::narrowWindowKeepsThePage  baf72547d15a
+#302   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LibraryWidthTests.swift::spacesPageFitsItsCards  cfe47a70a7df
+#302   Tests/Scenarios/library-narrow-window.scenario  3195dd2f358e
+#302   Tests/Scenarios/library-width.scenario  fd349d6e78f5

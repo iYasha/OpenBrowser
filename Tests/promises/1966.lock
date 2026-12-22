@@ -1,0 +1,5 @@
+#1966  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToastDismissalTests.swift::aSwipeTowardTheEdgeOrUpSendsTheToastAway  c3d45324a3ac
+#1966  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToastDismissalTests.swift::theFingersWayFollowsTheScrollSetting  272942acebb5
+#1966  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToastDismissalTests.swift::towardThePageOrDownItStays  9467e431ffb2
+#1966  Tests/Scenarios/toast-swipe-away.scenario  fe7ef165f8d1
+#1966  Tests/ShinyToastTests.swift::twoFingersUpSendATimedToastAway  f717a72b7a15

@@ -1,0 +1,4 @@
+#1744  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobilePageMenuTypeTests.swift::menuTypeIsArcSearchs  8ba54af2742e
+#1744  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileSpacesRowLookTests.swift::syncedRowsAreArcSearchs  eae871c9bb25
+#1744  iOS/OpenBrowserUITests/BrowserTests.swift::testTheMenusTypeIsArcSearchs  703dfff147be
+#1744  iOS/OpenBrowserUITests/BrowserTests.swift::testTheSyncedRowsTypeIsArcSearchs  1aebfef1a41c

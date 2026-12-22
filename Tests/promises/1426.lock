@@ -1,0 +1,3 @@
+#1426  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/GroupIconTests.swift::theFolderCanBePickedInPlaceOfTheLogoAndChangedBack  e55080e0ee52
+#1426  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/GroupIconTests.swift::theFolderPickedIsSavedOnlyWhenPicked  c137cb39b655
+#1426  Tests/Scenarios/tab-group-folder-icon.scenario  37868e33fc42

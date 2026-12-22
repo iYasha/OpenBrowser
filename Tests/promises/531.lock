@@ -1,0 +1,8 @@
+#531   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarKeepOutTests.swift::aPopupElsewhereDoesNot  9ac6829a4475
+#531   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarKeepOutTests.swift::aPopupHangingFromItKeepsIt  1d8291ca639e
+#531   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarKeepOutTests.swift::folderPreviewAndSiteControlsKeepIt  25f82020d554
+#531   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarKeepOutTests.swift::nothingOpenLetsThePointerDecide  1b7f4fe2fae1
+#531   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarKeepOutTests.swift::popupFromTheSidebarHangsUnderItsURLField  46df08296fa5
+#531   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarKeepOutTests.swift::waitsForThePopupItAskedFor  738d8c998b9b
+#531   Tests/ExtensionPopupWindowTests.swift::closesOnAClickElsewhere  ce46cd273792
+#531   Tests/Scenarios/floating-sidebar-extension-popup.scenario  99cb02fb0af3

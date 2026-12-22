@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import OpenBrowserCore
 import Testing
 
@@ -14,6 +15,54 @@ struct SpaceStyleControlsTests {
         // Both ends are steps.
         #expect(SpaceStyleControls.ticks(from: 0.03, to: 0, step: 0.1))
         #expect(SpaceStyleControls.ticks(from: 0.97, to: 1, step: 0.2))
+    }
+
+    /// A drag lands on a step and goes on past it: Arc plays one haptic there, OpenBrowser played two, one arriving and one
+    /// leaving (giladgd's Arc 1.178.2 recording, 20 Dec 2026).
+    @Test(Upstream.issue(2206)) func aStepTicksOnceWhenADragStopsOnItAndGoesOn() {
+        #expect(SpaceStyleControls.ticks(from: 0.19, to: 0.2, step: 0.2))
+        #expect(!SpaceStyleControls.ticks(from: 0.2, to: 0.21, step: 0.2))
+        #expect(SpaceStyleControls.ticks(from: 0.21, to: 0.2, step: 0.2))
+        #expect(!SpaceStyleControls.ticks(from: 0.2, to: 0.19, step: 0.2))
+        // Leaving an end doesn't tick either; reaching it does (above).
+        #expect(!SpaceStyleControls.ticks(from: 0, to: 0.03, step: 0.1))
+        #expect(!SpaceStyleControls.ticks(from: 1, to: 0.97, step: 0.2))
+        // A step further on still ticks after leaving one.
+        #expect(SpaceStyleControls.ticks(from: 0.2, to: 0.45, step: 0.2))
+    }
+
+    /// A click on the dial's centre, from giladgd's Arc 1.178.2 recording (20 Dec 2026): with grain it goes on to the
+    /// next texture, after the last one it turns the grain off, and from off it turns it on at 80 % with the first.
+    @Test(Upstream.issue(2206)) func aClickOnTheDialCyclesTexturesThenOffThenEightyPercent() {
+        var noise = 0.0, texture = ThemeOverlay.tweed
+        var seen: [String] = []
+        for _ in 0..<5 {
+            (noise, texture) = SpaceStyleControls.dialClick(noise: noise, texture: texture)
+            seen.append(String(format: "%.2f %@", noise, texture.rawValue))
+        }
+        #expect(seen == ["0.80 grain", "0.80 sand", "0.80 denim", "0.80 tweed", "0.00 tweed"])
+        // A grain set by turning keeps its strength while the textures change.
+        #expect(SpaceStyleControls.dialClick(noise: 0.35, texture: .grain) == (0.35, .sand))
+        // Arc's fourth texture, the soft blotches, is on its dial too (the same recording): after denim, before none.
+        #expect(SpaceStyleControls.dialClick(noise: 0.35, texture: .denim) == (0.35, .tweed))
+        #expect(SpaceStyleControls.dialClick(noise: 0.35, texture: .tweed) == (0, .tweed))
+    }
+
+    /// Arc's dial turns in 20 fixed steps, one per dot: let go between two dots, the knob sits on the nearer one (Arc
+    /// 1.178.2, 21 Dec 2026: released at 50° and at 62°, the knob stood on the 54° dot both times). OpenBrowser's turned
+    /// smoothly, and ticked every fifth of a turn instead of at each step (#2206).
+    @Test(Upstream.issue(2206)) func theDialTurnsInTwentyStepsAndTicksAtEach() {
+        #expect(SpaceStyleControls.dialSteps == 20)
+        #expect(SpaceStyleControls.dialValue(turn: 50.0 / 360) == 0.15)
+        #expect(SpaceStyleControls.dialValue(turn: 62.0 / 360) == 0.15)
+        #expect(SpaceStyleControls.dialValue(turn: 0.012) == 0)
+        #expect(SpaceStyleControls.dialValue(turn: 0.8) == 0.8)
+        // Just short of twelve o'clock from the left is the last step: all of it.
+        #expect(SpaceStyleControls.dialValue(turn: 0.99) == 1)
+        // Every step is a tick, once.
+        #expect(SpaceStyleControls.grainStep == 0.05)
+        #expect(SpaceStyleControls.ticks(from: 0.1, to: 0.15, step: SpaceStyleControls.grainStep))
+        #expect(!SpaceStyleControls.ticks(from: 0.15, to: 0.15, step: SpaceStyleControls.grainStep))
     }
 
     @Test func nothingTicksWithoutAMoveOrAStep() {

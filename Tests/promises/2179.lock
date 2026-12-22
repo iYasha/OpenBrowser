@@ -1,0 +1,8 @@
+#2179  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabReuseTests.swift::choosesTheFirstCandidateWithoutMergingDuplicates  da863bc83e84
+#2179  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabReuseTests.swift::matchesOnlyTheFullAddressAndSignInContext  3c471bc9d3d8
+#2179  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabReuseTests.swift::neverReusesAnEmptyPopupOrInternalPage  1cf3ae29c98b
+#2179  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabReuseTests.swift::settingIsOptInAndSurvivesSavingAndSync  1844f6212735
+#2179  Tests/BrowserManagerLifecycleTests.swift::reuseExistingTabsCase  5144d4a966be
+#2179  Tests/Scenarios/reuse-existing-tabs-edit-pinned.scenario  158f961f1686
+#2179  Tests/Scenarios/reuse-existing-tabs.scenario  65d92b54e918
+#2179  Tests/StoreTests.swift::reuseTabsWithinTheirSpaceAndContainer  8dd5318de7d2

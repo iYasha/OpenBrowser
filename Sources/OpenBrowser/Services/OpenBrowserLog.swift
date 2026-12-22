@@ -38,12 +38,13 @@ enum OpenBrowserLog {
             if high >= 0 { opened = FileHandle(fileDescriptor: high, closeOnDealloc: true) }
         }
         let info = Bundle.main.infoDictionary
-        let first = line("OpenBrowser \(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?")) starts, pid \(getpid())\(owner ? "" : ", another OpenBrowser owns the data folder")")
+        let firstMsg = "OpenBrowser \(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?")) starts, pid \(getpid())\(owner ? "" : ", another OpenBrowser owns the data folder")"
+        let startedAt = Date()
         queue.async {
             handle = opened
             let waiting = early ?? []
             early = nil
-            write(first)
+            write(line(firstMsg, at: startedAt))
             waiting.forEach(write)
         }
     }
@@ -67,17 +68,18 @@ enum OpenBrowserLog {
     }
 
     static func note(_ message: String) {
-        let data = line(message)
+        let now = Date()
         queue.async {
+            let data = line(message, at: now)
             // A process that never opens the log (a harness) keeps no more than the first 500.
             if let held = early { if held.count < 500 { early?.append(data) } } else { write(data) }
         }
     }
 
-    /// Logs `message` to stderr (stdout.log in a scenario) and returns its openbrowser.log line.
-    private static func line(_ message: String) -> Data {
+    /// Logs `message` to stderr (stdout.log in a scenario) and returns its openbrowser.log line. Runs on `queue`.
+    private static func line(_ message: String, at now: Date) -> Data {
         NSLog("OpenBrowser: %@", message)
-        return Data("\(timestamp.string(from: Date())) \(message)\n".utf8)
+        return Data("\(timestamp.string(from: now)) \(message)\n".utf8)
     }
 
     /// On `queue`.

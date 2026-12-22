@@ -6599,3 +6599,13 @@ Space 1 ⌘O"). The page reported what it saw to the server that served it.
 - OpenBrowser (#1739): a Little Window's or Peek's page gets the same as a tab's (`PageStyle`): the boost, the lists' element
   hiding, the cookie banner rules, Dark websites' kept-light sheet and the theme data of the space "Open in" names (a
   Peek's: its tab's space). "Open in" hands the page's PageStyle to the tab, so the boost's script doesn't run twice.
+
+## Pulling past the last Space (Arc 1.177, 19 Dec 2026)
+
+Upstream measured a 0.4 s response and 0.8 damping for the arm64 build’s
+`ARCUI.EdgeFeedbackView.presentationSpring`. The layout uses this spring to place
+the disc and gradient. The pager’s settling spring remains unconfirmed.
+
+At 16.5 pt of overscroll on a dark purple Space, one lossless 2× frame showed
+RGB (30, 41, 255) in the disc and (236, 237, 255) at the centre of the plus.
+These values include the background and leave the original opacity unknown.

@@ -17,8 +17,9 @@ NOTES="${3:-}"
 SUFFIX="$(scripts/asset-suffix.sh "$APP")"
 SUFFIX_LOWER="$(echo "$SUFFIX" | tr '[:upper:]' '[:lower:]')"
 OUT_DIR="$(dirname "$ZIP")"
-OUT="$(mktemp -d /tmp/openbrowser-appcast.XXXXXX)/appcast.xml"
-trap 'rm -rf "$(dirname "$OUT")"' EXIT
+WORK="$(mktemp -d /tmp/openbrowser-appcast.XXXXXX)"
+OUT="$WORK/appcast.xml"
+trap 'rm -rf "$WORK"' EXIT
 
 plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$APP/Contents/Info.plist"; }
 VERSION="$(plist CFBundleShortVersionString)"
@@ -42,10 +43,20 @@ if [ -n "${OPENBROWSER_DELTA_PREV_APPS:-}" ] && [ -x vendor/sparkle/bin/BinaryDe
   while IFS= read -r PREV_APP; do
     [ -n "$PREV_APP" ] && [ -d "$PREV_APP" ] || continue
     PREV_BUILD="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PREV_APP/Contents/Info.plist" 2>/dev/null || true)"
-    [ -n "$PREV_BUILD" ] && [ "$PREV_BUILD" != "$BUILD" ] || continue
+    [[ "$PREV_BUILD" =~ ^[0-9]+$ ]] && [ "$PREV_BUILD" != "$BUILD" ] || continue
+    [ "$(scripts/asset-suffix.sh "$PREV_APP" || echo invalid)" = "$SUFFIX" ] || continue
     DELTA_NAME="OpenBrowser$SUFFIX-from-$PREV_BUILD.delta"
     DELTA_PATH="$OUT_DIR/$DELTA_NAME"
-    vendor/sparkle/bin/BinaryDelta create "$PREV_APP" "$APP" "$DELTA_PATH" >/dev/null
+    [ ! -f "$WORK/$DELTA_NAME" ] || continue
+    # BinaryDelta checks the reconstructed bundle's hash on apply. Publish only smaller, usable patches.
+    PATCH="$WORK/$DELTA_NAME"
+    if ! vendor/sparkle/bin/BinaryDelta create "$PREV_APP" "$APP" "$PATCH" >/dev/null ||
+       [ "$(stat -f %z "$PATCH")" -ge "$(stat -f %z "$ZIP")" ] ||
+       ! vendor/sparkle/bin/BinaryDelta apply "$PREV_APP" "$WORK/$PREV_BUILD.app" "$PATCH" >/dev/null; then
+      echo "Skipping failed or oversized $DELTA_NAME" >&2
+      continue
+    fi
+    cp "$PATCH" "$DELTA_PATH"
     DELTA_SIG="$(scripts/sparkle-sign.sh "$DELTA_PATH")"
     DELTA_ENTRIES="$DELTA_ENTRIES
         <enclosure url=\"$BASE_URL/$DELTA_NAME\" sparkle:deltaFrom=\"$PREV_BUILD\" type=\"application/octet-stream\" $DELTA_SIG/>"

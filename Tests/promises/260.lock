@@ -1,0 +1,7 @@
+#260   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageDetentHapticsTests.swift::aDragPastHalfTicksOnce  8849d3c7b0c0
+#260   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageDetentHapticsTests.swift::aFlickBackFromPastHalfTicksForHome  b4e5cb219b05
+#260   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageDetentHapticsTests.swift::aFlickTicksOnce  da0a0f916367
+#260   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageDetentHapticsTests.swift::aShortDragBackIsSilent  b93db56a4e00
+#260   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageDetentHapticsTests.swift::outAndBackTicksAtEachCrossing  f725c0d3f422
+#260   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageDetentHapticsTests.swift::theLibraryIsAPage  a84ff9ffa1b4
+#260   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageDetentHapticsTests.swift::theRubberBandIsSilent  eff871e37848

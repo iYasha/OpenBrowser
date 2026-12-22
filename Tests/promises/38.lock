@@ -1,0 +1,3 @@
+#38    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionPagePlacementTests.swift::openInAnotherSpaceOfTheProfileIsSelected  91b3d4d5c370
+#38    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionPagePlacementTests.swift::openInThisSpaceWins  e7b778758d04
+#38    Tests/BrowserManagerLifecycleTests.swift::extensionTabActivationCase  49320dcef25f

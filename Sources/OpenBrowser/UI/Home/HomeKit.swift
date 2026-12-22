@@ -396,8 +396,23 @@ class HomeSiteControl: NSView {
 
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
-        for a in trackingAreas { removeTrackingArea(a) }
-        addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self))
+        // From the pointer, also when it is already inside (#1546, #2110).
+        trackPointer(options: [.activeInKeyWindow, .inVisibleRect])
+    }
+
+    /// The page went (a click opened the site) or came back (the next New Tab): AppKit sends no mouseExited or
+    /// mouseEntered then, so the site takes the pointer's word where it is now (#2110).
+    override func viewDidHide() {
+        super.viewDidHide()
+        set(hovered: false, pressed: false)
+    }
+    override func viewDidUnhide() {
+        super.viewDidUnhide()
+        recheckPointer()
+    }
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        recheckPointer()
     }
 
     override func mouseEntered(with event: NSEvent) { set(hovered: true, pressed: pressed) }
@@ -451,21 +466,21 @@ class HomeSiteControl: NSView {
             menu.addItem(item)
         }
         menu.autoenablesItems = false
-        add("Open in New Tab", #selector(openBehind))
-        add("Copy Link", #selector(copyLink))
+        add(L10n.tr("Open in New Tab"), #selector(openBehind))
+        add(L10n.tr("Copy Link"), #selector(copyLink))
         menu.addItem(.separator())
-        if onEdit != nil { add("Edit…", #selector(edit)) }
-        if onPin != nil { add(pinned ? "Unpin from Home Page" : "Pin to Home Page", #selector(pin)) }
+        if onEdit != nil { add(L10n.tr("Edit…"), #selector(edit)) }
+        if onPin != nil { add(pinned ? L10n.tr("Unpin from Home Page") : L10n.tr("Pin to Home Page"), #selector(pin)) }
         if onMove != nil {
             let room = canMove()
-            add("Move Left", #selector(moveCardLeft), enabled: room.left)
-            add("Move Right", #selector(moveCardRight), enabled: room.right)
+            add(L10n.tr("Move Left"), #selector(moveCardLeft), enabled: room.left)
+            add(L10n.tr("Move Right"), #selector(moveCardRight), enabled: room.right)
         }
         if menu.items.last?.isSeparatorItem == false { menu.addItem(.separator()) }
-        add(onEdit != nil ? "Remove “\(site.title)”" : "Hide “\(site.title)”", #selector(hide))
+        add(onEdit != nil ? L10n.tr("Remove “\(site.title)”") : L10n.tr("Hide “\(site.title)”"), #selector(hide))
         if onAddWebsite != nil {
             menu.addItem(.separator())
-            add("Add Website…", #selector(addWebsite))
+            add(L10n.tr("Add Website…"), #selector(addWebsite))
         }
         return menu
     }
@@ -583,7 +598,7 @@ class HomeDesignView: NSView {
     var sites: [FrequentSites.Site] = [] { didSet { if sites != oldValue { sitesChanged() } } }
     /// The search while it is open in the page.
     private(set) var search: HomeSearch?
-    var placeholder = "Search or Enter URL…"
+    var placeholder = L10n.tr("Search or Enter URL…")
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -702,11 +717,11 @@ final class HomeRowView: NSView, HomeRow {
         hint.alignment = .right
         remove.isBordered = false
         remove.bezelStyle = .regularSquare
-        remove.image = NSImage(systemSymbolName: "xmark", accessibilityDescription: "Remove from History")?
+        remove.image = NSImage(systemSymbolName: "xmark", accessibilityDescription: L10n.tr("Remove from History"))?
             .withSymbolConfiguration(.init(pointSize: 10, weight: .regular))
         remove.wantsLayer = true
         remove.layer?.cornerRadius = DesignScale.Radius.xs
-        remove.arcHelp = "Remove from History"
+        remove.arcHelp = L10n.tr("Remove from History")
         remove.target = self
         remove.action = #selector(removePressed)
         for v in [icon, letter, label, hint, remove] { addSubview(v) }
@@ -754,7 +769,7 @@ final class HomeRowView: NSView, HomeRow {
         ])
         let accessory: String? = {
             switch s.kind {
-            case .switchToTab: return otherSpace ?? "Switch to Tab"
+            case .switchToTab: return otherSpace ?? L10n.tr("Switch to Tab")
             case .search, .command, .switchSpace, .moveToSpace, .moveToFolder, .revealFolder: return nil
             case .archived: return s.subtitle.isEmpty ? nil : s.subtitle
             default:
@@ -825,6 +840,19 @@ extension HomeRowView: PointerHovering {
         guard hovered != inside else { return }
         hovered = inside
         needsLayout = true
+    }
+}
+
+/// A site clicked on the page kept its hover look when the page came back with the pointer elsewhere: it set its hover only
+/// from mouseEntered and mouseExited, and the page went before the mouseExited came (#2110). It takes the pointer's word
+/// where it is now, as the page's search rows do (#1765). Not while pressed or carried: the press and the drag have the
+/// pointer.
+extension HomeSiteControl: PointerHovering {
+    var pointerHovered: Bool { hovered }
+    var pointerHoverNeedsActiveApp: Bool { true }
+    func pointerHoverChecked(_ inside: Bool) {
+        guard !pressed, !dragging, !lifted, inside != hovered else { return }
+        set(hovered: inside, pressed: false)
     }
 }
 

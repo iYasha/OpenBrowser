@@ -1,0 +1,7 @@
+#133   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SecureDNSTests.swift::customTemplatesKeepTheirPath  dd26e0205a40
+#133   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SecureDNSTests.swift::customTemplatesMustBeHTTPS  f7814a598188
+#133   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SecureDNSTests.swift::eachRowWritesWhatChromeWrites  d6f3c3d58c44
+#133   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SecureDNSTests.swift::everyProviderRoundTrips  780228338fe7
+#133   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SecureDNSTests.swift::summaryNamesTheServerInEffect  82e1cb4193c7
+#133   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SecureDNSTests.swift::whatChromiumHoldsShowsAsItsRow  8edea0a5bf6a
+#133   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShippedPlatformTests.swift::secureDNSMenuProviders  bd9e75107ae9

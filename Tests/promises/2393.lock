@@ -1,0 +1,9 @@
+#2393  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OnDeviceTranslationTests.swift::aDownloadTurnedDownTranslatesNothing  26407af2d8a9
+#2393  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OnDeviceTranslationTests.swift::aFreshDownloadIsWaitedFor  ef297fa1b53f
+#2393  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OnDeviceTranslationTests.swift::aMissingLanguageIsDownloadedBeforeTheWordsGo  703c1895196f
+#2393  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OnDeviceTranslationTests.swift::installedLanguagesAreTriedBeforeTheSystemAsks  5daf733fc1db
+#2393  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OnDeviceTranslationTests.swift::languagesOnTheMacTranslateWithoutAPopUp  84a518481c77
+#2393  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OnDeviceTranslationTests.swift::macOS15AsksOnlyForAMissingLanguage  14e5d76597d7
+#2393  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OnDeviceTranslationTests.swift::onlyTheFirstRunAnswers  1807048f77d0
+#2393  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OnDeviceTranslationTests.swift::theEndIsReportedOnce  f7cd190e23fe
+#2393  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OnDeviceTranslationTests.swift::theWordsGoThroughTheSessionThatWasChosen  a8108887064a

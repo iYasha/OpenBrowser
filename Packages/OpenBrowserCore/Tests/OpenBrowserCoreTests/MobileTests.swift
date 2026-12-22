@@ -58,6 +58,13 @@ struct MobileChromeTests {
         #expect(abs((off.maxX - 14) - accessory.midX) <= 3.5)
     }
 
+    /// A translation of "Incognito" longer than the room beside the mask is drawn smaller to fit it; it used to lose
+    /// its first letters (Discussion #240).
+    @Test func aLongIncognitoWordFitsBesideTheMask() {
+        #expect(MobileSearchSheet.incognitoWordWidth(51.6, maskWidth: 28) == 51.6, "English keeps its size")
+        #expect(abs(MobileSearchSheet.incognitoWordWidth(140, maskWidth: 28) - 95.3) < 0.01, "a long word fits its window")
+    }
+
     /// A sheet let go halfway up stays there until the keyboard comes, then goes where the
     /// keyboard puts it; without the hold it aimed at the keyboard-less spot, lower down (#623).
     @Test(Upstream.issue(623)) func aLetGoSheetWaitsForTheKeyboardWhereItWasLeft() {
@@ -722,8 +729,8 @@ struct MobileTabsTests {
         #expect(document.tabs.map(\.title) == ["fresh", "on-screen"])
         #expect(document.archived.map(\.title) == ["old", "older"])
         #expect(document.archiveStale(after: .thirtyDays, now: Self.start) == 0)
-        #expect(MobileArchiveAfter.allCases.map(\.label) == ["12 hours", "1 day", "3 days", "7 days", "30 days"])
-        #expect(MobileArchiveAfter.oneDay.settingValue == "After 1 day")
+        #expect(MobileArchiveAfter.allCases.map(\.settingValue)
+            == ["After 12 hours", "After 1 day", "After 3 days", "After 7 days", "After 30 days"])
     }
 
     /// A flick up on the tab button goes to the tab in front in the button, to the page's left in
@@ -2587,6 +2594,82 @@ struct MobileDownloadsTests {
         #expect(MobileDownloads.freeName(for: "archive.tar.gz", taken: ["archive.tar.gz"]) == "archive.tar 2.gz")
     }
 
+    /// A Wallet pass a page serves goes straight to Wallet when that page is on screen, as in Safari: Flair's
+    /// boarding pass sat in Downloads with only a passing toast (#2245). A pass is known by its type as well as its name,
+    /// so one served as "pass" still lands as a .pkpass that Wallet, Quick Look and the Files app recognise.
+    @Test(Upstream.issue(2245)) func aWalletPassFromThePageOnScreenGoesStraightToWallet() {
+        #expect(MobileDownloads.arrival(forName: "boardingpass.pkpass", bytes: 40_000, onScreen: true) == .offerToWallet)
+        #expect(MobileDownloads.arrival(forName: "boardingpass 2.PKPASS", bytes: 40_000, onScreen: true) == .offerToWallet)
+        #expect(MobileDownloads.arrival(forName: "boardingpass.pkpass", bytes: 40_000, onScreen: false) == .announce,
+                "a tab in the background, or a page under the switcher or a sheet, doesn't put a sheet over something else")
+        #expect(MobileDownloads.arrival(forName: "report.pdf", bytes: 40_000, onScreen: true) == .announce)
+        #expect(MobileDownloads.arrival(forName: "huge.pkpass", bytes: 2_000_000_000, onScreen: true) == .announce,
+                "a file no pass is that big isn't read into memory unasked")
+        #expect(MobileDownloads.fileName(suggested: "pass", mimeType: "application/vnd.apple.pkpass") == "pass.pkpass")
+        #expect(MobileDownloads.fileName(suggested: "boardingpass.pkpass", mimeType: "application/vnd.apple.pkpass") == "boardingpass.pkpass")
+        #expect(MobileDownloads.fileName(suggested: "Pass.PKPass", mimeType: "Application/VND.Apple.PKPass") == "Pass.PKPass")
+        #expect(MobileDownloads.fileName(suggested: "report", mimeType: "application/pdf") == "report")
+        #expect(MobileDownloads.fileName(suggested: "report", mimeType: nil) == "report")
+        #expect(MobileDownloads.fileName(suggested: ".pkpass", mimeType: "application/vnd.apple.pkpass") == "pkpass.pkpass",
+                "a name that was only the extension keeps one")
+    }
+
+    /// A bundle of Wallet passes (application/vnd.apple.pkpasses: a zip with one .pkpass per passenger or leg) goes to
+    /// Wallet as one Add Passes sheet, as in Safari: OpenBrowser saved it and only previewed it, with no way to add the passes
+    /// (#2282, follow-up to #2245). It is known by its type as well as its name, as a single pass is.
+    @Test(Upstream.issue(2282)) func aBundleOfWalletPassesGoesToWalletAsOne() throws {
+        #expect(MobileDownloads.opening(forName: "trip.pkpasses") == .walletPasses)
+        #expect(MobileDownloads.opening(forName: "Trip 2.PKPASSES") == .walletPasses)
+        #expect(MobileDownloads.opening(forName: "trip.pkpass") == .walletPass)
+        #expect(MobileDownloads.arrival(forName: "trip.pkpasses", bytes: 80_000, onScreen: true) == .offerToWallet)
+        #expect(MobileDownloads.arrival(forName: "trip.pkpasses", bytes: 80_000, onScreen: false) == .announce)
+        #expect(MobileDownloads.arrival(forName: "trip.pkpasses", bytes: MobileDownloads.largestBundle + 1, onScreen: true) == .announce,
+                "a file no bundle is that big isn't read into memory unasked")
+        #expect(MobileDownloads.fileName(suggested: "passes", mimeType: "application/vnd.apple.pkpasses") == "passes.pkpasses")
+        #expect(MobileDownloads.fileName(suggested: "trip.pkpasses", mimeType: "application/vnd.apple.pkpasses") == "trip.pkpasses")
+        #expect(MobileDownloads.fileName(suggested: "passes", mimeType: "application/vnd.apple.pkpass") == "passes.pkpass")
+        // Two passes, the first stored and the second deflated, in a folder; macOS's copy of a file's resource fork and
+        // anything that isn't a pass are left out.
+        let bundle = try #require(Data(base64Encoded: Self.passBundle))
+        let passes = try #require(WalletPassBundle.passes(in: bundle, inflate: Self.inflate))
+        #expect(passes.map { String(decoding: $0, as: UTF8.self) } == [String(repeating: "PASS ONE ", count: 4), String(repeating: "PASS TWO ", count: 40)])
+    }
+
+    /// What isn't a readable bundle of passes gives none, so the file is previewed as before: not a zip, one cut short,
+    /// an entry that says it is bigger than any pass, one whose unzipped size isn't what it said, and an encrypted one.
+    @Test(Upstream.issue(2282)) func aBundleThatCantBeReadGivesNoPasses() throws {
+        let bundle = try #require(Data(base64Encoded: Self.passBundle))
+        #expect(WalletPassBundle.passes(in: Data("not a zip".utf8), inflate: Self.inflate) == nil)
+        #expect(WalletPassBundle.passes(in: Data(), inflate: Self.inflate) == nil)
+        #expect(WalletPassBundle.passes(in: bundle.prefix(bundle.count - 30), inflate: Self.inflate) == nil, "cut short")
+        // The first entry's directory record says its pass is 2 GB.
+        var huge = bundle
+        let directory = 272
+        huge.replaceSubrange(directory + 24 ..< directory + 28, with: [0xFF, 0xFF, 0xFF, 0x7F])
+        #expect(WalletPassBundle.passes(in: huge, inflate: Self.inflate) == nil)
+        #expect(WalletPassBundle.passes(in: bundle, inflate: { data, _ in data }) == nil,
+                "a deflated pass that doesn't come out at the size it said")
+        var encrypted = bundle
+        encrypted[directory + 8] |= 1
+        #expect(WalletPassBundle.passes(in: encrypted, inflate: Self.inflate) == nil)
+    }
+
+    /// Raw deflate, as the app's Compression does it.
+    static func inflate(_ data: Data, _ size: Int) -> Data? {
+        (try? (data as NSData).decompressed(using: .zlib)) as Data?
+    }
+
+    /// trip.pkpasses: passenger1.pkpass (stored), legs/passenger2.pkpass (deflated), __MACOSX/._passenger1.pkpass, readme.txt.
+    static let passBundle =
+        "UEsDBBQAAAAAAAAAIQBci3k9JAAAACQAAAARAAAAcGFzc2VuZ2VyMS5wa3Bhc3NQQVNTIE9ORSBQQVNTIE9ORSBQQVNTIE9ORSBQ"
+        + "QVNTIE9ORSBQSwMEFAAAAAgAAAAhACfYINEQAAAAaAEAABYAAABsZWdzL3Bhc3NlbmdlcjIucGtwYXNzC3AMDlYICfdXCBhl0JIB"
+        + "AFBLAwQUAAAAAAAAACEA3o9Jzw0AAAANAAAAHAAAAF9fTUFDT1NYLy5fcGFzc2VuZ2VyMS5wa3Bhc3NyZXNvdXJjZSBmb3JrUEsD"
+        + "BBQAAAAAAAAAIQD1TISlCgAAAAoAAAAKAAAAcmVhZG1lLnR4dG5vdCBhIHBhc3NQSwECFAMUAAAAAAAAACEAXIt5PSQAAAAkAAAA"
+        + "EQAAAAAAAAAAAAAAgAEAAAAAcGFzc2VuZ2VyMS5wa3Bhc3NQSwECFAMUAAAACAAAACEAJ9gg0RAAAABoAQAAFgAAAAAAAAAAAAAA"
+        + "gAFTAAAAbGVncy9wYXNzZW5nZXIyLnBrcGFzc1BLAQIUAxQAAAAAAAAAIQDej0nPDQAAAA0AAAAcAAAAAAAAAAAAAACAAZcAAABf"
+        + "X01BQ09TWC8uX3Bhc3NlbmdlcjEucGtwYXNzUEsBAhQDFAAAAAAAAAAhAPVMhKUKAAAACgAAAAoAAAAAAAAAAAAAAIAB3gAAAHJl"
+        + "YWRtZS50eHRQSwUGAAAAAAQABAAFAQAAEAEAAAAA"
+
     @Test func aNameCannotLeaveTheFolderOrHide() {
         #expect(MobileDownloads.safeName("../../etc/passwd") == "_.._etc_passwd")
         #expect(MobileDownloads.safeName(".hidden") == "hidden")
@@ -3016,7 +3099,9 @@ struct MobileBrowseFollowUpTests {
         let hit = MobileBrowseForMe.Hit(title: "Oven guide", url: "https://ovens.example/guide", snippet: "")
         let html = MobileBrowseForMe.pageHTML(query: "pizza ovens", answer: answer!, sources: [.init(hit: hit, title: "Oven guide", text: "")],
                                               searchURL: "https://www.google.com/search?q=pizza%20ovens")
-        #expect(html.contains("href=\"\(MobileBrowseForMe.tabAddress(query: "best ovens"))\""))
+        let expectedFollowUp = MobileBrowseForMe.tabAddress(query: "best ovens", context: [.init(query: "pizza ovens", title: "Ovens")])
+            .replacingOccurrences(of: "&", with: "&amp;")
+        #expect(html.contains("href=\"\(expectedFollowUp)\""))
         #expect(!html.contains(">pizza ovens</a>"), "the question itself is not offered again")
         #expect(html.contains("<h2>Sources</h2>") && html.contains("https://ovens.example/guide"))
     }
@@ -3088,6 +3173,48 @@ struct MobileSpacesSheetTests {
         #expect(off["Gem"]?.icon == .init(pick: nil, replacesFolder: false))
         #expect(off["Star"]?.icon.pick == .arc(.star))
         #expect(MobileSpaces.spaces(in: document).first?.theme == space.theme)
+    }
+
+    /// A live folder carries its plugin, whose icon the Mac prints on the folder (GitHub's mark on Pull Requests):
+    /// the phone drew a plain folder. A folder from before plugins finds the bundled one that took over its source.
+    @Test func liveFolderRowsCarryTheirPlugin() throws {
+        var document = SidebarDocument.fresh()
+        let space = document.spaces[0]
+        var pulls = SidebarItem.folder("Pull Requests", parent: space.pinnedContainerID)
+        var live = LiveFolderData()
+        live.source = .plugin
+        live.plugin = LiveFolderPluginConfiguration(id: "openbrowser.github", settings: [:], filters: [], sessionOrigins: [])
+        pulls.liveFolder = live
+        var legacy = SidebarItem.folder("Merge Requests", parent: space.pinnedContainerID)
+        legacy.liveFolder = LiveFolderData()
+        legacy.liveFolder?.source = .gitlab
+        let plain = SidebarItem.folder("Plain", parent: space.pinnedContainerID)
+        document.items += [pulls, legacy, plain]
+        if let i = document.items.firstIndex(where: { $0.id == space.pinnedContainerID }) {
+            document.items[i].children = [pulls.id, legacy.id, plain.id]
+        }
+        let rows = try #require(MobileSpaces.spaces(in: document).first).rows
+        let plugins = Dictionary(uniqueKeysWithValues: rows.compactMap { row in row.folder.map { (row.title, $0.livePlugin) } })
+        #expect(plugins["Pull Requests"] == "openbrowser.github")
+        #expect(plugins["Merge Requests"] == "openbrowser.gitlab")
+        #expect(plugins["Plain"] == .some(nil))
+    }
+
+    /// A Space whose icon is a picture brings it to the phone's Space bar, which showed "•" for it.
+    @Test func spacePictureIconReachesThePhone() throws {
+        var document = SidebarDocument.fresh()
+        let png = Data([0x89, 0x50, 0x4E, 0x47])
+        document.spaces[0].emoji = ""
+        document.spaces[0].iconImage = png
+        document.spaces[0].iconImageTinted = true
+        let view = try #require(MobileSpaces.spaces(in: document).first)
+        #expect(view.iconImage == png)
+        #expect(view.iconImageTinted)
+        // Through the synced file too, as the phone reads it.
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        let read = try #require(MobileSpaces.document(from: encoder.encode(document)))
+        #expect(MobileSpaces.spaces(in: read).first?.iconImage == png)
     }
 
     /// The Mac's "More folder icons" from its synced settings.json; while that file isn't on the phone, the

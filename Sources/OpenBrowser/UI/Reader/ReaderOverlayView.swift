@@ -37,8 +37,8 @@ final class ReaderOverlayView: NSView, WKNavigationDelegate, WKUIDelegate {
         configuration.defaultWebpagePreferences.allowsContentJavaScript = false
         configuration.websiteDataStore = .nonPersistent()
         web = ReaderWebView(frame: .zero, configuration: configuration)
-        aa = ReaderChromeButton(symbol: "textformat.size", help: "Reader Settings")
-        close = ReaderChromeButton(symbol: "xmark", help: "Hide Reader (⌥⌘R)")
+        aa = ReaderChromeButton(symbol: "textformat.size", help: L10n.tr("Reader Settings"))
+        close = ReaderChromeButton(symbol: "xmark", help: L10n.tr("Hide Reader (⌥⌘R)"))
         super.init(frame: .zero)
         wantsLayer = true
         web.navigationDelegate = self
@@ -62,7 +62,7 @@ final class ReaderOverlayView: NSView, WKNavigationDelegate, WKUIDelegate {
         }
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
-        setAccessibilityLabel("Reader")
+        setAccessibilityLabel(L10n.tr("Reader"))
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
@@ -276,7 +276,7 @@ final class ReaderSettingsController: NSViewController {
         font.selected = ReaderSettings.Font.allCases.firstIndex(of: settings.font) ?? 0
         width.selected = ReaderSettings.Width.allCases.firstIndex(of: settings.width) ?? 1
         theme.selected = ReaderSettings.Theme.allCases.firstIndex(of: settings.theme) ?? 0
-        sizeLabel.stringValue = "\(Int(settings.shownSize)) pt"
+        sizeLabel.stringValue = L10n.tr("\(Int(settings.shownSize)) pt")
         smaller.isEnabled = settings.canShrink
         larger.isEnabled = settings.canGrow
     }

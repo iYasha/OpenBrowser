@@ -78,7 +78,7 @@ final class TranslatePopoverView: NSView {
     init(state: PageTranslation, actions: TranslateActions) {
         self.state = state
         self.actions = actions
-        options = TranslatePopoverButton(title: "Options", prominent: false)
+        options = TranslatePopoverButton(title: L10n.tr("Options"), prominent: false)
         primary = TranslatePopoverButton(title: state.primaryButton, prominent: true)
         super.init(frame: NSRect(x: 0, y: 0, width: PopoverSpec.width, height: 96))
         badge.wantsLayer = true
@@ -161,7 +161,7 @@ final class TranslatePopoverView: NSView {
     func optionsMenu() -> NSMenu {
         let m = NSMenu()
         m.autoenablesItems = false
-        let choose = NSMenuItem(title: "Choose Another Language", action: nil, keyEquivalent: "")
+        let choose = NSMenuItem(title: L10n.tr("Choose Another Language"), action: nil, keyEquivalent: "")
         let sub = NSMenu()
         for code in state.otherLanguages {
             let item = BlockMenuItem(title: PageTranslation.name(of: code)) { [actions] in actions.translate(code) }
@@ -170,9 +170,9 @@ final class TranslatePopoverView: NSView {
         choose.submenu = sub
         choose.isEnabled = !sub.items.isEmpty
         m.addItem(choose)
-        m.addItem(BlockMenuItem(title: "Never Translate This Site") { [actions] in actions.neverTranslateSite() })
+        m.addItem(BlockMenuItem(title: L10n.tr("Never Translate This Site")) { [actions] in actions.neverTranslateSite() })
         m.addItem(.separator())
-        m.addItem(BlockMenuItem(title: "Language Settings") { [actions] in actions.languageSettings() })
+        m.addItem(BlockMenuItem(title: L10n.tr("Language Settings")) { [actions] in actions.languageSettings() })
         return m
     }
 

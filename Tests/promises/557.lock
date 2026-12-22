@@ -1,0 +1,2 @@
+#557   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FolderPeekTests.swift::closingAFolderOnItsTabKeepsTheTabAfterAnotherIsPicked  cfc47267ef3c
+#557   Tests/StoreTests.swift::folderPeekAfterClosing  8a03d5d820bc

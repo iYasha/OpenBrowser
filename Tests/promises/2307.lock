@@ -1,0 +1,5 @@
+#2307  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselCanvasTests.swift::aViewAwayFromTheSheetStaysWhereItIs  21f727c60996
+#2307  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselCanvasTests.swift::pinchingOutKeepsTheSheetCentred  b6cd78998830
+#2307  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselCanvasTests.swift::zoomedInItStaysUnderThePointerAndOnTheSheet  e2404050b06d
+#2307  Tests/EaselCanvasTests.swift::pinchStaysCentred  443a53efd179
+#2307  Tests/Scenarios/easel-pinch-centred.scenario  249b9262b2fa

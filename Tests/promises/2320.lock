@@ -1,0 +1,6 @@
+#2320  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BoostMenuTests.swift::aNewBoostOffersOnlyShuffleUntilItsFirstEdit  8bbf8b966675
+#2320  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BoostMenuTests.swift::renamingOrSwitchingOffIsNotAnEditToReset  4d6c5783fbf3
+#2320  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BoostMenuTests.swift::resetTurnsOffOnlyResetOnASavedBoost  dd9c76f03fff
+#2320  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LibraryFilterTests.swift::aReasonPickedReplacesTheOtherAndKeepsThePlace  488044413890
+#2320  Tests/Scenarios/archive-filter-one-reason.scenario  634a8822f0a7
+#2320  Tests/Scenarios/boost-menu-actions.scenario  fcd69ca477d5

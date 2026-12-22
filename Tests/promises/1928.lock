@@ -1,0 +1,5 @@
+#1928  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleDownloadCardTests.swift::aDownloadShowsWhileItRuns  f23c0307730a
+#1928  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleDownloadCardTests.swift::theCancelShowsUnderThePointer  a15415f4eaa5
+#1928  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleDownloadCardTests.swift::theCardSitsBottomLeftOnThePage  b2fbb1e27cd1
+#1928  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleDownloadCardTests.swift::theNewestDownloadHasTheCard  6cbc5f706cab
+#1928  Tests/Scenarios/little-window-download-card.scenario  03593e9d8062

@@ -108,6 +108,9 @@ extension MainWindowController {
         for c in shell.paneCards where c !== card && c.homeView != nil { c.homeView = nil; c.homeDim = nil }
         let wasShown = homeShown
         homeShown = card != nil
+        if homeShown != wasShown {
+            OpenBrowserLog.note("home page \(homeShown ? "shown" : "gone"): panes=\(panes.count) tab=\(lone?.tab?.url.isEmpty == false ? "page" : lone == nil ? "none" : "empty")")
+        }
         guard let card else {
             // The page went (a site loaded, another space): its search goes with it.
             if wasShown, homePage.searching, commandBar.isOpen { commandBar.close() }
@@ -164,7 +167,7 @@ extension MainWindowController {
         takeKeysFromFloatingSidebar()
         // Not in a window behind another app's: opening the search brings OpenBrowser forward. A background test instance has no key
         // window and never comes forward.
-        guard !commandBar.isOpen, !homeTabBarPending, let window, window.isVisible, window.isKeyWindow || HitchMonitor.background,
+        guard !commandBar.isOpen, let window, window.isVisible, window.isKeyWindow || HitchMonitor.background,
               keysAreFree(in: window) else { return }
         homeSearchWaits = false
         openHomeSearchFromPage()
@@ -202,21 +205,25 @@ extension MainWindowController {
         }
     }
 
-    /// ⌘T with Home Page chosen: a New Tab, selected; the bar opens on its box once the card shows it.
+    /// New tab opens ▸ Web Page (#2008): a new tab, selected, loading the page set in Settings.
+    func openWebPageTab() {
+        let address = NewTabPage.address(typed: store.settings.newTabPageAddress)
+        store.createTab(url: address, window: windowID)
+        OpenBrowserLog.note("new tab opens web page: \(address)")
+        refresh()
+    }
+
+    /// ⌘T with Home Page chosen: a New Tab, selected, and the bar open on its box, all before ⌘T is done: a key or a ⌘V
+    /// pressed right after it is already waiting, and goes to whatever has the keys then (Victor, 22 Dec 2026). refresh()
+    /// has the card show the page and lay it out.
     func openHomeTab() {
         let tab = store.createTab(url: "", window: windowID, fresh: true)
         homeTabID = tab.id
-        homeTabBarPending = true
         refresh()
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
-            self.homeTabBarPending = false
-            let then = self.afterHomeTabBar
-            self.afterHomeTabBar = nil
-            guard self.selectedTabID == tab.id else { return }
-            self.openCommandBar(.newTab)
-            then?()
-        }
+        // Without the page on the card (a window put away) ⌘T would make another New Tab.
+        guard homeShown, selectedTabID == tab.id else { return }
+        // The page plays in as it comes on the card (syncHomePage), so not again for its search.
+        openHomeSearchFromPage()
     }
 
     /// The bar closed. Escape with nothing typed on the New Tab closes the tab, so ⌘T then Escape leaves things as they
@@ -285,6 +292,17 @@ extension MainWindowController {
             + "box=\(Int(box[2]))x\(Int(box[3])) bar=\(commandBar.isOpen ? 1 : 0) "
             + "onBox=\(commandBarOnHome ? 1 : 0) inPage=\(inPage) rows=\(page.search?.rows ?? 0) keys=\(window?.firstResponder === page ? 1 : 0) "
             + "tiles=\(tiles.compactMap { $0["host"] as? String }.joined(separator: ","))"
+    }
+
+    /// openbrowser://debug?homeSiteHover=<label> (#2110): each site of the page, "host@x,y=0|1", its middle from the window's top-left
+    /// corner and whether it shows its hover look; "-" without the page.
+    var debugHomeSiteHover: String {
+        guard homeShown, let w = window, let h = w.contentView?.bounds.height else { return "-" }
+        let sites = homePage.view.siteControls.filter { !$0.isHidden }
+        return sites.isEmpty ? "none" : sites.map { c in
+            let f = c.convert(c.bounds, to: nil)
+            return "\(c.site.host)@\(Int(f.midX)),\(Int(h - f.midY))=\(c.hovered ? 1 : 0)"
+        }.joined(separator: " ")
     }
 
     /// openbrowser://debug?homePageCaret=<label> (scenario home-page-caret): the colour the page search's caret draws in, "system"
@@ -374,7 +392,7 @@ extension MainWindowController {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
         let shownVersion = preview.contains("whatsNew") ? version : HomeWhatsNew.version(updatedTo: SoftwareUpdater.shared.updatedTo, choices: choices)
         if let updated = shownVersion, !updated.isEmpty {
-            d.whatsNew = .init(caption: "Updated", symbol: "sparkles", title: "OpenBrowser \(updated)", detail: "See what's new",
+            d.whatsNew = .init(caption: L10n.tr("Updated"), symbol: "sparkles", title: L10n.tr("OpenBrowser \(updated)"), detail: L10n.tr("See what's new"),
                                sample: SoftwareUpdater.shared.updatedTo == nil)
             d.whatsNewVersion = updated
         }
@@ -560,7 +578,7 @@ extension MainWindowController {
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
         panel.allowedContentTypes = [.image]
-        panel.message = "Choose a picture for this space's home page."
+        panel.message = L10n.tr("Choose a picture for this space's home page.")
         panel.beginSheetModal(for: window) { [weak self] response in
             guard let self, response == .OK, let url = panel.url else { return }
             self.useHomeBackgroundPicture(url)

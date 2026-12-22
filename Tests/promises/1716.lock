@@ -1,0 +1,5 @@
+#1716  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ContainerLinkTests.swift::aCommandLineCarriesTheLinkAsFirefoxsDoes  fdf11a8b3d66
+#1716  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ContainerLinkTests.swift::onlyHttpAndHttpsPagesOpenAndANameIsNeeded  95fc8e5ee563
+#1716  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ContainerLinkTests.swift::theFirefoxExtensionsLinkReadsAsAContainerAndAPage  d788e8a09380
+#1716  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ContainerLinkTests.swift::theNamedContainerIsFoundElseMadeInTheColourAsked  abd34e5d8f32
+#1716  Tests/Scenarios/container-link-opens-in-container.scenario  8e7aade3af53

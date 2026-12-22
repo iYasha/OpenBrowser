@@ -1,0 +1,6 @@
+#310   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageTranslationTests.swift::buttonOutlivesTheAutomaticOffer  59b5d83cbcfb
+#310   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageTranslationTests.swift::decodesChromiumsState  c512be48c7c0
+#310   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToolbarCompositionTests.swift::translatablePageHasTheButton  2040e9af8621
+#310   Tests/BrowserManagerLifecycleTests.swift::translationCase  32e16b14022c
+#310   Tests/Scenarios/translate-page-says-english.scenario  8361946fc99b
+#310   Tests/Scenarios/translate.scenario  5d51de72ef48

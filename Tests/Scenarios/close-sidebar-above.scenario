@@ -1,0 +1,30 @@
+# Prefer Above: start at the bottom, open a link below the tab being read, then keep going up.
+budget rss=1200 stalls50=40
+pace 0.5
+home
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false, "newTabsAtTop": false, "followSidebarOrderOnClose": true, "sidebarCloseDirection": "above"}
+
+openbrowser://debug?windowSize=1200x800
+openbrowser://open?url=${PAGE}?n=a
+openbrowser://open?url=${PAGE}?n=b
+openbrowser://open?url=${PAGE}?n=c
+expect-log n=c HTTP
+openbrowser://debug?key=w,13,1048576&page=1
+openbrowser://debug?selectedTab=bottom
+expect-log selected tab bottom: \S+n=b$
+
+# A real ⌘-click in B opens D behind it. The link and the row below now both point to D.
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"(a=>{a.href='${PAGE}?n=d';a.textContent='link';a.style.cssText='position:fixed;inset:0;z-index:10';document.body.append(a);return 'ready'})(document.createElement('a'))"}
+expect-log OpenBrowser cdp Runtime.evaluate .*"value":"ready"
+openbrowser://debug?clickAt=760,400&mods=1048576
+expect-log n=d HTTP
+openbrowser://debug?todayOrder=links
+expect-log today order links: \S+n=a \| \S+n=b \| \S+n=d$
+openbrowser://debug?key=w,13,1048576&page=1
+openbrowser://debug?selectedTab=above
+expect-log selected tab above: \S+n=a$
+
+# The row's close button at the top falls back to the remaining tab.
+openbrowser://debug?closeRow=n=a
+openbrowser://debug?selectedTab=top
+expect-log selected tab top: \S+n=d$

@@ -1,0 +1,7 @@
+#1841  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarUnderSheetTests.swift::aSheetNotAskedFromTheSidebarSendsItAway  02424b7bab18
+#1841  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarUnderSheetTests.swift::theEdgeWaitsForTheSheet  946a5dcd636c
+#1841  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarUnderSheetTests.swift::theOutlineDimsWithTheSidebar  661a1e0a628f
+#1841  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarUnderSheetTests.swift::theSheetBeingHungAnswersBeforeItIsAttached  adb3d3b3ba3f
+#1841  Tests/FloatingSidebarTests.swift::aSheetSendsTheSidebarAway  5105cc1865f9
+#1841  Tests/Scenarios/floating-sidebar-quit-sheet-hides.scenario  534cd73656c0
+#1841  Tests/Scenarios/floating-sidebar-sheet-dims.scenario  ab2469bebec3

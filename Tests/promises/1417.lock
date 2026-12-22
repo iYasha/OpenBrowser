@@ -1,0 +1,14 @@
+#1417  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CommandBarShortcutTests.swift::aCommandThatOpensTheBarForItsNewTabKeepsIt  b25422fa4174
+#1417  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneSwapTests.swift::aDragFromEqualPanesTicksOnlyAfterLeavingTheSnap  56ba67773ea7
+#1417  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneSwapTests.swift::aDraggedPaneDropsOnTheOtherPaneUnderThePointer  27d1c67e4326
+#1417  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneSwapTests.swift::aGridKeepsItsSizes  117dbdadd6c0
+#1417  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneSwapTests.swift::nothingToSwapWithoutTwoPanesOfTheSplit  3c8eb273c95d
+#1417  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneSwapTests.swift::stackAndGridDragsSayWhenTheySnap  6b7976099aad
+#1417  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneSwapTests.swift::stackedPanesTradeLinesAndShares  c433335a212d
+#1417  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneSwapTests.swift::swapIsItsOwnUndo  c84714bd6fc9
+#1417  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneSwapTests.swift::theDividerSnapsEqualWithinTwelvePoints  06d1cb8cdad4
+#1417  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneSwapTests.swift::theMenuOffersSwapForTwoAndSwapWithForMore  1ef779e13b84
+#1417  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneSwapTests.swift::theSnapTicksOnceAsItSnaps  5070e2c654e7
+#1417  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneSwapTests.swift::twoPanesTradePlacesAndThePlacesKeepTheirWidths  d1c8e21cae3c
+#1417  Tests/Scenarios/split-divider-cursor.scenario  dc74fb45d850
+#1417  Tests/Scenarios/split-swap-panes.scenario  1fd308875856

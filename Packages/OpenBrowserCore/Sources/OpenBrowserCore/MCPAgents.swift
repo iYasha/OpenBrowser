@@ -70,13 +70,15 @@ public enum MCPAgents {
         agents.first { $0.id == id }?.allowed
     }
 
-    /// How `MCPServer` handles a connection: remembered answers always win, including an explicit
-    /// refusal; unknown agents are allowed without a prompt only when `approvesAgents` is on.
+    /// How `MCPServer` handles a connection: unidentified (`unknown`) callers are always refused,
+    /// even when `approvesAgents` is on or an older file stored an entry; otherwise remembered
+    /// answers win, and new agents are allowed without a prompt only when `approvesAgents` is on.
     public static func access(for id: String, in agents: [MCPAgent], approvesAgents: Bool = false) -> MCPAgentAccess {
+        if signer(for: id) == .unknown { return .deny }
         switch decision(for: id, in: agents) {
-        case true?: .allow
-        case false?: .deny
-        case nil: approvesAgents ? .allow : .ask
+        case true?: return .allow
+        case false?: return .deny
+        case nil: return approvesAgents ? .allow : .ask
         }
     }
 
@@ -199,6 +201,8 @@ public struct MCPSettings: Codable, Equatable, Sendable {
     /// Pages agents open come to the front, as tabs in the sidebar, rather than out of sight (Settings ▸ AI ▸ Agents,
     /// #1557, MCPOpenInView). Off, as before.
     public var showsWork = false
+    /// With `showsWork`, those tabs open behind the one the user is on. Off, in front, as before.
+    public var showsWorkBehind = false
     /// Settings ▸ AI ▸ Agents ▸ Profiles agents can access (Discussion #1183): All profiles unless the user limits them.
     public var profileAccess = MCPProfileAccess()
 
@@ -217,7 +221,7 @@ public struct MCPSettings: Codable, Equatable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case allowsScripts, allowsHistory, approvesAgents, agents, lingerSeconds, pageGlow, pillPerPage, agentCard, sidebarMark, showsWork
+        case allowsScripts, allowsHistory, approvesAgents, agents, lingerSeconds, pageGlow, pillPerPage, agentCard, sidebarMark, showsWork, showsWorkBehind
         case profiles, rememberedProfiles
     }
 
@@ -231,6 +235,15 @@ public struct MCPSettings: Codable, Equatable, Sendable {
         }
         if !allowsHistory { off.insert("history_search") }
         return off
+    }
+
+    /// The `mcp.json` setting key that enables a gated tool, or nil for non-gated tools.
+    public static func setting(forDisabledTool tool: String) -> String? {
+        switch tool {
+        case "page_evaluate", "page_mock", "browser_headers": return "allowsScripts"
+        case "history_search": return "allowsHistory"
+        default: return nil
+        }
     }
 
     public init(from decoder: Decoder) throws {
@@ -255,6 +268,7 @@ public struct MCPSettings: Codable, Equatable, Sendable {
         sidebarMark = MCPAgentPresence.SidebarMark(saved: try? c.decodeIfPresent(String.self, forKey: .sidebarMark))
         // A file from before #1557's switch: agents work out of sight, as before.
         showsWork = (try? c.decodeIfPresent(Bool.self, forKey: .showsWork)) ?? false
+        showsWorkBehind = (try? c.decodeIfPresent(Bool.self, forKey: .showsWorkBehind)) ?? false
         profileAccess = Self.decodeProfileAccess(c)
     }
 
@@ -270,6 +284,7 @@ public struct MCPSettings: Codable, Equatable, Sendable {
         try c.encode(agentCard, forKey: .agentCard)
         try c.encode(sidebarMark.rawValue, forKey: .sidebarMark)
         try c.encode(showsWork, forKey: .showsWork)
+        try c.encode(showsWorkBehind, forKey: .showsWorkBehind)
         try encodeProfileAccess(&c)
     }
 

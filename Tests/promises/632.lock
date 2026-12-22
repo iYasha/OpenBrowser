@@ -1,0 +1,5 @@
+#632   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceColorPresetsTests.swift::dragKeepsTheWheel  5054a9bf0f4f
+#632   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceColorPresetsTests.swift::eachPageAddsColoursOnArcsWheel  c5831d640e72
+#632   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceColorPresetsTests.swift::removeAndAddFollowArcsWheel  a33a092b127a
+#632   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceColorPresetsTests.swift::wheelIsSaved  e3f16aba8360
+#632   Tests/Scenarios/theme-editor-wheel.scenario  f969af486b03

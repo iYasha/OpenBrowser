@@ -1,0 +1,3 @@
+#1288  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabGroupEditsTests.swift::duplicateKeepsTheIconPickedWithChangeIcon  57785718c95e
+#1288  Tests/Scenarios/tab-group-duplicate-icon.scenario  d2ae15bb1bf5
+#1288  Tests/StoreTests.swift::duplicateCopiesAGroupBelowIt  bacb6c02eae0

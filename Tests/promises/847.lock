@@ -1,0 +1,2 @@
+#847   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KnownNativeHostsTests.swift::onePasswordInstalledGetsItsManifestWithoutAnImport  5f3ade201862
+#847   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KnownNativeHostsTests.swift::onlyWhenInstalledAndNotAlreadyThere  8da9ce64ae00

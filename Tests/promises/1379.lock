@@ -1,0 +1,6 @@
+#1379  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionPopoverTests.swift::atTheScreensEdgeTheArrowStaysOnTheButton  9aeea618c7c7
+#1379  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionPopoverTests.swift::theArrowPointsAtTheButton  507e069675e1
+#1379  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionPopoverTests.swift::theOutlineHasTheArrowOnTop  a4e0818e43bb
+#1379  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionPopoverTests.swift::theSettingIsOffByDefault  0a27b2fb32b2
+#1379  Tests/ExtensionPopupWindowTests.swift::showsAsAPopoverWhenAttachedToItsIcon  32337b21fbb4
+#1379  Tests/Scenarios/extension-popup-popover.scenario  3c10876288c1

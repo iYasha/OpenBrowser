@@ -1,0 +1,6 @@
+#1521  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneLookTests.swift::arcsGapAtArcsMargin  a65412ea65f4
+#1521  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneLookTests.swift::edgeToEdgeTakesTheSlimmestGap  76025f29d547
+#1521  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneLookTests.swift::theGapFollowsTheMargin  4da9365a4414
+#1521  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneLookTests.swift::thePillFitsTheSlimmestGap  0b89cfa0d5b7
+#1521  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneLookTests.swift::thePillShowsAtRestAndBrightensHovered  21569cb3baa8
+#1521  Tests/Scenarios/split-gap-and-glow.scenario  1848d7ce735f

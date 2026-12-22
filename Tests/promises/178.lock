@@ -1,0 +1,12 @@
+#178   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShippedWindowsTests.swift::anAutoSpaceRingsTheFocusedPaneInOneColour  fdf8a7d5f4ac
+#178   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToolbarCompositionTests.swift::anEmptyPaneHasGreyedNavigationAndClose  3a034fa62516
+#178   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToolbarCompositionTests.swift::anUnfocusedPaneShowsOnlyTheEssentials  00019d0dba9d
+#178   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToolbarCompositionTests.swift::hoverChangesNothingOutsideASplit  1394cae65f49
+#178   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToolbarCompositionTests.swift::hoveringAnUnfocusedPaneRevealsItsControls  ae50bc79e43b
+#178   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToolbarCompositionTests.swift::theFocusedPaneHasEverythingButTheToggleAndSplitView  59b802263267
+#178   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToolbarExtensionFitTests.swift::aShortAddressNeverCostsTheSliders  71a43742f325
+#178   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToolbarExtensionFitTests.swift::everythingStaysWhileTheAddressFits  2e923682fe16
+#178   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToolbarExtensionFitTests.swift::missingButtonsAreNotHidden  f40406643ca9
+#178   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToolbarExtensionFitTests.swift::pinsGoBeforeRefresh  573241cafb97
+#178   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToolbarExtensionFitTests.swift::refreshGoesOnceThePinsAreNotEnough  e698d666fada
+#178   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ToolbarExtensionFitTests.swift::theSlidersGoOnlyWhenTheAddressWouldBeSqueezed  a1ea8f18c59c

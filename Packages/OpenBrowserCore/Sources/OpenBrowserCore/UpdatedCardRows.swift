@@ -22,8 +22,8 @@ public enum UpdatedCardRow: String, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .whatsNew: "What’s new"
-        case .star: "Star on GitHub"
+        case .whatsNew: L10n.tr("What’s new")
+        case .star: L10n.tr("Star on GitHub")
         case .issues: "Report an Issue"
         }
     }

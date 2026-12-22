@@ -1,0 +1,5 @@
+#434   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PictureInPictureLayoutTests.swift::minimizeSitsBeforeCloseAtEverySize  89111706b73a
+#434   Tests/BrowserManagerLifecycleTests.swift::pictureInPictureMinimizeCase  c115e90bb609
+#434   Tests/BrowserManagerLifecycleTests.swift::pictureInPictureMinimizeSilentCase  75be35fb6087
+#434   Tests/Scenarios/pip-minimize-muted.scenario  0d84c84c0e81
+#434   Tests/Scenarios/pip-minimize.scenario  10fd70e8e7b6

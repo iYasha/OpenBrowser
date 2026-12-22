@@ -56,7 +56,8 @@ extension MCPAgentInstaller {
         if server.enabled {
             say(message + " Allow local agents to control OpenBrowser is on now.")
         } else {
-            say("OpenBrowser is added to \(agent.name), but it couldn’t start listening for agents: \(server.status)", error: true)
+            let why = server.listening.failure ?? L10n.tr("Off")
+            say(L10n.tr("OpenBrowser is added to \(agent.name), but it couldn’t start listening for agents: \(why)"), error: true)
         }
     }
 

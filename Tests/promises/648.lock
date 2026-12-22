@@ -1,0 +1,5 @@
+#648   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PeekAddressTests.swift::addressInTheSidebarLeavesTheCardWithoutABar  1457171955f7
+#648   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PeekAddressTests.swift::theHideUntilNeededSwitchKeepsItsBar  a13cc82daf50
+#648   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PeekAddressTests.swift::theSidebarFieldFollowsThePeekOnlyWhileItHasTheAddress  0cfbd9b01f35
+#648   Tests/Scenarios/peek-card-bar-with-toolbar.scenario  17d34de58416
+#648   Tests/Scenarios/peek-sidebar-address.scenario  b85256a63c19

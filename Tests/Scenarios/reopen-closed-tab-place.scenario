@@ -24,9 +24,7 @@ wait 1
 openbrowser://debug?todayOrder=closed
 expect-log today order closed: \S+n=d \| \S+n=c \| \S+n=a$
 openbrowser://action/reopenClosedTab
-wait 2
-openbrowser://debug?todayOrder=reopened
-expect-log today order reopened: \S+n=d \| \S+n=c \| \S+n=b \| \S+n=a$
+until-log openbrowser://debug?todayOrder=reopened today order reopened: \S+n=d \| \S+n=c \| \S+n=b \| \S+n=a$
 openbrowser://debug?selectedTab=reopened
 expect-log selected tab reopened: \S+n=b$
 

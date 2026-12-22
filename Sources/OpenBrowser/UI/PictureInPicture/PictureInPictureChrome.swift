@@ -78,6 +78,9 @@ final class PictureInPictureChrome {
     /// final call.
     var windowsComingForward: (() -> (_ last: Bool) -> Void)?
 
+    /// Another Space has come on screen, with a video out: the browser windows look whether they are back (#2394).
+    var spaceChanged: (() -> Void)?
+
     /// Whether activating for this click risks taking the user off the current desktop (#1275).
     var desktopActivationBlocked: ((_ leftButton: Bool) -> Bool)?
 
@@ -325,6 +328,7 @@ final class PictureInPictureChrome {
             NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { _ in
                 Task { @MainActor in
                     let chrome = PictureInPictureChrome.shared
+                    chrome.spaceChanged?()
                     chrome.reassert()
                     for overlay in chrome.overlays.values {
                         (overlay.contentView as? PictureInPictureOverlayView)?.spaceChanged()
@@ -366,6 +370,12 @@ final class PictureInPictureChrome {
     func isVideoWindow(_ window: NSWindow) -> Bool {
         overlays[ObjectIdentifier(window)] != nil || window is PictureInPictureOverlay
     }
+
+    /// Whether a press gave the video's window the keyboard, and it still has it (#2394).
+    var hasKeys: Bool { overlays.values.contains(where: \.isKeyWindow) }
+
+    /// Whether a video's Picture in Picture window is on screen (#2210).
+    var windowUp: Bool { overlays.values.contains { $0.parent?.isVisible == true } || chromiumWindow() != nil }
 
     /// `openbrowser://debug?pip=<label>`: Chromium's PiP window as OpenBrowser keeps it, and the centre controls'
     /// size for its width (#262).
@@ -586,7 +596,7 @@ final class PictureInPictureChrome {
     }
 
     /// Chromium's PiP widget: a floating NativeWidgetMac window titled
-    /// "Picture in Picture", neither one of ours nor CEF's CefNSWindow.
+    /// "Picture in Picture", not one of ours.
     private func chromiumWindow() -> NSWindow? {
         NSApp.windows.first { w in
             guard w.isVisible, w.level == .floating, overlays[ObjectIdentifier(w)] == nil, !(w is PictureInPictureOverlay) else { return false }

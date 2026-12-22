@@ -1,0 +1,10 @@
+#701   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionCommandsTests.swift::aKeyPressFindsItsShortcut  fed5eaa4f1a7
+#701   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionCommandsTests.swift::readsTheMacBindingsChromiumKeeps  557fa18e7e8a
+#701   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionCommandsTests.swift::theActionCommandsOpenThePopup  ab0c636b310b
+#701   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionPopupFocusTests.swift::chromiumsDevToolsWindowKeepsThePopup  dde4e4bd212b
+#701   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionPopupFrameTests.swift::thePageSitsInsideTheWindowsBorderAndCorners  cf8b50ecc036
+#701   Tests/ExtensionPopupWindowTests.swift::staysOpenForItsDevTools  5c37713da32c
+#701   Tests/Scenarios/extension-popup-frame.scenario  d96d6a3f1679
+#701   Tests/Scenarios/extension-shortcut-command.scenario  b7c3f795e96f
+#701   Tests/Scenarios/extension-shortcut-popup.scenario  6b66fe597ea3
+#701   Tests/Scenarios/extension-shortcut-recording.scenario  8235744ad89f

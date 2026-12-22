@@ -1,0 +1,5 @@
+#1339  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkGroupFolderTests.swift::aPanesTitleTellsItsSplitsGroup  3fb234bed13a
+#1339  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkGroupFolderTests.swift::aSplitsPaneGroupsTheWholeSplit  b08081e7cd43
+#1339  Tests/Scenarios/link-group-split-command-click.scenario  686ca5a5c901
+#1339  Tests/TidyGroupNamesServiceTests.swift::aPanesLateTitleNamesTheGroup  f22c8d8c806f
+#1339  Tests/TidyGroupNamesServiceTests.swift::aSplitsPanesCountForTheName  bfd14fc5c89f

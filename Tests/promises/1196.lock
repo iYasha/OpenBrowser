@@ -1,0 +1,6 @@
+#1196  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceColorPresetsTests.swift::plusAndMinusGoOnFromTheHeldColour  a21eee1c76e2
+#1196  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceColorPresetsTests.swift::theKnobStaysUnderThePointerThroughTheMiddle  18329bf58669
+#1196  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ThemeEditorRevealTests.swift::itStandsAtTheClick  1a0a13208f81
+#1196  Tests/Scenarios/theme-editor-at-click.scenario  c60cfbc16219
+#1196  Tests/Scenarios/theme-editor-pad-drag.scenario  cb26913b1800
+#1196  Tests/Scenarios/theme-editor-pad-middle.scenario  39f1b527d2e6

@@ -1,0 +1,4 @@
+#689   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkPreviewTests.swift::aHeldKeySaysWhatAClickWillDo  f71c8f2e62c1
+#689   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkPreviewTests.swift::theHintFollowsWhatOpenBrowserDoesWithTheClick  a8917ebcbc88
+#689   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkPreviewTests.swift::withNoKeyHeldTheAddressShowsWithoutItsSchemeOrTrailingSlash  52a3463c41ad
+#689   Tests/Scenarios/link-preview-arc.scenario  d84cf626baeb

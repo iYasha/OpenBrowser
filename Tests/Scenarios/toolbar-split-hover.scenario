@@ -1,0 +1,23 @@
+# The page and the focused split pane use the same split symbol and fade in both directions.
+budget rss=1100 stalls50=40
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": true}
+openbrowser://debug?reduceMotion=off
+openbrowser://debug?windowSize=1280x800
+openbrowser://open?url=${PAGE}?n=left
+wait 2
+openbrowser://debug?toolbar=splitEnter
+expect-log split hover: page square\.split\.2x1 .* inside=true fading=true
+openbrowser://debug?toolbar=splitExit
+expect-log split hover: page square\.split\.2x1 .* inside=false fading=true
+openbrowser://action/addSplitView
+openbrowser://navigate?url=${PAGE}?n=right
+wait 2
+openbrowser://debug?toolbar=splitEnter
+expect-log split hover: pane square\.split\.2x1 .* inside=true fading=true
+openbrowser://debug?toolbar=splitExit
+expect-log split hover: pane square\.split\.2x1 .* inside=false fading=true
+openbrowser://debug?reduceMotion=on
+openbrowser://debug?toolbar=splitEnter
+expect-log split hover: pane square\.split\.2x1 .* inside=true fading=false
+openbrowser://debug?toolbar=splitExit
+expect-log split hover: pane square\.split\.2x1 .* inside=false fading=false

@@ -1,0 +1,6 @@
+#231   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MenuBarModeTests.swift::incognitoWindowsCloseTheRestArePutAway  652f8ed6ffb7
+#231   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MenuBarModeTests.swift::offEveryQuitQuits  d0493e5194d0
+#231   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MenuBarModeTests.swift::onlyOpenBrowsersOwnQuitStaysInTheMenuBar  09a59cd91210
+#231   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MenuBarModeTests.swift::theDockIconGoesOnlyWhileNothingIsOpen  1c5abe5b5496
+#231   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MenuBarModeTests.swift::withoutRestoringWindowsOnlyTheOneInUseIsKept  aee6d84dda6f
+#231   Tests/Scenarios/menu-bar-mode.scenario  d2e7a1cb8c8b

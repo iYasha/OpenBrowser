@@ -1,0 +1,33 @@
+# openbrowser://design is the design system's gallery (docs/design-system.md): OpenBrowserCore's Design tokens drawn by role on a light
+# and a dark ground, with the roles drawn differently today beside each other. Typed in the command bar it opens its own
+# window, not a tab (typed openbrowser://<page> is otherwise Chromium's chrome://<page>, which has no design page), and so does
+# `open openbrowser://design` from outside. Every section and every token is in it, and openbrowser://dismiss closes it.
+fresh
+wait 3
+openbrowser://debug?designGallery=before
+expect-log design gallery before: visible=0
+openbrowser://commandbar?query=openbrowser://design
+wait 1
+openbrowser://debug?key=%0D,36,0
+wait 2
+openbrowser://debug?designGallery=typed
+expect-log design gallery typed: visible=1 sections=Corners,Inks,Motion,Shadows,Type,Components,As_drawn_today radii=12 inks=6 durations=4 type=7 shadows=3 today=4$
+expect-log design gallery: shown$
+# The command bar closed and opened nothing: the typed address never became a chrome:// tab.
+openbrowser://debug?commandBarRows=after
+expect-log OpenBrowser command bar rows after: open=0
+openbrowser://dismiss
+wait 1
+openbrowser://debug?designGallery=dismissed
+expect-log design gallery dismissed: visible=0
+# From outside, as `open openbrowser://design` sends it.
+openbrowser://design
+wait 2
+openbrowser://debug?designGallery=outside
+expect-log design gallery outside: visible=1
+openbrowser://dismiss
+# The whole gallery drawn into a picture without a window, at 2x: what its pictures in a PR or the docs come from.
+# filled: the content reaches the top and the bottom edge, so its height was measured at the width it is drawn at.
+openbrowser://debug?designGalleryPNG=design-gallery.png
+wait 2
+expect-log design gallery png: 1120x[0-9]{4,} filled=1 design-gallery\.png$

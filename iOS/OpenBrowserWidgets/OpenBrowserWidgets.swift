@@ -1,7 +1,11 @@
 import AppIntents
-import OpenBrowserCore
 import SwiftUI
 import WidgetKit
+
+// No `import OpenBrowserCore` here (#2063). Linking OpenBrowserCore made this extension's binary 20 MB, nearly all of it OpenBrowserCore's
+// code and metadata, for one enum, and a widget extension has a small memory budget (about 30 MB). The target compiles
+// OpenBrowserCore's Mobile/MobileWidgetLook.swift itself (Foundation only, its tests stay in OpenBrowserCore).
+// scripts/lint.py widget-without-openbrowsercore keeps it that way.
 
 /// OpenBrowser's widgets, after Arc Search's: a small one that opens the app ready to search, a medium
 /// one with a search field and Voice and Spaces buttons, and one for the Lock Screen. They show
@@ -78,6 +82,9 @@ struct SearchWidgetView: View {
     }
 
     /// OpenBrowser's mark as the family shows it (MobileWidgetLook, #1949): its outline on the Lock Screen, which iOS tints.
+    /// The picture is 40 points, near the largest it is drawn (34). WidgetKit counts the file's pixels, whatever the
+    /// frame: the 512-pixel mark was too large for the round widget, and that failure ended the whole reload, so the
+    /// other sizes stayed grey placeholders with it (#2063). MobileWidgetLookTests keeps it small.
     static func mark(_ family: MobileWidgetLook.Family) -> some View {
         let outline = MobileWidgetLook.glyph(family) == .mark(outline: true)
         return Image("WidgetMark").renderingMode(outline ? .template : .original).resizable().scaledToFit()

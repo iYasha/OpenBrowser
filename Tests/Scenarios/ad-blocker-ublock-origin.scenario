@@ -1,0 +1,67 @@
+# Settings ▸ Privacy ▸ Ad blocker (not in Arc): with uBlock Origin chosen, Chromium pages get none of OpenBrowser's own lists, so
+# they aren't filtered twice; pages on Safari's engine, where uBlock Origin can't run, keep them. The site menu's Ad
+# Blocking row, which pauses OpenBrowser's lists, is only where they run. Back on OpenBrowser, its lists block again with no restart. Installing uBlock Origin itself
+# needs its GitHub releases (UBlockOriginInstall); this checks OpenBrowser's side, offline. My filters stand for the lists.
+# No & in a script: it ends the openbrowser:// query.
+budget rss=800 stalls50=30
+port 47134
+arg --host-resolver-rules=MAP ads.blocked.example 127.0.0.1
+pace 0.5
+
+openbrowser://open?url=${PAGE}?n=ad-blocker
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+openbrowser://debug?personalFilters=ads.blocked.example
+expect-log block lists: .*rules in use from 3,
+# Chromium takes the new rules a moment later, several seconds on a slow Mac: asked until they apply.
+until-log openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"fetch('http://ads.blocked.example:'+location.port+'/page.html?probe=warm',{mode:'no-cors'}).then(()=>'warm:sent',e=>'warm:'+e.name)","awaitPromise":true} "value":"warm:TypeError"
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"fetch('http://ads.blocked.example:'+location.port+'/page.html?probe=openbrowser',{mode:'no-cors'}).then(()=>'openbrowser:sent',e=>'openbrowser:'+e.name)","awaitPromise":true}
+expect-log OpenBrowser cdp Runtime.evaluate .*"value":"openbrowser:TypeError"
+reject-log GET /page\.html\?probe=openbrowser
+
+# uBlock Origin chosen: OpenBrowser's own blocking is off, and the same request reaches the server.
+openbrowser://debug?adBlocker=uBlockOrigin
+expect-log ad blocker: uBlockOrigin
+openbrowser://debug?uBlockOrigin=chosen
+expect-log ublock origin chosen: installed=- .*adBlocker=uBlockOrigin openbrowserBlocking=0 safariEngine=1
+expect-log block lists: 0 domains, .*; for Safari's engine only
+until-log openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"fetch('http://ads.blocked.example:'+location.port+'/page.html?probe=off',{mode:'no-cors'}).then(()=>'off:sent',e=>'off:'+e.name)","awaitPromise":true} "value":"off:sent"
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"fetch('http://ads.blocked.example:'+location.port+'/page.html?probe=ubo',{mode:'no-cors'}).then(()=>'ubo:sent',e=>'ubo:'+e.name)","awaitPromise":true}
+expect-log OpenBrowser cdp Runtime.evaluate .*"value":"ubo:sent"
+expect-log GET /page\.html\?probe=ubo
+
+openbrowser://debug?siteControls=1
+wait 1
+openbrowser://debug?siteControlsRead=chromium
+expect-log site controls settings: .*Developer Mode
+reject-log site controls settings: .*Ad Blocking
+openbrowser://debug?siteControls=1
+wait 1
+
+# Still uBlock Origin: a page on Safari's engine blocks with OpenBrowser's lists, and has the Ad Blocking row.
+openbrowser://debug?blockLists=${ORIGIN}/webkit-page-rules.txt
+expect-log block lists: 0 domains, 1 added list.*; for Safari's engine only
+openbrowser://open?url=${WEBKIT}/page.html?n=webkit
+expect-log opens a page for localhost
+expect-log webkit content rules: [1-9][0-9]* lists? in use
+expect-log loaded localhost \(HTTP 200\)
+wait 1
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"fetch('${ORIGIN}/icon-blue.png?wk=fetch',{mode:'no-cors'}).then(()=>'webkit:sent',e=>'webkit:'+e.name)","awaitPromise":true}
+expect-log OpenBrowser cdp Runtime.evaluate .*"value":"webkit:TypeError"
+reject-log GET /icon-blue\.png\?wk=fetch[ ]
+openbrowser://debug?siteControls=1
+wait 1
+openbrowser://debug?siteControlsRead=webkit
+expect-log site controls settings: .*Ad Blocking, On
+openbrowser://debug?siteControls=1
+wait 1
+openbrowser://debug?blockLists=none
+openbrowser://open?url=${PAGE}?n=back
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+
+# Back on OpenBrowser: its lists and My filters block again.
+openbrowser://debug?adBlocker=openbrowser
+expect-log ad blocker: openbrowser
+until-log openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"fetch('http://ads.blocked.example:'+location.port+'/page.html?probe=on',{mode:'no-cors'}).then(()=>'on:sent',e=>'on:'+e.name)","awaitPromise":true} "value":"on:TypeError"
+openbrowser://debug?cdp=Runtime.evaluate&params={"expression":"fetch('http://ads.blocked.example:'+location.port+'/page.html?probe=back',{mode:'no-cors'}).then(()=>'back:sent',e=>'back:'+e.name)","awaitPromise":true}
+expect-log OpenBrowser cdp Runtime.evaluate .*"value":"back:TypeError"
+reject-log GET /page\.html\?probe=back

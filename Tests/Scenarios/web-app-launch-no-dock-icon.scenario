@@ -1,0 +1,32 @@
+# promise: #2334
+# A site's app opened on its own, with OpenBrowser quit: its launcher starts OpenBrowser hidden with --no-startup-window (#2072), and
+# OpenBrowser now runs it with no Dock icon, as Safari's web apps run with no browser in the Dock (Victor's choice, #2334). OpenBrowser
+# came up in the Dock beside the app. Opened itself (its icon: the reopen event), OpenBrowser comes back with its icon and its
+# browser windows. With no launcher running here (the scenario starts OpenBrowser as one would), nothing makes it quit.
+home
+budget perfcpu=0.2   # the relaunched OpenBrowser's recorder, as in web-app-launch-no-browser-window
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
+openbrowser://open?url=${ORIGIN}/webapp/index.html
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+openbrowser://debug?appsAlone=opened
+expect-log apps alone opened: launchers=0 staying=0 away=0 heldBack=0 dock=regular browser shown=1 of 1
+relaunch openbrowser://debug?relaunch=webApp
+expect-log launch: a web app's launcher started OpenBrowser, browser windows wait until OpenBrowser is opened
+openbrowser://debug?appsAlone=started
+expect-log apps alone started: launchers=0 staying=0 away=0 heldBack=1 dock=accessory browser shown=0 of 1
+# Show All in another app's menu (or macOS, as OpenBrowser finishes launching) unhides it: still no browser window.
+openbrowser://debug?appsAloneUnhide=1
+expect-log launch: unhidden with no Dock icon, hidden again
+wait 1
+openbrowser://debug?appsAlone=unhidden
+expect-log apps alone unhidden: launchers=0 staying=0 away=0 heldBack=1 dock=accessory browser shown=0 of 1
+# The same while macOS still calls OpenBrowser a regular app, as it can for a moment at launch: the browser came up with the app.
+openbrowser://debug?appsAloneUnhide=regular
+wait 1
+openbrowser://debug?appsAlone=unhiddenRegular
+expect-log apps alone unhiddenRegular: launchers=0 staying=0 away=0 heldBack=1 dock=accessory browser shown=0 of 1
+openbrowser://debug?reopen=1
+expect-log launch: browser windows held back for a web app come up \(reopen\)
+wait 1
+openbrowser://debug?appsAlone=reopened
+expect-log apps alone reopened: launchers=0 staying=0 away=0 heldBack=0 dock=regular browser shown=1 of 1

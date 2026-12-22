@@ -1,0 +1,13 @@
+#91    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PerfSessionTests.swift::aMarkerLeftBehindIsAnAbnormalEnd  732487868f22
+#91    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PerfSessionTests.swift::onlyTheOwnerWritesAndOnlyWhileRecording  ddd717f23dd1
+#91    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PerfSessionTests.swift::recordingFollowsTheSettingUnlessTheEnvironmentTurnsItOff  66bb302d8532
+#91    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PerfStateTests.swift::reportMatchesTheGoldenFile  4aade5295b8e
+#91    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PerfStateTests.swift::stallsAreCountedByKindAndHeldMenusAreNotFreezes  123db44844db
+#91    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShippedPlatformTests.swift::performanceRecordingIsOnByDefault  05a955e92698
+#91    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SiteNamesTests.swift::everyHostOfTheSessionBecomesASiteNumber  6e97c43cdac6
+#91    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SiteNamesTests.swift::theSameSiteKeepsItsNameAcrossFiles  e198325165bb
+#91    Tests/PerfTests.swift::aHangIsWrittenWhileItLastsWithItsStack  edcb722338da
+#91    Tests/PerfTests.swift::aSecondOpenBrowserWritesNothing  8844d6b89e43
+#91    Tests/PerfTests.swift::aSessionThatNeverQuitIsAbnormalNextLaunch  09333be9e42e
+#91    Tests/PerfTests.swift::recordingOffStopsSamplingAndWriting  cfed737c8876
+#91    Tests/PerfTests.swift::stallsAreRecordedWithTheirBreadcrumbs  3135492dc212

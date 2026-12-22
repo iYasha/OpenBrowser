@@ -1,0 +1,4 @@
+crash-app-replaced-at-launch Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AppReplacedAtLaunchTests.swift::aReopenedCopyNeverOpensAnother  6c48441cb9a5
+crash-app-replaced-at-launch Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AppReplacedAtLaunchTests.swift::anEngineGoneAtLaunchWaitsForTheNewCopyAndOpensIt  52e38408df1e
+crash-app-replaced-at-launch Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AppReplacedAtLaunchTests.swift::theFileLookedAtIsICUsDataInTheVersionedFolder  fc3a627bc060
+crash-app-replaced-at-launch Tests/Scenarios/app-framework-gone.scenario  c5dcc3dd511f

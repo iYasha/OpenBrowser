@@ -1,0 +1,4 @@
+#806   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ReopenClosedTabTests.swift::undoBringsBackTheFavoriteRemovedLast  f14bcc58b097
+#806   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ReopenClosedTabTests.swift::undoReopensWhatClosedAfterTheRemovalFirst  b88a90cfee0c
+#806   Tests/Scenarios/favorite-remove-undo.scenario  6f26e4c8e988
+#806   Tests/StoreTests.swift::removedFavoriteComesBackOnUndo  c33625f266f6

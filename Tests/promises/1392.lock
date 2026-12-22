@@ -1,0 +1,11 @@
+#1392  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LibrarySwipeTests.swift::spaceSwipeHapticsSwitch  cca7cef7968c
+#1392  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageDetentHapticsTests.swift::aFlickTicksAsItSetsOff  984002e37d43
+#1392  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageDetentHapticsTests.swift::aSlowDragTicksOnceAsItSetsOff  e5824bc114d6
+#1392  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageDetentHapticsTests.swift::aTwitchDoesntTick  671c5785d41f
+#1392  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageDetentHapticsTests.swift::backPastHalfTicksForHome  84bcad17b4b9
+#1392  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageDetentHapticsTests.swift::theReleaseRule  28a783d20d0c
+#1392  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageDetentHapticsTests.swift::towardNoSpaceNoTick  5d3f627217da
+#1392  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageDetentHapticsTests.swift::turnedAroundBeforeHalfTicksForTheOtherSide  40ced526414a
+#1392  Tests/Scenarios/space-swipe-flick-tick.scenario  d706a741a9ba
+#1392  Tests/Scenarios/space-swipe-haptics-off.scenario  bf1151d33938
+#1392  Tests/Scenarios/space-swipe-haptics-on.scenario  82d1d2872ae8

@@ -1,4 +1,4 @@
-// A GET made by the browser with a profile's cookies, as a page of that profile would make it (the CEF bridge's
+// A GET made by the browser with a profile's cookies, as a page of that profile would make it (OpenBrowserCEF.h's
 // fetchURL): how live folders read github.com with the user's own session.
 #ifndef OPENBROWSER_FETCH_H_
 #define OPENBROWSER_FETCH_H_

@@ -1,5 +1,4 @@
-// profile_prefs.h says what this is. Each setting says why OpenBrowser sets it where the CEF bridge did
-// (Sources/OpenBrowserCEF/OpenBrowserCEF.mm, ApplyProfilePreferences and the secure DNS observers).
+// profile_prefs.h says what this is. Each setting says why OpenBrowser sets it.
 
 #include "openbrowser/profile_prefs.h"
 
@@ -232,7 +231,7 @@ class Profiles : public ProfileManagerObserver, public ProfileObserver {
     registrar->Add("extensions.settings", base::BindRepeating(&NotifyExtensionSettings));
     registrar->Add(prefs::kBrowserColorScheme, base::BindRepeating(&WebsiteAppearanceChanged, base::Unretained(profile)));
     prefs_[profile] = std::move(registrar);
-    // The app hears about every profile but Default, which loads first (as from the CEF bridge).
+    // The app hears about every profile but Default, which loads first.
     if (notify && g_profile_loaded && profile->GetBaseName().value() != "Default") {
       NSString* path = base::SysUTF8ToNSString(profile->GetPath().value());
       dispatch_async(dispatch_get_main_queue(), ^{

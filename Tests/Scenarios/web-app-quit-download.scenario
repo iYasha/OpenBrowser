@@ -1,0 +1,43 @@
+# promise: #2334
+# A download running at ⌘Q with an installed site's app open goes on in the OpenBrowser that stays. Once the app closes, OpenBrowser
+# asks about it before it quits, as any quit does; Keep browsing brings the browser back, so OpenBrowser never runs on unseen.
+requires screen
+home
+budget perfcpu=0.2
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "warnBeforeQuitting": false, "warnBeforeQuittingDefaultMigrated": true}
+openbrowser://open?url=${ORIGIN}/webapp/index.html
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+wait 1
+openbrowser://debug?installApp=
+expect-log installed apps: Fixture App \(Default, launcher in OpenBrowser Apps\)
+openbrowser://debug?openApp=Fixture%20App
+expect-log app launchers: an app opened, 1 running
+wait 3
+openbrowser://debug?pageEval=link&js=(a=>(a.href='${TRICKLE}/trickle.bin',document.body.append(a),a.click(),'clicked'))(document.createElement('a'))
+expect-log page eval link: clicked
+wait 2
+openbrowser://debug?downloadState=started&until=progress
+expect-log download state started: running=true
+openbrowser://debug?quit=menu
+expect-log apps: quit \(appMenu\) keeps OpenBrowser running for 1 open app
+reject-log quit asks: downloads in progress
+wait 1
+openbrowser://debug?downloadState=away
+expect-log download state away: running=true
+openbrowser://debug?appsAlone=stayed
+expect-log apps alone stayed: launchers=1 staying=1 away=1 heldBack=0 dock=accessory browser shown=0 of 1
+openbrowser://debug?clickNextDialog=Keep%20browsing
+openbrowser://debug?clickInApp=%23close
+expect-log app launchers: an app closed, 0 running
+expect-log quit asks: downloads in progress
+# Where the person finds it: in front of the other apps, with OpenBrowser's icon in the Dock again.
+expect-log next dialog Downloads in progress: dock=regular front=1
+app front
+expect-log next dialog Downloads in progress: Keep browsing answered
+wait 1
+openbrowser://debug?appsAlone=kept
+expect-log apps alone kept: launchers=0 staying=0 away=0 heldBack=0 dock=regular browser shown=1 of 1
+openbrowser://debug?downloadState=kept
+expect-log download state kept: running=true
+openbrowser://debug?download=cancel
+expect-log download control: cancel

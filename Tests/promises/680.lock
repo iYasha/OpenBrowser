@@ -1,0 +1,8 @@
+#680   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselResizeTests.swift::aDraggedWidthStays  799b311459cd
+#680   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselResizeTests.swift::aShapeResizesFromAnEdge  53c70dcebf75
+#680   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselResizeTests.swift::aTextBoxTakesItsWidthFromADrag  2b62bcf3b5f9
+#680   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselResizeTests.swift::edgesGrabAlongTheirWholeLength  0a62602cf97d
+#680   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselResizeTests.swift::onlyTheCornersHaveDots  b654d0084b50
+#680   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselResizeTests.swift::picturesShapesAndTextResize  c4c00415897c
+#680   Tests/EaselCanvasTests.swift::resizeLikeArc  ff3c93986c44
+#680   Tests/Scenarios/easel-undo.scenario  19af71ac00a3

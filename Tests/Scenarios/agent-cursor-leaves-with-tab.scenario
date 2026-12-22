@@ -1,0 +1,26 @@
+# promise: #2213
+# An agent's cursor goes with its tab: a tab closed while the cursor shows over it takes the cursor's see-through,
+# page-sized panel out of the window once the fade ends. The window let go of the cursor as it hid it, and the fade's
+# end held it only weakly, so each such tab left one panel over the page until OpenBrowser quit.
+budget rss=900 stalls50=20
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
+openbrowser://open?url=${PAGE}?n=keep
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+openbrowser://open?url=${PAGE}?n=agent
+wait 1
+# The copy is behind other apps: a shown tab counts as watched, as for a user in front of it.
+openbrowser://debug?mcpWatched=on
+openbrowser://debug?selectTab=n=agent
+wait 1
+openbrowser://debug?mcpCursor=before
+expect-log mcp cursor before: panels=0$
+openbrowser://debug?mcpStep=page_click&tab=n=agent
+openbrowser://debug?mcpCursor=shown&tab=n=agent
+expect-log mcp cursor: shown over the watched tab
+expect-log mcp cursor shown: panels=1$
+openbrowser://action/closeTab
+# The fade is 0.25 s.
+wait 1
+openbrowser://debug?mcpCursor=closed
+expect-log mcp cursor closed: panels=0$
+reject-log fault:

@@ -1,0 +1,5 @@
+#1503  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PinTabToastTests.swift::aSpaceWithNoNameIsSpace  1482ecaacc3f
+#1503  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PinTabToastTests.swift::aTabPutInAFolderSaysWhichFolder  c4928f807069
+#1503  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PinTabToastTests.swift::saysWhereTheTabWent  4513535afac5
+#1503  Tests/Scenarios/command-bar-pin-to-folder-toast.scenario  0402019bc514
+#1503  Tests/Scenarios/pin-tab-toast.scenario  561b4f350242

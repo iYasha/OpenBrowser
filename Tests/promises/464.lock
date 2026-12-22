@@ -1,0 +1,17 @@
+#464   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarSideTests.swift::aPeekKeepsToThePageLeftOfTheSidebar  e8d600df0876
+#464   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarSideTests.swift::aPointerThrownPastTheRightEdgeRevealsAfterItRests  c176e00bcd2a
+#464   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarSideTests.swift::aSplitDropLeavesTheBandBesideARightHandSidebar  5eabb4e2d89f
+#464   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarSideTests.swift::arcsLeftIsTheDefaultAndOlderFilesKeepIt  455481332d75
+#464   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarSideTests.swift::besideTheRightEdgeIsOffTheEdge  0ea710e9b9d2
+#464   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarSideTests.swift::cardsOpenOnThePagesSide  9cf963fbe698
+#464   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarSideTests.swift::edgeToEdgeTheRightStripIsFivePoints  b1f56f7985a2
+#464   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarSideTests.swift::itLeavesOncePastTheSidebarFromTheRight  5f372155a69a
+#464   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarSideTests.swift::pointsMirrorBothWays  e36634fa30c4
+#464   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarSideTests.swift::theLeftSideLeavesFramesWhereTheyAre  a64ecf50f025
+#464   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarSideTests.swift::theRevealStripIsAtTheRightEdge  0b9ea99d4f7e
+#464   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarSideTests.swift::theRightSideMirrorsAcrossTheMiddle  435fa740f441
+#464   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarSideTests.swift::theSideIsReported  ff1fc75fd061
+#464   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarSideTests.swift::theToggleShowsTheSidebarsSide  aea513c83683
+#464   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarSideTests.swift::theToolbarToggleEndsTheBar  a6db7065f75e
+#464   Tests/FloatingSidebarTests.swift::comesOutOnTheRight  1c9fdfbd472d
+#464   Tests/Scenarios/sidebar-right.scenario  b76b4f999c07

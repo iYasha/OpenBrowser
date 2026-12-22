@@ -1,0 +1,9 @@
+#1512  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExitShortcutTests.swift::anotherKeyTakesItsPlace  b50ec5bfbebe
+#1512  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExitShortcutTests.swift::escapeByDefault  0cce50cfb486
+#1512  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExitShortcutTests.swift::neverLookedUpAsACommand  0a83111a4f93
+#1512  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExitShortcutTests.swift::noKeysNothingExitsByKey  ca4be4817ba8
+#1512  Tests/KeyBindingsTests.swift::exitKeys  62d6f477915c
+#1512  Tests/Scenarios/peek-exit-shortcut.scenario  6713d4738c2a
+#1512  Tests/Scenarios/window-fullscreen-edit-shortcut.scenario  953f9eee864e
+#1512  Tests/Scenarios/window-fullscreen-exit-rebound.scenario  cb24fbb20d1f
+#1512  Tests/ShinyToastTests.swift::theHintsAccessoryHangsUnderItAndRunsItsAction  b4bf16f0ebbd

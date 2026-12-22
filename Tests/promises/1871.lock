@@ -1,0 +1,4 @@
+#1871  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleWindowPlacementTests.swift::eachLittleWindowOnScreenStepsTheNextDownAndRight  c23b3eb2d402
+#1871  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleWindowPlacementTests.swift::itStaysOnItsScreen  9ed36f0769e3
+#1871  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleWindowPlacementTests.swift::peeksAndWindowsOutOfSightDontPushItOffTheMiddle  9517eb20153e
+#1871  Tests/Scenarios/little-window-centred.scenario  4e8c5c0bcb4b

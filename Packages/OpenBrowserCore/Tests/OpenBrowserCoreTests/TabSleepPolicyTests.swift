@@ -13,15 +13,39 @@ struct TabSleepPolicyTests {
             + minutes.map { TabSleepPolicy.Page(id: UUID(), hiddenAt: now.addingTimeInterval(-$0 * 60)) }
     }
 
-    /// A settings file without the keys is 0.1.28: 4 hours, the 10 tabs used last kept, no
-    /// sweep for memory pressure.
+    /// A settings file without the keys: 4 hours, the 10 tabs used last kept, and tabs sleep for memory only once macOS
+    /// calls the shortage critical (Victor approved that change to Arc's "never", 22 Dec 2026).
     @Test(Upstream.issue(153), Upstream.issue(136)) func defaultsAreArcs() throws {
         let s = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
         #expect(s.tabSleepTimerEnabled && s.tabSleepAfter == .fourHours && !s.tabSleepOnMemoryPressure)
         let policy = TabSleepPolicy.timer(s.tabSleepAfter)
         // A pass asks at most 16 pages since #616 (Victor approved the change, 20 Nov 2026).
         #expect(policy == TabSleepPolicy(hiddenFor: 4 * 3600, keepsRecentTabs: true, limit: 16))
-        #expect(!TabSleepPolicy.sweepsForPressure(.critical, enabled: s.tabSleepOnMemoryPressure, lastSweep: nil, now: now))
+        #expect(TabSleepPolicy.sweepsForPressure(.critical, enabled: s.tabsSleep(under: .critical), lastSweep: nil, now: now))
+        #expect(!TabSleepPolicy.sweepsForPressure(.warning, enabled: s.tabsSleep(under: .warning), lastSweep: nil, now: now))
+    }
+
+    /// A file an earlier OpenBrowser saved has only the old switch: on, it still sleeps tabs from the first warning; off, which it
+    /// was unless someone turned it on, tabs sleep at critical now.
+    @Test(Upstream.issue(153)) func theOldSwitchKeepsItsMeaning() throws {
+        func settings(_ json: String) throws -> AppSettings { try JSONDecoder().decode(AppSettings.self, from: Data(json.utf8)) }
+        let on = try settings(#"{"tabSleepOnMemoryPressure": true}"#), off = try settings(#"{"tabSleepOnMemoryPressure": false}"#)
+        #expect(on.tabsSleep(under: .warning) && on.tabsSleep(under: .critical) && on.tabSleepMemoryLevel == .warning)
+        #expect(!off.tabsSleep(under: .warning) && off.tabsSleep(under: .critical) && off.tabSleepMemoryLevel == .critical)
+    }
+
+    /// The row in Settings: off means no tab sleeps for memory, and it stays off when the file is read again.
+    @Test(Upstream.issue(153)) func theMemorySwitchAndItsLevel() throws {
+        var s = AppSettings()
+        #expect(s.tabSleepForMemory && s.tabSleepMemoryLevel == .critical)
+        s.tabSleepMemoryLevel = .warning
+        s.tabSleepForMemory = true
+        #expect(s.tabSleepMemoryLevel == .warning && s.tabsSleep(under: .warning), "on already: the level stays")
+        s.tabSleepForMemory = false
+        let read = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(s))
+        #expect(!read.tabSleepForMemory && !read.tabsSleep(under: .critical) && !read.tabsSleep(under: .warning))
+        s.tabSleepForMemory = true
+        #expect(s.tabSleepMemoryLevel == .critical && s.tabsSleep(under: .critical) && !s.tabsSleep(under: .warning))
     }
 
     /// 0.1.22–0.1.27 saved their own switch; it neither turns the clock off nor sets its time.
@@ -262,5 +286,24 @@ struct TabSleepPolicyTests {
         let shown = TabSleepPolicy.recentlyShown(kept + others, visible: [kept[0].id], count: 3)
         #expect(shown == Set(others.map(\.id)))
         #expect(TabSleepPolicy.timer(.fourHours).candidates(kept + others, visible: [kept[0].id], protectedRecent: 3, now: now) == [])
+    }
+
+    /// Caches that come back on their own (the switcher's thumbnails of hidden tabs, PR #2030; decoded favicons, PR #2028)
+    /// go only at critical pressure: at warning, which an 8 GB Mac reports often, every hidden tab's card in the switcher
+    /// would have shown empty and every sidebar rebuild read its icons from disk.
+    @Test func onlyCriticalPressureDropsCaches() {
+        #expect(TabSleepPolicy.dropsCachesUnderPressure(.critical))
+        #expect(!TabSleepPolicy.dropsCachesUnderPressure(.warning))
+        #expect(!TabSleepPolicy.dropsCachesUnderPressure(.normal))
+        #expect(!TabSleepPolicy.dropsCachesUnderPressure(.unknown))
+    }
+
+    /// Escalating from warning to critical memory pressure runs immediately instead of waiting out the warning cooldown.
+    @Test func criticalEscalationOverridesWarningCooldown() {
+        let justSwept = now.addingTimeInterval(-5)
+        #expect(TabSleepPolicy.sweepsForPressure(.critical, enabled: true, lastSweep: justSwept, lastLevel: .warning, now: now))
+        #expect(!TabSleepPolicy.sweepsForPressure(.warning, enabled: true, lastSweep: justSwept, lastLevel: .warning, now: now))
+        #expect(!TabSleepPolicy.sweepsForPressure(.critical, enabled: true, lastSweep: now.addingTimeInterval(-20), lastLevel: .critical, now: now))
+        #expect(!TabSleepPolicy.sweepsForPressure(.critical, enabled: false, lastSweep: justSwept, lastLevel: .warning, now: now))
     }
 }

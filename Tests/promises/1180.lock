@@ -1,0 +1,6 @@
+#1180  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MCPScreenshotTests.swift::theImageKeepsThePixelBudget  5ff63c7bb8cd
+#1180  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MCPScreenshotTests.swift::theRequestLeavesThePageAlone  b0afc3445f5e
+#1180  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageCaptureQueueTests.swift::aSecondCaptureOfThePageWaitsForTheFirst  c660daed210a
+#1180  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageCaptureQueueTests.swift::onlyTheFirstDoneCounts  f4002306f643
+#1180  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageCaptureQueueTests.swift::pagesWaitInOrderButNotForEachOther  d24c2b3e3982
+#1180  Tests/Scenarios/mcp-screenshot-keeps-page-size.scenario  5f38d30799dd

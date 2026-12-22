@@ -1,0 +1,5 @@
+#1229  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarGeometryTests.swift::theSettingTakesAwayTheStripsWait  9335d80c87b8
+#1229  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarGeometryTests.swift::theStripsWaitSaysWhenItEnds  140005ed43d2
+#1229  Tests/FloatingSidebarTests.swift::theWaitEndsOnTime  a7790b1e7345
+#1229  Tests/Scenarios/floating-sidebar-reveal-at-once.scenario  0cd8e78cf6ee
+#1229  Tests/Scenarios/floating-sidebar-reveal-on-time.scenario  65fa2afe83a0

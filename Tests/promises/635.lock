@@ -1,0 +1,3 @@
+#635   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarStillPointerTests.swift::aPointMovedEitherWayCounts  92c90e1510b0
+#635   Tests/FloatingSidebarTests.swift::aStillPointerWaitsToMove  f912b8ead8fe
+#635   Tests/Scenarios/library-swipe-out-still-pointer.scenario  9d2990bdaf90

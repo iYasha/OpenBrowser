@@ -1,0 +1,6 @@
+#1570  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MCPAgentLaunchActivationTests.swift::agentLaunchStaysHidden  db3588aea541
+#1570  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MCPOnDemandTests.swift::handshakeIsAnsweredWithoutOpenBrowser  c2de7c238971
+#1570  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MCPOnDemandTests.swift::toolCallReplaysTheHandshake  aeb3dd921350
+#1570  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MCPOnDemandTests.swift::turnedOffToolsFollowTheSettingsFile  747ffd14178e
+#1570  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MCPOnDemandTests.swift::unreachableCallFails  e66c2ffca553
+#1570  Tests/Scenarios/mcp-agent-launch-stays-hidden.scenario  9356cb9b2e6d

@@ -1,0 +1,9 @@
+#154   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritesSharingTests.swift::aProfilesListIsReused  d71562d2bf95
+#154   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritesSharingTests.swift::eachProfileGetsOneListOfItsSpacesFavorites  16251be00b43
+#154   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritesSharingTests.swift::keys  2be41df1f4c6
+#154   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritesSharingTests.swift::listsRoundTrip  1b578a7c6f42
+#154   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritesSharingTests.swift::offAndOnAgainChangesNothing  3817ba4d3469
+#154   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritesSharingTests.swift::settingIsOffUntilTurnedOn  a3bbf4fc269f
+#154   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritesSharingTests.swift::sharedListsStayPut  a3dd35dbea38
+#154   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritesSharingTests.swift::twoOfAPageInOneSpaceBothStay  8178dd01e7b3
+#154   Tests/StoreTests.swift::sharedFavorites  db5eca7d0a92

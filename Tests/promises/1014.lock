@@ -1,0 +1,4 @@
+#1014  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CollapsedPinnedDropTests.swift::aTodayTabDraggedOntoTheCollapsedNamePins  c08b06f97544
+#1014  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CollapsedPinnedDropTests.swift::picksPinOnceEachInOrder  bb27eda75c84
+#1014  Tests/Scenarios/space-name-drop-pins.scenario  250e0e85e9ff
+#1014  Tests/StoreTests.swift::dropOnCollapsedSpaceNamePins  921e19f54ae7

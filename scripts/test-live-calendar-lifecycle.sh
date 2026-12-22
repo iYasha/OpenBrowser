@@ -10,7 +10,7 @@ xcrun swiftc -swift-version 5 -emit-module -emit-library -module-name OpenBrowse
 xcrun swiftc -swift-version 5 -parse-as-library ${OPENBROWSER_TEST_SWIFTC_FLAGS:-} -I "$TEST_DIR" -L "$TEST_DIR" -lOpenBrowserCEF \
   -Xlinker -rpath -Xlinker @executable_path \
   Packages/OpenBrowserCore/Sources/OpenBrowserCore/DateComparison.swift \
-  Packages/OpenBrowserCore/Sources/OpenBrowserCore/CalendarPreview.swift \
+  Packages/OpenBrowserCore/Sources/OpenBrowserCore/CalendarPreview.swift Packages/OpenBrowserCore/Sources/OpenBrowserCore/L10n*.swift \
   Packages/OpenBrowserCore/Sources/OpenBrowserCore/DataFolderPath.swift \
   Packages/OpenBrowserCore/Sources/OpenBrowserCore/Perf/*.swift \
   Sources/OpenBrowser/Perf/Perf.swift \

@@ -1,0 +1,72 @@
+# promise: #2334
+# An installed site's app runs on its own, as Safari's web apps do (Victor's choice, #2334): OpenBrowser's quit with the app
+# open put the browser away and left OpenBrowser running for it with no Dock icon (it ran inside OpenBrowser, as Chrome's do in Chrome,
+# so the quit closed it with everything else), OpenBrowser opened again comes back as after a launch, and once the last app
+# closes OpenBrowser quits by itself. The app's window is in its launcher's own process (Applications ▸ OpenBrowser Apps), which runs
+# while the app has a window: OpenBrowser counts those launchers.
+requires screen
+home
+budget perfcpu=0.2 stalls50=25   # three questions, two Little Windows, the browser put away and back
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true}
+openbrowser://open?url=${ORIGIN}/webapp/index.html
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+wait 1
+openbrowser://debug?installApp=
+expect-log installed apps: Fixture App \(Default, launcher in OpenBrowser Apps\)
+openbrowser://debug?openApp=Fixture%20App
+expect-log installed apps: opened Fixture App
+expect-log app launchers: an app opened, 1 running
+wait 3
+# An update waits: its restart would close the app and bring back a OpenBrowser the person quit.
+openbrowser://debug?downloadGuards=open
+expect-log download guards open: quit=none autoUpdate=an installed site's app is open installAndRelaunch=none
+# ⌘Q (OpenBrowser ▸ Quit) with the app open asks as any quit does (Warn before quitting, on by default); Cancel changes nothing.
+openbrowser://debug?clickNextDialog=Cancel
+openbrowser://debug?quit=menuClick
+expect-log next dialog Quit OpenBrowser\?: Cancel answered
+wait 1
+openbrowser://debug?appsAlone=cancelled
+expect-log apps alone cancelled: launchers=1 staying=0 away=0 heldBack=0 dock=regular browser shown=1 of 1
+# Quit: the browser goes, OpenBrowser stays, out of the Dock.
+openbrowser://debug?clickNextDialog=Quit
+openbrowser://debug?quit=menuClick
+expect-log next dialog Quit OpenBrowser\?: Quit answered
+expect-log apps: quit \(appMenu\) keeps OpenBrowser running for 1 open app
+wait 1
+openbrowser://debug?appsAlone=stayed
+expect-log apps alone stayed: launchers=1 staying=1 away=1 heldBack=0 dock=accessory browser shown=0 of 1
+# The app still answers.
+openbrowser://debug?clickInApp=h1
+expect-log app click: h1 in http://127\.0\.0\.1:[0-9]+/webapp/index\.html
+# A link in the app to a page outside it opens in a Little Window, as a link from any other app; closed, OpenBrowser is out of
+# the Dock again.
+openbrowser://debug?clickInApp=%23away
+expect-log app link: http://127\.0\.0\.1:[0-9]+/features\.html .* → OpenBrowser
+wait 2
+openbrowser://debug?appsAlone=linked
+expect-log apps alone linked: launchers=1 staying=1 away=1 heldBack=0 dock=regular browser shown=0 of 1 little=1
+openbrowser://action/closeLittleWindows
+wait 1.5
+openbrowser://debug?appsAlone=linkClosed
+expect-log apps alone linkClosed: launchers=1 staying=1 away=1 heldBack=0 dock=accessory browser shown=0 of 1 little=0
+# OpenBrowser opened again (its icon in Applications: the reopen event): the browser and the Dock icon come back.
+openbrowser://debug?reopen=1
+wait 1.5
+openbrowser://debug?appsAlone=reopened
+expect-log apps alone reopened: launchers=1 staying=0 away=0 heldBack=0 dock=regular browser shown=1 of 1
+# Quit again. The app closes while a Little Window from it is still open: that window keeps OpenBrowser, which goes with it.
+openbrowser://debug?clickNextDialog=Quit
+openbrowser://debug?quit=menuClick
+expect-log next dialog Quit OpenBrowser\?: Quit answered
+wait 1
+openbrowser://debug?appsAlone=stayedAgain
+expect-log apps alone stayedAgain: launchers=1 staying=1 away=1 heldBack=0 dock=accessory browser shown=0 of 1
+openbrowser://debug?clickInApp=%23away
+wait 2
+openbrowser://debug?clickInApp=%23close
+expect-log app launchers: an app closed, 0 running
+wait 4
+openbrowser://debug?appsAlone=little
+expect-log apps alone little: launchers=0 staying=1 away=1 heldBack=0 dock=regular browser shown=0 of 1 little=1
+openbrowser://action/closeLittleWindows
+expect-exit apps: its last window closed after the apps, OpenBrowser was running only for the apps and quits

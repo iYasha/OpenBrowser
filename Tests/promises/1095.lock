@@ -1,0 +1,8 @@
+#1095  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritesEmptyCardDropTests.swift::aDragHidesTheCloseAndTintsTheCardsEdge  76b907df971b
+#1095  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritesEmptyCardDropTests.swift::aDragOverTheNameBringsTheClosedCardBack  b5f685cb096d
+#1095  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritesEmptyCardDropTests.swift::onlyATabOrASplitBringsTheClosedCardBack  22d9301b6b57
+#1095  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoritesEmptyCardDropTests.swift::overTheCardTheLineTurnsSolidAndTheRowBecomesATile  7c805cf799ff
+#1095  Tests/Scenarios/favorites-card-drag-look.scenario  785616c23996
+#1095  Tests/Scenarios/favorites-card-drag-other-window.scenario  f2ba62de60f4
+#1095  Tests/Scenarios/favorites-drop-empty-dismissed.scenario  16cac9984548
+#1095  Tests/Scenarios/favorites-name-drag-card.scenario  f01b306a1849

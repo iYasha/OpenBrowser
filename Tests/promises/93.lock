@@ -1,0 +1,10 @@
+#93    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WheelSpaceSwitchTests.swift::aFlickSwitches  3c5be68cdf13
+#93    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WheelSpaceSwitchTests.swift::aPauseForgets  82dc19cfb5f0
+#93    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WheelSpaceSwitchTests.swift::aTurnCancelsOut  df35dd7f813c
+#93    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WheelSpaceSwitchTests.swift::coolsDownAfterASwitch  c42368f6c160
+#93    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WheelSpaceSwitchTests.swift::directionFollowsTheSwipe  342b6419f180
+#93    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WheelSpaceSwitchTests.swift::naturalScrollingPagesTheSameWay  34e8663ff5f4
+#93    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WheelSpaceSwitchTests.swift::oneSlowNotchDoesNothing  3e2d0f0945c0
+#93    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WheelSpaceSwitchTests.swift::pagesLikeASwipeWithoutWrapping  d31a38c6504a
+#93    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WheelSpaceSwitchTests.swift::sidewaysDeltaOfZeroIsIgnored  9b901ac40a85
+#93    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WheelSpaceSwitchTests.swift::theCooldownDropsWhatItSees  bbd9ed78ae02

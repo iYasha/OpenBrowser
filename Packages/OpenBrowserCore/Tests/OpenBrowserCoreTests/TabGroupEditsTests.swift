@@ -725,6 +725,30 @@ struct TabGroupEditsTests {
                 "a ⌘-click group's copy is a plain group, so it stays with one tab")
     }
 
+    /// Arc's folder menu has Duplicate (Arc 1.174, read over AX), and so does a plain folder's in OpenBrowser (#2081): a folder
+    /// that is no group, with a folder in it, copies whole, names kept, nothing in it shared with the original.
+    @Test(Upstream.issue(2081))
+    func aPlainFolderDuplicatesWithItsSubfolders() throws {
+        var pinned = SidebarItem.container(.pinned(spaceID: space))
+        var projects = SidebarItem.folder("Projects", parent: pinned.id)
+        projects.folderSystemSymbol = "folder"
+        var template = SidebarItem.folder("Template", parent: projects.id)
+        let a = SidebarItem.tab("https://a.example", parent: projects.id)
+        let b = SidebarItem.tab("https://b.example", parent: template.id)
+        template.children = [b.id]
+        projects.children = [a.id, template.id]
+        pinned.children = [projects.id]
+        let copy = try #require(TabGroupEdits.duplicate(projects.id, item: lookup([pinned, projects, template, a, b]), opener: nil,
+                                                        now: Date(timeIntervalSince1970: 1)))
+        let byID = Dictionary(uniqueKeysWithValues: copy.items.map { ($0.id, $0) })
+        let folder = try #require(byID[copy.group])
+        #expect(folder.title == "Projects" && !folder.isTabGroup && folder.folderSystemSymbol == "folder")
+        #expect(folder.children.map { copy.originals[$0] } == [a.id, template.id])
+        let inner = try #require(byID[folder.children[1]])
+        #expect(inner.title == "Template" && inner.isFolder && inner.children.map { copy.originals[$0] } == [b.id])
+        #expect(byID[inner.children[0]]?.tab?.url == "https://b.example")
+    }
+
     /// The icon picked with a group's Change Icon… on cards (`groupIconKey`) goes with its copy, as its color does, so the
     /// copy shows the same icon (GroupIcon.shown), not its first tab's. The copy gets a picture of its own under a new key
     /// of the same kind: a later pick on either group throws away only that group's picture (TabIconPicker.apply), not the
@@ -821,10 +845,11 @@ struct TabGroupEditsTests {
         }
     }
 
-    /// New Tab in Group is a command of cards, as New Group with Tab is: offered only while cards are on, its key too.
-    @Test func newTabInGroupIsOfferedOnlyOnCards() {
+    /// New Tab in Group is offered with cards on or off, its key too, so ⌥⌘T opens a new tab in the open tab's folder, a
+    /// pinned one included, without cards. It was a command of cards only, as New Group with Tab still is.
+    @Test func newTabInGroupIsOfferedWithCardsOnOrOff() {
         #expect(TabGroupEdits.offers(action: "newTabInGroup", cards: true))
-        #expect(!TabGroupEdits.offers(action: "newTabInGroup", cards: false))
+        #expect(TabGroupEdits.offers(action: "newTabInGroup", cards: false))
     }
 
     /// The button on a Tidy Tabs group's header that makes a folder in Pinned from it says Create Group on cards, where
@@ -872,5 +897,37 @@ struct TabGroupEditsTests {
     @Test func newGroupsAreCalledGroupOnCards() {
         #expect(TabGroupEdits.newName(cards: true) == "New Group")
         #expect(TabGroupEdits.newName(cards: false) == "New Folder")
+    }
+
+    /// New Group with Tab (shortcut or command bar) with rows picked in the sidebar groups every pick in sidebar order
+    /// (a row inside a picked folder going with its folder), even when the open tab was unpicked; with nothing picked
+    /// it falls back to the open tab alone (#2368). A pick whose folder closed since still counts after the listed
+    /// picks unless a picked folder holds it.
+    @Test(Upstream.issue(2368))
+    func newGroupWithTabGroupsEveryPickedRow() {
+        let a = UUID(), b = UUID(), c = UUID(), d = UUID()
+        let folder = UUID(), child = UUID(), closedFolder = UUID()
+        let hiddenLo = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
+        let hiddenHi = UUID(uuidString: "00000000-0000-0000-0000-000000000002")!
+        let order = [folder, child, a, b, c, d]
+        let chains: [UUID: [UUID]] = [child: [folder], hiddenLo: [closedFolder], hiddenHi: [closedFolder]]
+        let folders: (UUID) -> [UUID] = { chains[$0] ?? [] }
+
+        #expect(TabGroupEdits.targetsForNewGroup(picked: [], order: order, folders: folders, open: b) == [b],
+                "nothing picked: the open tab alone")
+        #expect(TabGroupEdits.targetsForNewGroup(picked: [], order: order, folders: folders, open: nil) == [],
+                "nothing picked and no open tab: nothing")
+        #expect(TabGroupEdits.targetsForNewGroup(picked: [c, a, b], order: order, folders: folders, open: a) == [a, b, c],
+                "picked tabs follow sidebar order")
+        #expect(TabGroupEdits.targetsForNewGroup(picked: [c, b], order: order, folders: folders, open: a) == [b, c],
+                "picks that leave the open tab out still group the picks, not the open tab")
+        #expect(TabGroupEdits.targetsForNewGroup(picked: [b], order: order, folders: folders, open: a) == [b],
+                "a single picked tab groups that pick")
+        #expect(TabGroupEdits.targetsForNewGroup(picked: [folder, child, b], order: order, folders: folders, open: b) == [folder, b],
+                "a row inside a picked folder goes with its folder")
+        #expect(TabGroupEdits.targetsForNewGroup(picked: [hiddenHi, hiddenLo, a], order: order, folders: folders, open: a) == [a, hiddenLo, hiddenHi],
+                "picks in a closed folder still count in deterministic order after the listed picks")
+        #expect(TabGroupEdits.targetsForNewGroup(picked: [closedFolder, hiddenLo], order: order, folders: folders, open: a) == [closedFolder],
+                "a closed picked folder keeps its child with it")
     }
 }

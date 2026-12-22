@@ -1,0 +1,23 @@
+# The whole header reveals the icon affordance, including the title and theme brush.
+budget rss=850 stalls50=20
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "showToolbar": false}
+openbrowser://debug?windowSize=1280x677
+wait 2
+openbrowser://action/manageSpaces
+wait 2
+openbrowser://debug?hoverPointer=230,73
+openbrowser://debug?spacesCard=title
+expect-log spaces card title: field=0 dash=1$
+openbrowser://debug?hoverPointer=130,120
+openbrowser://debug?spacesCard=outside
+expect-log spaces card outside: field=0 dash=0$
+openbrowser://debug?hoverPointer=354,73
+openbrowser://debug?spacesCard=brush
+expect-log spaces card brush: field=0 dash=1$
+openbrowser://debug?hoverPointer=162,607
+openbrowser://debug?hovered=move
+expect-log hovered move: .*SpaceMoveHandle
+openbrowser://debug?hoverPointer=428,338
+openbrowser://debug?hovered=create
+expect-log hovered create: .*SpaceManagerAddButton
+openbrowser://debug?checkStore=1

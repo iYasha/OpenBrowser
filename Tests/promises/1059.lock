@@ -1,0 +1,3 @@
+#1059  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselMakeSpaceTests.swift::theHandleShowsAtTheLeftEdgeAtAnyZoom  6ae5c61ba55b
+#1059  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/EaselMakeSpaceTests.swift::theLineMovesWhatItCrossesAndWhatIsBelow  1c19a8b6eb18
+#1059  Tests/EaselCanvasTests.swift::makeSpace  fcae227a6113

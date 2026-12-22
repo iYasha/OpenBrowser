@@ -23,10 +23,10 @@ struct SystemAboutPage: View {
                     VStack(alignment: .leading, spacing: 3) {
                         // A click copies the version with its build and engine, for a bug report (GitHub #461).
                         Button(action: actions.copyVersion) {
-                            Text("OpenBrowser \(Self.version)").font(.system(size: 14, weight: .semibold))
+                            Text(L10n.tr("OpenBrowser \(Self.version)")).font(.system(size: 14, weight: .semibold))
                         }
                         .buttonStyle(.plain)
-                        .help("Copy the OpenBrowser version")
+                        .help(L10n.tr("Copy the OpenBrowser version"))
                         .editorPointer(.link)
                         Text(EngineVersion.label(chromium: OpenBrowserCEFRuntime.chromiumVersion()))
                             .font(.system(size: 12)).foregroundStyle(.secondary)
@@ -48,13 +48,13 @@ struct SystemAboutPage: View {
                     .disabled(!updater.isAvailable).opacity(updater.isAvailable ? 1 : 0.5)
                 SettingsCardDivider()
                 SettingsUpdateRow(updater: updater)
-                    .settingsSearchTarget("Check for Updates…")
+                    .settingsSearchTarget(L10n.tr("Check for Updates…"))
                 SettingsCardDivider()
                 // GitHub #476, not in Arc: a version that breaks something stays on New until it's fixed.
                 SettingsPlainRow("Update channel",
                                  detail: "New gets each version first. Stable gets it once it has held up.",
                                  trailing: {
-                                     Picker("Update channel", selection: $updater.channel) {
+                                     Picker(L10n.tr("Update channel"), selection: $updater.channel) {
                                          ForEach(UpdateChannel.allCases, id: \.self) { Text($0.title).tag($0) }
                                      }
                                      .labelsHidden().fixedSize()
@@ -63,9 +63,9 @@ struct SystemAboutPage: View {
                     // Sparkle never installs an older version: going back to Stable now is a download.
                     if let stable = updater.olderStable, let diskImage = stable.diskImageURL {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Stable is OpenBrowser \(stable.version). This Mac stays on OpenBrowser \(Self.version) until Stable passes it, or you can install Stable now.")
+                            Text(L10n.tr("Stable is OpenBrowser \(stable.version). This Mac stays on OpenBrowser \(Self.version) until Stable passes it, or you can install Stable now."))
                                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                            Button("Download OpenBrowser \(stable.version)") { actions.openURL(diskImage) }
+                            Button(L10n.tr("Download OpenBrowser \(stable.version)")) { actions.openURL(diskImage) }
                         }
                     }
                 }
@@ -75,12 +75,12 @@ struct SystemAboutPage: View {
             // Arc's Advanced button; its other one, Reset Translated-site Prompts, is with Translation on Privacy (UI/UX
             // audit S1).
             HStack(spacing: 16) {
-                Button("More Settings…") { actions.openURL("chrome://settings") }
+                Button(L10n.tr("More Settings…")) { actions.openURL("chrome://settings") }
                 Spacer(minLength: 0)
             }
             .padding(.top, 20)
         }
-        .onAppear { system.refresh() }
+        .onAppear { system.refreshSoon() }
     }
 }
 
@@ -166,11 +166,15 @@ struct SystemEnvironmentPage: View {
                 SettingsCardDivider()
                 SettingsToggleRow("Free memory when the Mac runs short",
                                   detail: "When memory runs short, the longest-hidden tabs are freed.",
-                                  isOn: $store.settings.tabSleepOnMemoryPressure)
+                                  isOn: $store.settings.tabSleepForMemory) {
+                    SettingsInlinePicker(label: "When", selection: $store.settings.tabSleepMemoryLevel, enabled: store.settings.tabSleepForMemory) {
+                        ForEach(TabSleepMemoryLevel.allCases) { Text(L10n.lookup($0.label)).tag($0) }
+                    }
+                }
                 SettingsCardDivider()
                 // #458: Arc's (and Chrome's) list at arc://settings/performance.
                 SettingsPlainRow("Always keep these sites active", detail: keepActiveDetail) {
-                    Button("Sites…") { showsKeepActiveSites = true }
+                    Button(L10n.tr("Sites…")) { showsKeepActiveSites = true }
                 }
             }
             SettingsFootnote(tabSleepNote)
@@ -181,7 +185,7 @@ struct SystemEnvironmentPage: View {
                 SettingsPlainRow("Power saving mode",
                                  detail: "Windows drop their shadow to save power.",
                                  trailing: {
-                                     Picker("Power saving mode", selection: $store.settings.powerSaving) {
+                                     Picker(L10n.tr("Power saving mode"), selection: $store.settings.powerSaving) {
                                          ForEach(PowerSaving.allCases, id: \.self) { Text($0.title).tag($0) }
                                      }
                                      .labelsHidden().fixedSize()
@@ -192,24 +196,22 @@ struct SystemEnvironmentPage: View {
     }
 
     private var keepActiveDetail: String {
-        let lead = "These sites never go to sleep."
-        switch store.settings.keepActiveSites.count {
-        case 0: return lead
-        case 1: return lead + " 1 site listed."
-        case let n: return lead + " \(n) sites listed."
-        }
+        let n = store.settings.keepActiveSites.count
+        guard n > 0 else { return L10n.tr("These sites never go to sleep.") }
+        let listed = L10n.plural("%lld sites listed.", one: "%lld site listed.", n)
+        return L10n.tr("These sites never go to sleep. \(listed)")
     }
 
     /// Says which tabs stay in memory, before the user finds out.
     private var tabSleepNote: String {
         let s = store.settings
-        var note = "Tabs playing sound, recording or holding text you typed stay in memory."
+        var note = L10n.tr("Tabs playing sound, recording or holding text you typed stay in memory.")
         if s.tabSleepTimerEnabled, TabSleepPolicy.timer(s.tabSleepAfter).keepsRecentTabs {
-            note += s.tabSleepOnMemoryPressure ? " So do the 10 tabs you used last, unless the Mac is short of memory." : " So do the 10 tabs you used last."
+            note += s.tabSleepForMemory ? L10n.tr(" So do the 10 tabs you used last, unless the Mac is short of memory.") : L10n.tr(" So do the 10 tabs you used last.")
         }
         // #458: Chrome's urgent discarding takes kept sites after every other tab; say so where it applies.
-        if !s.keepActiveSites.isEmpty, s.tabSleepOnMemoryPressure {
-            note += " Sites you keep active are the last to go when the Mac is short of memory."
+        if !s.keepActiveSites.isEmpty, s.tabSleepForMemory {
+            note += L10n.tr(" Sites you keep active are the last to go when the Mac is short of memory.")
         }
         return note
     }
@@ -222,7 +224,7 @@ struct ResetTranslatedSitesButton: View {
     @State private var done = false
 
     var body: some View {
-        Button(done ? "Done" : "Reset Translated-site Prompts") {
+        Button(done ? L10n.tr("Done") : L10n.tr("Reset Translated-site Prompts")) {
             reset()
             done = true
             Task { try? await Task.sleep(for: .seconds(2)); done = false }

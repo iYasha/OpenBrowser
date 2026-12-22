@@ -491,6 +491,56 @@ struct SettingsSyncTests {
         #expect(muted.withoutActivity() != switched.withoutActivity())
     }
 
+    /// Browsing changes what a tab's page reports, and nothing the user did to the sidebar: it waits
+    /// `pagesSettleDelay`, so a day of browsing doesn't upload the bundle at every page.
+    @Test func onlyWhatThePagesSetWaitsToSettle() {
+        #expect(SettingsSync.pagesSettleDelay > SettingsSync.writeSoonDelay)
+        let item = SidebarItem.tab("https://example.com", title: "Example", parent: nil)
+        let doc = SidebarDocument(spaceOrder: [], spaces: [], items: [item])
+        func changed(_ change: (inout TabData) -> Void) -> SidebarDocument {
+            var copy = doc
+            if case .tab(var t) = copy.items[0].data { change(&t); copy.items[0].data = .tab(t) }
+            return copy
+        }
+        let browsed = changed {
+            $0.url = "https://example.com/next"; $0.savedTitle = "Next"; $0.homeTitle = "Home"
+            $0.faviconKey = "example.com/icon"; $0.themeColor = "#112233"; $0.timeLastActiveAt = t0
+        }
+        #expect(browsed.withoutActivity() != doc.withoutActivity())
+        #expect(browsed.differsOnlyInPages(from: doc) && doc.differsOnlyInPages(from: browsed))
+        // A Today tab's own address follows its page. A pinned tab's is the user's: Replace Pinned URL with Current.
+        #expect(changed { $0.url = "https://example.com/next"; $0.savedURL = "https://example.com/next" }.differsOnlyInPages(from: doc))
+        #expect(!changed { $0.url = "https://example.com/next"; $0.savedURL = "https://example.com/next" }.differsOnlyInPages(from: browsed))
+        // What the user set stays a change.
+        #expect(!changed { $0.muted = true }.differsOnlyInPages(from: doc))
+        #expect(!changed { $0.savedURL = "https://example.com/pinned" }.differsOnlyInPages(from: doc))
+        #expect(!changed { $0.customIconKey = "picked" }.differsOnlyInPages(from: doc))
+        var renamed = browsed
+        renamed.items[0].title = "Renamed"
+        #expect(!renamed.differsOnlyInPages(from: doc))
+        #expect(!SidebarDocument(spaceOrder: [], spaces: [], items: []).differsOnlyInPages(from: doc))
+    }
+
+    /// Identical live-folder polls only advance `liveFolder.lastFetch`, which `withoutActivity()` strips so
+    /// CloudKit sync does not treat a no-op refresh as a dirty document.
+    @Test func withoutActivityStripsLiveFolderLastFetch() {
+        var folder = SidebarItem.folder("Pull Requests", parent: nil)
+        var live = LiveFolderData()
+        live.lastFetch = t0
+        folder.liveFolder = live
+        let first = SidebarDocument(spaceOrder: [], spaces: [], items: [folder])
+
+        var polled = first
+        polled.items[0].liveFolder?.lastFetch = t0.addingTimeInterval(60)
+        #expect(polled != first)
+        #expect(polled.withoutActivity() == first.withoutActivity())
+        #expect(polled.withoutActivity().items[0].liveFolder?.lastFetch == nil)
+
+        var failed = polled
+        failed.items[0].liveFolder?.lastError = .network
+        #expect(failed.withoutActivity() != polled.withoutActivity())
+    }
+
     // MARK: An easel file on this Mac, as a write sends it
 
     @Test func anEaselReadNowIsSent() {
@@ -556,5 +606,30 @@ struct ICloudSyncUnavailableTests {
 
     @Test func anIdentityWithoutTheContainerIsThisBuild() {
         #expect(ICloudSyncUnavailable.reason(hasIdentity: true) == "This build of OpenBrowser cannot use iCloud. The signed release can.")
+    }
+}
+
+/// How often sync's poller looks besides when the folder watcher, iCloud's metadata query or CloudKit's push asks it to.
+struct SyncPollPaceTests {
+    /// GitHub #2224: the poller looked every 30 seconds for as long as OpenBrowser ran, in the background too: 120 wake-ups an
+    /// hour, most finding nothing. Behind other apps it looks every 5 minutes, and coming forward once right away.
+    @Test(Upstream.issue(2224))
+    func thePollerLooksLessOftenInTheBackgroundAndRightAwayComingForward() {
+        var pace = SyncPollPace()
+        #expect(pace.interval == 30, "OpenBrowser in front, as before")
+        // Each change of the app's state, and whether the poller looked right away and at what interval after it.
+        let steps = [false, false, true, true].map { active in (looked: pace.appBecame(active: active), interval: pace.interval) }
+        #expect(steps.map(\.looked) == [false, false, true, false], "only coming forward looks right away, once")
+        #expect(steps.map(\.interval) == [300, 300, 30, 30], "every 5 minutes behind other apps, every 30 seconds in front")
+    }
+
+    /// OpenBrowser left in front of an empty chair looks as often as behind other apps.
+    @Test func nobodyAtTheMacIsLikeTheBackground() {
+        let pace = SyncPollPace()
+        #expect(pace.looks(secondsSinceInput: 0, sinceLastLook: 30))
+        #expect(pace.looks(secondsSinceInput: 299, sinceLastLook: 30), "reading a page for a few minutes")
+        #expect(!pace.looks(secondsSinceInput: 300, sinceLastLook: 270))
+        #expect(pace.looks(secondsSinceInput: 28_800, sinceLastLook: 300), "still every 5 minutes")
+        #expect(pace.looks(secondsSinceInput: 1, sinceLastLook: 30), "back at the Mac")
     }
 }

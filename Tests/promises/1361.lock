@@ -1,0 +1,7 @@
+#1361  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MCPAgentsTests.swift::aDamagedAgentIsAskedAgain  91a049dc7993
+#1361  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MCPAgentsTests.swift::aDamagedAgentKeepsTheOtherAnswers  3a04746032f9
+#1361  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MCPAgentsTests.swift::aDroppedRefusalIsAskedAgain  67db2e721313
+#1361  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MCPAgentsTests.swift::oneDamagedValueKeepsTheRestOfMCPJSON  bdb505d89536
+#1361  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MCPProfileAccessTests.swift::aDamagedFieldElsewhereKeepsTheCheckedProfiles  37fe28a5f6e5
+#1361  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ModelFixtureTests.swift::damagedMCPSettingsKeepTheReadableAnswers  e54004c5657f
+#1361  Tests/Scenarios/mcp-json-damaged-value.scenario  5a4bb249b061

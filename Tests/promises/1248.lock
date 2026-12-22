@@ -1,0 +1,3 @@
+#1248  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TypedURLTests.swift::localhostPrefixesReachTypedDestinations  3ed6c3f6f8b6
+#1248  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TypedURLTests.swift::onlyLocalhostItselfOpensOverHTTP  1b722e4386d7
+#1248  iOS/OpenBrowserUITests/CertificateTests.swift::testTypedLocalhostPrefixedHostOpensOverHTTPS  ed822dd50897

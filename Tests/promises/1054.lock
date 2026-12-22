@@ -1,0 +1,13 @@
+#1054  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/NowPlayingIslandTests.swift::callButtonsTakeTheTransportsPlace  bb5750580984
+#1054  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/NowPlayingIslandTests.swift::restingCallButtonsTakeTheEndsPlace  478e3e66c05b
+#1054  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerCallTests.swift::aCaptureMakesTheCard  5cd6107628a2
+#1054  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerCallTests.swift::aCaptureWithoutHandlersHasBothButtonsDimmed  7fc0d3c69c9d
+#1054  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerCallTests.swift::aMeetCallHasBothButtonsOn  5a651a38293a
+#1054  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerCallTests.swift::aStateThePageNeverSetReadsAsOn  b8fa73df363f
+#1054  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerCallTests.swift::aTabThatCapturesNothingHasNoCall  b2354dd5d068
+#1054  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerCallTests.swift::eachButtonRunsItsMediaSessionAction  68569a1f342c
+#1054  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerCallTests.swift::mutedAndCameraOffShowTheirSlash  ea9a87b18f99
+#1054  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerCallTests.swift::theCallsOwnCardLeavesWithIt  d815adb1e546
+#1054  Tests/BrowserManagerLifecycleTests.swift::playerCallCase  e5b796d7a051
+#1054  Tests/Scenarios/player-call-buttons.scenario  e50d8c401b0a
+#1054  Tests/Scenarios/player-call-island.scenario  39c79c3ed27b

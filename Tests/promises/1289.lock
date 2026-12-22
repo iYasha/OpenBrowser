@@ -1,0 +1,9 @@
+#1289  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FullScreenEntryTests.swift::aFailedEntryBehindALockedScreenIsNotRetried  9ec17f822c37
+#1289  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FullScreenEntryTests.swift::aFailedEntryIsTriedOnceMore  0e2bc4be192a
+#1289  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FullScreenEntryTests.swift::aSecondAskWhileTheWindowIsOnItsWayInIsLeftAlone  ec07fbaead03
+#1289  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FullScreenEntryTests.swift::aWindowBelowTheCameraHousingFillsItsScreen  86a303f4b028
+#1289  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FullScreenEntryTests.swift::aWindowNotMeantForFullScreenOrNotShownIsLeftAsItIs  d93f5bac2c7f
+#1289  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FullScreenEntryTests.swift::aWindowNotYetOnTheActiveSpaceIsAskedAgain  7f56ca61abb7
+#1289  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FullScreenEntryTests.swift::aWindowThatNeverReachesTheActiveSpaceGoesInAfterAWhile  70c12277f1d1
+#1289  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FullScreenEntryTests.swift::anEntryAppKitNeverAnswersStopsHoldingLaterAsks  f672d773b7a0
+#1289  Tests/Scenarios/new-window-fullscreen-entry-fails.scenario  a5a368b59997

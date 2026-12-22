@@ -1,0 +1,4 @@
+#1488  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceSettleFavoritesTests.swift::aJumpPastTheNextSpaceHoldsEveryPageItCrosses  94fdffe9b4f3
+#1488  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceSettleFavoritesTests.swift::aPageWithOtherFavoritesOnTheWayLetsTheTilesGo  2783a73848e5
+#1488  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceSettleFavoritesTests.swift::theNextSpaceAsBefore  932d051c1be8
+#1488  Tests/Scenarios/space-jump-shared-favorites-still.scenario  64e3946e0161

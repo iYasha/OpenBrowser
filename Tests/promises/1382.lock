@@ -1,0 +1,3 @@
+#1382  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DownloadListTests.swift::downloadChromeRemovedLeavesBothLists  e8c2012af597
+#1382  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KnownNativeHostsTests.swift::freeDownloadManagerInstalledGetsItsManifestWithoutAnImport  b95d1d49ad2e
+#1382  Tests/Scenarios/download-erased-by-extension.scenario  f9f0139c7d04

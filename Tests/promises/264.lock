@@ -1,0 +1,3 @@
+#264   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoriteClickTests.swift::doubleClickAwayFromItsPageGoesBack  fe0b0c540844
+#264   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FavoriteClickTests.swift::otherwiseAClickOnlyOpensIt  07e17f3efc4b
+#264   Tests/Scenarios/favorite-double-click.scenario  aa50fd51f512

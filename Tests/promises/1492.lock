@@ -1,0 +1,3 @@
+#1492  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarAddressFieldTests.swift::noSlideWhileTheMagnifierStays  845fa853917b
+#1492  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarAddressFieldTests.swift::theTextSlidesWhenTheMagnifierComesOrGoes  f964f490bef2
+#1492  Tests/Scenarios/sidebar-address-slide.scenario  a857de48a069

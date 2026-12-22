@@ -1,0 +1,2 @@
+#1189  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileStatusBandTests.swift::theDrawerOverTheHomeScreenKeepsTheAppsOwnStatusBarText  53f9b8ae4734
+#1189  iOS/OpenBrowserUITests/BrowserTests.swift::testTheFirstRunHomeKeepsDarkStatusBarTextUnderTheDrawer  c2a6f58a6862

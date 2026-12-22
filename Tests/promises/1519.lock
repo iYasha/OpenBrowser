@@ -1,0 +1,7 @@
+#1519  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DialogHostTests.swift::aWindowOfItsOwnKeepsIt  3c9194cf7a12
+#1519  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DialogHostTests.swift::theFloatingSidebarsPanelHandsItToItsWindow  ed32f6a2d61e
+#1519  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarKeepOutTests.swift::aSheetOnItsWindowKeepsIt  078c875014a3
+#1519  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarUnderSheetTests.swift::aSheetCoversTheSidebarThatIsOut  b2ec743bd8d6
+#1519  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarUnderSheetTests.swift::theCoverDimsAsMacOSDoes  6cd3b92e209c
+#1519  Tests/Scenarios/floating-sidebar-dialog-on-window.scenario  740f1d76fc85
+#1519  Tests/Scenarios/floating-sidebar-sheet-dims.scenario  ab2469bebec3

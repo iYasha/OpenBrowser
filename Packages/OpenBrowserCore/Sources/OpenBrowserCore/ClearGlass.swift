@@ -8,9 +8,9 @@ public enum SelectedTabGlow: String, Codable, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .off: "Off"
-        case .soft: "Soft"
-        case .full: "Full"
+        case .off: L10n.tr("Off")
+        case .soft: L10n.tr("Soft")
+        case .full: L10n.tr("Full")
         }
     }
 
@@ -64,8 +64,9 @@ public enum GlassStyle: String, Codable, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .tinted: "Tinted"
-        case .clear: "Clear"
+        case .tinted: L10n.tr("Tinted")
+        // Not the translation of Clear the button.
+        case .clear: L10n.lookup(L10n.key("Clear glass"), english: "Clear")
         }
     }
 }
@@ -77,9 +78,9 @@ public enum GlassControlsChoice: String, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .off: "Off"
-        case .tinted: "Tinted"
-        case .clear: "Clear"
+        case .off: L10n.tr("Off")
+        case .tinted: GlassStyle.tinted.title
+        case .clear: GlassStyle.clear.title
         }
     }
 
@@ -300,5 +301,34 @@ public enum SelectionGlide {
             if bez(mid, x1, x2) < t { lo = mid } else { hi = mid }
         }
         return bez((lo + hi) / 2, y1, y2)
+    }
+}
+
+/// Where Selected tab glow fades out at the list's edges (GitHub #2102). The list draws only inside its scroll view,
+/// which starts right under the space's name: the glow above the first tab (out to `SelectedTabLook.reach`, ~60 pt)
+/// was cut there in a hard straight line. Where the glow would cross the list's top or bottom edge it now fades, from
+/// full at the row's edge to nothing at the list's edge. All in one vertical axis, top down, in the row's coordinates.
+public struct SelectedTabGlowFade: Equatable, Sendable {
+    /// A fade: clear at `clear`, full at `full`.
+    public struct Span: Equatable, Sendable {
+        public var clear: Double
+        public var full: Double
+        public init(clear: Double, full: Double) { self.clear = clear; self.full = full }
+    }
+
+    public var top: Span?
+    public var bottom: Span?
+
+    public init(top: Span? = nil, bottom: Span? = nil) { self.top = top; self.bottom = bottom }
+
+    /// The fades for a fill from `fillTop` to `fillBottom` whose glow reaches `reach` past it, in a list that shows
+    /// from `visibleTop` to `visibleBottom`. A row partly under an edge is cut by it as the row is, so it fades nothing
+    /// on that side.
+    public static func fade(fillTop: Double, fillBottom: Double, visibleTop: Double, visibleBottom: Double,
+                            reach: Double) -> SelectedTabGlowFade {
+        var f = SelectedTabGlowFade()
+        if visibleTop < fillTop, fillTop - reach < visibleTop { f.top = Span(clear: visibleTop, full: fillTop) }
+        if visibleBottom > fillBottom, fillBottom + reach > visibleBottom { f.bottom = Span(clear: visibleBottom, full: fillBottom) }
+        return f
     }
 }

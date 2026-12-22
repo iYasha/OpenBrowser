@@ -1,0 +1,4 @@
+#1045  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BoostEditorLookTests.swift::aFontCellShowsADiscPickedOrUnderThePointer  558746a374b3
+#1045  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BoostEditorLookTests.swift::buttonsDarkenUnderThePointerAsArcs  1c89ac64438d
+#1045  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/BoostEditorLookTests.swift::thePanelMovesByItsBackgroundAndOpensInItsPlace  2049169ded5a
+#1045  Tests/Scenarios/boost-editor.scenario  f95d635425e8

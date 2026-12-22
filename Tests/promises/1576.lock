@@ -1,0 +1,4 @@
+#1576  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/RecentTabOrderTests.swift::onlyThisSessionsTabs  fbac633ba5c1
+#1576  Tests/Scenarios/tab-switcher-this-session.scenario  7922f2f1d522
+#1576  Tests/StoreTests.swift::recentTabsKeepTheLaunchTabLeftBySpace  5d2667693c7f
+#1576  Tests/StoreTests.swift::recentTabsOnlyThisSession  e441cf6e061e

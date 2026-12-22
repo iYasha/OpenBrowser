@@ -1,0 +1,6 @@
+#155   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ArcThemeImportTests.swift::autoShowsTheHalfMacOSAsksFor  a9a3be4114e5
+#155   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ArcThemeImportTests.swift::everySwatchOnAutoFollowsMacOS  5c3e31731401
+#155   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ArcThemeImportTests.swift::everySwatchOnLightOrDarkKeepsOneLook  6b3c7e4cba84
+#155   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ModelFixtureTests.swift::autoSpacesKeepBothHalves  2c86102ac2b2
+#155   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SpaceColorPresetsTests.swift::newSpaceIsOneColourOnAuto  dd3a2cc6e903
+#155   Tests/Scenarios/auto-theme.scenario  97158c27f97c

@@ -1,0 +1,5 @@
+#566   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ReopenClosedTabTests.swift::reopenClosedPinnedTabWhenNoArchivedTabs  63d85e1d4d9e
+#566   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ReopenClosedTabTests.swift::reopensArchivedTabWhenNewerThanPinned  a80f6c8d2ebb
+#566   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ReopenClosedTabTests.swift::reopensMostRecentBetweenPinnedAndArchived  f2f4342007ca
+#566   Tests/Scenarios/reopen-closed-pinned-tab.scenario  8cb95c7fbac5
+#566   Tests/StoreTests.swift::reopenClosedPinnedTabs  3275e3774b72

@@ -1,0 +1,11 @@
+#374   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ModelFixtureTests.swift::keybindingsPrioritiesLoadAsRecorded  c7744808de23
+#374   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShortcutPriorityTests.swift::arcsValuesNamesAndWording  9e8859602dd7
+#374   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShortcutPriorityTests.swift::defaultsAreTodaysBehaviour  a67e1d59b08a
+#374   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShortcutPriorityTests.swift::pickingAndUnpickingAPriority  be437d063d69
+#374   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShortcutPriorityTests.swift::priorityRidesOnTheChords  09633fb98bc5
+#374   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShortcutPriorityTests.swift::useBothLateAnswerDropsTheOffer  f7daea232088
+#374   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShortcutPriorityTests.swift::useBothOfferIsForThatShortcutWhileItStands  9c016084391e
+#374   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShortcutPriorityTests.swift::useBothPressThePageLeftIsNotOffered  c7e753240f19
+#374   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShortcutPriorityTests.swift::useBothTakesTheSecondPressThePageKept  938ef20b0005
+#374   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ShortcutPriorityTests.swift::whoTakesTheKeyBeforeThePage  bf492a34a683
+#374   Tests/Scenarios/shortcut-priority.scenario  d4d8a48cbc27

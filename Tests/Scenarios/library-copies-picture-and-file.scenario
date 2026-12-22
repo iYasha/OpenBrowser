@@ -1,0 +1,35 @@
+# Copy Image in the Library puts one thing on the clipboard, the file and its picture together: on a Media tile it was
+# two things and pasted twice, on a row of the downloads list the file alone, which an app that pastes only images
+# can't use. ⌘C in Media's preview copies what it shows (X DM, 22 Dec 2026). The board is the test copy's own.
+env OPENBROWSER_TEST_PASTEBOARD=openbrowser.scenario.library-copies-picture-and-file
+seed settings.json {"hasSeenImportPrompt":true,"toolbarDefaultMigrated":true,"mediaLibraryEnabled":true,"mediaFolders":["downloads"]}
+openbrowser://debug?setPasteboard=start
+openbrowser://debug?downloadsFolderFile=shot.png
+wait 0.3
+openbrowser://debug?downloadsHover=1
+expect-log downloads folder in the list: 1
+openbrowser://debug?libraryCopy=shot.png&from=list
+expect-log library copy shot\.png: Copy Image$
+openbrowser://debug?pasteboardItems=list
+expect-log pasteboard items list: 1 files=shot\.png$
+openbrowser://debug?pasteboardImage=list
+expect-log pasteboard image list: 32x24$
+openbrowser://debug?downloadsHover=0
+
+openbrowser://action/viewMedia
+until-log openbrowser://debug?mediaFiles=open media files open: shot\.png$
+openbrowser://debug?setPasteboard=again
+openbrowser://debug?libraryCopy=shot.png&from=media
+openbrowser://debug?pasteboardItems=tile
+expect-log pasteboard items tile: 1 files=shot\.png$
+openbrowser://debug?pasteboardImage=tile
+expect-log pasteboard image tile: 32x24$
+
+openbrowser://debug?setPasteboard=preview
+openbrowser://debug?mediaPreview=shot.png
+expect-log media preview shot\.png: open$
+wait 0.5
+openbrowser://debug?key=c,8,1048576
+expect-log media preview copies its file$
+openbrowser://debug?pasteboardItems=key
+expect-log pasteboard items key: 1 files=shot\.png$

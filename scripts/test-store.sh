@@ -1,8 +1,8 @@
 #!/bin/bash
-# The production store, AppComposition and importers on a manual clock; no CEF or AppKit windows.
+# The production store, AppComposition and importers on a manual clock; no Chromium or AppKit windows.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-TEST_DIR="$(mktemp -d /tmp/openbrowser-store-tests.XXXXXX)"
+TEST_DIR="$(mktemp -d "${TMPDIR:-/tmp}/openbrowser-store-tests.XXXXXX")"
 trap 'rm -rf "$TEST_DIR"' EXIT
 source scripts/harness-openbrowsercore.sh
 xcrun swiftc -swift-version 5 -parse-as-library ${OPENBROWSER_TEST_SWIFTC_FLAGS:-} \

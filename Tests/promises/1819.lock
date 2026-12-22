@@ -1,0 +1,7 @@
+#1819  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowCornersTests.swift::cornersAwayFromTheWindowsCornerKeepTheWindowsOwnRound  29ae0681fdfe
+#1819  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowCornersTests.swift::eachCornerIndependently  06c7b71314b1
+#1819  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowCornersTests.swift::edgeToEdgeTakesTheWindowsCorners  12bbeb880642
+#1819  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowCornersTests.swift::onlyTheCornerByTheScreensCornerRoundsMore  466177b596d1
+#1819  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowCornersTests.swift::theWindowsOwnRoundIsItsLeast  c95457992cd3
+#1819  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowCornersTests.swift::windowsWithOneRadiusKeepTheCardAsItWas  c23408e1c9df
+#1819  Tests/Scenarios/page-corners-one-radius.scenario  1f51b1f1d039

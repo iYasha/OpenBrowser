@@ -1,0 +1,7 @@
+#1311  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OnDeviceTranslationTests.swift::translateWithGoogleSendsEveryPageToChromium  d17fa7095b5e
+#1311  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OnDeviceTranslationTests.swift::translationsLandInTheirPlaces  72cf8574c796
+#1311  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TranslationFlushTests.swift::theFirstTranslationIsWrittenAtOnce  bf8b33305b87
+#1311  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TranslationFlushTests.swift::thePartialScriptWritesOnlyItsTexts  35dc101b1cf1
+#1311  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TranslationFlushTests.swift::theRestIsWrittenInPartsAtMostAnIntervalApart  75bf95940088
+#1311  Tests/Scenarios/translate-first-part-at-once.scenario  a888214beb00
+#1311  Tests/Scenarios/translate-with-google.scenario  da2a581eee5e

@@ -1,0 +1,51 @@
+# promise: #2350
+# Opening an extension's side panel gives its page keyboard focus so an auto-focused field can be typed into
+# immediately, its own ⌘ shortcut works while the panel has focus, and closing or hiding the panel returns focus
+# to the page. Opening while another surface (such as the command bar) owns the keyboard does not steal focus.
+budget rss=900 stalls50=20
+openbrowser://debug?installExtension=${FIXTURES}/SidePanelFocusExtension
+relaunch
+openbrowser://debug?windowSize=1200x800
+openbrowser://open?url=${PAGE}?n=panel-focus
+expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
+wait 2
+openbrowser://debug?key=Y,16,1179648&page=1&source=keyboard
+expect-log side panel shows [a-p]{32} in Default
+until-log openbrowser://debug?sidePanelFocus=opened side panel focus opened: side-panel$
+openbrowser://debug?key=h,4,0&page=1&target=focused&source=keyboard
+openbrowser://debug?key=i,34,0&page=1&target=focused&source=keyboard
+until-log openbrowser://debug?sidePanelJS=panelState() side panel evaluates panelState\(\) to \{"active":"prompt","value":"hi"\}$
+# The extension's own shortcut still works while the side panel has focus, toggling it closed and returning focus.
+openbrowser://debug?key=Y,16,1179648&page=1&target=focused&source=keyboard
+expect-log side panel hides [a-p]{32}$
+until-log openbrowser://debug?sidePanelFocus=closed side panel focus closed: page$
+# Opening again and closing via the panel's close button also returns keyboard focus to the page.
+openbrowser://debug?key=Y,16,1179648&page=1&source=keyboard
+until-log openbrowser://debug?sidePanelFocus=reopened side panel focus reopened: side-panel$
+openbrowser://debug?sidePanel=close
+until-log openbrowser://debug?sidePanelFocus=closed-button side panel focus closed-button: page$
+# window.close() from inside a focused panel returns keyboard focus to the page.
+openbrowser://debug?key=Y,16,1179648&page=1&source=keyboard
+until-log openbrowser://debug?sidePanelFocus=self-open side panel focus self-open: side-panel$
+openbrowser://debug?sidePanelJS=window.close()
+until-log openbrowser://debug?sidePanelFocus=self-closed side panel focus self-closed: page$
+# Shrinking the window hides the panel and returns focus to the page; widening again does not steal focus back.
+openbrowser://debug?key=Y,16,1179648&page=1&source=keyboard
+until-log openbrowser://debug?sidePanelFocus=before-narrow side panel focus before-narrow: side-panel$
+openbrowser://debug?windowSize=700x800
+until-log openbrowser://debug?sidePanelFocus=narrow side panel focus narrow: page$
+openbrowser://debug?windowSize=1200x800
+until-log openbrowser://debug?sidePanelLook=widened side panel look widened: .*panel=
+openbrowser://debug?sidePanelFocus=widened
+expect-log side panel focus widened: page$
+openbrowser://debug?sidePanel=close
+wait 1
+# Opening the side panel while the command bar has focus does not steal the keyboard from it.
+openbrowser://action/editURL
+wait 1
+openbrowser://debug?key=U,32,1179648&source=keyboard
+expect-log extension command [a-p]{8} open-panel: sent
+until-log openbrowser://debug?sidePanelJS=panelState() side panel evaluates panelState\(\) to \{"active":"prompt","value":""\}$
+openbrowser://debug?sidePanelFocus=command-bar
+expect-log side panel focus command-bar: other$
+reject-log fault:

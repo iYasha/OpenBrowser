@@ -239,8 +239,31 @@ import Testing
         #expect(!WindowCoverage.Leaving(covered).comesHomeWithoutKey(now: back), "covered by another app: home once key, as Arc")
         let otherDesktop = WindowCoverage.read(window: Self.info(87008, pid: Self.pid, tile, onScreen: false), inFront: [],
                                                pid: Self.pid, displays: [Self.builtIn], isOwnPart: { _ in false })
-        #expect(WindowCoverage.Leaving(otherDesktop) == .covered)
+        #expect(WindowCoverage.Leaving(otherDesktop) == .offScreen)
         #expect(!WindowCoverage.Leaving(otherDesktop).comesHomeWithoutKey(now: back), "another desktop: home once key, as Arc")
+    }
+
+    /// OpenBrowser in full screen, a video in Picture in Picture on the desktop, and a click on its window or a resize there: the
+    /// window took the keyboard and kept it on the way back to OpenBrowser's Space, so the browser window never became key and the
+    /// page stayed on "Playing in picture-in-picture". Back in sight with the keyboard still in the video's window, the
+    /// video comes home. With the keyboard anywhere else, or the window only covered by another app, it waits for key.
+    @Test(Upstream.issue(2394))
+    func aWindowBackFromAnotherSpaceBringsItsVideoHomeWhileTheVideosWindowHasTheKeys() {
+        func read(onScreen: Bool = true, over: [[String: Any]] = []) -> WindowCoverage.Reading {
+            WindowCoverage.read(window: Self.info(87008, pid: Self.pid, Self.builtIn, onScreen: onScreen), inFront: over,
+                                pid: Self.pid, displays: [Self.builtIn], isOwnPart: { _ in false })
+        }
+        let away = read(onScreen: false)
+        let covered = read(over: [Self.info(502, pid: Self.other, Self.builtIn)])
+        // The video's own window lies over a corner of the browser window.
+        let back = read(over: [Self.info(601, pid: Self.pid, CGRect(x: 1400, y: 40, width: 618, height: 348))])
+        let leaving = WindowCoverage.Leaving(away)
+        #expect(leaving.comesHomeWithoutKey(now: back, videoWindowHasKeys: true), "back on its Space, the keys in the video's window")
+        #expect(!leaving.comesHomeWithoutKey(now: back, videoWindowHasKeys: false), "back, the keys elsewhere: home once key, as Arc")
+        #expect(!leaving.comesHomeWithoutKey(now: away, videoWindowHasKeys: true), "still on the other Space")
+        #expect(!leaving.comesHomeWithoutKey(now: covered, videoWindowHasKeys: true), "back, but another app's window over all of it")
+        #expect(!WindowCoverage.Leaving(covered).comesHomeWithoutKey(now: back, videoWindowHasKeys: true),
+                "covered by another app: a press on the video's window isn't use of the browser window (#741)")
     }
 
     /// Another of OpenBrowser's own browser windows is in front, not a part of this one: it covers like any app.
@@ -328,5 +351,29 @@ struct WindowCoverageDetailTests {
         let a = T.info(501, pid: T.other, CGRect(x: 100, y: 100, width: 100, height: 100))
         let d = WindowCoverage.detail(window: T.info(87008, pid: T.pid, T.main), inFront: [a], pid: T.pid, isOwnPart: { _ in false })
         #expect(d.hasPrefix("window 0,33 1728x1084, left in sight: 0,200 1728x917 +3 more, over it: pid 911@0 100,100 100x100"))
+    }
+
+    @Test func snapshotSharesOnePassBetweenReadingAndDetail() {
+        var orca = T.info(501, pid: T.other, CGRect(x: 0, y: 53, width: 1728, height: 1064))
+        orca["kCGWindowOwnerName"] = "Orca"
+        let own = T.info(87008, pid: T.pid, T.main)
+        let inFront = [T.info(T.host, pid: T.pid, T.main, alpha: 0), orca]
+        var ownPartCalls = 0
+        let snapshot = WindowCoverage.Snapshot(window: own, inFront: inFront, pid: T.pid, displays: [T.builtIn]) { n in
+            ownPartCalls += 1
+            return n == T.host
+        }
+        let expectedReading = WindowCoverage.read(window: own, inFront: inFront, pid: T.pid, displays: [T.builtIn],
+                                                  isOwnPart: { $0 == T.host })
+        let expectedDetail = WindowCoverage.detail(window: own, inFront: inFront, pid: T.pid, displays: [T.builtIn],
+                                                   isOwnPart: { $0 == T.host })
+        #expect(snapshot.reading == expectedReading)
+        #expect(snapshot.detail() == expectedDetail)
+        #expect(ownPartCalls == 1)
+
+        let missing = WindowCoverage.Snapshot(window: nil, inFront: inFront, pid: T.pid, displays: [T.builtIn],
+                                              isOwnPart: { _ in true })
+        #expect(missing.reading == .init(covered: true, onScreen: false, inFront: 0, ownParts: 0, seeThrough: 0))
+        #expect(missing.detail() == "window not listed")
     }
 }

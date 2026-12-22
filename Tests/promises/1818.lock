@@ -1,0 +1,11 @@
+#1818  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerCardMotionTests.swift::theCardGrowsAsArcsDoes  04326a224f80
+#1818  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerCardMotionTests.swift::theTitleFadesInBehindTheCard  f2035e5d4927
+#1818  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerCardMotionTests.swift::theTitleFadesOutQuicklyAsTheCardFolds  e623fb861aae
+#1818  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PlayerCardMotionTests.swift::theTitleRowComesOutFromBehindTheControls  df5de9111fa5
+#1818  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarPlayerCardsTests.swift::aTabLeftPausedGetsNoCard  c8cf6bd8ea42
+#1818  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarPlayerCardsTests.swift::aTabWaitingForItsPictureInPictureHasNoCard  6dda81cab330
+#1818  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarPlayerCardsTests.swift::aVideoFromPictureInPictureKeepsItsCard  bbb01c82a174
+#1818  Tests/Scenarios/player-no-card-while-pip-opens.scenario  7a16effbff9b
+#1818  Tests/Scenarios/player-paused-tab-no-card.scenario  70f7e315aa37
+#1818  Tests/Scenarios/player-title-row-fades.scenario  7883a6ef0022
+#1818  Tests/Scenarios/player-title-text-fades.scenario  e98521ca1847

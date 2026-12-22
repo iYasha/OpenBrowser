@@ -1,0 +1,3 @@
+#1008  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowManagersTests.swift::aWindowKeptOutOfSightIsNoWindowForYabai  999a5d889d39
+#1008  Tests/DockedWindowAccessibilityTests.swift::unseenWindowIsNoWindowManagersWindow  9776f8f447a7
+#1008  Tests/Scenarios/devtools-hidden-window-ax.scenario  d8dd4e0d1e78

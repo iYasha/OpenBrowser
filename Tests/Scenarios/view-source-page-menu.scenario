@@ -11,7 +11,7 @@ openbrowser://debug?nextPageMenuCommand=IDC_VIEW_SOURCE
 expect-log OpenBrowser next page menu command IDC_VIEW_SOURCE: set
 openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mousePressed","x":300,"y":300,"button":"right","clickCount":1}
 openbrowser://debug?cdp=Input.dispatchMouseEvent&params={"type":"mouseReleased","x":300,"y":300,"button":"right","clickCount":1}
-expect-log OpenBrowser page menu runs command 35002
+expect-log (OpenBrowser|Cra) page menu runs command 35002
 wait 2
 openbrowser://debug?browserWindows=menu
 expect-log OpenBrowser browser windows menu: kind=normal .*tabs=\[\S*n=page view-source:\S*n=page\] open=view-source:\S*n=page

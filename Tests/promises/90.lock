@@ -1,0 +1,8 @@
+#90    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ConnectionSecurityTests.swift::aCertificateErrorIsNotSecure  2bc8c4ca95be
+#90    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ConnectionSecurityTests.swift::aValidCertificateIsSecure  643832223ec8
+#90    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ConnectionSecurityTests.swift::chromiumsOwnPagesAreSecure  aa988ab1c2d4
+#90    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ConnectionSecurityTests.swift::mixedContentIsNotSecure  0c1ead7bc34a
+#90    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ConnectionSecurityTests.swift::plainHTTPIsNotSecure  dec88f79e048
+#90    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ConnectionSecurityTests.swift::revocationThatCannotBeCheckedIsNotAnError  8f782a17ae9f
+#90    Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ConnectionSecurityTests.swift::withoutAStatusTheSchemeDecides  59e9ff293ce9
+#90    Tests/CertificateWindowTests.swift::aReadableChainOpensTheSheet  1be8cf78d14a

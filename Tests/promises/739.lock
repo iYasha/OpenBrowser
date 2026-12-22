@@ -1,0 +1,6 @@
+#739   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AppIconBundleTests.swift::aLaunchWithSegmentsLeavesTheApplicationIconAlone  c4eee0fcaece
+#739   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AppIconBundleTests.swift::segmentsIsGivenToTheDockWhileItsCacheMayBeStale  34c849eaf647
+#739   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AppIconBundleTests.swift::segmentsIsLeftToTheDockSoItFollowsTheIconStyle  3243a307c232
+#739   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AppIconCatalogTests.swift::theBundledIconHasALightADarkAndATintedLook  a0ebbcf484e4
+#739   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/AppIconGridTests.swift::theBundledIconSitsOnApplesGrid  e630786a1390
+#739   Tests/Scenarios/app-icon-segments-dock.scenario  c276c7761d65

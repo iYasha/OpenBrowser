@@ -1,0 +1,4 @@
+#241   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageInfoBarTests.swift::decodesTheDebuggerBar  fe28ae741371
+#241   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageViewInsetsTests.swift::placesTheViewBelowTheBarInTheCard  c8a03143c9f5
+#241   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageViewInsetsTests.swift::readsTheBarAboveThePageInEitherSuperview  f36fd9e47bc1
+#241   Tests/Scenarios/debugger-infobar.scenario  8c473ad37812

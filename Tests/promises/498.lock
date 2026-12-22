@@ -1,0 +1,7 @@
+#498   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneOptionsTests.swift::aDropOnFourPanesOpensAFifthOnlyWithMorePanes  eaee9ca65b76
+#498   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneOptionsTests.swift::aMiddleClickInASplitAddsAPaneWhenTurnedOn  dea0c826c429
+#498   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneOptionsTests.swift::aSplitHoldsArcsFourUnlessMorePanesIsOn  ce72c3982e02
+#498   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneOptionsTests.swift::offByDefault  ce984d120de4
+#498   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SplitPaneOptionsTests.swift::openInSplitViewTakesUpToTheLimit  ebcf06253c2c
+#498   Tests/Scenarios/split-middle-click-pane.scenario  7b1fc2590693
+#498   Tests/StoreTests.swift::fullSplitTakesNoMorePanes  7b27b455e777

@@ -44,6 +44,8 @@ final class PageStyle {
     private var document = 0
     /// The stylesheet last adopted for this page's Boost, so live edits with unchanged CSS don't repaint.
     private var boostCSS = ""
+    /// Queued stylesheet adoptions during `committed(_:settings:)`, flushed in one isolated-world IPC call.
+    private var pendingAdopts: [(name: String, css: String)]?
 
     /// Another document committed: it has nothing adopted, and gets everything its site and settings call for.
     func committed(_ browser: OpenBrowserPage, settings: Settings) {
@@ -57,11 +59,18 @@ final class PageStyle {
         boostCSS = ""
         hasProceduralHiding = false
         keptLight = false
+        pendingAdopts = []
         applyElementHiding(to: browser, settings: settings)
         applyKeptLight(to: browser, settings: settings)
-        if let css = settings.themeCSS() { Self.adopt(css, as: "__openbrowserArcTheme", in: browser) }
+        if let css = settings.themeCSS() { adoptQueued(css, as: "__openbrowserArcTheme", in: browser) }
         applyBoost(to: browser, clearing: false)
-        if !BlockLists.shared.isPaused(url: browser.currentURL), let css = settings.cookieBannerCSS() { Self.adopt(css, as: "__openbrowserCookieBanners", in: browser) }
+        if !BlockLists.shared.isPaused(url: browser.currentURL), let css = settings.cookieBannerCSS() { adoptQueued(css, as: "__openbrowserCookieBanners", in: browser) }
+        if let batch = pendingAdopts, !batch.isEmpty {
+            pendingAdopts = nil
+            Self.adoptBatch(batch, in: browser)
+        } else {
+            pendingAdopts = nil
+        }
     }
 
     /// The page's theme data again, for the space it is in now (a page moved into a tab of another space); none
@@ -105,26 +114,26 @@ final class PageStyle {
               ["http", "https"].contains(scheme.lowercased()), let host = url.host else { return }
         let active = !BlockLists.shared.isPaused(url: browser.currentURL)
         let cookies = active && settings.blockCookieBanners
-        let warnings = active && settings.removesAdblockWarnings
+        let listsBlock = BlockLists.shared.blocks(on: PageEngines.engine(of: browser))
+        let warnings = active && listsBlock && settings.removesAdblockWarnings
         let options = (cookies ? 1 : 0) + (warnings ? 2 : 0)
         if options != recoveryOptions, let recovery = Self.pageRecovery {
             recoveryOptions = options
             let selectors = CookieBanners.selectors.joined(separator: ",")
             Self.runPageScript("(\(recovery))(\(cookies),\(warnings),\(BrowserManager.jsonString(selectors)))", in: browser)
         }
-        applyProceduralHiding(to: browser, host: host)
-        let css = BlockLists.shared.style(for: host)
+        applyProceduralHiding(to: browser, selectors: listsBlock ? BlockLists.shared.procedural(for: host) : [])
+        let css = listsBlock ? BlockLists.shared.style(for: host) : ""
         guard hasElementHidingStyle || !css.isEmpty else { return }
         // Important declarations in a layer outrank unlayered site author styles.
         let layered = css.isEmpty ? "" : "@layer openbrowser-list-filters {\n" + css + "\n}"
-        Self.adopt(layered, as: "__openbrowserListFilters", in: browser)
+        adoptQueued(layered, as: "__openbrowserListFilters", in: browser)
         hasElementHidingStyle = !css.isEmpty
     }
 
     /// The lists' procedural hiding for the page's site, in OpenBrowser's world (FilterPageScripts, #845): a promoted post
     /// found by the text in it, again as the page adds posts. An empty list takes back what an earlier one hid.
-    private func applyProceduralHiding(to browser: OpenBrowserPage, host: String) {
-        let selectors = BlockLists.shared.procedural(for: host)
+    private func applyProceduralHiding(to browser: OpenBrowserPage, selectors: [String]) {
         guard hasProceduralHiding || !selectors.isEmpty,
               let expression = FilterPageScripts.proceduralExpression(selectors),
               let params = try? JSONSerialization.data(withJSONObject: ["expression": expression]),
@@ -146,7 +155,7 @@ final class PageStyle {
         // A colour drag with the engine drawing the tint leaves this CSS unchanged; replacing an
         // identical sheet would invalidate paint and flash the page's dark background (#846).
         if !(clearing && boostCSS == css) {
-            Self.adopt(css, as: "__openbrowserBoost", in: browser)
+            adoptQueued(css, as: "__openbrowserBoost", in: browser)
             boostCSS = css
         }
         applyCanvasFallback(css.contains("filter:"), in: browser)
@@ -214,6 +223,25 @@ final class PageStyle {
 
     private static let pageRecovery = Bundle.main.url(forResource: "page-recovery", withExtension: "js", subdirectory: "blocklist")
         .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+
+    private func adoptQueued(_ css: String, as name: String, in browser: OpenBrowserPage) {
+        if pendingAdopts != nil {
+            pendingAdopts?.append((name, css))
+        } else {
+            Self.adopt(css, as: name, in: browser)
+        }
+    }
+
+    private static func adoptBatch(_ batch: [(name: String, css: String)], in browser: OpenBrowserPage) {
+        if batch.count == 1, let first = batch.first {
+            adopt(first.css, as: first.name, in: browser)
+            return
+        }
+        let payload = batch.map { [$0.name, $0.css] }
+        guard let literal = String(data: (try? JSONSerialization.data(withJSONObject: payload, options: [])) ?? Data(), encoding: .utf8) else { return }
+        let script = "(()=>{const added=[];for(const [n,c] of \(literal)){let s=window[n];if(!s){s=window[n]=new CSSStyleSheet();added.push(s);}s.replaceSync(c);}if(added.length)document.adoptedStyleSheets=[...document.adoptedStyleSheets,...added];})()"
+        runPageScript(script, in: browser)
+    }
 
     /// A stylesheet adopted by the page's document from OpenBrowser's world, kept under `name` there so a
     /// later commit of the same document replaces it.

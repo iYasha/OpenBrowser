@@ -1,0 +1,6 @@
+#375   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/NewDocumentAppTests.swift::arcsOptionsInArcsOrder  982343ed0111
+#375   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/NewDocumentAppTests.swift::eachProfileOffersOnlyItsOwnApp  10f3faeaa7d7
+#375   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/NewDocumentAppTests.swift::noChoiceIsArcsDashAndNoCommand  128a8cbda264
+#375   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/NewDocumentAppTests.swift::pickingTheDashDropsTheEntry  598f1285dbfb
+#375   Tests/Scenarios/new-document-command.scenario  a3a8a18ff455
+#375   Tests/StoreTests.swift::newDocumentApps  908960d5fe0a

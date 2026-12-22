@@ -1,0 +1,4 @@
+#740   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CloseSuccessorTests.swift::closeTabInAFavoritesMenuLetsItsPageGo  994423e02056
+#740   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CloseSuccessorTests.swift::closingAFavoriteKeepsItsPage  090786eb04a8
+#740   Tests/Scenarios/favorite-close-keeps-page.scenario  e6c699399b83
+#740   Tests/Scenarios/favorite-menu-close-tab.scenario  6612aa25a583

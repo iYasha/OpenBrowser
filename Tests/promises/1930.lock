@@ -1,0 +1,5 @@
+#1930  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkWindowTests.swift::aWindowOnTheShowingDesktopTakesTheLink  3f6c8ecd4a94
+#1930  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkWindowTests.swift::noShowingWindowKeepsTheOneInUse  50f9c028a7a5
+#1930  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkWindowTests.swift::theFrontmostShowingWindowWins  98a31f87e39f
+#1930  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LinkWindowTests.swift::theWindowInUseKeepsItWhenItIsShowing  6a0eac7832d7
+#1930  Tests/Scenarios/external-link-stays-on-desktop.scenario  e5fa752a7e9a

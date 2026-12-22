@@ -1,0 +1,14 @@
+#920   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KnownNativeHostsTests.swift::aLinkedManifestStaysWithLocalAgentsOnOrOff  7fc8d0a11356
+#920   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KnownNativeHostsTests.swift::bitwardenInstalledGetsItsManifestWithoutAnImport  b6ca7b3a6775
+#920   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KnownNativeHostsTests.swift::bitwardenLinkedStaysAndBothAppsGetTheirs  e54bbf37d459
+#920   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KnownNativeHostsTests.swift::claudeCodeInstalledGetsItsManifestWithoutAnImport  05e7cbda3532
+#920   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KnownNativeHostsTests.swift::claudeCodeOnlyWhileLocalAgentsAreAllowedPasswordManagersEitherWay  2a03082e84b7
+#920   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KnownNativeHostsTests.swift::claudeCodesHelperIsLookedForInThatHomeAndALinkedOneStays  135b39a5f526
+#920   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KnownNativeHostsTests.swift::claudeCodesHelperKeepsItsConnectionWhileItsManifestStays  ee6d1d00c9c1
+#920   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KnownNativeHostsTests.swift::claudeCodesManifestFromAnImportedBrowserLinksOnlyWhileLocalAgentsAreAllowed  59e6139b386e
+#920   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/KnownNativeHostsTests.swift::turningLocalAgentsOffEndsClaudeCodesRunningHelper  9aaf805590cc
+#920   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LocalAgentsSwitchTests.swift::aListenerThatFailsAtLaunchTurnsTheSettingOffAndTakesClaudeCodesAccessAway  3f642424e5ce
+#920   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LocalAgentsSwitchTests.swift::aListenerThatFailsToStartSavesNothingAndLinksNoClaudeCode  daaa4f87dc49
+#920   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LocalAgentsSwitchTests.swift::aListenerThatStartsSavesTheSettingOnAndLinksClaudeCode  3396ef67ffde
+#920   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LocalAgentsSwitchTests.swift::turnedOffSavesTheSettingOffAndEndsClaudeCodesHelper  caae1b942ae1
+#920   Tests/Scenarios/local-agents-off-ends-claude-code-helper.scenario  983d560c3899

@@ -1,0 +1,4 @@
+#1955  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CommandPeriodKeyTests.swift::aPlainEscForCommandPeriodIsCommandPeriod  dfdc871aa89e
+#1955  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CommandPeriodKeyTests.swift::aRealEscStaysEsc  f6fb459b3b9d
+#1955  Tests/BrowserManagerLifecycleTests.swift::commandPeriodFromPageCase  2b9960567a88
+#1955  Tests/Scenarios/window-fullscreen-command-period.scenario  05bf4c1bd8fd

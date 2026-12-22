@@ -6,6 +6,12 @@ that measures OpenBrowser on users' Macs; this is the lab side.
 
 ## Measuring
 
+When a process exits during the idle interval, `bench.sh` loses its accumulated CPU time.
+Wait for the process count to settle or compare main-process usage alone. Upstream found
+no measurable idle gain from Chromium’s `AlignWakeUps` with `TimerSlackMac` on one or
+twelve tabs. Its twenty-tab benchmark also showed no memory gain from
+`CompressParkableStrings`, though those pages contained little text.
+
 `scripts/perf/bench.sh` measures one build from outside the app, on a local bench page, in a
 background copy with its own data folder; `scripts/perf/rounds.sh` interleaves several builds;
 `scripts/perf/report.py` prints the table. The script headers say what each row is.

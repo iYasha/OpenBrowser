@@ -10,7 +10,7 @@ openbrowser://open?url=${PAGE}?n=share-menu
 expect-log loaded 127\.0\.0\.1 \(HTTP 200\)
 wait 1
 openbrowser://debug?menuRows=OpenBrowser
-expect-log menu rows OpenBrowser: About OpenBrowser\|──\|Settings…\|Share OpenBrowser\|Set as Default Browser\|Clear Browsing Data…\|──\|Import from Arc or Dia…\|Connect an Agent…\|Check for Updates…\|──\|Hide OpenBrowser\|Hide Others\|Show All\|──\|Quit OpenBrowser$
+expect-log menu rows OpenBrowser: About OpenBrowser\|──\|Settings…\|Share OpenBrowser\|Set as Default Browser\|Clear Browsing Data…\|──\|Import from Arc or Dia…\|Connect an Agent…\|Check for Updates…\|Services\|──\|Hide OpenBrowser\|Hide Others\|Show All\|──\|Quit OpenBrowser$
 openbrowser://debug?windowState=before
 expect-log window state before: main0 .* sheet=0
 openbrowser://debug?menuPress=OpenBrowser/Share%20OpenBrowser

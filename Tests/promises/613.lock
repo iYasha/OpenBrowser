@@ -1,0 +1,7 @@
+#613   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LibrarySwipeTests.swift::aSlowReleaseDoesNotJumpTheSettle  5ecc9e97accf
+#613   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LibrarySwipeTests.swift::settlesAsFastAsArcs  8578d9a3ac96
+#613   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LibrarySwipeTests.swift::theTintSettlesOnTheSameSpring  4de7b6f87031
+#613   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarSlidePageTests.swift::aLiveSlideMovesOnlyTheNearEdge  bf64b5b27532
+#613   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarSlidePageTests.swift::arcsSlideResizesThePageAsItGoes  66ee18f57af4
+#613   Tests/Scenarios/sidebar-slide-live.scenario  233d99725233
+#613   Tests/Scenarios/space-swipe-settle-no-jump.scenario  fad8f1bc4dfd

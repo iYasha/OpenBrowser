@@ -38,6 +38,11 @@ public struct EaselTones: Equatable, Sendable {
     public var cardSecondary: Ink
     public var cardChip: Ink
     public var cardChipGlyph: Ink
+    /// The Aa pill beside a picked text box (#2243): Arc's FloatingElementBackground, its Aa in TextColor at 85 % and its
+    /// + and − at 23 % (measured on Arc 1.178.2: #262626 and #C3C3C3 on white, #D8D8D8 and #3B3B3B on black).
+    public var pillFill: Ink
+    public var pillText: Ink
+    public var pillStep: Ink
 
     public init(dark: Bool) {
         if dark {
@@ -57,6 +62,9 @@ public struct EaselTones: Equatable, Sendable {
             cardSecondary = Ink(1, 1, 1, 0.5)
             cardChip = Ink(0x1B / 255, 0x1B / 255, 0x1B / 255)
             cardChipGlyph = Ink(0.55, 0.55, 0.55)
+            pillFill = Ink(0, 0, 0)
+            pillText = Ink(1, 1, 1, 0.85)
+            pillStep = Ink(1, 1, 1, 0.23)
         } else {
             canvas = Ink(1, 1, 1)
             peekCanvas = Ink(1, 1, 1)
@@ -74,6 +82,9 @@ public struct EaselTones: Equatable, Sendable {
             cardSecondary = Ink(0, 0, 0, 0.5)
             cardChip = Ink(0xF0 / 255, 0xF0 / 255, 0xF2 / 255)
             cardChipGlyph = Ink(0, 0, 0, 0.45)
+            pillFill = Ink(1, 1, 1)
+            pillText = Ink(0, 0, 0, 0.85)
+            pillStep = Ink(0, 0, 0, 0.23)
         }
     }
 }

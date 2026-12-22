@@ -1,0 +1,8 @@
+#1043  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowCoverageRecheckTests.swift::aWindowThatLostKeyIsLookedAtAgain  584f6ee787da
+#1043  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowCoverageRecheckTests.swift::theWindowsInFrontDecideNotMacOSsOcclusion  5ce1ea713709
+#1043  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowCoverageTests.swift::aWindowManagersFewPointsLeaveNothingInSight  299575f17cb8
+#1043  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowCoverageTests.swift::coveredLeavesNothing  d8f3f99e4ba1
+#1043  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowCoverageTests.swift::manyLeftoversAreCounted  eaa3d982736f
+#1043  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WindowCoverageTests.swift::namesWhatIsLeftInSight  dfae2b883e32
+#1043  Tests/Scenarios/pip-window-covered-late.scenario  2b905ca259ee
+#1043  Tests/Scenarios/window-coverage-detail.scenario  9c08dba7b556

@@ -16,6 +16,8 @@ final class SearchEngines {
     static let settingsPage = "chrome://settings/searchEngines"
 
     private var keywordCache: [String: (modified: Date, engines: [ChromiumSearchEngine])] = [:]
+    private var keywordRefreshInFlight: Set<String> = []
+    private var keywordRefreshCallbacks: [String: [@MainActor () -> Void]] = [:]
     /// Profiles whose older OpenBrowser engine setting went to Chromium this run (once, whatever came of it).
     private var migrated: Set<String> = []
 
@@ -231,6 +233,98 @@ final class SearchEngines {
         guard let engines = Self.readKeywords(file) else { return cached?.engines ?? [] }
         keywordCache[file.path] = (modified, engines)
         return engines
+    }
+
+    /// The profile's keywords and then the engines added in Settings ▸ Profiles, which every profile has (CustomSearchEngine).
+    func keywords(profilePath: String?, custom: [CustomSearchEngine]) -> [ChromiumSearchEngine] {
+        CustomSearchEngine.joined(keywords(profilePath: profilePath), custom)
+    }
+
+    // MARK: Settings ▸ Profiles' engines (CustomSearchEngine)
+
+    /// The field on profile `profileID`'s card: the engine `text` makes joins the app's list, or the reason it doesn't.
+    /// That profile's own keywords count as taken.
+    func addCustom(_ text: String, profileID: UUID?, store: SidebarStore) -> Result<CustomSearchEngine, CustomSearchEngine.Problem> {
+        let added = store.settings.addSearchEngine(text, others: keywords(profilePath: store.profilePath(profile: profileID)))
+        switch added {
+        case .success(let engine): OpenBrowserLog.note("search engines: added \(engine.name) as \(engine.keyword), \(engine.chromium.url)")
+        case .failure(let problem): OpenBrowserLog.note("search engines: not added, \(problem)")
+        }
+        return added
+    }
+
+    /// The pencil: engine `id`'s new name and keyword, or the reason they aren't taken. A profile whose default it is
+    /// takes them too, as the default is Chromium's copy of the engine (same GUID), or its old keyword would stay there.
+    func editCustom(_ id: UUID, name: String, keyword: String, profileID: UUID?, store: SidebarStore) -> CustomSearchEngine.Problem? {
+        let others = keywords(profilePath: store.profilePath(profile: profileID))
+        if let problem = store.settings.editSearchEngine(id, name: name, keyword: keyword, others: others) {
+            OpenBrowserLog.note("search engines: not changed, \(problem)")
+            return problem
+        }
+        guard let engine = store.settings.customSearchEngines.first(where: { $0.id == id }) else { return nil }
+        var defaults = 0
+        let profiles: [UUID?] = [nil] + store.profiles.map(\.id)
+        for profile in profiles {
+            let path = store.profilePath(profile: profile)
+            guard profile == nil || path != nil,
+                  engine.isSame(as: defaultEngine(profilePath: path, legacy: store.settings.searchEngine)) else { continue }
+            setProfileDefault(engine.chromium, profilePath: path)
+            defaults += 1
+        }
+        // No "default: <n>" here: "default:" holds "fault:", which every scenario's reject-log fault: refuses.
+        OpenBrowserLog.note("search engines: changed to \(engine.name) as \(engine.keyword); the default in \(defaults) profile(s)")
+        return nil
+    }
+
+    /// The remove button. A profile whose default it is keeps it, as Chromium's copy, until another engine is picked.
+    func removeCustom(_ id: UUID, store: SidebarStore) {
+        guard let engine = store.settings.customSearchEngines.first(where: { $0.id == id }) else { return }
+        store.settings.removeSearchEngine(id)
+        OpenBrowserLog.note("search engines: removed \(engine.name) (\(engine.keyword))")
+    }
+
+    /// Returns cached keywords without blocking the main thread on SQLite, refreshing off-thread when Web Data changed.
+    func cachedKeywords(profilePath: String?, onRefresh: (@MainActor () -> Void)? = nil) -> [ChromiumSearchEngine] {
+        let file = keywordsFile(profilePath: profilePath)
+        refreshKeywordsAsync(file: file, onRefresh: onRefresh)
+        return keywordCache[file.path]?.engines ?? []
+    }
+
+    /// Preloads or refreshes the profile's Web Data keywords off the main thread.
+    func warmKeywords(profilePath: String?, onRefresh: (@MainActor () -> Void)? = nil) {
+        refreshKeywordsAsync(file: keywordsFile(profilePath: profilePath), onRefresh: onRefresh)
+    }
+
+    private func refreshKeywordsAsync(file: URL, onRefresh: (@MainActor () -> Void)?) {
+        let path = file.path
+        if let onRefresh { keywordRefreshCallbacks[path, default: []].append(onRefresh) }
+        guard !keywordRefreshInFlight.contains(path) else { return }
+        keywordRefreshInFlight.insert(path)
+        let cachedModified = keywordCache[path]?.modified
+        DispatchQueue.global(qos: .userInitiated).async {
+            let modified = Self.modificationDate(file)
+            let updated: (Date, [ChromiumSearchEngine])?
+            if let modified, modified != cachedModified, let engines = Self.readKeywords(file) {
+                updated = (modified, engines)
+            } else {
+                updated = nil
+            }
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.keywordRefreshInFlight.remove(path)
+                let callbacks = self.keywordRefreshCallbacks.removeValue(forKey: path) ?? []
+                if let (modified, engines) = updated {
+                    let previous = self.keywordCache[path]
+                    let cachedDate = previous?.modified ?? .distantPast
+                    if cachedDate.isAtOrBefore(modified) {
+                        self.keywordCache[path] = (modified, engines)
+                        if previous?.engines != engines {
+                            for callback in callbacks { callback() }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /// Chromium batches keyword writes for up to five seconds. A bar opened in that gap can

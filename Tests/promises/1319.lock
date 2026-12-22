@@ -1,0 +1,6 @@
+#1319  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ListKnobGateTests.swift::aScrollAfterASwipeShowsTheLegacyKnob  353d5e801010
+#1319  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ListKnobGateTests.swift::aSwipeBetweenSpacesHidesTheLegacyKnobUntilItEnds  81031399bca3
+#1319  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarListHeightTests.swift::aLongListKeepsArcsSpaceAfterItsLastRow  4e6dd848387e
+#1319  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarListHeightTests.swift::aShortListFitsWhateverHeightTheSidebarHad  bcac50d283da
+#1319  Tests/Scenarios/sidebar-list-fits-after-resize.scenario  379c7e890706
+#1319  Tests/Scenarios/sidebar-scroller-short-list.scenario  6b303c92c78d

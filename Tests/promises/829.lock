@@ -1,0 +1,17 @@
+#829   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileTests.swift::aLinkCanGoToOneOfTheMacsSpaces  88727c61a72b
+#829   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileTests.swift::thePlacesSayTheyAreOnTheIPhone  8cbf6c3659e9
+#829   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PhonePinsTests.swift::aMacsHandledListKeepsWhatItAndManifestsHandled  ab0d7a2537a6
+#829   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PhonePinsTests.swift::aPinGoesIntoItsFolderOrElseTheSpace  fe252084973d
+#829   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PhonePinsTests.swift::aPinLandsAtTheEndOfTheSpacesPinnedTabsAsTheRequestsTab  51fde8be23af
+#829   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PhonePinsTests.swift::aRequestIsHandledOnceAndSomeWithNothingToDo  7362dc7a6d99
+#829   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PhonePinsTests.swift::anUnpinArchivesOnlyAPinnedTab  f437b7bcbf37
+#829   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PhonePinsTests.swift::onlyAPhonesOwnNamesAreRead  86d4b9663cfe
+#829   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PhonePinsTests.swift::theFileAndTheManifestRead  ee2bf0e9546d
+#829   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PhonePinsTests.swift::thePhoneShowsItsPinsWhileTheyWait  a595404ae816
+#829   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PhonePinsTests.swift::thePinMenuListsSpacesAndFoldersWithWhereThePageIs  9a2a075a75f7
+#829   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PhonePinsTests.swift::unpinningAWaitingPinTakesItBackAndAsksAMacToo  b2b8e5818d04
+#829   Tests/StoreTests.swift::syncCarriesOutPinsFromThePhone  0d55e36d1104
+#829   iOS/OpenBrowserUITests/BrowserTests.swift::testALinkSavedToAMacSpaceIsPinnedThere  40b737a2a78f
+#829   iOS/OpenBrowserUITests/BrowserTests.swift::testPinningAPageToAFolderOfTheMacsSpace  99af8a1b0a29
+#829   iOS/OpenBrowserUITests/BrowserTests.swift::testPinningAPageToTheMacsSpace  7d893732c4de
+#829   iOS/OpenBrowserUITests/BrowserTests.swift::testTheShareSheetSavesThroughTheExtension  a69b66d59a9c

@@ -1,0 +1,4 @@
+#549   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleStripTonesTests.swift::anAutoThemesNameFollowsMacOSButItsStripDoesnt  01434b005990
+#549   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleStripTonesTests.swift::onlyTheSpaceNameTakesTheSpacesColour  e6e2d1ce38e7
+#549   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleStripTonesTests.swift::theStripIsArcsGradientWhateverTheSpaceTheme  cba4e9cf9bad
+#549   Tests/Scenarios/little-window-strip-theme.scenario  be7421f8f518

@@ -4,28 +4,61 @@ import SwiftUI
 struct PrivacyPane: View {
     @Environment(SidebarStore.self) private var store
     let actions: SettingsActions
+    private let uBlockOrigin = UBlockOriginInstall.shared
 
     var body: some View {
         @Bindable var store = store
         SettingsCardPane {
             SettingsHeader("Content blocking")
             SettingsFeatureCard {
-                SettingsToggleRow("Block ads and trackers",
-                                  detail: "Blocks known ad and tracker domains. Turn it off per site.",
-                                  isOn: $store.settings.blocksAdsAndTrackers)
-                if store.settings.blocksAdsAndTrackers {
-                    SettingsCardDivider()
-                    SettingsPlainRow("Blocking",
-                                       detail: store.settings.adBlockingLevel == .strict
-                                           ? "Adds EasyList and EasyPrivacy. Catches more, breaks a page now and then."
-                                           : "Well-known ad servers and YouTube ads. Rarely breaks a page.",
-                                       trailing: {
-                        Picker("Blocking", selection: $store.settings.adBlockingLevel) {
-                            Text("Standard").tag(AdBlockingLevel.standard)
-                            Text("Strict").tag(AdBlockingLevel.strict)
+                // Not in Arc: OpenBrowser's own lists, or uBlock Origin (AdBlocker). Never both on a page.
+                SettingsPlainRow("Ad blocker",
+                                   detail: store.settings.adBlocker == .openbrowser
+                                       ? L10n.tr("OpenBrowser’s own lists, on every page.")
+                                       : L10n.tr("OpenBrowser’s lists still block on pages in Safari’s engine, where uBlock Origin can’t run."),
+                                   trailing: {
+                    Picker(L10n.tr("Ad blocker"), selection: $store.settings.adBlocker) {
+                        Text(verbatim: "OpenBrowser").tag(AdBlocker.openbrowser)
+                        Text(verbatim: "uBlock Origin").tag(AdBlocker.uBlockOrigin)
+                    }
+                    .pickerStyle(.segmented).labelsHidden().fixedSize()
+                })
+                SettingsCardDivider()
+                if store.settings.adBlocker == .uBlockOrigin {
+                    // One row for whatever is installed: Install fetches its package and hands it to Chrome's installer
+                    // (UBlockOriginInstall), and the Web Store's old copy is offered the one that updates.
+                    SettingsPlainRow("uBlock Origin", detail: uBlockOriginDetail, trailing: {
+                        switch uBlockOrigin.copies {
+                        case .none:
+                            installButton(L10n.tr("Install…")) { uBlockOrigin.install(using: actions.installCrx) }
+                        case .old:
+                            dashboardButton(UBlockOrigin.webStoreID)
+                            installButton(L10n.tr("Replace…")) { uBlockOrigin.replaceOldCopy(using: actions.installCrx) }
+                        case .both:
+                            dashboardButton(UBlockOrigin.webStoreID)
+                            Button(L10n.tr("Remove Old Copy")) { uBlockOrigin.removeOldCopy(from: uBlockOrigin.profilesWithBoth) }
+                        case .current:
+                            dashboardButton(UBlockOrigin.extensionID)
                         }
-                        .pickerStyle(.segmented).labelsHidden().fixedSize()
                     })
+                } else {
+                    SettingsToggleRow("Block ads and trackers",
+                                      detail: "Blocks known ad and tracker domains. Turn it off per site.",
+                                      isOn: $store.settings.blocksAdsAndTrackers)
+                    if store.settings.blocksAdsAndTrackers {
+                        SettingsCardDivider()
+                        SettingsPlainRow("Blocking",
+                                           detail: store.settings.adBlockingLevel == .strict
+                                               ? L10n.tr("Adds EasyList and EasyPrivacy. Catches more, breaks a page now and then.")
+                                               : L10n.tr("Well-known ad servers and YouTube ads. Rarely breaks a page."),
+                                           trailing: {
+                            Picker(L10n.tr("Blocking"), selection: $store.settings.adBlockingLevel) {
+                                Text(L10n.tr("Standard")).tag(AdBlockingLevel.standard)
+                                Text(L10n.tr("Strict")).tag(AdBlockingLevel.strict)
+                            }
+                            .pickerStyle(.segmented).labelsHidden().fixedSize()
+                        })
+                    }
                 }
                 SettingsCardDivider()
                 // Arc: Settings ▸ General "Block Cookie Banners", off by default.
@@ -37,10 +70,13 @@ struct PrivacyPane: View {
                 SettingsToggleRow("Fingerprinting protection",
                                   detail: "Adds faint noise to what fingerprinting sites read.",
                                   isOn: $store.settings.fingerprintingProtection)
-                SettingsCardDivider()
-                SettingsPlainRow("Block lists",
-                                   detail: "Pick lists one by one, add a list by its address or write your own filters.".orBlockListsInUse(),
-                                   trailing: { Button("Advanced…") { showsBlockLists = true } })
+                if store.settings.adBlocker == .openbrowser {
+                    SettingsCardDivider()
+                    SettingsPlainRow("Block lists",
+                                       detail: "Pick lists one by one, add a list by its address or write your own filters."
+                                           + (BlockLists.shared.inUse.map { " " + BlockListCount.inUse(rules: $0.rules, lists: $0.lists) } ?? ""),
+                                       trailing: { Button(L10n.tr("Advanced…")) { showsBlockLists = true } })
+                }
             }
 
             SettingsHeader("Connection security").padding(.top, 20)
@@ -60,9 +96,9 @@ struct PrivacyPane: View {
                 SettingsPlainRow("Passkeys saved on this Mac", detail: passkeys.access.explanation, trailing: {
                     switch passkeys.access.action {
                     case .ask:
-                        Button("Allow OpenBrowser to Use Passkeys…") { passkeys.ask() }.disabled(passkeys.isAsking)
+                        Button(L10n.tr("Allow OpenBrowser to Use Passkeys…")) { passkeys.ask() }.disabled(passkeys.isAsking)
                     case .openPrivacySettings, .openAutoFillSettings:
-                        Button("Open System Settings") { passkeys.access.action.map(passkeys.perform) }
+                        Button(L10n.tr("Open System Settings")) { passkeys.access.action.map(passkeys.perform) }
                     case nil:
                         EmptyView()
                     }
@@ -92,10 +128,31 @@ struct PrivacyPane: View {
             SettingsFeatureCard {
                 SettingsPlainRow("Clear browsing data",
                                    detail: "Delete history, cookies and cache for this space’s profile.",
-                                   trailing: { Button("Clear…") { actions.openURL(BrowsingDataClear.pageURL) } })
+                                   trailing: { Button(L10n.tr("Clear…")) { actions.openURL(BrowsingDataClear.pageURL) } })
             }
         }
         .sheet(isPresented: $showsBlockLists) { BlockListsSheet().environment(store) }
+    }
+
+    /// What is installed and what its button does, or why the last press didn't work.
+    private var uBlockOriginDetail: String {
+        if case .failed(let why) = uBlockOrigin.phase { return why }
+        return switch uBlockOrigin.copies {
+        case .none: L10n.tr("Not installed yet, so most pages have no ad blocking. Chrome asks before adding it.")
+        case .old: L10n.tr("The Web Store’s copy no longer updates. Replacing it resets its settings: back them up first.")
+        case .both: L10n.tr("The Web Store’s old copy is still here. Removing it deletes its settings: back them up first.")
+        case .current: L10n.tr("Version \(uBlockOrigin.installed?.version ?? ""). Chrome updates it from uBlock Origin’s releases.")
+        }
+    }
+
+    /// uBlock Origin's own settings page, which also backs them up.
+    private func dashboardButton(_ id: String) -> some View {
+        Button(L10n.tr("Settings…")) { actions.openURL("chrome-extension://\(id)/dashboard.html") }
+    }
+
+    @ViewBuilder
+    private func installButton(_ title: String, action: @escaping () -> Void) -> some View {
+        if uBlockOrigin.phase == .fetching { ProgressView().controlSize(.small) } else { Button(title, action: action) }
     }
 
     @State private var dnsError: String?
@@ -105,7 +162,7 @@ struct PrivacyPane: View {
     private var dnsFootnote: String? {
         let dns = SecureDNSSetting.shared
         guard let summary = dns.inEffect?.summary, !summary.isEmpty else { return nil }
-        return dns.isManaged ? "Set by your organization. " + summary : summary
+        return dns.isManaged ? L10n.tr("Set by your organization. ") + summary : summary
     }
 }
 
@@ -116,14 +173,14 @@ private struct BlockListsSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Block lists").font(.system(size: 13, weight: .semibold))
+            Text(L10n.tr("Block lists")).font(.system(size: 13, weight: .semibold))
                 .padding(.horizontal, 24).padding(.top, 18).padding(.bottom, 10)
             Divider()
             ScrollView { BlockListRows().padding(24) }
             Divider()
             HStack {
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                Button(L10n.tr("Done")) { dismiss() }.keyboardShortcut(.defaultAction)
             }
             .padding(16)
         }
@@ -168,9 +225,9 @@ private struct BlockListRows: View {
             HStack {
                 SettingsHeader("Manage lists")
                 Spacer()
-                Button("Update Enabled Lists") { store.settings.customBlocklists.forEach { lists.fetch($0) } }
+                Button(L10n.tr("Update Enabled Lists")) { store.settings.customBlocklists.forEach { lists.fetch($0) } }
                     .disabled(store.settings.customBlocklists.isEmpty || !lists.fetching.isEmpty)
-                Button("Add List…") { error = nil; text = ""; adding = true }.disabled(adding)
+                Button(L10n.tr("Add List…")) { error = nil; text = ""; adding = true }.disabled(adding)
             }.padding(.top, 14)
             if !store.settings.customFilterAddresses.isEmpty || adding {
                 SettingsHeader("Your lists").padding(.top, 14)
@@ -190,7 +247,7 @@ private struct BlockListRows: View {
                 SettingsToggleRow("Use my filters", detail: "Apply your saved rules.", isOn: $store.settings.personalFiltersEnabled)
                 SettingsCardDivider()
                 SettingsPlainRow("My filters", detail: "One domain, network rule, exception or element filter per line.", trailing: {
-                    Button("Edit…") { draft = store.settings.personalBlockFilters ?? ""; editingRules = true }
+                    Button(L10n.tr("Edit…")) { draft = store.settings.personalBlockFilters ?? ""; editingRules = true }
                         .disabled(editingRules)
                 }) {
                     RuleCountLine(count: lists.personalCount(store.settings.personalBlockFilters))
@@ -198,12 +255,12 @@ private struct BlockListRows: View {
                         TextEditor(text: $draft)
                             .font(.system(.body, design: .monospaced))
                             .frame(minHeight: 84)
-                            .accessibilityLabel("Custom filters")
-                        Text("To allow network requests on a site, enter @@||example.org^$document.")
+                            .accessibilityLabel(L10n.tr("Custom filters"))
+                        Text(L10n.tr("To allow network requests on a site, enter @@||example.org^$document."))
                             .font(.caption).foregroundStyle(.secondary)
                         HStack {
-                            Button("Cancel") { editingRules = false }
-                            Button("Save Changes") {
+                            Button(L10n.tr("Cancel")) { editingRules = false }
+                            Button(L10n.tr("Save Changes")) {
                                 store.settings.personalBlockFilters = draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : draft
                                 editingRules = false
                             }
@@ -220,7 +277,7 @@ private struct BlockListRows: View {
             if lists.fetching.contains(address) { ProgressView().controlSize(.mini) }
             if removable {
                 Button { store.settings.forgetFilterList(address) } label: { Image(systemName: "minus.circle") }
-                    .buttonStyle(.borderless).help("Remove this list").accessibilityLabel("Remove " + name)
+                    .buttonStyle(.borderless).help(L10n.tr("Remove this list")).accessibilityLabel(L10n.tr("Remove \(name)"))
             }
             Toggle(name, isOn: Binding(
                 get: { store.settings.customBlocklists.contains(address) },
@@ -237,12 +294,12 @@ private struct BlockListRows: View {
 
     private var addListRow: some View {
         SettingsCardRow {
-            TextField("List address", text: $text, prompt: Text("https://example.com/list.txt"))
+            TextField(L10n.tr("List address"), text: $text, prompt: Text("https://example.com/list.txt"))
                 .textFieldStyle(.roundedBorder).onSubmit(addTyped)
         } trailing: {
-            Button("Choose File…", action: chooseFile)
-            Button("Cancel") { adding = false; error = nil }
-            Button("Add", action: addTyped).keyboardShortcut(.defaultAction)
+            Button(L10n.tr("Choose File…"), action: chooseFile)
+            Button(L10n.tr("Cancel")) { adding = false; error = nil }
+            Button(L10n.tr("Add"), action: addTyped).keyboardShortcut(.defaultAction)
                 .disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
         }
     }
@@ -255,7 +312,7 @@ private struct BlockListRows: View {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
-        panel.message = "Choose a block list: a hosts file, a list of domains or an Adblock Plus list."
+        panel.message = L10n.tr("Choose a block list: a hosts file, a list of domains or an Adblock Plus list.")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         apply(CustomBlocklist.adding(url, to: store.settings.customBlocklists))
     }
@@ -263,7 +320,7 @@ private struct BlockListRows: View {
     private func apply(_ addition: CustomBlocklist.Addition) {
         switch addition {
         case .invalid:
-            error = "Enter the list’s web address, like https://example.com/list.txt."
+            error = L10n.tr("Enter the list’s web address, like https://example.com/list.txt.")
             return
         case .added(let next):
             if let address = next.last { store.settings.setFilterList(address, enabled: true) }
@@ -300,7 +357,7 @@ private struct SecureDNSRows: View {
 
     var body: some View {
         SettingsPlainRow("DNS over HTTPS",
-                         detail: footnote ?? "Encrypted lookups of site addresses.",
+                         detail: footnote ?? L10n.tr("Encrypted lookups of site addresses."),
                          trailing: { EmptyView() }) {
             DNSProviderMenu(choice: choice)
             .fixedSize()
@@ -311,13 +368,13 @@ private struct SecureDNSRows: View {
         if showsCustom {
             SettingsCardDivider()
             SettingsCardRow {
-                TextField("Custom provider", text: $customText, prompt: Text("https://dns.example/dns-query{?dns}"))
+                TextField(L10n.tr("Custom provider"), text: $customText, prompt: Text("https://dns.example/dns-query{?dns}"))
                     .textFieldStyle(.roundedBorder)
                     .font(.system(size: 12))
                     .onSubmit(saveCustom)
                     .disabled(dns.isManaged)
             } trailing: {
-                Button("Use", action: saveCustom)
+                Button(L10n.tr("Use"), action: saveCustom)
                     .disabled(dns.isManaged || customText.trimmingCharacters(in: .whitespacesAndNewlines) == liveCustom)
             }
         }
@@ -336,13 +393,13 @@ private struct SecureDNSRows: View {
                 return
             }
             editingCustom = false
-            if let prefs = SecureDNSPrefs(new), !dns.apply(prefs) { error = "OpenBrowser couldn’t change secure DNS." }
+            if let prefs = SecureDNSPrefs(new), !dns.apply(prefs) { error = L10n.tr("OpenBrowser couldn’t change secure DNS.") }
         })
     }
 
     private func saveCustom() {
         guard let prefs = SecureDNSPrefs(.custom, custom: customText) else {
-            error = "Enter one or more https:// templates, like https://dns.example/dns-query{?dns}."
+            error = L10n.tr("Enter one or more https:// templates, like https://dns.example/dns-query{?dns}.")
             return
         }
         error = nil
@@ -350,7 +407,7 @@ private struct SecureDNSRows: View {
             editingCustom = false
             customText = prefs.templates
         } else {
-            error = "OpenBrowser couldn’t change secure DNS."
+            error = L10n.tr("OpenBrowser couldn’t change secure DNS.")
         }
     }
 }

@@ -10,7 +10,7 @@ xcrun swiftc -swift-version 5 -parse-as-library ${OPENBROWSER_TEST_SWIFTC_FLAGS:
   "${OPENBROWSERCORE[@]}" \
   Sources/OpenBrowser/UI/Colors.swift Sources/OpenBrowser/UI/BrandMark.swift \
   Sources/OpenBrowser/UI/Windows/DialogComponents.swift Sources/OpenBrowser/UI/Windows/AppDialog.swift Sources/OpenBrowser/UI/Windows/DialogClick.swift \
-  Sources/OpenBrowser/UI/Windows/EditPinnedURLDialog.swift Sources/OpenBrowser/UI/Windows/NewProfileDialog.swift \
+  Sources/OpenBrowser/UI/Windows/EditPinnedURLDialog.swift Sources/OpenBrowser/UI/Windows/NewProfileDialog.swift Sources/OpenBrowser/App/L10nText.swift \
   Sources/OpenBrowser/UI/Windows/ProfileDialogs.swift \
   Tests/DialogPaletteTests.swift -o "$TEST_DIR/dialog-palette-tests"
 "$TEST_DIR/dialog-palette-tests"

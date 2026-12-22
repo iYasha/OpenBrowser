@@ -1,0 +1,6 @@
+#315   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CardFillTests.swift::fullScreenWithTheSidebarHiddenFillsTheScreen  036bd96e585c
+#315   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/CardFillTests.swift::theInsetStaysElsewhere  3f9507dff1b9
+#315   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarGeometryTests.swift::itComesOutOverAFullscreenPage  d79730b86df9
+#315   Tests/FloatingSidebarTests.swift::noStandInLightsInFullScreen  5cc2f110a378
+#315   Tests/FloatingSidebarTests.swift::revealsOverAFullscreenPage  5fbe0fb46aab
+#315   Tests/Scenarios/fullscreen-hidden-sidebar.scenario  e9c9681cbebf

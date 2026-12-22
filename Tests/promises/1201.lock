@@ -1,0 +1,9 @@
+#1201  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OnDeviceTranslationTests.swift::aFailedTranslationGetsArcsErrorToast  5850f85b03e1
+#1201  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OnDeviceTranslationTests.swift::aPageChromiumTranslatedStaysWithChromium  b089fb44555c
+#1201  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OnDeviceTranslationTests.swift::aPairAppleCantTranslateFallsBackToChromium  190bdd855ae3
+#1201  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OnDeviceTranslationTests.swift::arcsUIShowsATranslationMadeOnTheMac  f88fd43d5002
+#1201  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OnDeviceTranslationTests.swift::macOS14KeepsChromiumsTranslation  bf7af6f7d86b
+#1201  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OnDeviceTranslationTests.swift::namesChromiumsLanguagesAsAppleDoes  2b303a0f4c19
+#1201  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/OnDeviceTranslationTests.swift::translatesOnTheMacFromMacOS15  4e4dfb4eb703
+#1201  Tests/Scenarios/translate-on-device.scenario  5636a8dbb8e1
+#1201  Tests/Scenarios/translate-page-menu.scenario  05ef3c62d50c

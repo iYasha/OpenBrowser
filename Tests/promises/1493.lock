@@ -1,0 +1,3 @@
+#1493  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FolderPeekTests.swift::closeThisFolderClosesEveryOpenTabInside  4750d259048f
+#1493  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TabGroupHeaderTests.swift::aClosedFolderWithTabsInSightOffersArcsMinus  2abeca1c0cbe
+#1493  Tests/Scenarios/folder-close-this-folder.scenario  e2035e18de25

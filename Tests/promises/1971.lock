@@ -1,0 +1,5 @@
+#1971  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ArcMenuTonesTests.swift::lightShortcutsTakeTheSpacesDarkestShade  ea2b02e47cf8
+#1971  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ArcThemeDataTests.swift::focusAndHoverAreArcsStoredMixes  bd3490262d29
+#1971  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ArcThemeDataTests.swift::lightSubtitleIsWhiteMixedWithShadedDark  443130e5e885
+#1971  Tests/Scenarios/arc-theme-data-focus-hover.scenario  1624a9eea009
+#1971  Tests/Scenarios/plus-menu-shortcut-light.scenario  2a691a2e0d93

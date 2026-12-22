@@ -1,0 +1,4 @@
+#406   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TodayClearTests.swift::selectedAndPlayingTabsStay  2280b42f37c6
+#406   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/TodayClearTests.swift::splitStaysWhole  1b665c1bed81
+#406   Tests/Scenarios/clear-today-keeps.scenario  731bcac86146
+#406   Tests/StoreTests.swift::clearTodayKeepsSelectedAndPlaying  632d1e0b24a9

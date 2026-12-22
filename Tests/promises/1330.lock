@@ -1,0 +1,6 @@
+#1330  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ArcThemePadTests.swift::arcsDotsAndWheel  48bcc577a815
+#1330  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ArcThemePadTests.swift::clickOnADotOnlyTakesIt  16d35cee1a0f
+#1330  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ArcThemePadTests.swift::editorFindsTheDotsInArcsFile  32e04e9e63e4
+#1330  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ArcThemePadTests.swift::setOnTheWheelRebuildsFromAnyDot  c083e78228b0
+#1330  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ArcThemePadTests.swift::solidAndWheellessThemes  34288fad3699
+#1330  Tests/Scenarios/theme-editor-arc-import-pad.scenario  9eef5d6d328d

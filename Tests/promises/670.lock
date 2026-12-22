@@ -1,0 +1,7 @@
+#670   iOS/OpenBrowserUITests/BrowserTests.swift::testExportDataFromSettings  9136fb7a2661
+#670   iOS/OpenBrowserUITests/BrowserTests.swift::testHoldingTheMenuSharesThePage  260064e75afd
+#670   iOS/OpenBrowserUITests/BrowserTests.swift::testShareFromThePageMenu  ef3ecd363d46
+#670   iOS/OpenBrowserUITests/BrowserTests.swift::testShareOpenBrowserFromSettings  22cdcc4d3af0
+#670   iOS/OpenBrowserUITests/BrowserTests.swift::testSummarizeShowsTheSummaryAndClosesBackToThePage  791d34ee2b49
+#670   iOS/OpenBrowserUITests/BrowserTests.swift::testTheSharePromptLeadsToTheHowTo  c935c7428d6b
+#670   iOS/OpenBrowserUITests/LinkMenuTests.swift::testShareFromALinksMenu  0af5c0294378

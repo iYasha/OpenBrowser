@@ -1,3 +1,4 @@
+import AppKit
 import OpenBrowserCEF
 import Foundation
 
@@ -579,7 +580,45 @@ enum ExtensionStoreMigrationTests {
         }
     }
 
+    /// Settings ▸ Extensions' logos decode when the list first shows them, not at launch, and only once.
+    static func logoDecodesWhenFirstRead() throws {
+        try run("lazy-logo") { install in
+            let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 48, pixelsHigh: 48, bitsPerSample: 8,
+                                       samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                                       bytesPerRow: 0, bitsPerPixel: 0)!
+            let file = install.copy.appendingPathComponent("logo48.png")
+            try rep.representation(using: .png, properties: [:])!.write(to: file)
+            let logo = ExtensionStore.Entry.LazyLogo(icons: ["48": "logo48.png"], folder: install.copy)
+            let first = logo.load()
+            check(first?.size == NSSize(width: 32, height: 32), "the logo decodes at 32 pt when first read")
+            try FileManager.default.removeItem(at: file)
+            check(first != nil && logo.load() === first, "a second read reuses it without decoding the file again")
+            check(ExtensionStore.Entry.LazyLogo(icons: [:], folder: install.copy).load() == nil, "no icons, no logo")
+            let store = ExtensionStore()
+            store.reload()
+            check(store.entries.count == 1 && store.entries.first?.logo == nil, "an entry whose manifest has no icons shows none")
+        }
+    }
+
+    // promise: #2260
+    /// The top bar measures every pinned extension's badge on each pass (#2260): the badge's font is built once a size,
+    /// and the same font comes back after that.
+    static func badgeFontIsBuiltOncePerSize() {
+        let before = ExtensionStore.debugBadgeFontBuilds
+        let first = ExtensionStore.badgeFont(size: 9.5)
+        check(ExtensionStore.debugBadgeFontBuilds == before + 1, "a new size builds its badge font")
+        for _ in 0..<20 {
+            check(ExtensionStore.badgeFont(size: 9.5) === first, "the same size gives back the font it built")
+        }
+        check(ExtensionStore.debugBadgeFontBuilds == before + 1, "twenty more passes build no font")
+        let other = ExtensionStore.badgeFont(size: 11)
+        check(other.pointSize == 11 && first.pointSize == 9.5, "each size keeps its own font")
+        check(ExtensionStore.debugBadgeFontBuilds == before + 2, "another size builds its own once")
+    }
+
     static func main() throws {
+        badgeFontIsBuiltOncePerSize()
+        try logoDecodesWhenFirstRead()
         try sharedExtensions()
         try containerExtensions()
         try removedCopiesStayRemoved()

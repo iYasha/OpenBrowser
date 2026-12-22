@@ -1,0 +1,6 @@
+#1144  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarBackdropTests.swift::lightAndDarkPickTheFloatingPanelsMaterial  f18cb6d603b9
+#1144  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarGlassTests.swift::theSpacesLightOrDarkPicksTheGlass  c0e07266a70e
+#1144  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WebsiteAppearanceTests.swift::theEditorsSunAndMoonMoveAForcedAppearance  791ebada6f24
+#1144  Tests/Scenarios/sidebar-glass-light-dark.scenario  02bee001f961
+#1144  Tests/Scenarios/theme-editor-appearance-forced.scenario  8087e4606db9
+#1144  Tests/Scenarios/theme-editor-appearance-sidebar.scenario  9a5038569c06

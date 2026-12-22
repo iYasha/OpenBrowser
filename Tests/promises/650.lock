@@ -1,0 +1,3 @@
+#650   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileTests.swift::syncedSpaceSitesKeepTheirPlaceAndPhoneWins  1aa75c962198
+#650   iOS/OpenBrowserUITests/BrowserTests.swift::testPhoneSiteWinsOverSyncedSpace  bd44cffa3cea
+#650   iOS/OpenBrowserUITests/BrowserTests.swift::testSyncedSpaceSitesShowTheirPlaceAndOpen  3072fd9b73ff

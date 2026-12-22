@@ -1,0 +1,9 @@
+#1750  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarButtonPressTests.swift::aHeldButtonsGlyphTurnsNearlyOpaque  e31e0db6ef48
+#1750  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarButtonPressTests.swift::backAndForwardPushTheirArrowTheWayItPoints  61038b6ac3d3
+#1750  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarButtonPressTests.swift::draggedOffTheButtonTheFillGrowsBack  c6a430ba341f
+#1750  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarButtonPressTests.swift::itTakesTheReportersHundredFiftyMilliseconds  7b575efe632a
+#1750  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/SidebarButtonPressTests.swift::theFillShrinksWhileHeldAndGrowsBack  12a9c24b0cbd
+#1750  Tests/Scenarios/sidebar-button-press-arc.scenario  ba9f91f4c7e5
+#1750  Tests/Scenarios/sidebar-button-press-ink.scenario  6863f4466992
+#1750  Tests/Scenarios/sidebar-navigation-press-motion.scenario  e84dc2318900
+#1750  Tests/Scenarios/sidebar-toggle-space-press.scenario  737d62c1542f

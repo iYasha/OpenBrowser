@@ -1,0 +1,8 @@
+#299   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/DataFolderOwnerTests.swift::aFolderNoOneLocksIsFree  c211e216fd0f
+#299   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/UnpackedCopiesTests.swift::aManifestKeyGivesBothTheSameID  ecf344a03b20
+#299   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/UnpackedCopiesTests.swift::addUnpackedCopyOfAFolderLoadedInPlace  fde8c7e2358c
+#299   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/UnpackedCopiesTests.swift::importedCopyIsNamedAfterTheOriginalsID  f866408313f1
+#299   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/UnpackedCopiesTests.swift::onlyAnUnpackedInstallFromElsewhereCounts  d6f0bc529d8d
+#299   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/UnpackedCopiesTests.swift::theCopyStopsLoadingInThatProfileOnly  519bc8926a59
+#299   Tests/ExtensionStoreMigrationTests.swift::unpackedCopiesStepAside  0d28f9f6520b
+#299   Tests/Scenarios/unpacked-extension-copy.scenario  f19fe63e2767

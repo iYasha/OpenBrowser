@@ -1,0 +1,3 @@
+#763   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleProfileChangeTests.swift::aPageGoneOnFromItsLinkKeepsThePageShown  e321fe9dfe32
+#763   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/LittleProfileChangeTests.swift::theLinkOpensAgainNotWhereItsRedirectsEnded  11f5e7efc9f9
+#763   Tests/Scenarios/little-window-profile-change-link.scenario  edb275733644

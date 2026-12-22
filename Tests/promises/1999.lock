@@ -1,0 +1,4 @@
+#1999  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WarnBeforeQuittingTests.swift::onlyCommandQAsks  3918077d9db0
+#1999  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/WarnBeforeQuittingTests.swift::theSettingIsOnByDefault  edd54db558da
+#1999  Tests/Scenarios/warn-before-quitting-default.scenario  d9602a3c809d
+#1999  Tests/Scenarios/warn-before-quitting-off.scenario  a55adbc6d793

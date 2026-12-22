@@ -1,0 +1,7 @@
+# promise: crash-app-replaced-at-launch
+# OpenBrowser.app replaced while OpenBrowser starts (an update installing as it is opened, brew reinstall): its binary runs, but its
+# engine's versioned folder has lost its files. Chrome stopped on its checks on that folder (crash report from 1.0.1);
+# OpenBrowser now waits for the new copy, opens it and quits. The helpers' side is helper-framework-gone.
+app-framework-gone
+openbrowser://open?url=${PAGE}?n=after
+expect-log GET /page\.html\?n=after

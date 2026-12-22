@@ -1,0 +1,4 @@
+#1978  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarClickTests.swift::aClickWhileAnotherWindowHasTheKeyboardFocusesTheWindow  9b93a06cc386
+#1978  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarClickTests.swift::whatCountsAsTheWindowInUse  97aa2913ef55
+#1978  Tests/FloatingSidebarTests.swift::clicksFocusTheWindowFromSettings  ba4d8ae63bd9
+#1978  Tests/Scenarios/floating-sidebar-click-from-settings.scenario  2b374511c525

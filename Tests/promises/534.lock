@@ -1,0 +1,8 @@
+#534   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PictureInPictureFingersTests.swift::aPinchOnItsOwn  08ddf9b324b9
+#534   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PictureInPicturePinchTests.swift::aWindowInACornerGrowsOutOfIt  81156dcd1645
+#534   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PictureInPicturePinchTests.swift::apartGrowsTogetherShrinksAroundTheCentre  53af850722fe
+#534   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PictureInPicturePinchTests.swift::eventsCompound  505b3d3fc41a
+#534   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PictureInPicturePinchTests.swift::restingFingersChangeNothing  04b78bc16833
+#534   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PictureInPicturePinchTests.swift::stopsAtTheDisplaysEdges  ef58ccac6369
+#534   Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PictureInPicturePinchTests.swift::stopsAtTheSmallestAndComesStraightBack  66ccc031331d
+#534   Tests/Scenarios/pip-pinch-resize.scenario  94ff26745af3

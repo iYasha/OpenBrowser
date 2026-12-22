@@ -36,7 +36,7 @@ struct DesignAddressBarPage: View {
                 SettingsCardDivider()
                 // Not in Arc (#1253), which has no Reader on the Mac: the button is off until asked for.
                 SettingsSwitchRow("Show the Reader button",
-                                  detail: "A Reader button on article pages. \(KeyBindingRegistry.shared.action("readerMode")?.primary?.display ?? "⌥⌘R") opens Reader either way.",
+                                  detail: L10n.tr("A Reader button on article pages. \(KeyBindingRegistry.shared.action("readerMode")?.primary?.display ?? "⌥⌘R") opens Reader either way."),
                                   isOn: $store.settings.showReaderButton) { SettingsArt.readerButton }
                 // Arc's Advanced ▸ "Show full URL when Toolbar is enabled", only while the toolbar is on.
                 if SettingsGate.toolbarFullURL.isOpen(gate) {
@@ -68,7 +68,7 @@ struct DesignSidebarPage: View {
                                    detail: "When the space’s name shows above your tabs.",
                                    picture: { SettingsArt.spaceHeaderAnySpaces },
                                    trailing: {
-                                       Picker("Space header", selection: Binding(get: { SpaceHeaderChoice(store.settings) },
+                                       Picker(L10n.tr("Space header"), selection: Binding(get: { SpaceHeaderChoice(store.settings) },
                                                                                  set: { store.settings = $0.applied(to: store.settings) })) {
                                            ForEach(SpaceHeaderChoice.allCases, id: \.self) { Text($0.title).tag($0) }
                                        }
@@ -101,10 +101,10 @@ struct DesignSidebarPage: View {
                 SettingsCardDivider()
                 // Clear is not in Arc: Tinted is the glass as it shipped, Clear is quieter (ClearGlass).
                 SettingsFeatureRow("Liquid Glass sidebar controls",
-                                   detail: "Tinted or Clear glass on Favorites, the address field and the open tab. macOS 26 or later.",
+                                   detail: "Tinted or Clear glass on Favorites, the address field and the player; Tinted also on the open tab. macOS 26+.",
                                    picture: { SettingsArt.liquidGlassSidebarControls(activeOnly: store.settings.glassStyle == .clear) },
                                    trailing: {
-                                       Picker("Liquid Glass sidebar controls",
+                                       Picker(L10n.tr("Liquid Glass sidebar controls"),
                                               selection: Binding(get: { GlassControlsChoice(store.settings) },
                                                                  set: { store.settings = $0.applied(to: store.settings) })) {
                                            ForEach(GlassControlsChoice.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -152,15 +152,15 @@ struct DesignSidebarPage: View {
                                    picture: { SettingsArt.tabSize(store.settings.tabSize) },
                                    trailing: {
                                        VStack(alignment: .trailing, spacing: 0) {
-                                           sliderLine("Height") {
-                                               SettingsPointsSlider("Tab height", value: $store.settings.tabHeight,
+                                           sliderLine(L10n.tr("Height")) {
+                                               SettingsPointsSlider(L10n.tr("Tab height"), value: $store.settings.tabHeight,
                                                                     range: TabSize.heightRange, clamp: TabSize.clampedHeight)
                                            }
-                                           sliderLine("Text") {
-                                               SettingsPointsSlider("Text size", value: $store.settings.tabTextSize,
+                                           sliderLine(L10n.tr("Text")) {
+                                               SettingsPointsSlider(L10n.tr("Text size"), value: $store.settings.tabTextSize,
                                                                     range: TabSize.textRange, clamp: TabSize.clampedText)
                                            }
-                                           sliderLine("Corners") {
+                                           sliderLine(L10n.tr("Corners")) {
                                                SettingsPointsSlider("Corners", value: $store.settings.cornerRoundness,
                                                                     range: CornerRoundness.percentRange, clamp: CornerRoundness.clampedPercent,
                                                                     unit: "%", step: CornerRoundness.percentStep)
@@ -168,12 +168,16 @@ struct DesignSidebarPage: View {
                                        }
                                    })
                 SettingsCardDivider()
+                SettingsSwitchRow("Tab colors",
+                                  detail: "Right-click a tab and choose “Tab Color” to tint its row.",
+                                  isOn: $store.settings.tabColors) { SettingsArt.tabColors(store.settings.tabColors) }
+                SettingsCardDivider()
                 // Not in Arc: the open tab lit with a hairline and a glow (SelectedTabLook).
                 SettingsFeatureRow("Selected tab glow",
-                                   detail: "A light fill, bright edge and soft glow on the open tab.",
+                                   detail: "A bright edge and soft glow on the open tab.",
                                    picture: { SettingsArt.tabSize(store.settings.tabSize) },
                                    trailing: {
-                                       Picker("Selected tab glow", selection: $store.settings.selectedTabGlow) {
+                                       Picker(L10n.tr("Selected tab glow"), selection: $store.settings.selectedTabGlow) {
                                            ForEach(SelectedTabGlow.allCases, id: \.self) { Text($0.title).tag($0) }
                                        }
                                        .labelsHidden().fixedSize()
@@ -304,11 +308,13 @@ struct DesignPagesPage: View {
                     SettingsSwitchRow("Hide the toolbar until you need it",
                                       detail: "The toolbar slides in when the pointer reaches the top.",
                                       isOn: $store.settings.autoHideToolbar) { SettingsArt.autoHideToolbar }
-                    SettingsCardDivider()
-                    // Not in Arc (#404): the same edge and strip, without the pause (ToolbarAutoHide.revealWait).
-                    SettingsSwitchRow("Show the toolbar without waiting",
-                                      detail: "The hidden toolbar slides in without a pause.",
-                                      isOn: $store.settings.revealToolbarAtOnce) { SettingsArt.autoHideToolbar }
+                    if store.settings.autoHideToolbar {
+                        SettingsCardDivider()
+                        // Not in Arc (#404): the same edge and strip, without the pause (ToolbarAutoHide.revealWait).
+                        SettingsSwitchRow("Show the toolbar without waiting",
+                                          detail: "The hidden toolbar slides in without a pause.",
+                                          isOn: $store.settings.revealToolbarAtOnce) { SettingsArt.autoHideToolbar }
+                    }
                 }
                 SettingsCardDivider()
                 // Discussion #751, not in Arc: Chromium darkens pages with no dark look of their own (DarkWebsites).
@@ -320,7 +326,7 @@ struct DesignPagesPage: View {
                     SettingsCardDivider()
                     SettingsFeatureRow("Sites kept light", detail: keptLightDetail,
                                        picture: { SettingsArt.sitesKeptLight },
-                                       trailing: { Button("Sites…") { showsKeptLightSites = true } })
+                                       trailing: { Button(L10n.tr("Sites…")) { showsKeptLightSites = true } })
                 }
             }
             .sheet(isPresented: $showsKeptLightSites) {
@@ -338,12 +344,10 @@ struct DesignPagesPage: View {
     }
 
     private var keptLightDetail: String {
-        let lead = "These sites stay light."
-        switch store.settings.lightWebsiteList.count {
-        case 0: return lead
-        case 1: return lead + " 1 site listed."
-        case let n: return lead + " \(n) sites listed."
-        }
+        let n = store.settings.lightWebsiteList.count
+        guard n > 0 else { return L10n.tr("These sites stay light.") }
+        let listed = L10n.plural("%lld sites listed.", one: "%lld site listed.", n)
+        return L10n.tr("These sites stay light. \(listed)")
     }
 }
 
@@ -362,16 +366,22 @@ struct DesignCommandBarPage: View {
                                   detail: "Site searches, like YouTube’s, take the site’s color.",
                                   isOn: $store.settings.commandBarSiteColor) { SettingsArt.commandBarSiteColor }
                 SettingsCardDivider()
+                // Discussion #2011, not in Arc (its bar is a frosted panel): macOS 26's Liquid Glass behind the bar.
+                SettingsSwitchRow("Liquid Glass command bar",
+                                  detail: "The command bar is drawn in Liquid Glass. macOS 26 or later.",
+                                  isOn: $store.settings.liquidGlassCommandBar) { SettingsArt.liquidGlassCommandBar }
+                    .disabled(!SidebarControlGlass.isSupported)
+                SettingsCardDivider()
                 // GitHub #1333, not in Arc: Arc's bar lists five recent tabs and fifteen results.
                 SettingsFeatureRow("Recent tabs",
                                  detail: "Recent tabs listed before you type.",
                                  picture: { SettingsArt.commandBarRecentTabs },
                                  trailing: {
-                                     Picker("Recent tabs", selection: $store.settings.commandBarRecentRows) {
+                                     Picker(L10n.tr("Recent tabs"), selection: $store.settings.commandBarRecentRows) {
                                          ForEach(CommandBarRowWindow.recentRowChoices, id: \.self) { Text("\($0)").tag($0) }
                                          // Discussions #1563, not in Arc: an empty ⌘T is the field alone.
                                          Divider()
-                                         Text("None").tag(0)
+                                         Text(L10n.tr("None")).tag(0)
                                      }
                                      .labelsHidden().fixedSize()
                                  })
@@ -380,7 +390,7 @@ struct DesignCommandBarPage: View {
                                  detail: "Results listed as you type.",
                                  picture: { SettingsArt.commandBarResults },
                                  trailing: {
-                                     Picker("Results", selection: $store.settings.commandBarRows) {
+                                     Picker(L10n.tr("Results"), selection: $store.settings.commandBarRows) {
                                          ForEach(CommandBarRowWindow.rowChoices, id: \.self) { Text("\($0)").tag($0) }
                                      }
                                      .labelsHidden().fixedSize()
@@ -395,8 +405,8 @@ struct DesignCommandBarPage: View {
             // without a picture, so a card of its own: among the pictures it read as one missing (settings-layout).
             SettingsFeatureCard {
                 SettingsPlainRow("Quick Actions",
-                                 detail: "Short words that open an address from the command bar.",
-                                 trailing: { Button("Edit…") { showsQuickActions = true } })
+                                 detail: "Aliases that open URLs or run JavaScript from the command bar.",
+                                 trailing: { Button(L10n.tr("Edit…")) { showsQuickActions = true } })
             }
             .padding(.top, 20)
         }
@@ -412,7 +422,7 @@ private struct PageEdgesSlider: View {
     var body: some View {
         HStack(spacing: 8) {
             Slider(value: Binding(get: { PageEdges.value(settings) }, set: { settings = PageEdges.applied($0, to: settings) }),
-                   in: PageEdges.range, step: 1) { Text("Page edges") }
+                   in: PageEdges.range, step: 1) { Text(L10n.tr("Page edges")) }
                 .labelsHidden()
                 .controlSize(.small)
                 .frame(width: 120)

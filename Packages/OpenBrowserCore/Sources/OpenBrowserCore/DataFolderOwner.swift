@@ -1,11 +1,10 @@
 import Foundation
 
 /// Whether this OpenBrowser owns its data folder: no other live process holds Chromium's profile lock in it
-/// (`SingletonLock`, a symbolic link to "<host>-<pid>" that Chrome's process singleton makes, on CEF and on the
-/// Chromium engine). Another OpenBrowser with a data folder of its own (a test copy with OPENBROWSER_DATA_DIR, while the installed
-/// OpenBrowser runs) doesn't count: launch migrations of this folder (extension copies, staged imports, removed
-/// profiles) need only the folder to be free (GitHub #299's unpacked-extension-copy failed locally because any
-/// running OpenBrowser counted).
+/// (`SingletonLock`, a symbolic link to "<host>-<pid>" that Chrome's process singleton makes). Another OpenBrowser with a
+/// data folder of its own (a test copy with OPENBROWSER_DATA_DIR, while the installed OpenBrowser runs) doesn't count: launch
+/// migrations of this folder (extension copies, staged imports, removed profiles) need only the folder to be free
+/// (GitHub #299's unpacked-extension-copy failed locally because any running OpenBrowser counted).
 public enum DataFolderOwner {
     /// `lockTarget`: where `SingletonLock` points, nil without one. `host`: this Mac's host name. `isAlive`: whether
     /// a process id runs. A lock from another host, or one this can't read, counts as held.

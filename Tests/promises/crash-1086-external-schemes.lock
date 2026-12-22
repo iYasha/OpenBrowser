@@ -1,0 +1,10 @@
+crash-1086-external-schemes Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileExternalLinksTests.swift::aFrameWithoutATapDoesNothing  60340c7a34c6
+crash-1086-external-schemes Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileExternalLinksTests.swift::aTappedLinkToAnotherAppsAddressOpensThatApp  23929df7326d
+crash-1086-external-schemes Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileExternalLinksTests.swift::theAppsOwnAddressesStay  97a0671a4b4f
+crash-1086-external-schemes Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileExternalLinksTests.swift::theQuestionNamesTheApp  4788db707fee
+crash-1086-external-schemes Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileExternalLinksTests.swift::whatWebKitLoadsStaysHere  b99a45461ae5
+crash-1086-external-schemes Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileExternalLinksTests.swift::withoutATapItAsksFirstExceptForCalls  127e8ec844c2
+crash-1086-external-schemes Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/MobileLoadFailureTests.swift::anUnsupportedAddressOfAnotherAppSaysNothing  a04f153d4ea9
+crash-1086-external-schemes iOS/OpenBrowserUITests/ExternalLinkTests.swift::testARedirectToAnEmailAddressAsksFirstAndKeepsThePage  8394a8351c29
+crash-1086-external-schemes iOS/OpenBrowserUITests/ExternalLinkTests.swift::testATappedEmailOrPhoneLinkLeavesThePageAsItIs  3ca4031a1126
+crash-1086-external-schemes iOS/OpenBrowserUITests/ExternalLinkTests.swift::testATappedMessageLinkOpensMessages  b73bd2a3fdcf

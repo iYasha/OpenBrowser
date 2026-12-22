@@ -1,0 +1,7 @@
+#1295  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PortraitCaptureTests.swift::choicesRoundTrip  b9031a92ac2c
+#1295  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PortraitCaptureTests.swift::imageIsArcsFramedPage  2fd85a9c324c
+#1295  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PortraitCaptureTests.swift::previewPage  d6270b11b9be
+#1295  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PortraitCaptureTests.swift::sliderColours  867396612e67
+#1295  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PortraitCaptureTests.swift::websiteGradient  9c12e5178fdb
+#1295  Tests/Scenarios/developer-bar-capture.scenario  b7e523d8b57f
+#1295  Tests/Scenarios/portrait-capture.scenario  369d5292096e

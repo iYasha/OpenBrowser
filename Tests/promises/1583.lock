@@ -1,0 +1,3 @@
+#1583  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/FloatingSidebarGeometryTests.swift::captureKeepsThePointerFromBringingItOut  5481707e7e69
+#1583  Tests/FloatingSidebarTests.swift::captureKeepsTheSidebarIn  246178686bd7
+#1583  Tests/Scenarios/capture-keeps-sidebar-in.scenario  5c68afcddbda

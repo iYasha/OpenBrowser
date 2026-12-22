@@ -22,4 +22,4 @@ openbrowser://action/promoteLittleWindow
 expect-log OpenBrowser peek expand pop: peak=1\.0(0[5-9]|1[0-4])$
 expect-log OpenBrowser peek expand pop: settled=1\.000$
 openbrowser://debug?peekShown=expanded
-expect-log OpenBrowser peek shown expanded: veiled=0 alpha=1\.00 inset=0\.0,0\.0 ground=none
+expect-log OpenBrowser peek shown expanded: veiled=0 alpha=1\.00 inset=0\.0,0\.0

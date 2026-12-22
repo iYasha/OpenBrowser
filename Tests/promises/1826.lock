@@ -1,0 +1,9 @@
+#1826  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PeekLayoutTests.swift::theCardGoesNinePointsInOnEverySide  285278ae5313
+#1826  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PeekLayoutTests.swift::theWholeCardDrawsBackAndTurnsSeeThrough  f4238dd882fd
+#1826  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PeekSwipeTests.swift::aLongSwipeKeepsFollowingWithGrowingResistance  58a43861bf0d
+#1826  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PeekSwipeTests.swift::crossingTheCloseLineMovingRightTapsTheTrackpad  e5df9c652688
+#1826  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PeekSwipeTests.swift::fingersRightShrinkTheCardAndSlideItRight  ef45972af9e2
+#1826  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PeekSwipeTests.swift::letGoFarEnoughRightItCloses  a0c72f23e048
+#1826  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PeekSwipeTests.swift::swingingBackPastTheStartGrowsTheCard  a2d0c3d7f3f9
+#1826  Tests/Scenarios/peek-card-draws-back.scenario  0e370b72a1ab
+#1826  Tests/Scenarios/peek-swipe-dismiss.scenario  8f67888ddf9c

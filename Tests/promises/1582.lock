@@ -1,0 +1,3 @@
+#1582  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/ExtensionPopupPlacementTests.swift::aWindowHoldsAnAnchorOnItsEdge  bb7362912cd8
+#1582  Tests/Scenarios/extension-popup-slow-page.scenario  182bc5171455
+#1582  Tests/Scenarios/extension-shortcut-popup-edge-to-edge.scenario  3a3d10c6c424

@@ -55,12 +55,15 @@ expect-log little find state quote: count=1 ordinal=1 final=true purpose=quote$
 openbrowser://debug?littleAskOnPage=quote
 expect-log ask quote: panel=card enabled=true canAsk=true messages=1 finished=true quotes=1 read=- search=\[found\] height=[0-9]+$
 
-# A new document in the Peek ends the conversation; the card can ask about the new one.
+# A new document in the Peek ends the conversation and closes the card, as another page closes any find bar (#2149);
+# ⌘F opens it again, empty, and it can ask about the new one.
 openbrowser://debug?target=little&cdp=Runtime.evaluate&params={"expression":"location.href='${ORIGIN}/ask.html?n=2';'went'","returnByValue":true}
 expect-log GET /ask\.html\?n=2 HTTP/1\.1
 wait 2
 openbrowser://debug?littleAskOnPage=navigated
-expect-log ask navigated: panel=card enabled=true canAsk=true messages=0$
+expect-log ask navigated: panel=none enabled=true canAsk=\S+ messages=0$
+openbrowser://debug?key=f,3,1048576&page=1&target=little
+until-log openbrowser://debug?littleAskOnPage=reopened ask reopened: panel=card enabled=true canAsk=true messages=0$
 
 # Escape in the card's field ends the conversation and leaves the bar open (AskOnPageBar.escape); Escape again
 # closes it; ⌘F again opens an empty card.

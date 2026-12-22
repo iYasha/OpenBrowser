@@ -1,8 +1,8 @@
 import Foundation
 
 /// The search engine's own suggestions for what is typed. Arc takes them from Chromium's
-/// omnibox ("Chromium: Search Suggestion" / "Navigate Suggest"); CEF has no omnibox, so OpenBrowser
-/// asks the engine's suggest endpoint itself. They fill the command bar up to its five rows.
+/// omnibox ("Chromium: Search Suggestion" / "Navigate Suggest"); OpenBrowser's command bar isn't
+/// Chromium's omnibox, so OpenBrowser asks the engine's suggest endpoint itself. They fill the command bar up to its five rows.
 @MainActor
 final class SearchSuggestions {
     struct Item: Equatable {

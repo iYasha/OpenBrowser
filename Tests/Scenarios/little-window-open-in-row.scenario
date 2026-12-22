@@ -46,6 +46,4 @@ openbrowser://debug?spacesMenuChange=removeFirstIcon
 openbrowser://debug?menuRows=Tabs&icons=visible&label=peek-plain
 expect-log menu rows peek-plain: New Tab…\|Pin Tab\|Open in Personal\|New Folder…\|
 openbrowser://debug?key=o,31,1048576
-wait 1.5
-openbrowser://debug?peekShown=expanded
-expect-log OpenBrowser peek shown expanded: veiled=0
+until-log openbrowser://debug?peekShown=expanded OpenBrowser peek shown expanded: veiled=0

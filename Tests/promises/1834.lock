@@ -1,0 +1,6 @@
+#1834  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageCaptureFreezeTests.swift::capturesBeyondViewportRequiresExplicitBooleanTrue  6fd6f963ef08
+#1834  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageCaptureFreezeTests.swift::layerScaleAndImageDataDecodeHandleRetina1xAndMalformedPayloads  59d3c7a23312
+#1834  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageCaptureFreezeTests.swift::preCaptureAndRestoreBarrierRequestsNeverCaptureBeyondViewport  5efdab3678c0
+#1834  Packages/OpenBrowserCore/Tests/OpenBrowserCoreTests/PageCaptureFreezeTests.swift::shouldFreezeOnlyOnVisibleNonAgentNonWebKitHosts  ee3818317ab2
+#1834  Tests/BrowserManagerLifecycleTests.swift::captureFreezeOverlayCase  84454d52e651
+#1834  Tests/Scenarios/mcp-screenshot-keeps-visible-page.scenario  1f438a0521b9
