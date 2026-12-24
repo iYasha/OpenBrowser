@@ -13,3 +13,7 @@ __pycache__/
 # Local API keys for personal builds and tests
 /.env
 /.env.local
+
+# Local project skills, links and update logs
+/.claude/skills/local-*/
+/.agents/skills/local-*
