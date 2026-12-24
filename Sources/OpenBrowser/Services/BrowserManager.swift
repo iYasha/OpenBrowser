@@ -2795,16 +2795,11 @@ final class BrowserManager: NSObject, @preconcurrency OpenBrowserPageDelegate, W
               PageTitleAfterLoad.asks(titleSinceDocumentStarted: rt.titleSinceDocumentStarted, errorPage: !rt.errorPageTitle.namesTab) else { return }
         rt.titleSinceDocumentStarted = true
         let url = browser.currentURL
-        let params = #"{"expression":"document.title","returnByValue":true}"#
-        browser.evaluate(inIsolatedWorld: PageScript.world, params: params) { [weak self, weak browser] result, _ in
-            let document = result.flatMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any] }
-                .flatMap { ($0["result"] as? [String: Any])?["value"] as? String }
-            DispatchQueue.main.async {
-                guard let self, let browser, browser.currentURL == url, self.tabID(of: browser) == id,
-                      let title = PageTitleAfterLoad.title(document: document, saved: self.store.item(id)?.tab?.savedTitle ?? "") else { return }
-                self.store.updateTab(id, title: title)
-                self.delegate?.browserManagerDidUpdate(id)
-            }
+        browser.readDocumentTitle { [weak self, weak browser] document in
+            guard let self, let browser, browser.currentURL == url, self.tabID(of: browser) == id,
+                  let title = PageTitleAfterLoad.title(document: document, saved: self.store.item(id)?.tab?.savedTitle ?? "") else { return }
+            self.store.updateTab(id, title: title)
+            self.delegate?.browserManagerDidUpdate(id)
         }
     }
 

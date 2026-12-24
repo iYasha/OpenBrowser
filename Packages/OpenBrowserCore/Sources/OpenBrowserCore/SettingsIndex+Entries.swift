@@ -50,7 +50,7 @@ extension SettingsIndex {
         SettingsEntry(tab: .profiles, section: "Your Data and Settings", title: "Default Document App", detail: "", marked: false),
         SettingsEntry(tab: .profiles, section: "Your Data and Settings", title: "Change…", detail: "", marked: false),
         SettingsEntry(tab: .profiles, section: "Your Data and Settings", title: "Check spelling while typing", detail: "", marked: false),
-        SettingsEntry(tab: .design, page: .addressBar, section: "", title: "Show page titles in the address bar", detail: "Show the page title after the domain in the sidebar and in each split pane.", marked: true),
+        SettingsEntry(tab: .design, page: .addressBar, section: "", title: "Show page titles in the address bar", detail: "Show the page title after the domain in the sidebar, each split pane and Little Windows.", marked: true),
         SettingsEntry(tab: .design, page: .addressBar, section: "", title: "Edit the address in place", detail: "Click the address to edit it in place. ⌘L still opens the command bar.", marked: true),
         SettingsEntry(tab: .design, page: .addressBar, section: "", title: "Show suggestions under the toolbar’s address", detail: "Click the toolbar’s address or press ⌘L to edit it in place, with suggestions below.", marked: true),
         SettingsEntry(tab: .design, page: .addressBar, section: "", title: "Show the Reader button", detail: "A Reader button on article pages. ⌥⌘R opens Reader either way.", marked: true),

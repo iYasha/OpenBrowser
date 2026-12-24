@@ -78,7 +78,7 @@ public enum NotSecureMark {
         case sidebarField
         /// Before the developer bar's URL (#1731).
         case developerBar
-        /// The Little Window's address pill, in the magnifier's place or before the address (#330, #1157).
+        /// The Little Window's address pill, before the host (#330, #1157).
         case littleWindow
         /// The Site Control Center's footer, before "Not Secure".
         case siteControlCenter

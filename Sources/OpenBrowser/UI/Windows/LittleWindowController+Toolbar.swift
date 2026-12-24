@@ -183,7 +183,7 @@ extension LittleWindowController {
         case "blur": window?.makeFirstResponder(nil)
         // A click on "Open in <space>" (not its ⌄), through the bar's own mouseUp, as a pointer's would (#852).
         case "clickOpen":
-            let clicked = (shell.toolbarHost as? LittleToolbarView)?.debugClickOpen() ?? false
+            let clicked = strip?.debugClick("open") ?? false
             OpenBrowserLog.note("littleToolbar clickOpen: \(clicked ? "clicked" : "no button")")
             return
         // One pointer sample from the page's bottom left, as when the pointer has left the bar: the real
@@ -316,13 +316,70 @@ extension LittleWindowController {
         cameUp()
     }
 
-    // MARK: Command bar (Arc: clicking the pill or ⌘L opens the command bar in the window)
+    // MARK: Address (the browser window's settings decide what a click on it does; Arc's opens the command bar)
 
-    func openCommandBar() {
-        guard let window else { return }
+    /// The strip, nil in a Peek, which has a card's bar.
+    private var strip: LittleToolbarView? { shell.toolbarHost as? LittleToolbarView }
+
+    /// A click on the strip's address.
+    func editAddress() {
+        let settings = store.settings
+        switch SidebarAddressEdit.toolbarClick(developer: false, editInPlace: settings.editAddressInPlace,
+                                               suggestionsUnder: settings.suggestionsUnderToolbarAddress, hasTab: hasPage) {
+        case .editInPlace:
+            clearForAddress()
+            strip?.beginEditingAddress()
+        case .commandBarEditURL, .commandBarNewTab: openCommandBar()
+        }
+    }
+
+    /// Return in the address edited in place: this window loads it, as from the command bar.
+    func commitAddress(_ typed: String) {
+        let hosts = store.typedHosts(profile: state.profileID)
+        guard case .load(let url) = SidebarAddressEdit.commit(typed: typed, currentURL: currentURL, pinned: false, typedHosts: hosts,
+                                                              searchURL: commandBar.engine.searchURL) else { return }
+        load(url, typed: typed, address: store.isAddress(typed, profile: state.profileID))
+    }
+
+    /// The address is no longer edited in place: with nothing else in this window given the keys, the page has them again,
+    /// or will once the window does.
+    func addressEditEnded() {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let window = self.window, window.isVisible, window.firstResponder === window else { return }
+            if window.isKeyWindow {
+                self.focusPage()
+            } else if let page = self.browser?.containerView, window.holds(page), let render = EmbeddedPages.renderView(in: page) {
+                window.makeFirstResponder(render)
+            }
+        }
+    }
+
+    /// What hangs from the strip goes before its address is edited, in place or in the command bar.
+    private func clearForAddress() {
         tooltipTimer?.invalidate(); hideTooltip()
         closeCapture()
         closePopup()
+    }
+
+    /// ↻ and ✕, the strip's and a Peek's bar's.
+    func reloadOrStop() {
+        guard let browser else { return }
+        if browser.showsPageLoading { browser.stopLoading() } else { browser.reload() }
+    }
+
+    // MARK: Command bar
+
+    /// The strip's address as the command bar opens over it, nil where the bar opens in the window: "Show suggestions under
+    /// the toolbar’s address" is off, there is no page, or the strip isn't on screen (ToolbarAddressPanel).
+    private var addressForCommandBar: (pill: NSRect, input: CommandBarDeveloperInput)? {
+        let address = !isPeek && !isCard && shell.barInSight ? strip?.addressBarOnScreen : nil
+        return ToolbarAddressPanel.opens(editingURL: hasPage, barShown: address != nil, developer: false,
+                                         enabled: store.settings.suggestionsUnderToolbarAddress) ? address : nil
+    }
+
+    func openCommandBar() {
+        guard let window else { return }
+        clearForAddress()
         let prefill = hasPage ? currentURL : nil
         // Suggestions come from the normal profile even when an incognito window was in front.
         app.useNormalWindow()
@@ -330,6 +387,7 @@ extension LittleWindowController {
         commandBar.focusedSpaceID = store.focusedSpaceID
         commandBar.spaceShown = isPeek ? nil : state.targetSpaceID
         commandBar.window = isPeek ? .peek : .littleWindow
+        commandBar.developer = addressForCommandBar?.input
         commandBar.open(mode: hasPage ? .editURL : .newTab, prefill: prefill)
         commandBar.attached = false
         commandBar.panelWidth = isCard ? window.frame.width - 2 * LittleMetrics.edgeInset
@@ -362,9 +420,16 @@ extension LittleWindowController {
     }
 
     /// Arc puts the bar's top a third of the way down the window; in the card it is the window, inside
-    /// its rim, down to its rows.
+    /// its rim, down to its rows. Over the strip's address its top left is the pill's.
     func positionCommandPanel() {
         guard let window else { return }
+        if commandBar.developer != nil, let pill = strip?.addressBarOnScreen?.pill {
+            let h = CGFloat(ToolbarAddressPanel.height(rows: commandBar.rowPlaces, barHeight: Double(pill.height))) + commandBar.extraHeight
+            let w = CGFloat(ToolbarAddressPanel.width(pill: Double(pill.width), usual: Double(LittleMetrics.commandBarWidth),
+                                                      room: Double(window.frame.maxX - LittleMetrics.rightMargin - pill.minX)))
+            commandPanel.setFrame(NSRect(x: pill.minX, y: pill.maxY - h, width: w, height: h), display: true)
+            return
+        }
         let h = CommandBarView.height(forRows: commandBar.rowPlaces) + commandBar.extraHeight
         let w = commandBar.panelWidth
         let wf = window.frame
@@ -462,21 +527,7 @@ extension LittleWindowController {
 
     func handleCommit(_ s: Suggestion?, typed: String, mode: CommandBarMode) {
         let query = commandBar.query
-        // address: what opens is an address entered, not a search; counted for the completion (#667).
-        func open(_ url: String, address: Bool = false) {
-            var url = url, entered = address
-            // Another app's address opens that app, with no page (#604).
-            switch AppLinkPrompt.openTyped(url) {
-            case .load: break
-            case .openApp, .refuse: return
-            case .search: url = commandBar.engine.searchURL(typed); entered = false
-            }
-            if !isIncognito {
-                store.recordQuerySelection(query: query, url: url)
-                if entered { store.recordTyped(url: url, profile: state.profileID) }
-            }
-            navigate(url)
-        }
+        func open(_ url: String, address: Bool = false) { load(url, typed: typed, address: address, query: query) }
         guard let s else {
             if typed.isEmpty { return }
             let address = store.isAddress(typed, profile: state.profileID)
@@ -523,17 +574,36 @@ extension LittleWindowController {
         }
     }
 
-    /// `openbrowser://debug?littleCommit=<typed>`: the bar's "Switch to" row for `typed`, committed as ↩
-    /// on it does; logs the rows found (#316).
-    /// For `openbrowser://debug?littleShown`: the address pill's padlock and text (#330).
-    var debugReadout: String { (shell.toolbarHost as? LittleToolbarView)?.debugReadout ?? "" }
-    func debugClickBack() -> Bool { (shell.toolbarHost as? LittleToolbarView)?.debugClickBack() ?? false }
+    /// Loads `url`, chosen for `typed`, in this window. `address`: it is an address entered, not a search; counted for the
+    /// completion (#667). `query`: what the command bar's rows were for, nil for an address edited in place.
+    private func load(_ url: String, typed: String, address: Bool, query: String? = nil) {
+        var url = url, entered = address
+        // Another app's address opens that app, with no page (#604).
+        switch AppLinkPrompt.openTyped(url) {
+        case .load: break
+        case .openApp, .refuse: return
+        case .search: url = commandBar.engine.searchURL(typed); entered = false
+        }
+        if !isIncognito {
+            if let query { store.recordQuerySelection(query: query, url: url) }
+            if entered { store.recordTyped(url: url, profile: state.profileID) }
+        }
+        navigate(url)
+    }
+
+    /// For `openbrowser://debug?littleShown`: the address pill's "Not secure" and host (#330).
+    var debugReadout: String { strip?.debugReadout ?? "" }
+
+    /// `openbrowser://debug?littleNav=<label>&click=back|forward|refresh`: a press and its release there.
+    func debugClickNav(_ button: String) -> Bool {
+        ["back", "forward", "refresh"].contains(button) && strip?.debugClick(button) == true
+    }
 
     var debugNav: String {
-        guard let bar = shell.toolbarHost as? LittleToolbarView, let window, let frameView = window.contentView?.superview else { return "no bar" }
+        guard let bar = strip, let window, let frameView = window.contentView?.superview else { return "no bar" }
         // What a press at Back's centre reaches: the strip, or something over it (the traffic lights' group).
         func hitBack() -> String {
-            let x = LittleNavButtons.backLeft + LittleNavButtons.size / 2
+            let x = LittleNavButtons.left(of: .back) + LittleNavButtons.size / 2
             // The frame view has no superview: hitTest takes window coordinates.
             let v = frameView.hitTest(NSPoint(x: x, y: window.frame.height - 8 - LittleMetrics.controlHeight / 2))
             return v === bar ? "bar" : v.map { String(describing: type(of: $0)) } ?? "none"
@@ -541,15 +611,51 @@ extension LittleWindowController {
         return "\(bar.debugNav) hitBack=\(hitBack())"
     }
 
+    /// `openbrowser://debug?littleAddress=<step>`: `click` on the address, `pill` on the pill's empty part, `release` (a
+    /// click whose press NSPanel kept), `type:<text>` and `escape:<text>` for what is typed over the address before Return
+    /// or Escape, `state` for nothing. Each logs, a moment later, what is edited, the command bar, the keys and the address.
+    func debugAddress(_ step: String) {
+        var verb = step
+        switch step {
+        case "click", "release": _ = strip?.debugClick("address", press: step == "click")
+        case "pill": _ = strip?.debugClick("pill")
+        default:
+            for (prefix, name, commit) in [("type:", "return", true), ("escape:", "escape", false)] where step.hasPrefix(prefix) {
+                strip?.debugAddressType(String(step.dropFirst(prefix.count)), commit: commit)
+                verb = name
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+            guard let self, let strip = self.strip else { return OpenBrowserLog.note("little address \(verb): no strip") }
+            let editing = strip.debugAddressText.map { "editing \($0), contrast \(Int(strip.debugAddressContrast))" } ?? "not editing"
+            OpenBrowserLog.note("little address \(verb): \(editing), command bar \(self.debugCommandBarPlace), keys \(self.debugKeys), "
+                + "shows \(strip.debugAddressShows)")
+        }
+    }
+
+    private var debugCommandBarPlace: String {
+        guard commandBar.isOpen, let panel = commandPanel, panel.isVisible else { return "closed" }
+        guard let pill = strip?.addressBarOnScreen?.pill else { return "open" }
+        let over = abs(panel.frame.minX - pill.minX) < 1 && abs(panel.frame.maxY - pill.maxY) < 1
+        return over ? "over the address" : "open"
+    }
+
+    private var debugKeys: String {
+        if commandPanel.isKeyWindow { return "bar" }
+        guard let view = window?.firstResponder as? NSView else { return "other" }
+        if strip?.isEditingAddress == true, view.isDescendant(of: shell.toolbarHost) { return "address" }
+        return browser.map { view.isDescendant(of: $0.containerView) } == true ? "page" : "other"
+    }
+
     /// `openbrowser://debug?littleBarSwipe=<label>&fingers=right|left[&points=n]`: a two-finger swipe of `n`
     /// points (default 120) made of the scroll events a trackpad sends, given to the address bar's
     /// own scrollWheel (#495). Logs what the bar made of them; the window acts as for a real swipe.
     func debugBarSwipe(_ label: String, fingersRight: Bool, points: CGFloat) {
-        guard let bar = shell.toolbarHost as? LittleToolbarView, let window else {
+        guard let bar = strip, let window else {
             OpenBrowserLog.note("little bar swipe \(label): no bar")
             return
         }
-        let at = shell.toolbarHost.convert(NSPoint(x: shell.toolbarHost.bounds.midX, y: shell.toolbarHost.bounds.midY), to: nil)
+        let at = bar.convert(NSPoint(x: bar.bounds.midX, y: bar.bounds.midY), to: nil)
         func event(_ phase: CGScrollPhase, dx: CGFloat) -> NSEvent? {
             guard let cg = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: 0, wheel2: Int32(dx), wheel3: 0) else { return nil }
             cg.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
@@ -569,6 +675,8 @@ extension LittleWindowController {
         OpenBrowserLog.note("little bar swipe \(label): \(swiped.map { "\($0)" } ?? "none") pages=\(NSEvent.isSwipeTrackingFromScrollEventsEnabled ? 1 : 0)")
     }
 
+    /// `openbrowser://debug?littleCommit=<typed>`: the bar's "Switch to" row for `typed`, committed as ↩
+    /// on it does; logs the rows found (#316).
     func debugCommit(_ typed: String) {
         let shown = isPeek ? nil : state.targetSpaceID
         let rows = commandBar.engine.suggestions(for: typed, mode: .newTab, currentTabID: nil, spaceShown: shown).items

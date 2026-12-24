@@ -13,6 +13,10 @@ public enum ToolbarAddressPanel {
         DeveloperBarPanel.opens(editingURL: editingURL, barIsDeveloper: developer || enabled, barShown: barShown)
     }
 
+    /// The panel's width over a Little Window's address pill, their left ends together: the pill's, or the command bar's
+    /// `usual` one over a shorter pill, within the `room` to the window's right margin.
+    public static func width(pill: Double, usual: Double, room: Double) -> Double { min(max(pill, usual), room) }
+
     /// The panel's height with `rows` suggestions under a bar `barHeight` tall: the developer panel's, its field row the bar's.
     public static func height(rows: Int, barHeight: Double) -> Double {
         DeveloperBarPanel.height(rows: rows) - DeveloperBarPanel.inputHeight + barHeight

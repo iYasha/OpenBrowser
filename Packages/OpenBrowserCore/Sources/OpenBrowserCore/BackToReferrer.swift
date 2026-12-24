@@ -88,27 +88,31 @@ public enum LittleWindowBack {
     }
 }
 
-/// The Back arrow in a Little Window's strip, between the traffic lights (x 17/39/61) and the address pill. Arc
-/// 1.178.2's Little Arc (a 2x capture, 19 Dec 2026) shows it only while the page has one behind: a 6 × 9.5 pt chevron
-/// centred near x 93.5 on a 30 pt hover square from x 78, and the pill moves from x 83 to 5 pt after it. There is no
-/// Forward arrow, in Arc or in OpenBrowser (Victor, 20 Dec 2026). With no arrow on a first page nothing in the strip closes the
-/// window; ⌘[ doesn't either (`LittleWindowBack`), only the swipe back does.
+/// ← → ↻ in a Little Window's strip, between the traffic lights (x 17/39/61) and the address pill: the browser window's
+/// own three, always there and dimmed while they can't be used, so the pill never moves (Ivan, 24 Dec 2026). A deviation
+/// from Arc: 1.178.2's Little Arc shows Back alone, and only while the page has one behind, on a 30 pt hover square from
+/// x 78 (a 2x capture, 19 Dec 2026). These are that square, edge to edge from the same x. With no page behind, Back is
+/// dimmed, so nothing in the strip closes the window; ⌘[ doesn't either (`LittleWindowBack`), only the swipe back does.
 public enum LittleNavButtons {
-    /// The arrow's hover square: Arc's 30 pt, the strip's control height.
+    public enum Button: CaseIterable, Sendable { case back, forward, refresh }
+
+    /// A button's square: Arc's 30 pt, the strip's control height.
     public static let size: CGFloat = 30
-    public static let backLeft: CGFloat = 78
-    /// Where Arc's pill starts with no arrow before it.
-    public static let pillLeftAlone: CGFloat = 83
+    private static let firstLeft: CGFloat = 78
+    private static let pillGap: CGFloat = 5
 
-    /// Whether the strip shows Back: only while the page has one behind, as Arc's does.
-    public static func showsBack(canGoBack: Bool) -> Bool { canGoBack }
+    /// The buttons the strip shows, left to right; a narrow one goes without ↻ (`LittleStripRoom`).
+    public static func shown(refresh: Bool) -> [Button] { refresh ? Button.allCases : [.back, .forward] }
 
-    /// Where the address pill starts: x 83 with no arrow, 5 pt after Back while it shows.
-    public static func pillLeft(showsBack: Bool) -> CGFloat { showsBack ? backLeft + size + 5 : pillLeftAlone }
+    /// Where `button`'s square starts. ↻ is last, so the others keep their place without it.
+    public static func left(of button: Button) -> CGFloat { firstLeft + CGFloat(Button.allCases.firstIndex(of: button)!) * size }
 
-    /// Whether `x`, in the strip's own coordinates, is on Back while it shows.
-    public static func isOnBack(_ x: CGFloat, showsBack: Bool) -> Bool {
-        showsBack && x >= backLeft && x < backLeft + size
+    /// Where the address pill starts: 5 pt after the last button.
+    public static func pillLeft(refresh: Bool) -> CGFloat { firstLeft + CGFloat(shown(refresh: refresh).count) * size + pillGap }
+
+    /// The button at `x`, in the strip's own coordinates.
+    public static func button(at x: CGFloat, refresh: Bool) -> Button? {
+        shown(refresh: refresh).first { x >= left(of: $0) && x < left(of: $0) + size }
     }
 }
 

@@ -63,3 +63,15 @@ extension OpenBrowserPage {
         }
     }
 }
+
+extension OpenBrowserPage {
+    /// The page's own `document.title`, nil when it couldn't be read (PageTitleAfterLoad).
+    func readDocumentTitle(_ then: @escaping @MainActor (String?) -> Void) {
+        let params = #"{"expression":"document.title","returnByValue":true}"#
+        evaluate(inIsolatedWorld: PageScript.world, params: params) { result, _ in
+            let title = result.flatMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any] }
+                .flatMap { ($0["result"] as? [String: Any])?["value"] as? String }
+            DispatchQueue.main.async { MainActor.assumeIsolated { then(title) } }
+        }
+    }
+}

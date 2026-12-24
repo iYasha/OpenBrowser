@@ -1,0 +1,68 @@
+# A Little Window's address is the browser window's: "domain / Title", and a click on it follows the same settings (Ivan,
+# 24 Dec 2026, not in Arc). As in Arc by default, the click opens the command bar. With "Edit the address in place" on it
+# is edited where it is drawn: Escape puts it back and gives the page the keys, Return loads in the same window. The
+# title goes with "Show page titles in the address bar". The rules are SidebarAddressEditTests and AddressPageTitleTests.
+budget rss=700 stalls50=20
+requires alone an edit ends when its window loses the keys, and another copy's window took them (24 Dec 2026)
+pace 0.5
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "defaultLinkDestination": {"littleWindow": {}}}
+openbrowser://debug?externalURL=${PAGE}?n=before
+expect-log "GET /page.html\?n=before
+until-log openbrowser://debug?littleAddress=state little address state: not editing, command bar closed, .*shows 127\.0\.0\.1 / Fixture before$
+
+# Off: the command bar.
+openbrowser://debug?littleAddress=click
+wait 1
+expect-log little address click: not editing, command bar open,
+openbrowser://debug?littleCard=close
+wait 1
+
+# On: in place, all of the URL, with no command bar.
+openbrowser://debug?editAddressInPlace=on
+wait 1
+openbrowser://debug?littleAddress=click
+wait 1
+expect-log little address click: editing http://127\.0\.0\.1:[0-9]+/page\.html\?n=before, contrast ([5-9]|1[0-9]|2[01]), command bar closed, keys address,
+openbrowser://debug?littleAddress=escape:${PAGE}?n=ignored
+wait 1
+expect-log little address escape: not editing, command bar closed, keys page, shows 127\.0\.0\.1 / Fixture before$
+
+# The pill's empty part is the address too, and Return loads what was typed in this window.
+openbrowser://debug?littleAddress=pill
+wait 1
+expect-log little address pill: editing http://127\.0\.0\.1:[0-9]+/page\.html\?n=before, contrast [0-9]+, command bar closed,
+openbrowser://debug?littleAddress=type:${PAGE}?n=after
+expect-log "GET /page.html\?n=after
+wait 1
+expect-log little address return: not editing, command bar closed,
+until-log openbrowser://debug?littleAddress=state little address state: not editing, command bar closed, keys page, shows 127\.0\.0\.1 / Fixture after$
+openbrowser://debug?littleNav=typed
+expect-log little nav typed: back=1 .*url=.*n=after$
+
+# The panel can swallow the press that brings OpenBrowser forward: the release alone still opens the address.
+openbrowser://debug?littleAddress=release
+wait 1
+expect-log little address release: editing http://127\.0\.0\.1:[0-9]+/page\.html\?n=after,
+openbrowser://debug?littleAddress=escape:ignored
+wait 1
+
+# The selected address reads on a strip that opened light and on one that opened dark, whatever the Mac's appearance.
+openbrowser://debug?systemAppearance=light
+openbrowser://debug?externalURL=${PAGE}?n=light
+until-log openbrowser://debug?littleAddress=state little address state: .*shows 127\.0\.0\.1 / Fixture light$
+openbrowser://debug?littleAddress=click
+wait 1
+expect-log little address click: editing http://127\.0\.0\.1:[0-9]+/page\.html\?n=light, contrast ([5-9]|1[0-9]|2[01]),
+openbrowser://debug?littleAddress=escape:ignored
+openbrowser://debug?systemAppearance=dark
+openbrowser://debug?externalURL=${PAGE}?n=dark
+until-log openbrowser://debug?littleAddress=state little address state: .*shows 127\.0\.0\.1 / Fixture dark$
+openbrowser://debug?littleAddress=click
+wait 1
+expect-log little address click: editing http://127\.0\.0\.1:[0-9]+/page\.html\?n=dark, contrast ([5-9]|1[0-9]|2[01]),
+openbrowser://debug?littleAddress=escape:ignored
+
+# The title is the browser window's setting.
+openbrowser://debug?showPageTitlesInAddressBar=off
+until-log openbrowser://debug?littleAddress=state little address state: .*shows 127\.0\.0\.1$
+reject-log "GET /page.html\?n=ignored

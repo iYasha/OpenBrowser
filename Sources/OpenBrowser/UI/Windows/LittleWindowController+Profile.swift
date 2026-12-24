@@ -80,10 +80,8 @@ extension LittleWindowController {
         return NSPoint(x: window.frame.minX + puzzleMidX, y: window.frame.maxY - 8 - LittleMetrics.controlHeight / 2)
     }
 
-    /// The puzzle piece's centre across the window (LittleToolbarView: 46 pt in from the pill's right end).
-    private var puzzleMidX: CGFloat {
-        (window?.frame.width ?? 0) - LittleMetrics.rightMargin - state.openButtonWidth - LittleMetrics.pillGap - 46
-    }
+    /// The puzzle piece's centre across the window, 0 without a strip (a Peek has none).
+    var puzzleMidX: CGFloat { (shell.toolbarHost as? LittleToolbarView)?.puzzleMidX ?? 0 }
 
     /// Runs extension `id` on this window's page, as its row in a normal window's menu does; its popup hangs under
     /// the puzzle piece, right edges aligned, or from `hangingFrom` (its right edge and top, screen points): a Peek's
@@ -132,11 +130,11 @@ extension LittleWindowController {
         extensionMenuOpen = false
     }
 
-    /// openbrowser://debug?littleExtensions=<label>: the puzzle piece (shown or not), the menu's readout, its frame against
-    /// the window's (x from the left, y down from the top), after `press` (the puzzle's click) or `run=<id>`.
-    /// openbrowser://debug?littleGlyphs: the weights the toolbar's puzzle piece and Copy Link are drawn in (PR #1905).
+    /// openbrowser://debug?littleGlyphs: the weights the strip's puzzle piece and copy-link glyph are drawn in (PR #1905).
     var debugGlyphs: String { (shell.toolbarHost as? LittleToolbarView)?.debugGlyphs ?? "none" }
 
+    /// openbrowser://debug?littleExtensions=<label>: the puzzle piece (shown or not), the menu's readout, its frame against
+    /// the window's (x from the left, y down from the top), after `press` (the puzzle's click) or `run=<id>`.
     func debugExtensions(press: Bool, click: String?, run: String?) -> String {
         var did = ""
         if let click {

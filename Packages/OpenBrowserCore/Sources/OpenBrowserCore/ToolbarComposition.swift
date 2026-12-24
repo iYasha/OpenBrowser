@@ -51,8 +51,8 @@ public struct ToolbarComposition: Equatable, Sendable {
     /// regular, they read thinner than the navigation (#1475), and the bar's own address field already draws its link
     /// medium. Their sizes (14 and 15 pt) stay.
     public static let urlPillGlyphWeight: GlyphWeight = navigationGlyphWeight
-    /// The Little Window's puzzle piece and Copy Link take the address pill's weight, as the main window's buttons do:
-    /// regular, they read thinner than the main toolbar's and the sidebar's (ikoshura, PR #1905).
+    /// The Little Window's puzzle piece takes the address pill's weight, as the main window's buttons do: regular, it read
+    /// thinner than the main toolbar's and the sidebar's (ikoshura, PR #1905).
     public static let littleWindowGlyphWeight: GlyphWeight = urlPillGlyphWeight
 
     /// The weight a button's glyph is drawn in: the toggle and ← → ↻ keep theirs (#1597, #1400), and every other glyph,

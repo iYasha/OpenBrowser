@@ -1,0 +1,30 @@
+# "Show suggestions under the toolbar's address" in a Little Window (Ivan, 24 Dec 2026, not in Arc): on, a click on the
+# address and ⌘L open the command bar with its top on the address pill, the suggestions dropping over the page. Off, it
+# opens in the window as before. It wins over "Edit the address in place", as on the browser window's toolbar.
+budget rss=700 stalls50=20
+pace 0.5
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "editAddressInPlace": true, "defaultLinkDestination": {"littleWindow": {}}}
+openbrowser://debug?externalURL=${PAGE}?n=one
+expect-log "GET /page.html\?n=one
+until-log openbrowser://debug?littleAddress=state little address state: .*shows 127\.0\.0\.1 / Fixture one$
+
+openbrowser://debug?suggestionsUnderToolbarAddress=on
+wait 1
+openbrowser://debug?littleAddress=click
+wait 1
+expect-log little address click: not editing, command bar over the address, keys bar,
+openbrowser://debug?littleCard=close
+wait 1
+openbrowser://action/editURL
+wait 1
+until-log openbrowser://debug?littleAddress=state little address state: not editing, command bar over the address,
+openbrowser://debug?littleCard=close
+wait 1
+
+# Off again: in the window, from ⌘L.
+openbrowser://debug?suggestionsUnderToolbarAddress=off
+wait 1
+openbrowser://action/editURL
+wait 1
+until-log openbrowser://debug?littleAddress=state little address state: not editing, command bar open,
+openbrowser://debug?littleCard=close

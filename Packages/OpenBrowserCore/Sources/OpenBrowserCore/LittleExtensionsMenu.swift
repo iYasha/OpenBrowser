@@ -69,7 +69,8 @@ public enum LittleExtensionsMenu {
 /// What the left of a Little Window's address pill shows (Arc's URLField.Accessory, #1157): the profile indicator
 /// once there is a profile besides Default, else the open padlock on a page that isn't served over https, else the
 /// magnifier. The profile indicator takes the slot the padlock would have, and the padlock then goes in the label,
-/// before the address (URLField.shouldShowInsecureIconInLabel).
+/// before the address (URLField.shouldShowInsecureIconInLabel). OpenBrowser's strip draws the profile indicator alone there
+/// (Ivan, 24 Dec 2026): its address starts with the copy-link glyph, and "Not secure" always stands before the host.
 public enum LittleAddressAccessory: Equatable, Sendable {
     case profileIndicator
     case search
