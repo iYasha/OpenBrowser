@@ -25,6 +25,14 @@ struct ToolbarAddressSuggestionsTests {
         #expect(ToolbarAddressPanel.height(rows: 5, barHeight: 32) == DeveloperBarPanel.height(rows: 5) - 8)
     }
 
+    /// Over a Little Window's address pill the panel is the pill's width, or its usual one over a shorter pill, and never
+    /// past the window's edge.
+    @Test func overALittleWindowsPillThePanelStaysInTheWindow() {
+        #expect(ToolbarAddressPanel.width(pill: 620, usual: 500, room: 820) == 620)
+        #expect(ToolbarAddressPanel.width(pill: 260, usual: 500, room: 640) == 500)
+        #expect(ToolbarAddressPanel.width(pill: 214, usual: 500, room: 330) == 330)
+    }
+
     /// On, a click on the toolbar's address goes to the panel, also where "Edit the address in place" is on (the panel edits
     /// in place too, and lists suggestions) and on the developer bar. Off, nothing changes.
     @Test func aClickOnTheToolbarAddressOpensThePanel() {

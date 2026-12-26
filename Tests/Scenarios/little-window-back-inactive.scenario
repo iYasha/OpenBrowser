@@ -18,7 +18,7 @@ openbrowser://debug?littleCard=go:${PAGE}?n=second
 expect-log "GET /page.html\?n=second
 wait 2
 openbrowser://debug?littleNav=second
-expect-log little nav second: back=1 pillX=113 .*url=.*n=second$
+expect-log little nav second: back=1 pillX=173 .*url=.*n=second$
 
 # Nothing of OpenBrowser's is key; the Little Window in front still takes the actions.
 openbrowser://debug?deactivate=away
@@ -27,4 +27,4 @@ expect-log deactivated away: active=[01] key=0 little=1
 openbrowser://action/goBack
 wait 2
 openbrowser://debug?littleNav=back
-expect-log little nav back: back=0 pillX=83 .*url=.*n=typed$
+expect-log little nav back: back=0 pillX=173 .*url=.*n=typed$

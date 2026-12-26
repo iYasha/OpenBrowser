@@ -12,6 +12,7 @@ import SwiftUI
 /// 2026 (docs/arc-reverse-engineering.md, "Little Arc"): a 46pt strip with
 /// muted traffic lights, one full-width search pill, and a split
 /// "Open in <Space> ⌘O | ⌄" button; the page fills the rest, inside the window's rim.
+/// OpenBrowser's strip has the browser window's ← → ↻ and address in that pill's place (LittleToolbarView).
 /// Arc 1.172.1 (10 Nov 2026) changed the strip's colour, the pill's address and the "Open in"
 /// menu's sizes; those come from its captures (#329, #330, #331).
 @MainActor
@@ -19,6 +20,8 @@ import SwiftUI
 final class LittleWindowState {
     var url = ""
     var title = ""
+    /// Whether the document showing now gave `title`: a new one has none until it says so (PageTitleAfterLoad).
+    var titleIsCurrent = false
     var canGoBack = false
     var canGoForward = false
     var isLoading = false
@@ -36,13 +39,9 @@ final class LittleWindowState {
     /// Pointer hover, tracked by AppKit (SwiftUI's onHover sleeps while the
     /// Chrome page window, a child, is the key window).
     var hover: LittleHover = .none
-    /// Width of the "Open in" button, reported by LittleToolbarView for hit-testing.
-    var openButtonWidth: CGFloat = 160
-    /// Width of the profile chip (0 = hidden), reported the same way.
-    var profileChipWidth: CGFloat = 0
     /// The button has its ⌄ only while there is another space to pick (Arc 1.172.1, #331).
     var showsChevron = true
-    /// The window waits for the page's first response: the address pill keeps its magnifier (#330).
+    /// The window waits for the page's first response: the address shows no "Not secure" (#330) and no title yet.
     var awaitsFirstResponse = false
     /// The extensions the page's profile lists: the puzzle piece shows only while there is one (#1157).
     var extensionCount = 0
@@ -54,12 +53,17 @@ final class LittleWindowState {
     init(targetSpaceID: UUID) { self.targetSpaceID = targetSpaceID }
 }
 
-enum LittleHover { case none, back, pill, profile, puzzle, link, open, chevron }
+/// What is under the pointer on the strip; `nav` is ← → ↻, which have their own hover and tips.
+enum LittleHover { case none, nav, pill, profile, puzzle, open, chevron }
 
 /// What the strip needs AppKit to do.
 @MainActor
 final class LittleWindowActions {
-    var openCommandBar: () -> Void = {}
+    /// A click on the address, and what Return in it was given.
+    var editAddress: () -> Void = {}
+    var commitAddress: (String) -> Void = { _ in }
+    /// The address is no longer edited in place.
+    var addressEditEnded: () -> Void = {}
     var copyURL: () -> Void = {}
     var promote: (UUID?) -> Void = { _ in }
     var togglePopup: () -> Void = {}
@@ -69,8 +73,9 @@ final class LittleWindowActions {
     var toggleExtensions: () -> Void = {}
     /// A two-finger swipe over the address bar let go (#495).
     var swipe: (LittleBarSwipe.Direction) -> Void = { _ in }
-    /// The strip's Back arrow clicked (it shows only with a page behind): the page goes back.
     var goBack: () -> Void = {}
+    var goForward: () -> Void = {}
+    var reload: () -> Void = {}
 }
 
 /// Arc's Little Arc chrome, measured at 2x (window 1688×1010, profile "default").
@@ -80,8 +85,7 @@ enum LittleMetrics {
     static let pillGap: CGFloat = 10            // pill → button
     static let rightMargin: CGFloat = 7
     static let chevronWidth: CGFloat = 29
-    /// From the pill's left end to the profile chip's: the left slot the magnifier and the padlock's tile take
-    /// (Arc's URLField.Accessory, #1157), 4 pt in as the padlock's tile.
+    /// From the pill's left end to the profile chip's (Arc's URLField.Accessory, #1157).
     static let profileChipLeading: CGFloat = 4
     /// Arc's window corners; used when the system radius can't be read (see LittleWindow).
     static let cornerRadius: CGFloat = 10
@@ -434,10 +438,7 @@ final class LittleWindowController: NSWindowController, NSWindowDelegate, @preco
             let bar = PeekBarView(state: state)
             bar.onBack = { [weak self] in self?.browser?.goBack() }
             bar.onForward = { [weak self] in self?.browser?.goForward() }
-            bar.onReload = { [weak self] in
-                guard let b = self?.browser else { return }
-                if b.showsPageLoading { b.stopLoading() } else { b.reload() }
-            }
+            bar.onReload = { [weak self] in self?.reloadOrStop() }
             bar.onEditURL = { [weak self] in self?.openCommandBar() }
             bar.onCopy = { [weak self] in self?.copyURL() }
             shell.setPeekBar(bar)
@@ -462,11 +463,6 @@ final class LittleWindowController: NSWindowController, NSWindowDelegate, @preco
             self.scheduleTooltip(for: h)
         }
         shell.onPointer = { [weak self] p in self?.barPointerMoved(to: p) }
-        shell.openButtonWidth = { [weak self] in self?.state.openButtonWidth ?? 160 }
-        shell.profileChipWidth = { [weak self] in self?.state.profileChipWidth ?? 0 }
-        shell.showsChevron = { [weak self] in self?.state.showsChevron ?? true }
-        shell.showsPuzzle = { [weak self] in LittleExtensionsMenu.showsButton(extensions: self?.state.extensionCount ?? 0) }
-        shell.showsBack = { [weak self] in LittleNavButtons.showsBack(canGoBack: self?.state.canGoBack ?? false) }
         if parent != nil {
             // A Peek is part of its window: no minimizing or zooming it on its own.
             window.isMovableByWindowBackground = false
@@ -498,7 +494,9 @@ final class LittleWindowController: NSWindowController, NSWindowDelegate, @preco
             shell.handoffBanner = banner
         }
 
-        actions.openCommandBar = { [weak self] in self?.openCommandBar() }
+        actions.editAddress = { [weak self] in self?.editAddress() }
+        actions.commitAddress = { [weak self] in self?.commitAddress($0) }
+        actions.addressEditEnded = { [weak self] in self?.addressEditEnded() }
         actions.copyURL = { [weak self] in self?.copyURL() }
         actions.promote = { [weak self] sid in self?.promote(to: sid) }
         actions.togglePopup = { [weak self] in self?.togglePopup() }
@@ -513,8 +511,10 @@ final class LittleWindowController: NSWindowController, NSWindowDelegate, @preco
             case .forward: self?.browser?.goForward()
             }
         }
-        // The strip's Back shows only with a page behind (LittleNavButtons), so it never closes the window.
+        // The strip's Back is dimmed with no page behind (LittleNavButtons), so it never closes the window.
         actions.goBack = { [weak self] in self?.browser?.goBack() }
+        actions.goForward = { [weak self] in self?.browser?.goForward() }
+        actions.reload = { [weak self] in self?.reloadOrStop() }
 
         commandPanel = CommandBarPanel()
         commandHost = CommandBarView(controller: commandBar, favicons: app.favicons)
@@ -569,6 +569,7 @@ final class LittleWindowController: NSWindowController, NSWindowDelegate, @preco
             openedURL = initialURL
             state.url = initialURL == "about:blank" ? "" : initialURL
             state.title = adoptedBrowser.currentTitle
+            state.titleIsCurrent = !state.title.isEmpty
             if !state.title.isEmpty { window.title = state.title }
         } else {
             if let opener {
@@ -969,31 +970,27 @@ final class LittleWindowController: NSWindowController, NSWindowDelegate, @preco
     private func scheduleTooltip(for h: LittleHover) {
         tooltipTimer?.invalidate()
         hideTooltip()
-        let spec: (String, [String])? = switch h {
-        case .back: (L10n.tr("Go Back"), ["⌘", "["])
-        case .puzzle: (L10n.tr("Extensions"), [])
-        case .link: (L10n.tr("Copy URL"), ["⇧", "⌘", "C"])
-        case .chevron: (L10n.tr("More Spaces"), [])
+        let text: String? = switch h {
+        case .puzzle: L10n.tr("Extensions")
+        case .chevron: L10n.tr("More Spaces")
         default: nil
         }
-        guard let spec else { return }
+        guard let text else { return }
         tooltipTimer = Timer.scheduledTimer(withTimeInterval: 0.4, repeats: false) { [weak self] _ in
-            Task { @MainActor in self?.showTooltip(spec.0, caps: spec.1, for: h) }
+            Task { @MainActor in self?.showTooltip(text, for: h) }
         }
     }
 
-    private func showTooltip(_ text: String, caps: [String], for h: LittleHover) {
+    private func showTooltip(_ text: String, for h: LittleHover) {
         guard let window, state.hover == h, popup == nil, !commandBar.isOpen else { return }
         let panel = LittleTooltipPanel()
-        let tip = LittleTooltipView(text: text, caps: caps)
+        let tip = LittleTooltipView(text: text)
         let size = tip.frame.size
         panel.contentView = tip
         let w = window.frame.width
         // Centred under the control; the chevron tip hugs the right edge like Arc's.
         let cx: CGFloat = switch h {
-        case .back: LittleNavButtons.backLeft + LittleNavButtons.size / 2
-        case .puzzle: w - LittleMetrics.rightMargin - state.openButtonWidth - LittleMetrics.pillGap - 46
-        case .link: w - LittleMetrics.rightMargin - state.openButtonWidth - LittleMetrics.pillGap - 15
+        case .puzzle: puzzleMidX
         default: w - LittleMetrics.rightMargin - LittleMetrics.chevronWidth / 2
         }
         var x = window.frame.minX + cx - size.width / 2

@@ -902,7 +902,7 @@ final class PaneToolbarView: NSView {
             // the text you clicked stays where it was instead of jumping to the bar's left end.
             let shown = urlButton.width(fitting: max(0, b - a))
             let f = ToolbarAddressPlacement.frame(shown: shown, full: urlButton.editingWidth, editing: urlButton.isEditing,
-                                                  barWidth: bounds.width, leftEnd: a, rightStart: b, copyWidth: urlButton.engineLead + urlButton.lead)
+                                                  barWidth: bounds.width, leftEnd: a, rightStart: b, copyWidth: urlButton.copyWidth)
             urlButton.frame = NSRect(x: f.x, y: (h - 28) / 2, width: f.width, height: 28)
         case .developer:
             // Arc's address field (contentPanelTextField) runs from its 8 pt lead to 7 pt before
@@ -1353,6 +1353,8 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
     /// Developer mode: the first edit hands the text and its caret to the suggestions panel over the bar (#1736).
     var onSuggest: (String, Int) -> Void = { _, _ in }
     var selection = NSColor.selectedTextBackgroundColor
+    /// The selected text's ink, the address's own when nil.
+    var selectedInk: NSColor?
     private var field: NSTextField?
     /// The tab the bar shows, and what an edit left on the bar when the keys went elsewhere (Arc, #1736).
     private var tabID: UUID?
@@ -1391,7 +1393,7 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
     private var compassLit = false { didSet { if compassLit != oldValue { refreshFill() } } }
     private static let compassStep: CGFloat = 22
     /// Where the copy glyph's box starts: after the compass, on a page Safari's engine plays.
-    fileprivate var engineLead: CGFloat { split && engine != nil ? Self.compassStep : 0 }
+    private var engineLead: CGFloat { split && engine != nil ? Self.compassStep : 0 }
 
     /// The bar's glyph and address in window coordinates, for the panel ⌘L opens over them (#663 follow-up; any bar's with
     /// ToolbarAddressPanel), and the address's font.
@@ -1415,7 +1417,17 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
         }
     }
     fileprivate var addressMidX: CGFloat { addressFill.frame.midX }
-    fileprivate var lead: CGFloat { showsCopy ? Self.pillStart : 0 }
+    private var lead: CGFloat { showsCopy ? Self.pillStart : 0 }
+    /// What stands before the address's own pill, for ToolbarAddressPlacement: the compass and the copy glyph.
+    var copyWidth: CGFloat { engineLead + lead }
+    /// "Not secure" before the host, on the Little Window's address: the browser window's toolbar has no mark (#330).
+    private let notSecureMark = NSImageView()
+    var showsNotSecure: Bool { !notSecureMark.isHidden }
+    private static let notSecureBox: CGFloat = 14
+    /// The mark and the 4 pt after it.
+    var notSecureWidth: CGFloat { showsNotSecure ? Self.notSecureBox + 4 : 0 }
+    /// The ink the host is drawn in, for scenarios.
+    var shownInk: NSColor { ink }
     private enum Region { case none, engine, copy, address, site }
     private var region = Region.none { didSet { if region != oldValue { refreshFill(animated: true) } } }
     private let copyFill = NSView()
@@ -1452,6 +1464,11 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
         content.wantsLayer = true
         content.addSubview(compass)
         content.addSubview(icon)
+        notSecureMark.image = SidebarSymbols.image(NotSecureMark.symbol(.littleWindow), size: CGFloat(NotSecureMark.pointSize(.littleWindow)),
+                                                   weight: .semibold)
+        notSecureMark.imageScaling = .scaleNone
+        notSecureMark.isHidden = true
+        content.addSubview(notSecureMark)
         content.addSubview(label)
         content.addSubview(titleLabel.view)
         addSubview(content)
@@ -1461,7 +1478,7 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
         addSubview(copyTip)
         addSubview(compassTip)
         for v in [compass, compassFill, compassTip] as [NSView] { v.isHidden = true }
-        for v in [icon, label, titleLabel.view, compass] as [NSView] { v.setAccessibilityElement(false) }
+        for v in [icon, notSecureMark, label, titleLabel.view, compass] as [NSView] { v.setAccessibilityElement(false) }
     }
 
     required init?(coder: NSCoder) { fatalError() }
@@ -1488,7 +1505,7 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
 
     override func isAccessibilityElement() -> Bool { field == nil }
     override func accessibilityRole() -> NSAccessibility.Role? { .button }
-    override func accessibilityLabel() -> String? { ControlAccessibility.addressName(url) }
+    override func accessibilityLabel() -> String? { ControlAccessibility.addressName(url, notSecure: showsNotSecure) }
     override func accessibilityPerformPress() -> Bool {
         guard field == nil else { return false }
         action()
@@ -1539,7 +1556,7 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
     func idealWidth(withCopy: Bool) -> CGFloat {
         let text = label.attributedStringValue.size().width
         let start = Self.textStart - (withCopy ? 0 : Self.pillStart)
-        return ceil(split ? engineLead + start + text + Self.pillPad : 10 + iconWidth + 7 + text + 10)
+        return ceil(split ? engineLead + start + notSecureWidth + text + Self.pillPad : 10 + iconWidth + 7 + text + 10)
     }
 
     /// As wide as the field an edit in place opens: the whole URL, as `beginEditing` puts it in, and room for the caret.
@@ -1557,11 +1574,14 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
         return label.stringValue + titleLabel.shownText
     }
 
-    /// `engine`: the service Safari's engine plays the page for, for the compass (nil: none).
+    /// `engine`: the service Safari's engine plays the page for, for the compass (nil: none). `notSecure`: the colour of the
+    /// "Not secure" mark before the host (nil: none).
     func show(lead: String = "", host: String, path: String, titleSuffix: String = "", url: String, developer: Bool, fg: NSColor, fgDim: NSColor, hover: NSColor,
-              copyHover: NSColor, tabID: UUID? = nil, engine: String? = nil) {
+              copyHover: NSColor, tabID: UUID? = nil, engine: String? = nil, notSecure: NSColor? = nil) {
         self.developer = developer
         self.engine = developer ? nil : engine
+        notSecureMark.isHidden = notSecure == nil
+        notSecureMark.contentTintColor = notSecure
         for v in [compass, compassFill, compassTip] as [NSView] { v.isHidden = self.engine == nil }
         if let engine = self.engine {
             compass.image = SidebarSymbols.image("safari", size: 13, weight: .medium)
@@ -1627,7 +1647,9 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
             let nudge: CGFloat = window?.backingScaleFactor == 2 ? 0.5 : 0
             icon.frame = NSRect(x: e + nudge, y: -nudge, width: box, height: h)
             let lh = label.intrinsicContentSize.height
-            let textStart = lead + Self.textStart - Self.pillStart
+            let markX = lead + Self.textStart - Self.pillStart, mark = Self.notSecureBox
+            notSecureMark.frame = NSRect(x: markX, y: (h - mark) / 2, width: mark, height: mark)
+            let textStart = markX + notSecureWidth
             let room = max(0, bounds.width - textStart - Self.pillPad)
             label.frame = NSRect(x: textStart - SidebarText.inset, y: (h - lh) / 2,
                                  width: room + 2 * SidebarText.inset, height: lh)
@@ -1674,6 +1696,20 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
         let r = f.currentEditor()?.selectedRange ?? NSRange(location: NSNotFound, length: 0)
         let all = r.location == 0 && r.length == (f.stringValue as NSString).length
         return "editing \(f.stringValue), " + (all ? "selected all" : r.length == 0 ? "caret \(r.location)" : "selected \(r.location)+\(r.length)")
+    }
+
+    /// Scenarios: the contrast of the selected text on its selection, as this view's appearance draws them.
+    var debugSelectionContrast: Double {
+        guard let editor = field?.currentEditor() as? NSTextView else { return 0 }
+        var ratio = 0.0
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            func rgb(_ key: NSAttributedString.Key) -> (Double, Double, Double) {
+                let c = (editor.selectedTextAttributes[key] as? NSColor)?.usingColorSpace(.sRGB) ?? .clear
+                return (c.redComponent, c.greenComponent, c.blueComponent)
+            }
+            ratio = AskOnPageTone.contrast(rgb(.foregroundColor), rgb(.backgroundColor))
+        }
+        return ratio
     }
 
     /// Scenarios (#1736): typing `text` where the caret is.
@@ -1768,7 +1804,7 @@ final class ToolbarURLButton: NSView, NSTextFieldDelegate {
         tip.isHidden = true
         window.makeKey()
         window.makeFirstResponder(f)
-        editorTint.apply(to: f, selection: [.backgroundColor: selection, .foregroundColor: ink], caret: ink)
+        editorTint.apply(to: f, selection: [.backgroundColor: selection, .foregroundColor: selectedInk ?? ink], caret: ink)
         alignInk(f, rest: restInk)
         if developer, let click, let editor = f.currentEditor() as? NSTextView {
             editor.setSelectedRange(NSRange(location: caretIndex(editor, at: click), length: 0))

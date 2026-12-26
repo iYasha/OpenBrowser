@@ -113,39 +113,37 @@ struct LittleWindowBackTests {
     }
 }
 
-/// The Back arrow in a Little Window's strip: when it shows and where the pill goes, as in Arc's Little Arc.
+/// ← → ↻ in a Little Window's strip, the browser window's own (Ivan, 24 Dec 2026): always there, so the address
+/// never moves as history comes and goes.
 struct LittleNavButtonsTests {
-    /// Arc shows Back only while the page has one behind: a first page has no arrow, so nothing in the strip
-    /// closes the window there.
-    @Test func backShowsOnlyWithAPageBehind() {
-        #expect(!LittleNavButtons.showsBack(canGoBack: false))
-        #expect(LittleNavButtons.showsBack(canGoBack: true))
+    @Test func backForwardAndRefreshStandInTheBrowserWindowsOrder() {
+        #expect(LittleNavButtons.shown(refresh: true) == [.back, .forward, .refresh])
+        #expect(LittleNavButtons.shown(refresh: false) == [.back, .forward])
     }
 
-    /// Arc's pill starts at x 83 with no arrow and moves to 5 pt after Back once it shows (x 113).
-    @Test func thePillMovesAsArcsDoes() {
-        #expect(LittleNavButtons.pillLeft(showsBack: false) == 83)
-        #expect(LittleNavButtons.pillLeft(showsBack: true) == 113)
-        #expect(LittleNavButtons.pillLeft(showsBack: true) == LittleNavButtons.backLeft + LittleNavButtons.size + 5)
+    /// 30 pt squares edge to edge from x 78, clear of the traffic lights (the last at x 61, 12 pt wide).
+    @Test func theyFollowTheTrafficLights() {
+        #expect(LittleNavButtons.left(of: .back) == 78)
+        #expect(LittleNavButtons.left(of: .forward) == 108)
+        #expect(LittleNavButtons.left(of: .refresh) == 138)
+        #expect(LittleNavButtons.left(of: .back) > 61 + 6)
     }
 
-    /// A point is on Back only while it shows; with no arrow the same x is the strip, not a button.
-    @Test func aPointIsOnBackOnlyWhileItShows() {
-        let back = LittleNavButtons.backLeft, size = LittleNavButtons.size
-        #expect(LittleNavButtons.isOnBack(back, showsBack: true))
-        #expect(LittleNavButtons.isOnBack(back + size - 1, showsBack: true))
-        #expect(!LittleNavButtons.isOnBack(back - 1, showsBack: true))
-        #expect(!LittleNavButtons.isOnBack(back + size, showsBack: true))
-        #expect(!LittleNavButtons.isOnBack(back + size / 2, showsBack: false))
+    /// The address starts 5 pt after the last button.
+    @Test func theAddressFollowsTheLastButton() {
+        #expect(LittleNavButtons.pillLeft(refresh: true) == 173)
+        #expect(LittleNavButtons.pillLeft(refresh: false) == 143)
     }
 
-    /// Arc's measures: Back's 30 pt square from x 78, clear of the traffic lights (the last at x 61, 12 pt wide),
-    /// its chevron near x 93.5.
-    @Test func backSitsWhereArcsDoes() {
-        #expect(LittleNavButtons.size == 30)
-        #expect(LittleNavButtons.backLeft == 78)
-        #expect(LittleNavButtons.backLeft > 61 + 6)
-        #expect(abs(LittleNavButtons.backLeft + LittleNavButtons.size / 2 - 93.5) <= 1)
+    @Test func aPointIsOnTheButtonDrawnThere() {
+        #expect(LittleNavButtons.button(at: 77, refresh: true) == nil)
+        #expect(LittleNavButtons.button(at: 78, refresh: true) == .back)
+        #expect(LittleNavButtons.button(at: 107, refresh: true) == .back)
+        #expect(LittleNavButtons.button(at: 108, refresh: true) == .forward)
+        #expect(LittleNavButtons.button(at: 167, refresh: true) == .refresh)
+        #expect(LittleNavButtons.button(at: 168, refresh: true) == nil)
+        // Without ↻ its place is the strip's, then the address's.
+        #expect(LittleNavButtons.button(at: 140, refresh: false) == nil)
     }
 }
 

@@ -50,10 +50,9 @@ struct ControlAccessibilityTests {
         #expect(ControlAccessibility.addressName("example.com", notSecure: true) == "Address, example.com, Not Secure")
     }
 
-    /// The Little Window's controls have no tips: their names are Little Arc's labels.
+    /// The Little Window's own controls are named by Little Arc's labels.
     @Test
     func theLittleWindowsControlsAreNamed() {
-        #expect(ControlAccessibility.littleCopyLinkName == "Copy Link")
         #expect(ControlAccessibility.littleExtensionsName == "Extensions")
         #expect(ControlAccessibility.littleOpenName(space: "Studio") == "Open in Studio")
         #expect(ControlAccessibility.littleMoveName == "Open in Another Space")

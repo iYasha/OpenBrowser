@@ -7,93 +7,39 @@ private extension NSColor {
     convenience init(_ wash: LittleChromeTones.Wash) { self.init(white: wash.white, alpha: wash.alpha) }
 }
 
-/// The strip's controls, drawn by AppKit: the address pill (search glyph, centred URL, the
-/// extensions and copy-link icons) and the "Open in <Space> ⌘O | ⌄" button. Hover comes from
-/// the shell's tracking (`state.hover`); clicks land here. They work on the first click even
-/// when the page window holds key status, and only the empty parts of the strip drag the
-/// window (a press on the pill or the button must not start a window-move session).
+/// The strip's controls, drawn by AppKit: the browser window's ← → ↻, its address ("domain / Title" with the copy-link
+/// glyph) centred in a pill with the profile indicator and the extensions icon at its ends, and the "Open in <Space> ⌘O | ⌄"
+/// button. A deviation from Arc (Ivan, 24 Dec 2026): Little Arc has Back alone, and the host with a magnifier.
+/// Clicks land here and go on to the control under them. They work on the first click even when the page window holds key
+/// status, and only the empty parts of the strip drag the window (a press on the pill or a button must not start a
+/// window-move session).
 @MainActor
 final class LittleToolbarView: NSView {
     private let state: LittleWindowState
     private let actions: LittleWindowActions
     private let store: SidebarStore
     private let gradient = CAGradientLayer()
-    /// A button to VoiceOver ("Address, <host>"), as the toolbar's address is, pressed as a click on it (F4).
-    private let pill = AccessibleControlView()
-    /// The magnifier, or the open padlock for a page that isn't served over https (#330).
-    private let search = NSImageView()
-    private var isInsecure = false
-    /// The open padlock before the address, when the profile indicator holds the left slot (#1157).
-    private let labelPadlock = NSImageView()
-    private var showsProfile = false
-    /// For `openbrowser://debug?littleShown`: whether the strip is drawn as light, the traffic lights' appearance, the
-    /// address's colour, the strip's gradient ends and the space name's colour as drawn (#549), the padlock and the
-    /// pill's text.
-    var debugReadout: String {
-        func hex(_ c: Any?) -> String {
-            guard let c, CFGetTypeID(c as CFTypeRef) == CGColor.typeID else { return "-" }
-            return NSColor(cgColor: c as! CGColor).map { Color(nsColor: $0).hexString } ?? "-"
-        }
-        let label = openLabel.attributedStringValue
-        let name = label.length > 0 ? label.attribute(.foregroundColor, at: label.length - 1, effectiveRange: nil) as? NSColor : nil
-        let lights = window?.standardWindowButton(.closeButton)?.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua])
-        return "light=\(tones?.light == true ? 1 : 0) buttons=\(lights == .aqua ? "light" : lights == .darkAqua ? "dark" : "-") "
-            + "text=\(urlLabel.textColor.map { Color(nsColor: $0).hexString } ?? "-") "
-            + "gradient=\(hex(gradient.colors?.first))-\(hex(gradient.colors?.last)) name=\(name.map { Color(nsColor: $0).hexString } ?? "-") "
-            + "padlock=\(isInsecure ? 1 : 0) address=\(urlLabel.stringValue)"
-    }
-    /// For `openbrowser://debug?littleExtensions`: the pill's left slot (#1157): the profile indicator's x and width in the
-    /// pill (- when hidden), the magnifier or padlock there, the padlock before the address, and the puzzle piece's x.
-    var debugAccessory: String {
-        layoutSubtreeIfNeeded()
-        let chip = profileChip.isHidden ? "-" : "\(Int(profileChip.frame.minX)),\(Int(profileChip.frame.width))"
-        let address = urlLabel.frame.minX + SidebarText.inset
-        return "chip=\(chip) slot=\(search.isHidden ? "none" : isInsecure ? "padlock" : "magnifier") "
-            + "labelPadlock=\(labelPadlock.isHidden ? 0 : 1) chipLeftOfAddress=\(!profileChip.isHidden && profileChip.frame.maxX <= address ? 1 : 0) "
-            + "puzzleX=\(puzzle.isHidden ? "-" : "\(Int(puzzle.frame.midX))")"
-    }
-    /// For `openbrowser://debug?littleNav`: whether the Back arrow shows, where the pill starts, and whether a press on Back would
-    /// move the window instead (it must not: the mouse up would never reach it).
-    var debugNav: String {
-        let moves = !back.isHidden && isOverControl?(NSPoint(x: back.frame.midX, y: back.frame.midY)) != true
-        return "back=\(back.isHidden ? 0 : 1) pillX=\(Int(pill.frame.minX)) pressMoves=\(moves ? 1 : 0)"
-    }
-
-    /// openbrowser://debug?littleNav=…&click=back: a mouse up where Back sits (x 78…108), through the bar's own mouseUp, whether
-    /// it shows or not.
-    func debugClickBack() -> Bool {
-        layoutSubtreeIfNeeded()
-        guard let window else { return false }
-        let at = convert(NSPoint(x: LittleNavButtons.backLeft + LittleNavButtons.size / 2, y: pill.frame.midY), to: nil)
-        guard let up = NSEvent.mouseEvent(with: .leftMouseUp, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                                          windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 0)
-        else { return false }
-        mouseUp(with: up)
-        return true
-    }
-    /// For `openbrowser://debug?littleGlyphs`: the weights the puzzle piece and Copy Link are drawn in (PR #1905).
-    var debugGlyphs: String { "puzzle=\(puzzle.weight.rawValue) link=\(link.weight.rawValue)" }
-    /// The colours the strip is drawn in, from the page's colour and the Mac's appearance.
-    private var tones: LittleChromeTones?
-    /// Told the strip's colours, for the window behind the page's rim and its traffic lights; at once when set.
-    var onStrip: ((LittleChromeTones) -> Void)? { didSet { if let tones { onStrip?(tones) } } }
-    private let urlLabel = NSTextField.sidebarLabel(size: 13)
+    private let nav: [LittleNavButtons.Button: ToolbarGlyphButton] = [.back: .init(), .forward: .init(), .refresh: .init()]
+    private let pill = NSView()
+    private let address = ToolbarURLButton()
+    /// The site as the address reads it, without the title.
+    private var host = ""
     private let puzzle = LittleIconView(symbol: "puzzlepiece.extension", size: 15, weight: ToolbarComposition.littleWindowGlyphWeight)
-    private let link = LittleIconView(symbol: "link", size: 14, weight: ToolbarComposition.littleWindowGlyphWeight)
     private let profileChip = LittleProfileChip()
-    /// Back, left of the pill while the page has one behind (`LittleNavButtons`): an 11 pt chevron, 6 × 9.75 pt of ink
-    /// as Arc's 6 × 9.5.
-    private let back = LittleIconView(symbol: "chevron.left", size: 11, weight: ToolbarComposition.littleWindowGlyphWeight)
     private let openButton = NSView()
     private let openPart = AccessibleControlView()
     private let openLabel = NSTextField.sidebarLabel(size: 13, weight: .medium)
+    /// "Open in <Space>", and "Open" on a narrow strip (LittleStripRoom).
+    private var openTitle = NSAttributedString(), shortOpenTitle = NSAttributedString()
     private let badge = NSView()
     private let badgeLabel = NSTextField.sidebarLabel(size: 11, weight: .medium)
     private let divider = NSView()
     private let chevronPart = AccessibleControlView()
     private let chevron = NSImageView()
-    /// Asked by the shell: does a press here hit a control (else it moves the window)?
-    var isOverControl: ((NSPoint) -> Bool)?
+    /// The colours the strip is drawn in, from the Mac's appearance as the window opened.
+    private var tones: LittleChromeTones?
+    /// Told the strip's colours, for the window behind the page's rim and its traffic lights; at once when set.
+    var onStrip: ((LittleChromeTones) -> Void)? { didSet { if let tones { onStrip?(tones) } } }
 
     init(state: LittleWindowState, actions: LittleWindowActions, store: SidebarStore) {
         self.state = state
@@ -104,25 +50,25 @@ final class LittleToolbarView: NSView {
         gradient.startPoint = CGPoint(x: 0, y: 0.5)
         gradient.endPoint = CGPoint(x: 1, y: 0.5)
         layer?.insertSublayer(gradient, at: 0)
+        for b in LittleNavButtons.Button.allCases { addSubview(nav[b]!) }
+        nav[.back]!.action = { [weak self] in self?.actions.goBack() }
+        nav[.forward]!.action = { [weak self] in self?.actions.goForward() }
+        nav[.refresh]!.action = { [weak self] in self?.actions.reload() }
         pill.wantsLayer = true
-        pill.layer?.cornerRadius = 8
+        pill.layer?.cornerRadius = Self.pillRadius
         pill.layer?.cornerCurve = .continuous
         addSubview(pill)
-        addSubview(back)
-        search.wantsLayer = true
-        search.layer?.cornerRadius = 5
-        search.layer?.cornerCurve = .continuous
-        search.imageScaling = .scaleNone
-        showSecurity(insecure: false)
-        pill.addSubview(search)
-        urlLabel.alignment = .center
-        pill.addSubview(urlLabel)
-        labelPadlock.imageScaling = .scaleNone
-        labelPadlock.isHidden = true
-        pill.addSubview(labelPadlock)
-        pill.addSubview(puzzle)
-        pill.addSubview(link)
+        address.selectedInk = .selectedTextColor
+        address.action = { [weak self] in self?.actions.editAddress() }
+        address.onCopy = { [weak self] in self?.actions.copyURL() }
+        address.onCommit = { [weak self] in self?.actions.commitAddress($0) }
+        address.onEditingChange = { [weak self] editing in
+            self?.needsLayout = true
+            if !editing { self?.actions.addressEditEnded() }
+        }
         pill.addSubview(profileChip)
+        pill.addSubview(address)
+        pill.addSubview(puzzle)
         openButton.wantsLayer = true
         openButton.layer?.cornerRadius = 7
         openButton.layer?.cornerCurve = .continuous
@@ -144,11 +90,8 @@ final class LittleToolbarView: NSView {
         chevron.imageScaling = .scaleNone
         chevronPart.addSubview(chevron)
         openButton.addSubview(chevronPart)
-        // The pill's parts and "Open in" were drawn views the strip's mouseUp routes clicks to: VoiceOver read the
-        // glyphs as images ("unlock", "link") and the button as text, and pressed none of them (F4).
-        pill.axPress = { [weak self] in self?.actions.openCommandBar(); return self != nil }
-        link.axName = ControlAccessibility.littleCopyLinkName
-        link.axPress = { [weak self] in self?.actions.copyURL(); return self != nil }
+        // The puzzle piece and "Open in" were drawn views the strip's mouseUp routes clicks to: VoiceOver read the
+        // glyphs as images and the button as text, and pressed none of them (F4).
         puzzle.axName = ControlAccessibility.littleExtensionsName
         puzzle.axPress = { [weak self] in self?.actions.toggleExtensions(); return self != nil }
         openPart.axPress = { [weak self] in
@@ -163,65 +106,107 @@ final class LittleToolbarView: NSView {
         }
         chevronPart.axName = ControlAccessibility.littleMoveName
         chevronPart.axPress = { [weak self] in self?.actions.togglePopup(); return self != nil }
-        for image in [search, labelPadlock, chevron] { AccessibleControlView.hideFromAccessibility(image) }
-        observe()
+        AccessibleControlView.hideFromAccessibility(chevron)
+        sync()
     }
 
     required init?(coder: NSCoder) { fatalError() }
 
     override var isFlipped: Bool { true }
 
-    private func observe() {
-        let (url, hover, popupOpen, space, spaces, profile, waiting, tones, extensions, extensionsOpen, pageBehind) = withObservationTracking {
-            (state.url, state.hover, state.popupOpen, store.space(state.targetSpaceID) ?? store.focusedSpace, store.spaceOrder.count,
-             // Arc's shouldShowProfileIndicators: only once there is a profile besides Default.
-             store.profiles.isEmpty ? nil : store.profileName(state.profileID), state.awaitsFirstResponse,
-             state.chromeTones(store: store), state.extensionCount, state.extensionsOpen, state.canGoBack)
-        } onChange: { [weak self] in
-            Task { @MainActor in self?.observe() }
-        }
+    // MARK: What it shows
+
+    private struct Shown {
+        var url: String, title: String, waiting: Bool
+        var canGoBack: Bool, canGoForward: Bool, isLoading: Bool
+        var hover: LittleHover, popupOpen: Bool
+        var space: Space, showsChevron: Bool
+        /// The page's profile, nil while Default is the only one (Arc's shouldShowProfileIndicators).
+        var profile: String?
+        var showsPuzzle: Bool, extensionsOpen: Bool
+        var tones: LittleChromeTones, settings: AppSettings
+    }
+
+    private let observation = ObservationGate()
+    private var refreshTracker = RefreshButton.Tracker()
+    private var refreshRecheck: DispatchWorkItem?
+
+    private func sync() {
+        apply(observation.track({ read() }) { [weak self] in self?.sync() })
+    }
+
+    private func read() -> Shown {
+        Shown(url: state.url, title: state.titleIsCurrent ? state.title : "", waiting: state.awaitsFirstResponse,
+              canGoBack: state.canGoBack, canGoForward: state.canGoForward, isLoading: state.isLoading,
+              hover: state.hover, popupOpen: state.popupOpen, space: store.space(state.targetSpaceID) ?? store.focusedSpace,
+              showsChevron: LittleMoveMenu.showsChevron(spaces: store.spaceOrder.count),
+              profile: store.profiles.isEmpty ? nil : store.profileName(state.profileID),
+              showsPuzzle: LittleExtensionsMenu.showsButton(extensions: state.extensionCount), extensionsOpen: state.extensionsOpen,
+              tones: state.chromeTones(store: store), settings: store.settings)
+    }
+
+    private func apply(_ m: Shown) {
+        let tones = m.tones
         if tones != self.tones { paint(tones) }
-        let chevronShown = LittleMoveMenu.showsChevron(spaces: spaces)
-        if state.showsChevron != chevronShown { state.showsChevron = chevronShown }
-        divider.isHidden = !chevronShown
-        chevronPart.isHidden = !chevronShown
-        // Arc shows the host alone; a page without one (an internal page, a file) keeps its address.
-        urlLabel.stringValue = url.isEmpty ? "" : LittleAddress.host(of: url) ?? SuggestionEngine.humanURL(url)
-        showsProfile = profile != nil
-        // Arc keeps the magnifier while a first response is awaited.
-        showSecurity(insecure: !waiting && LittleAddress.isInsecure(url))
-        pill.arcHelp = url
-        pill.layer?.backgroundColor = NSColor(hover == .pill ? tones.pillHover : tones.pill).cgColor
-        puzzle.hovered = hover == .puzzle || extensionsOpen
-        puzzle.isHidden = !LittleExtensionsMenu.showsButton(extensions: extensions)
-        link.hovered = hover == .link
-        let showsBack = LittleNavButtons.showsBack(canGoBack: pageBehind)
-        if back.isHidden == showsBack {
-            back.isHidden = !showsBack
-            needsLayout = true
-        }
-        back.hovered = hover == .back && showsBack
-        profileChip.isHidden = profile == nil
-        profileChip.name = profile ?? ""
-        profileChip.hovered = hover == .profile
-        let openTitle = SpaceMenuTitle.named(space.title, prefix: L10n.tr("Open in "))
-        let text = NSMutableAttributedString(string: L10n.tr("Open in "), attributes: [.font: NSFont.systemFont(ofSize: 13, weight: .medium),
-                                                                             .foregroundColor: NSColor(tones.label)])
-        text.append(NSAttributedString(string: openTitle.displayedName, attributes: [.font: NSFont.systemFont(ofSize: 13, weight: .bold),
-                                                                         .foregroundColor: NSColor(tones.spaceName)]))
-        openLabel.attributedStringValue = text
+        showNavigation(m)
+        showAddress(m)
+        if state.showsChevron != m.showsChevron { state.showsChevron = m.showsChevron }
+        divider.isHidden = !m.showsChevron
+        chevronPart.isHidden = !m.showsChevron
+        pill.layer?.backgroundColor = NSColor(m.hover == .pill ? tones.pillHover : tones.pill).cgColor
+        puzzle.hovered = m.hover == .puzzle || m.extensionsOpen
+        puzzle.isHidden = !m.showsPuzzle
+        profileChip.name = m.profile ?? ""
+        profileChip.hovered = m.hover == .profile
+        let font = NSFont.systemFont(ofSize: 13, weight: .medium)
+        let text = NSMutableAttributedString(string: L10n.tr("Open in "), attributes: [.font: font, .foregroundColor: NSColor(tones.label)])
+        text.append(NSAttributedString(string: SpaceMenuTitle.named(m.space.title, prefix: L10n.tr("Open in ")).displayedName,
+                                       attributes: [.font: NSFont.systemFont(ofSize: 13, weight: .bold), .foregroundColor: NSColor(tones.spaceName)]))
+        openTitle = text
+        shortOpenTitle = NSAttributedString(string: L10n.tr("Open"), attributes: [.font: font, .foregroundColor: NSColor(tones.label)])
         openButton.arcHelp = "Open as Tab (⌘O)"
-        openButton.setAccessibilityHelp("Open this page in \(space.title) as a tab")
-        openPart.axName = ControlAccessibility.littleOpenName(space: space.title)
-        pill.axName = ControlAccessibility.addressName(urlLabel.stringValue, notSecure: isInsecure)
-        openPart.layer?.backgroundColor = hover == .open ? NSColor(tones.buttonHover).cgColor : nil
-        chevronPart.layer?.backgroundColor = hover == .chevron ? NSColor(tones.buttonHover).cgColor : nil
-        chevron.image = SidebarSymbols.image(popupOpen ? "chevron.up" : "chevron.down", size: 10, weight: .bold)
+        openButton.setAccessibilityHelp("Open this page in \(m.space.title) as a tab")
+        openPart.axName = ControlAccessibility.littleOpenName(space: m.space.title)
+        openPart.layer?.backgroundColor = m.hover == .open ? NSColor(tones.buttonHover).cgColor : nil
+        chevronPart.layer?.backgroundColor = m.hover == .chevron ? NSColor(tones.buttonHover).cgColor : nil
+        chevron.image = SidebarSymbols.image(m.popupOpen ? "chevron.up" : "chevron.down", size: 10, weight: .bold)
         needsLayout = true
     }
 
-    /// Draws the strip and its controls in `tones`: the page's colour, or Arc's strip for the Mac's
-    /// appearance before the page has one.
+    /// ← → ↻ as the browser window's toolbar draws them, in the strip's inks; ↻ turns into ✕ half a second into a load.
+    private func showNavigation(_ m: Shown) {
+        func show(_ button: LittleNavButtons.Button, _ symbol: String, help: String, enabled: Bool = true, size: CGFloat = 14, animated: Bool = false) {
+            nav[button]!.configure(symbol: symbol, image: nil, help: help, enabled: enabled, width: LittleNavButtons.size, iconSize: size,
+                                   weight: ToolbarComposition.navigationGlyphWeight.nsWeight, tint: NSColor(m.tones.icon),
+                                   hover: NSColor(m.tones.iconHover), animated: animated, disabledOpacity: 0.45)
+        }
+        show(.back, "arrow.left", help: L10n.tr("Go Back (⌘[)"), enabled: m.canGoBack)
+        show(.forward, "arrow.right", help: L10n.tr("Go Forward (⌘])"), enabled: m.canGoForward)
+        let refresh = refreshTracker.update(key: "", isLoading: m.isLoading, ignoresCache: false, developerMode: false, now: Date())
+        show(.refresh, SidebarSymbols.refresh(refresh.glyph), help: L10n.tr("Refresh (⌘R)"),
+             size: refresh.glyph == .stop ? 14 : CGFloat(ToolbarComposition.reloadGlyphPointSize), animated: true)
+        refreshRecheck?.cancel()
+        refreshRecheck = refresh.recheck.map { delay in
+            let work = DispatchWorkItem { [weak self] in self?.sync() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+            return work
+        }
+    }
+
+    /// The host and the page's title. A page without a host (an internal page, a file) keeps its address. An http page has
+    /// the red crossed-out lock before its host (NotSecureMark, #330). It and the title wait for the page's first response.
+    private func showAddress(_ m: Shown) {
+        let insecure = !m.waiting && LittleAddress.isInsecure(m.url)
+        host = m.url.isEmpty ? "" : LittleAddress.host(of: m.url) ?? SuggestionEngine.humanURL(m.url)
+        address.isHidden = m.url.isEmpty
+        address.show(host: host, path: "",
+                     titleSuffix: m.waiting ? "" : AddressPageTitle.suffix(m.title, url: m.url, host: host, settings: m.settings),
+                     url: m.url, developer: false, fg: NSColor(m.tones.text), fgDim: NSColor(m.tones.icon), hover: .clear,
+                     copyHover: NSColor(m.tones.iconHover), notSecure: insecure ? NSColor(m.tones.padlock) : nil)
+        profileChip.isHidden = LittleAddressAccessory.pick(showsProfile: m.profile != nil, insecure: insecure) != .profileIndicator
+    }
+
+    /// Draws the strip and its controls in `tones`.
     private func paint(_ tones: LittleChromeTones) {
         self.tones = tones
         CATransaction.begin()
@@ -232,34 +217,20 @@ final class LittleToolbarView: NSView {
         badge.layer?.backgroundColor = NSColor(tones.badge).cgColor
         divider.layer?.backgroundColor = NSColor(tones.buttonBorder).cgColor
         CATransaction.commit()
-        urlLabel.textColor = NSColor(tones.text)
         badgeLabel.textColor = NSColor(tones.badgeText)
         chevron.contentTintColor = NSColor(tones.label)
-        showSecurity(insecure: isInsecure)
         puzzle.tones = tones
-        link.tones = tones
-        back.tones = tones
         profileChip.tones = tones
+        // The selection's colours are the strip's, not the Mac's: the strip keeps the appearance it opened in (#1178).
+        address.appearance = NSAppearance(named: tones.light ? .aqua : .darkAqua)
         onStrip?(tones)
     }
 
-    /// The pill starts with a magnifier; a page that isn't served over https gets "Not secure" instead (#330), the red
-    /// crossed-out lock it is everywhere (NotSecureMark) on a pale tile of its red, where Little Arc has an orange open padlock.
-    /// With the profile indicator in that slot (Arc's URLField.Accessory, #1157), neither shows there: the padlock
-    /// goes before the address instead (URLField.shouldShowInsecureIconInLabel).
-    private func showSecurity(insecure: Bool) {
-        isInsecure = insecure
-        let padlock = tones.map { NSColor($0.padlock) } ?? LittlePalette.insecure
-        search.isHidden = LittleAddressAccessory.pick(showsProfile: showsProfile, insecure: insecure) == .profileIndicator
-        search.layer?.backgroundColor = insecure ? padlock.withAlphaComponent(0.10).cgColor : nil
-        let mark = NotSecureMark.symbol(.littleWindow), markSize = CGFloat(NotSecureMark.pointSize(.littleWindow))
-        search.image = insecure ? SidebarSymbols.image(mark, size: markSize, weight: .semibold) : SidebarSymbols.addressImage("magnifyingglass", size: 13)
-        search.contentTintColor = insecure ? padlock : tones.map { NSColor($0.icon) }
-        labelPadlock.isHidden = !LittleAddressAccessory.padlockInLabel(showsProfile: showsProfile, insecure: insecure)
-        labelPadlock.image = SidebarSymbols.image(mark, size: markSize, weight: .semibold)
-        labelPadlock.contentTintColor = padlock
-        needsLayout = true
-    }
+    // MARK: Layout
+
+    private static let pillRadius: CGFloat = 8
+    /// The puzzle piece's hover square, 2 pt in from the pill's right end.
+    private static let puzzleBox: CGFloat = 26
 
     override func layout() {
         super.layout()
@@ -268,41 +239,70 @@ final class LittleToolbarView: NSView {
         gradient.frame = bounds
         CATransaction.commit()
         let w = bounds.width, ch = LittleMetrics.controlHeight, y: CGFloat = 8
-        // Open button: 10 + "Open in <space>" + 6 + ⌘O (5 + text + 5) + 8 | 1 | 29 (no ⌄ with one space).
-        let tw = ceil(openLabel.attributedStringValue.size().width)
-        let bw = ceil(badgeLabel.attributedStringValue.size().width) + 10
-        let partW = 10 + tw + 6 + bw + 8
-        let openW = partW + (state.showsChevron ? 1 + LittleMetrics.chevronWidth : 0)
-        if state.openButtonWidth != openW { state.openButtonWidth = openW }
-        openButton.frame = NSRect(x: w - LittleMetrics.rightMargin - openW, y: y, width: openW, height: ch)
+        // Open button: 10 + "Open in <space>" + 6 + ⌘O (5 + text + 5) + 8 | 1 | 29 (no ⌄ with one space); narrow, 10 + "Open" + 10.
+        let badgeW = ceil(badgeLabel.attributedStringValue.size().width) + 10
+        let titleW = ceil(openTitle.size().width), shortW = ceil(shortOpenTitle.size().width)
+        let fullPart = 10 + titleW + 6 + badgeW + 8, shortPart = 10 + shortW + 10
+        let chevronW = chevronPart.isHidden ? 0 : 1 + LittleMetrics.chevronWidth
+        func openLeft(_ part: CGFloat) -> CGFloat { w - LittleMetrics.rightMargin - part - chevronW }
+        let chipW = profileChip.isHidden ? 0 : profileChip.fittingWidth
+        let leading = chipW > 0 ? LittleMetrics.profileChipLeading + chipW : 0
+        let trailing = puzzle.isHidden ? 0 : 2 + Self.puzzleBox
+        let plan = LittleStripRoom.plan(pillRight: openLeft(fullPart) - LittleMetrics.pillGap,
+                                        shortPillRight: openLeft(shortPart) - LittleMetrics.pillGap, taken: leading + trailing)
+        let partW = plan.shortOpen ? shortPart : fullPart, tw = plan.shortOpen ? shortW : titleW
+        openButton.frame = NSRect(x: openLeft(partW), y: y, width: partW + chevronW, height: ch)
         openPart.frame = NSRect(x: 0, y: 0, width: partW, height: ch)
+        openLabel.attributedStringValue = plan.shortOpen ? shortOpenTitle : openTitle
         openLabel.frame = NSRect(x: 10 - SidebarText.inset, y: (ch - 16) / 2, width: tw + 2 * SidebarText.inset, height: 16)
-        badge.frame = NSRect(x: 10 + tw + 6, y: (ch - 16) / 2, width: bw, height: 16)
-        badgeLabel.frame = NSRect(x: 5 - SidebarText.inset, y: (16 - 14) / 2, width: bw - 10 + 2 * SidebarText.inset, height: 14)
+        badge.isHidden = plan.shortOpen
+        badge.frame = NSRect(x: 10 + tw + 6, y: (ch - 16) / 2, width: badgeW, height: 16)
+        badgeLabel.frame = NSRect(x: 5 - SidebarText.inset, y: (16 - 14) / 2, width: badgeW - 10 + 2 * SidebarText.inset, height: 14)
         divider.frame = NSRect(x: partW, y: 0, width: 1, height: ch)
         chevronPart.frame = NSRect(x: partW + 1, y: 0, width: LittleMetrics.chevronWidth, height: ch)
         chevron.frame = chevronPart.bounds
-        let navSize = LittleNavButtons.size
-        back.frame = NSRect(x: LittleNavButtons.backLeft, y: y + (ch - navSize) / 2, width: navSize, height: navSize)
-        // The pill fills the rest: from x 83, or after Back while it shows (Arc moves it the same way).
-        let pillLeft = LittleNavButtons.pillLeft(showsBack: !back.isHidden)
+        nav[.refresh]!.isHidden = !plan.refresh
+        for (button, view) in nav {
+            view.iconRowHeight = LittleNavButtons.size
+            view.frame = NSRect(x: LittleNavButtons.left(of: button), y: y, width: LittleNavButtons.size, height: LittleNavButtons.size)
+        }
+        let pillLeft = LittleNavButtons.pillLeft(refresh: plan.refresh)
         let pillW = max(0, openButton.frame.minX - LittleMetrics.pillGap - pillLeft)
         pill.frame = NSRect(x: pillLeft, y: y, width: pillW, height: ch)
-        // The padlock's tile sits 4 pt in from the pill's left and top, 22 pt square.
-        search.frame = isInsecure ? NSRect(x: 4, y: 4, width: 22, height: ch - 8) : NSRect(x: 0, y: 0, width: 34, height: ch)
-        // The URL is centred over the whole pill, 80 pt clear of each end.
-        link.frame = NSRect(x: pillW - 2 - 26, y: 2, width: 26, height: 26)
-        puzzle.frame = NSRect(x: pillW - 2 - 26 - 5 - 26, y: 2, width: 26, height: 26)
-        let chipW = profileChip.isHidden ? 0 : profileChip.fittingWidth
         profileChip.frame = NSRect(x: LittleMetrics.profileChipLeading, y: (ch - LittleProfileChip.height) / 2,
                                    width: chipW, height: LittleProfileChip.height)
-        if state.profileChipWidth != chipW { state.profileChipWidth = chipW }
-        // The URL stays centred, clear of the chip on both sides.
-        let clear = max(80, chipW > 0 ? LittleMetrics.profileChipLeading + chipW + 8 : 80)
-        urlLabel.frame = NSRect(x: clear - SidebarText.inset, y: (ch - 16) / 2, width: max(0, pillW - 2 * clear) + 2 * SidebarText.inset, height: 16)
-        // The padlock before the centred address, 4 pt clear of it.
-        let textW = min(ceil(urlLabel.attributedStringValue.size().width), max(0, pillW - 2 * clear))
-        labelPadlock.frame = NSRect(x: pillW / 2 - textW / 2 - 4 - 14, y: (ch - 14) / 2, width: 14, height: 14)
+        puzzle.frame = NSRect(x: pillW - 2 - Self.puzzleBox, y: 2, width: Self.puzzleBox, height: Self.puzzleBox)
+        // Centred over the whole pill, clear of the chip and the puzzle piece; edited, as wide as its URL needs.
+        let placed = ToolbarAddressPlacement.frame(shown: address.width(fitting: max(0, pillW - leading - trailing - 28)),
+                                                   full: address.editingWidth, editing: address.isEditing, barWidth: pillW,
+                                                   leftEnd: leading, rightStart: pillW - trailing, copyWidth: address.copyWidth)
+        address.frame = NSRect(x: placed.x, y: 1, width: placed.width, height: ch - 2)
+    }
+
+    /// The puzzle piece's centre across the strip.
+    var puzzleMidX: CGFloat {
+        layoutSubtreeIfNeeded()
+        return pill.frame.minX + puzzle.frame.midX
+    }
+
+    // MARK: The address
+
+    var isEditingAddress: Bool { address.isEditing }
+
+    /// The address edited where it reads, all of it selected, as the browser window's toolbar edits it.
+    func beginEditingAddress() { address.beginEditing() }
+
+    /// The pill on screen and where the command bar over it types (ToolbarAddressPanel): the glyph and the address from the
+    /// pill's left end, in the address's font.
+    var addressBarOnScreen: (pill: NSRect, input: CommandBarDeveloperInput)? {
+        layoutSubtreeIfNeeded()
+        guard let window, !address.isHidden, let parts = address.addressParts else { return nil }
+        let start = address.convert(address.bounds, to: nil).minX - 8
+        return (window.convertToScreen(pill.convert(pill.bounds, to: nil)),
+                CommandBarDeveloperInput(glyphCenterX: parts.icon.midX - start,
+                                         textX: parts.text.minX + SidebarText.inset - address.notSecureWidth - start,
+                                         glyph: parts.image, glyphTint: parts.tint, topRadius: Self.pillRadius,
+                                         inputHeight: pill.bounds.height, font: parts.font))
     }
 
     // MARK: Swipes
@@ -336,61 +336,154 @@ final class LittleToolbarView: NSView {
 
     // MARK: Clicks
 
-    // A long profile name can extend under Copy Link. Keep the pill's normal hit for the toolbar's mouseUp.
+    /// What is at `p`, in the strip's own coordinates: what the pointer hovers, and what a click there does.
+    func target(at p: NSPoint) -> LittleHover {
+        if navButton(at: p) != nil { return .nav }
+        if openButton.frame.contains(p) {
+            return !chevronPart.isHidden && chevronPart.frame.contains(openButton.convert(p, from: self)) ? .chevron : .open
+        }
+        guard pill.frame.contains(p) else { return .none }
+        let q = pill.convert(p, from: self)
+        if !puzzle.isHidden, puzzle.frame.contains(q) { return .puzzle }
+        return !profileChip.isHidden && profileChip.frame.contains(q) ? .profile : .pill
+    }
+
+    private func navButton(at p: NSPoint) -> ToolbarGlyphButton? {
+        guard p.y >= nav[.back]!.frame.minY, p.y < nav[.back]!.frame.maxY else { return nil }
+        return LittleNavButtons.button(at: p.x, refresh: !nav[.refresh]!.isHidden).flatMap { nav[$0] }
+    }
+
+    /// The browser window's own control at `p`, which takes its presses itself.
+    private func sharedControl(at p: NSPoint) -> NSView? {
+        if let button = navButton(at: p) { return button }
+        return !address.isHidden && address.frame.contains(pill.convert(p, from: self)) ? address : nil
+    }
+
+    /// Clicks come to the strip, which passes them on: AppKit asks the view hit about the first click over another app, and
+    /// the shared controls turn it down. The address takes its own while it is edited, and the profile indicator its press.
     override func hitTest(_ point: NSPoint) -> NSView? {
-        let hit = super.hitTest(point)
-        if hit === profileChip, link.frame.contains(pill.convert(point, from: superview)) { return pill }
-        return hit
+        guard let hit = super.hitTest(point) else { return nil }
+        if address.isEditing, hit.isDescendant(of: address) { return hit }
+        // A long profile name can extend under the puzzle piece.
+        return hit === profileChip && target(at: convert(point, from: superview)) == .profile ? hit : self
     }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     override var mouseDownCanMoveWindow: Bool {
-        guard let window, let isOverControl else { return true }
-        return !isOverControl(convert(window.mouseLocationOutsideOfEventStream, from: nil))
+        guard let window else { return true }
+        return target(at: convert(window.mouseLocationOutsideOfEventStream, from: nil)) == .none
     }
+
+    /// The press the strip has seen, and the shared control it went to.
+    private var press: (seen: Bool, control: NSView?) = (false, nil)
 
     /// Presses on the empty strip move the window before they get here (mouseDownCanMoveWindow).
-    override func mouseDown(with event: NSEvent) {}
-
-    /// openbrowser://debug?littleToolbar=clickOpen: a mouse up on the "Open in" button's name, left of its ⌄ (#852).
-    func debugClickOpen() -> Bool {
-        guard let window, !openButton.isHidden, openButton.frame.width > 0 else { return false }
-        let at = convert(NSPoint(x: openButton.frame.minX + 12, y: openButton.frame.midY), to: nil)
-        guard let up = NSEvent.mouseEvent(with: .leftMouseUp, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                                          windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 0)
-        else { return false }
-        mouseUp(with: up)
-        return true
+    override func mouseDown(with event: NSEvent) {
+        let p = convert(event.locationInWindow, from: nil)
+        // A press on another control puts the address back, as Escape does.
+        if address.isEditing, target(at: p) != .pill { address.endEditing(commit: false) }
+        press = (true, sharedControl(at: p))
+        press.control?.mouseDown(with: event)
     }
 
-    /// openbrowser://debug?littleExtensions=…&click=puzzle: a mouse up on the puzzle piece's centre, through the bar's own
-    /// mouseUp, as a pointer's would (#1157).
-    func debugClick(_ part: String) -> Bool {
-        guard let window, part == "puzzle" else { return false }
-        let target = puzzle
-        guard !target.isHidden, target.frame.width > 0 else { return false }
-        let at = convert(pill.convert(NSPoint(x: target.frame.midX, y: target.frame.midY), to: self), to: nil)
-        guard let up = NSEvent.mouseEvent(with: .leftMouseUp, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                                          windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 0)
-        else { return false }
-        mouseUp(with: up)
-        return true
-    }
+    override func mouseDragged(with event: NSEvent) { press.control?.mouseDragged(with: event) }
 
     override func mouseUp(with event: NSEvent) {
         let p = convert(event.locationInWindow, from: nil)
-        if !back.isHidden, back.frame.contains(p) {
-            actions.goBack()
-        } else if openButton.frame.contains(p) {
-            if !chevronPart.isHidden, chevronPart.frame.contains(openButton.convert(p, from: self)) { actions.togglePopup() }
-            else if !state.url.isEmpty { actions.promote(nil) }
-        } else if pill.frame.contains(p) {
-            let q = pill.convert(p, from: self)
-            if link.frame.contains(q) { actions.copyURL() }
-            else if !puzzle.isHidden, puzzle.frame.contains(q) { actions.toggleExtensions() }
-            else { actions.openCommandBar() }
+        let (seen, control) = press
+        press = (false, nil)
+        if let control { control.mouseUp(with: event); return }
+        // NSPanel keeps the press that brings OpenBrowser forward, and its release comes alone: that is the click.
+        if !seen, let control = sharedControl(at: p) {
+            control.mouseDown(with: event)
+            control.mouseUp(with: event)
+            return
         }
+        switch target(at: p) {
+        case .open: if !state.url.isEmpty { actions.promote(nil) }
+        case .chevron: actions.togglePopup()
+        case .puzzle: actions.toggleExtensions()
+        case .pill: if !address.isEditing { actions.editAddress() }
+        case .none, .nav, .profile: break
+        }
+    }
+
+    // MARK: Debug
+
+    /// For `openbrowser://debug?littleShown`: whether the strip is drawn as light, the traffic lights' appearance, the
+    /// address's colour, the strip's gradient ends and the space name's colour as drawn (#549), "Not secure" and the
+    /// address's host.
+    var debugReadout: String {
+        func hex(_ c: Any?) -> String {
+            guard let c, CFGetTypeID(c as CFTypeRef) == CGColor.typeID else { return "-" }
+            return NSColor(cgColor: c as! CGColor).map { Color(nsColor: $0).hexString } ?? "-"
+        }
+        let label = openLabel.attributedStringValue
+        let name = label.length > 0 ? label.attribute(.foregroundColor, at: label.length - 1, effectiveRange: nil) as? NSColor : nil
+        let lights = window?.standardWindowButton(.closeButton)?.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua])
+        return "light=\(tones?.light == true ? 1 : 0) buttons=\(lights == .aqua ? "light" : lights == .darkAqua ? "dark" : "-") "
+            + "text=\(Color(nsColor: address.shownInk).hexString) "
+            + "gradient=\(hex(gradient.colors?.first))-\(hex(gradient.colors?.last)) name=\(name.map { Color(nsColor: $0).hexString } ?? "-") "
+            + "padlock=\(address.showsNotSecure ? 1 : 0) address=\(host)"
+    }
+
+    /// For `openbrowser://debug?littleExtensions`: the profile indicator's x and width in the pill (- when hidden), the
+    /// lock before the address, and the puzzle piece's x (#1157). Nothing else has had the indicator's slot since the
+    /// magnifier went.
+    var debugAccessory: String {
+        layoutSubtreeIfNeeded()
+        let chip = profileChip.isHidden ? "-" : "\(Int(profileChip.frame.minX)),\(Int(profileChip.frame.width))"
+        return "chip=\(chip) slot=none labelPadlock=\(address.showsNotSecure ? 1 : 0) "
+            + "chipLeftOfAddress=\(!profileChip.isHidden && profileChip.frame.maxX <= address.frame.minX ? 1 : 0) "
+            + "puzzleX=\(puzzle.isHidden ? "-" : "\(Int(puzzle.frame.midX))")"
+    }
+
+    /// For `openbrowser://debug?littleNav`: whether Back and Forward work, where the pill starts, whether a press on Back
+    /// would move the window instead (it must not: the mouse up would never reach it), and what a narrow strip gave up.
+    var debugNav: String {
+        layoutSubtreeIfNeeded()
+        let back = nav[.back]!, refresh = nav[.refresh]!
+        let moves = target(at: NSPoint(x: back.frame.midX, y: back.frame.midY)) == .none
+        let glyph = refresh.isHidden ? "hidden" : refresh.debugSymbol == SidebarSymbols.refresh(.stop) ? "stop" : "reload"
+        return "back=\(back.debugEnabled ? 1 : 0) pillX=\(Int(pill.frame.minX)) pressMoves=\(moves ? 1 : 0) "
+            + "forward=\(nav[.forward]!.debugEnabled ? 1 : 0) refresh=\(glyph) open=\(badge.isHidden ? "short" : "full")"
+    }
+
+    /// For `openbrowser://debug?littleGlyphs`: the weights the puzzle piece and the copy-link glyph are drawn in (PR #1905).
+    var debugGlyphs: String { "puzzle=\(puzzle.weight.rawValue) link=\(ToolbarComposition.glyphWeight(for: .copyURL).rawValue)" }
+
+    /// For `openbrowser://debug?littleAddress`: the text being edited, nil at rest, and what the address reads.
+    var debugAddressText: String? { address.editingText }
+    var debugAddressContrast: Double { address.debugSelectionContrast }
+    var debugAddressShows: String { address.isHidden ? "" : address.shownText }
+    func debugAddressType(_ text: String, commit: Bool) { _ = address.debugType(text, commit: commit) }
+
+    /// A press and its release on a part of the strip, to whatever a pointer there reaches: ← → ↻ ("back", "forward",
+    /// "refresh"), "address" (its text) or "pill" (the empty part after it), "puzzle", and "open" ("Open in"'s name, left of
+    /// its ⌄). `press` false: the release alone. False: the part isn't there.
+    func debugClick(_ part: String, press: Bool = true) -> Bool {
+        layoutSubtreeIfNeeded()
+        func centre(_ v: NSView) -> NSPoint? { v.isHidden || v.frame.width <= 0 ? nil : convert(NSPoint(x: v.bounds.midX, y: v.bounds.midY), from: v) }
+        let at: NSPoint? = switch part {
+        case "back": centre(nav[.back]!)
+        case "forward": centre(nav[.forward]!)
+        case "refresh": centre(nav[.refresh]!)
+        case "address": centre(address)
+        case "pill": centre(address).map { NSPoint(x: pill.frame.minX + address.frame.maxX + 6, y: $0.y) }
+        case "puzzle": centre(puzzle)
+        case "open": centre(openPart).map { NSPoint(x: openButton.frame.minX + 12, y: $0.y) }
+        default: nil
+        }
+        guard let at, let window, let superview, let hit = hitTest(convert(at, to: superview)) else { return false }
+        func event(_ type: NSEvent.EventType) -> NSEvent? {
+            NSEvent.mouseEvent(with: type, location: convert(at, to: nil), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                               windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 0)
+        }
+        guard let down = event(.leftMouseDown), let up = event(.leftMouseUp) else { return false }
+        if press { hit.mouseDown(with: down) }
+        hit.mouseUp(with: up)
+        return true
     }
 }
 

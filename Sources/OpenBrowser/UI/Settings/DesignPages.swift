@@ -17,11 +17,11 @@ struct DesignAddressBarPage: View {
             // So the toolbar-only rows below sit flush, not indented: their parent isn't on this page.
             SettingsFeatureCard {
                 SettingsSwitchRow("Show page titles in the address bar",
-                                  detail: "Show the page title after the domain in the sidebar and in each split pane.",
+                                  detail: "Show the page title after the domain in the sidebar, each split pane and Little Windows.",
                                   isOn: $store.settings.showPageTitlesInAddressBar) { SettingsArt.addressPageTitle }
                 SettingsCardDivider()
                 // GitHub #344, not in Arc: Arc's address opens its address panel on a click (#663).
-                // It applies to the toolbar's address as well (Discord #help, 25 Nov).
+                // It applies to the toolbar's address as well (Discord #help, 25 Nov), and a Little Window's.
                 SettingsSwitchRow("Edit the address in place",
                                   detail: "Click the address to edit it in place. \(KeyBindingRegistry.shared.action("editURL")?.primary?.display ?? "⌘L") still opens the command bar.",
                                   isOn: $store.settings.editAddressInPlace) { SettingsArt.editAddressInPlace }

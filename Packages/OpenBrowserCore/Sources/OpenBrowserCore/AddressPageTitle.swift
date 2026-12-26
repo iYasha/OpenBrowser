@@ -13,10 +13,16 @@ public enum AddressPageTitle {
         guard settings.showPageTitlesInAddressBar, !host.isEmpty, !title.isEmpty, LittleAddress.host(of: url) != nil else { return "" }
         let scalars = title.unicodeScalars.filter { !$0.properties.isBidiControl }
         let clean = String(scalars).split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        guard !clean.isEmpty, clean != url,
+        guard !clean.isEmpty, bare(clean) != bare(url),
               clean.caseInsensitiveCompare(host) != .orderedSame,
               clean.caseInsensitiveCompare("www." + host) != .orderedSame else { return "" }
         return " / " + clean
+    }
+
+    /// An address without its scheme and trailing slash, as Chromium names a page until its title comes.
+    private static func bare(_ address: String) -> Substring {
+        let rest = address.range(of: "://").map { address[$0.upperBound...] } ?? address[...]
+        return rest.hasSuffix("/") ? rest.dropLast() : rest
     }
 
     /// A short title can fit in full. Longer titles need room for a few letters before the fade.

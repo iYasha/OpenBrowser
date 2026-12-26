@@ -230,21 +230,28 @@ extension AppDelegate {
             OpenBrowserLog.note("little puzzle point: \(Int(p.x)) \(Int(top - p.y))")
             return true
         }
-        // littleNav=<label>: whether the newest Little Window shows its Back arrow, where its address pill starts, whether a
-        // press on Back would move the window, what a press there reaches, and its page's address:
-        // "little nav <label>: back=<0|1> pillX=<x> pressMoves=<0|1> hitBack=bar url=<url>".
+        // littleNav=<label>: whether the newest Little Window's Back and Forward work, where its address pill starts,
+        // whether a press on Back would move the window, what ↻ and "Open in" show, what a press on Back reaches, and its
+        // page's address: "little nav <label>: back=<0|1> pillX=<x> pressMoves=<0|1> forward=<0|1>
+        // refresh=<reload|stop|hidden> open=<full|short> hitBack=bar url=<url>".
         if let label = dict["littleNav"] {
             let w = littleWindows.last(where: { !$0.isPeek })
-            // &click=back: a mouse up where Back sits first, through the bar's own mouseUp; the line says whether it
-            // landed (clicked=1) and what the window shows a moment later.
-            if dict["click"] == "back", let w {
-                let clicked = w.debugClickBack()
+            // &click=back|forward|refresh: a press and its release there first, through the strip's own mouse handling; the
+            // line says whether they landed (clicked=1) and what the window shows a moment later.
+            if let button = dict["click"], let w {
+                let clicked = w.debugClickNav(button)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak w] in
                     OpenBrowserLog.note("little nav \(label): clicked=\(clicked ? 1 : 0) \(w.map { "\($0.debugNav) url=\($0.currentURL)" } ?? "closed")")
                 }
                 return true
             }
             OpenBrowserLog.note("little nav \(label): \(w.map { "\($0.debugNav) url=\($0.currentURL)" } ?? "none")")
+            return true
+        }
+        // littleAddress=<step>: the newest Little Window's address, see debugAddress.
+        if let step = dict["littleAddress"] {
+            guard let w = littleWindows.last(where: { !$0.isPeek }) else { OpenBrowserLog.note("little address \(step): none"); return true }
+            w.debugAddress(step)
             return true
         }
         // littleEdge=point (#1698): the middle of the newest Little Window's right edge, 1 pt inside, where a press

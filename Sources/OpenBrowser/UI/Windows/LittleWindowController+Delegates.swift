@@ -321,6 +321,7 @@ extension LittleWindowController {
 
     func browser(_ browser: OpenBrowserPage, didChangeTitle title: String) {
         state.title = title
+        state.titleIsCurrent = true
         peekParent?.syncPeekAddress()
         window?.title = title.isEmpty ? "Little Window" : title
     }
@@ -375,6 +376,17 @@ extension LittleWindowController {
             }
         }
         syncAwaitsFirstResponse(browser)
+        if !loading, browser === self.browser { askTitleAfterLoad(browser) }
+    }
+
+    /// As a tab does (BrowserManager.askTitleAfterLoad, #1560): a page that loaded without telling its title is asked for it.
+    private func askTitleAfterLoad(_ browser: OpenBrowserPage) {
+        guard !(browser is WebKitBrowser), PageTitleAfterLoad.asks(titleSinceDocumentStarted: state.titleIsCurrent, errorPage: false) else { return }
+        let url = browser.currentURL
+        browser.readDocumentTitle { [weak self, weak browser] document in
+            guard let self, let browser, browser === self.browser, browser.currentURL == url, !self.state.titleIsCurrent, let document else { return }
+            self.browser(browser, didChangeTitle: document.trimmingCharacters(in: .whitespacesAndNewlines))
+        }
     }
 
     func browser(_ browser: OpenBrowserPage, didChangeCommittedLoad committed: Bool) {
@@ -382,6 +394,7 @@ extension LittleWindowController {
             browser.endCaptureFreeze()
             browser.mainDocumentStarted()
             pageStyle.loadStarted()
+            state.titleIsCurrent = false
             state.isLoading = browser.showsPageLoading
             peekParent?.syncPeekAddress()
         }

@@ -55,9 +55,8 @@ public enum ControlAccessibility {
         return "Address, \(address)" + (notSecure ? ", Not Secure" : "")
     }
 
-    /// The Little Window's Copy Link, its puzzle piece, its "Open in <Space>" and the chevron beside it, which has the
-    /// page open in another space. They have no tips (Little Arc's have none).
-    public static let littleCopyLinkName = "Copy Link"
+    /// The Little Window's puzzle piece, its "Open in <Space>" and the chevron beside it, which has the page open in
+    /// another space.
     public static let littleExtensionsName = "Extensions"
     public static func littleOpenName(space: String) -> String { "Open in \(space)" }
     public static let littleMoveName = "Open in Another Space"

@@ -35,6 +35,17 @@ import Testing
         #expect(AddressPageTitle.suffix("Settings", url: "chrome://settings/", host: "settings", settings: AppSettings()).isEmpty)
     }
 
+    /// Chromium names a page after its address until its title comes, without the http:// or a bare trailing slash.
+    @Test func anAddressIsNoTitle() {
+        func suffix(_ title: String, _ url: String) -> String {
+            AddressPageTitle.suffix(title, url: url, host: "127.0.0.1", settings: AppSettings())
+        }
+        #expect(suffix("127.0.0.1:8000/page.html?n=one", "http://127.0.0.1:8000/page.html?n=one").isEmpty)
+        #expect(suffix("https://127.0.0.1/a", "https://127.0.0.1/a").isEmpty)
+        #expect(suffix("127.0.0.1:8000", "http://127.0.0.1:8000/").isEmpty)
+        #expect(suffix("127.0.0.1:8000/other", "http://127.0.0.1:8000/page.html") == " / 127.0.0.1:8000/other")
+    }
+
     @Test func longTitlesYieldToTheAddressAndButtons() {
         #expect(AddressPageTitle.fitsTitle(width: 30, remaining: 32))
         #expect(AddressPageTitle.fitsTitle(width: 250, remaining: 80))

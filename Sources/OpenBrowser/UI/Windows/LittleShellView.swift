@@ -15,14 +15,6 @@ final class LittleShellView: NSView {
     var onHover: ((LittleHover) -> Void)?
     /// Where the pointer moved over the window, or nil once it left (for the floating bar).
     var onPointer: ((NSPoint?) -> Void)?
-    var openButtonWidth: () -> CGFloat = { 160 }
-    /// The profile chip's width in the pill, 0 while it is hidden.
-    var profileChipWidth: () -> CGFloat = { 0 }
-    var showsChevron: () -> Bool = { true }
-    /// The puzzle piece is shown: the page's profile has an extension (#1157).
-    var showsPuzzle: () -> Bool = { false }
-    /// Whether the strip shows its Back arrow (`LittleNavButtons`: only with a page behind), which moves the pill.
-    var showsBack: () -> Bool = { false }
     /// Arc's Peek card: its own 32 pt bar, the page edge to edge, 8 pt corners all round.
     var isPeek = false {
         didSet {
@@ -199,11 +191,6 @@ final class LittleShellView: NSView {
     }
 
     func setToolbar(_ toolbar: LittleToolbarView) {
-        toolbar.isOverControl = { [weak self] p in
-            guard let self else { return false }
-            // p is in the strip's own coordinates (flipped: y from the top).
-            return self.hoverTarget(x: p.x, y: p.y) != .none
-        }
         toolbarHost.removeFromSuperview()
         toolbarHost = toolbar
         addSubview(toolbar, positioned: .below, relativeTo: page)
@@ -224,33 +211,9 @@ final class LittleShellView: NSView {
         let p = convert(event.locationInWindow, from: nil)
         // A Peek's bar shows its own hovers; the floating bar still wants the pointer (#493).
         guard !isPeek else { onPointer?(p); return }
-        let inBar = !barAway && p.y > bounds.height - LittleMetrics.barHeight
-        onHover?(inBar ? hoverTarget(x: p.x, y: bounds.height - p.y) : .none)
+        let strip = barAway ? nil : toolbarHost as? LittleToolbarView
+        onHover?(strip?.target(at: toolbarHost.convert(p, from: self)) ?? .none)
         onPointer?(p)
-    }
-
-    /// Mirrors LittleToolbarView's layout (Back while it shows, the pill after it, 10pt gap, button, 7pt margin).
-    private func hoverTarget(x: CGFloat, y: CGFloat) -> LittleHover {
-        guard y >= 8, y <= 8 + LittleMetrics.controlHeight else { return .none }
-        let w = bounds.width
-        let buttonLeft = w - LittleMetrics.rightMargin - openButtonWidth()
-        let pillRight = buttonLeft - LittleMetrics.pillGap
-        let showsBack = showsBack()
-        if LittleNavButtons.isOnBack(x, showsBack: showsBack) { return .back }
-        let pillLeft = LittleNavButtons.pillLeft(showsBack: showsBack)
-        if x >= pillLeft, x < pillRight {
-            if showsPuzzle(), abs(x - (pillRight - 46)) <= 13 { return .puzzle }
-            if abs(x - (pillRight - 15)) <= 13 { return .link }
-            // The profile indicator at the pill's left, where the magnifier would be (#1157).
-            let chipW = profileChipWidth()
-            let chipLeft = pillLeft + LittleMetrics.profileChipLeading
-            if chipW > 0, x >= chipLeft, x < chipLeft + chipW { return .profile }
-            return .pill
-        }
-        if x >= buttonLeft, x < w - LittleMetrics.rightMargin {
-            return showsChevron() && x >= w - LittleMetrics.rightMargin - LittleMetrics.chevronWidth ? .chevron : .open
-        }
-        return .none
     }
 
     override func mouseExited(with event: NSEvent) {
@@ -646,14 +609,13 @@ final class LittleTooltipPanel: NSPanel {
     }
 }
 
-/// Arc's hover tip: 28pt navy pill, 14pt semibold text, 20pt key caps.
+/// Arc's hover tip: 28pt navy pill, 14pt semibold text.
 final class LittleTooltipView: NSView {
-    init(text: String, caps: [String]) {
+    init(text: String) {
         super.init(frame: .zero)
         let font = NSFont.systemFont(ofSize: 14, weight: .semibold)
         let textW = ceil((text as NSString).size(withAttributes: [.font: font]).width)
-        let capsW = caps.isEmpty ? 0 : 2 + CGFloat(caps.count) * 20 + CGFloat(caps.count - 1) * 4
-        let pillW = 10 + textW + (caps.isEmpty ? 0 : 6 + capsW) + (caps.isEmpty ? 10 : 6)
+        let pillW = 10 + textW + 10
         // .padding(2) around the 28 pt pill.
         setFrameSize(NSSize(width: pillW + 4, height: 32))
         let pill = NSView(frame: NSRect(x: 2, y: 2, width: pillW, height: 28))
@@ -669,22 +631,6 @@ final class LittleTooltipView: NSView {
         label.textColor = NSColor(LittlePalette.tooltipText)
         label.frame = NSRect(x: 10 - SidebarText.inset, y: (28 - 17) / 2, width: textW + 2 * SidebarText.inset, height: 17)
         pill.addSubview(label)
-        var x = 10 + textW + 6 + 2
-        for c in caps {
-            let cap = NSView(frame: NSRect(x: x, y: 4, width: 20, height: 20))
-            cap.wantsLayer = true
-            cap.layer?.backgroundColor = NSColor(LittlePalette.tooltipCap).cgColor
-            cap.layer?.cornerRadius = 5
-            cap.layer?.cornerCurve = .continuous
-            let glyph = NSTextField.sidebarLabel(size: 12, weight: .semibold)
-            glyph.stringValue = c
-            glyph.textColor = NSColor(LittlePalette.tooltipCapGlyph)
-            glyph.alignment = .center
-            glyph.frame = NSRect(x: -SidebarText.inset, y: (20 - 15) / 2, width: 20 + 2 * SidebarText.inset, height: 15)
-            cap.addSubview(glyph)
-            pill.addSubview(cap)
-            x += 24
-        }
     }
 
     required init?(coder: NSCoder) { fatalError() }
